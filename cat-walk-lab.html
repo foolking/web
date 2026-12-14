@@ -1,0 +1,3097 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A1-貓（小晴）多視角走路動畫互動教室</title>
+<style>
+  :root {
+    --bg: #fffaf0;
+    --bg-soft: #fef3c7;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --cat-gold: #ffc24d;
+    --cat-amber: #f59e0b;
+    --cat-deep: #d97706;
+    --cat-bow: #ef4444;
+    --cat-pink: #ffa4a4;
+    --cat-yellow: #fff000;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --teal: #0d9488;
+    --teal-soft: #f0fdfa;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --border: #e5e7eb;
+    --radius: 18px;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #f59e0b 0%, #f97316 55%, #ef4444 100%);
+    color: #fff;
+    padding: 18px 24px 16px;
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.25);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .header-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-badge {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: #fffbeb;
+    border: 3px solid rgba(255,255,255,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .brand-badge img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.48rem;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 0.88rem;
+    opacity: 0.94;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    border: 2px solid rgba(255,255,255,0.38);
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-tab:hover { background: rgba(255,255,255,0.28); transform: translateY(-1px); }
+  .nav-tab.active {
+    background: #fff;
+    color: #ea580c;
+    border-color: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+  }
+
+  /* Main */
+  main {
+    max-width: 1320px;
+    margin: 20px auto 48px;
+    padding: 0 18px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Angle Selector Bar */
+  .angle-bar {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 1020px) {
+    .angle-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .angle-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .angle-btn {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 15px;
+    padding: 11px 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.16s ease;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 3px 10px rgba(15,23,42,0.03);
+  }
+  .angle-btn:hover {
+    border-color: #fb923c;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(249, 115, 22, 0.12);
+  }
+  .angle-btn.active {
+    background: linear-gradient(135deg, #fffbeb 0%, #ffedd5 100%);
+    border-color: #f97316;
+    box-shadow: 0 6px 18px rgba(249, 115, 22, 0.2);
+  }
+  .angle-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #fef3c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .angle-btn.active .angle-icon {
+    background: #f97316;
+    color: #fff;
+  }
+  .angle-meta .name {
+    font-weight: 900;
+    font-size: 0.96rem;
+    color: var(--ink);
+    display: block;
+  }
+  .angle-meta .sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+    display: block;
+    margin-top: 1px;
+  }
+
+  /* Grid Layout */
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .stage-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 1.08rem;
+    font-weight: 900;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: #ffedd5;
+    color: #c2410c;
+  }
+  .badge.blue { background: var(--blue-soft); color: var(--blue); }
+  .badge.teal { background: var(--teal-soft); color: var(--teal); }
+  .badge.purple { background: var(--purple-soft); color: var(--purple); }
+
+  /* Canvas Stage */
+  .canvas-wrap {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid #fed7aa;
+    background: #fffdf7;
+  }
+  #mainStage {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 16 / 10;
+  }
+  .stage-overlay-pill {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stage-overlay-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    display: inline-block;
+  }
+  .stage-phase-pill {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #c2410c;
+    border: 1px solid #fdba74;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 900;
+  }
+
+  /* Controls */
+  .controls-bar {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .timeline-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 14px 10px;
+  }
+  .timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #334155;
+  }
+  .timeline-slider {
+    width: 100%;
+    accent-color: #f97316;
+    cursor: pointer;
+    height: 8px;
+  }
+  .keyframe-ticks {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .kf-tick {
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    border-radius: 8px;
+    padding: 4px 2px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #475569;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.14s ease;
+    font-family: inherit;
+  }
+  .kf-tick:hover { border-color: #fb923c; background: #fff7ed; }
+  .kf-tick.active {
+    background: #f97316;
+    color: #fff;
+    border-color: #ea580c;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+  }
+  .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn.primary {
+    background: #f97316;
+    color: #fff;
+    border-color: #ea580c;
+  }
+  .btn.primary:hover { background: #ea580c; }
+  .btn.blue {
+    background: #2563eb;
+    color: #fff;
+    border-color: #1d4ed8;
+  }
+  .btn.blue:hover { background: #1d4ed8; }
+  .btn.active-toggle {
+    background: #fff7ed;
+    border-color: #f97316;
+    color: #c2410c;
+  }
+
+  .speed-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    background: #f8fafc;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+  .speed-group input { width: 100px; accent-color: #f97316; }
+
+  .toggle-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid #e2e8f0;
+    background: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.14s ease;
+  }
+  .chk-pill:has(input:checked) {
+    border-color: #f97316;
+    background: #fff7ed;
+    color: #c2410c;
+  }
+  .chk-pill input { accent-color: #f97316; margin: 0; }
+
+  /* Right Info Panel */
+  .side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .cam-diagram-box {
+    background: linear-gradient(180deg, #f8fafc 0%, #fffbeb 100%);
+    border: 1.5px solid #fde68a;
+    border-radius: 14px;
+    padding: 10px;
+  }
+  #camDiagram {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 16 / 8.5;
+    border-radius: 10px;
+  }
+  .tip-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .tip-list li {
+    background: #f8fafc;
+    border-left: 4px solid #f97316;
+    padding: 9px 12px;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.88rem;
+  }
+  .tip-list li strong { color: #c2410c; }
+
+  .scratch-tip-box {
+    background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+    border: 1.5px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.86rem;
+  }
+  .scratch-tip-box h4 {
+    margin: 0 0 6px;
+    font-size: 0.92rem;
+    color: #1d4ed8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .tele-item {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+  }
+  .tele-label { font-size: 0.72rem; color: #92400e; font-weight: 700; }
+  .tele-val { font-size: 0.92rem; font-weight: 900; color: #b45309; margin-top: 2px; }
+
+  /* Tab 2: Sync Wall */
+  .sync-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    box-shadow: var(--shadow);
+  }
+  .sync-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 960px) {
+    .sync-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 620px) {
+    .sync-grid { grid-template-columns: 1fr; }
+  }
+  .sync-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.16s ease, border-color 0.16s ease;
+    cursor: pointer;
+  }
+  .sync-card:hover {
+    transform: translateY(-2px);
+    border-color: #fb923c;
+  }
+  .sync-card-head {
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-bottom: 1px solid #fde68a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 900;
+    font-size: 0.92rem;
+  }
+  .sync-card canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 16 / 11;
+  }
+  .sync-card-foot {
+    padding: 8px 14px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    background: #fff;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  /* Tab 3: 8-Frame Breakdown */
+  .sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  @media (max-width: 900px) {
+    .sheet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .frame-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.15s ease;
+    cursor: pointer;
+  }
+  .frame-card:hover, .frame-card.selected {
+    border-color: #f97316;
+    box-shadow: 0 8px 18px rgba(249, 115, 22, 0.16);
+    transform: translateY(-2px);
+  }
+  .frame-head {
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.84rem;
+    font-weight: 900;
+  }
+  .frame-card.selected .frame-head { background: #fff7ed; color: #c2410c; }
+  .frame-card canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 4 / 3.4;
+  }
+  .frame-desc {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    color: #475569;
+    background: #fff;
+    border-top: 1px solid #f1f5f9;
+    min-height: 52px;
+  }
+
+  /* Tab 4: Playground */
+  .play-grid {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .play-grid { grid-template-columns: 1fr; }
+  }
+  #playCanvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+    border: 2px solid #93c5fd;
+    background: #dcfce7;
+  }
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 62px);
+    grid-template-rows: repeat(3, 56px);
+    gap: 8px;
+    justify-content: center;
+    margin: 14px auto;
+  }
+  .dpad-btn {
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 14px;
+    font-size: 1.25rem;
+    font-weight: 900;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.1s ease;
+    font-family: inherit;
+    color: #334155;
+  }
+  .dpad-btn span { font-size: 0.65rem; font-weight: 800; color: #64748b; }
+  .dpad-btn:active, .dpad-btn.pressed {
+    background: #f97316;
+    color: #fff;
+    border-color: #ea580c;
+    transform: scale(0.95);
+  }
+  .dpad-btn:active span, .dpad-btn.pressed span { color: #ffedd5; }
+
+  /* Tab 5: Original Sprite Lab */
+  .orig-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1.25fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .orig-grid { grid-template-columns: 1fr; }
+  }
+  .orig-stage {
+    background: repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 20px 20px;
+    border: 2px solid #fde68a;
+    border-radius: 14px;
+    height: 310px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .orig-stage img {
+    max-width: 170px;
+    max-height: 170px;
+    transition: transform 0.12s ease;
+  }
+  .orig-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  @media (max-width: 600px) {
+    .orig-strip { grid-template-columns: repeat(3, 1fr); }
+  }
+  .orig-thumb {
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .orig-thumb.active { border-color: #f97316; background: #fff7ed; }
+  .orig-thumb img { width: 100%; height: 56px; object-fit: contain; display: block; }
+  .orig-thumb small { display: block; margin-top: 3px; font-weight: 800; font-size: 0.72rem; color: #475569; }
+
+  .palette-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0 14px;
+  }
+  .swatch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+  .swatch-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1.5px solid rgba(0,0,0,0.15);
+    flex-shrink: 0;
+  }
+
+  /* Scratch Visual Blocks */
+  .scratch-blocks {
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #fff;
+  }
+  .sb {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    width: fit-content;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.16);
+  }
+  .sb-hat { background: #ffbf00; color: #1e293b; border-radius: 18px 18px 8px 8px; }
+  .sb-ctrl { background: #ffab19; }
+  .sb-looks { background: #9966ff; }
+  .sb-motion { background: #4c97ff; }
+  .sb-indent { margin-left: 20px; }
+  .sb-pill {
+    background: rgba(255,255,255,0.92);
+    color: #1e293b;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    padding: 16px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge"><img id="brandCatImg" alt="A1-貓（小晴）"></div>
+      <div>
+        <h1>A1-貓（小晴）多視角走路動畫互動教室</h1>
+        <p>以 Scratch 角色 <code>A1-貓.sprite3</code> 為範例，探索正面・側面・背面・仰視・俯視・斜側 3/4 走路動態</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="stage">🎬 視角互動舞台</button>
+      <button class="nav-tab" data-tab="sync">🧩 六視角同步對照</button>
+      <button class="nav-tab" data-tab="sheet">🎞️ 8 格分解圖</button>
+      <button class="nav-tab" data-tab="playground">🎮 鍵盤試走劇場</button>
+      <button class="nav-tab" data-tab="original">📂 原檔拆解室</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: 視角互動舞台 ==================== -->
+  <section id="tab-stage" class="tab-panel active">
+    <div class="angle-bar" id="angleBar">
+      <button class="angle-btn active" data-angle="front">
+        <div class="angle-icon">🐱</div>
+        <div class="angle-meta"><span class="name">正面視角</span><span class="sub">Front · 迎面走來</span></div>
+      </button>
+      <button class="angle-btn" data-angle="side">
+        <div class="angle-icon">🚶</div>
+        <div class="angle-meta"><span class="name">側面視角</span><span class="sub">Side · 橫向跨步</span></div>
+      </button>
+      <button class="angle-btn" data-angle="back">
+        <div class="angle-icon">🎀</div>
+        <div class="angle-meta"><span class="name">背面視角</span><span class="sub">Back · 背影離去</span></div>
+      </button>
+      <button class="angle-btn" data-angle="low">
+        <div class="angle-icon">⬆️</div>
+        <div class="angle-meta"><span class="name">仰視視角</span><span class="sub">Low-Angle · 蟲眼仰拍</span></div>
+      </button>
+      <button class="angle-btn" data-angle="top">
+        <div class="angle-icon">⬇️</div>
+        <div class="angle-meta"><span class="name">俯視視角</span><span class="sub">Top-Down · 鳥瞰頂拍</span></div>
+      </button>
+      <button class="angle-btn" data-angle="threeQuarter">
+        <div class="angle-icon">🧭</div>
+        <div class="angle-meta"><span class="name">斜側 3/4</span><span class="sub">3/4 View · 立體走位</span></div>
+      </button>
+    </div>
+
+    <div class="stage-grid">
+      <!-- Left: Interactive Canvas & Controls -->
+      <div class="card">
+        <div class="card-title">
+          <span id="stageTitle">🐱 正面視角（Front View）走路示範</span>
+          <span class="badge" id="stageCamTag">平視鏡頭 0°</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="mainStage" width="800" height="500"></canvas>
+          <div class="stage-overlay-pill">
+            <span class="dot" id="playDot"></span>
+            <span id="playStatusText">循環播放中</span>
+          </div>
+          <div class="stage-phase-pill" id="phasePill">階段 1/8｜左腳著地</div>
+        </div>
+
+        <div class="controls-bar">
+          <!-- Timeline -->
+          <div class="timeline-box">
+            <div class="timeline-header">
+              <span>⏱️ 走路循環時間軸（拖曳可逐格觀察手腳與重心變化）</span>
+              <span id="phasePercent">0%</span>
+            </div>
+            <input type="range" id="phaseSlider" class="timeline-slider" min="0" max="999" value="0">
+            <div class="keyframe-ticks" id="kfTicks">
+              <button class="kf-tick active" data-p="0">1 左著地</button>
+              <button class="kf-tick" data-p="0.125">2 壓低</button>
+              <button class="kf-tick" data-p="0.25">3 經過</button>
+              <button class="kf-tick" data-p="0.375">4 蹬高</button>
+              <button class="kf-tick" data-p="0.5">5 右著地</button>
+              <button class="kf-tick" data-p="0.625">6 壓低</button>
+              <button class="kf-tick" data-p="0.75">7 經過</button>
+              <button class="kf-tick" data-p="0.875">8 蹬高</button>
+            </div>
+          </div>
+
+          <!-- Playback Buttons -->
+          <div class="btn-row">
+            <button class="btn primary" id="btnPlayPause">⏸️ 暫停</button>
+            <button class="btn" id="btnPrevFrame">⏮️ 上一關鍵格</button>
+            <button class="btn" id="btnNextFrame">⏭️ 下一關鍵格</button>
+            <button class="btn" id="btnFlipDir" style="display:none;">↔️ 切換朝左／朝右</button>
+            <div class="speed-group">
+              <span>步速</span>
+              <input type="range" id="speedSlider" min="0.2" max="2.0" step="0.1" value="1.0">
+              <span id="speedVal">1.0x</span>
+            </div>
+          </div>
+
+          <!-- Teaching Overlay Toggles -->
+          <div class="toggle-pills">
+            <label class="chk-pill"><input type="checkbox" id="chkGrid" checked> 📐 透視地面與輔助線</label>
+            <label class="chk-pill"><input type="checkbox" id="chkGuides" checked> 🦴 重心與起伏軌跡</label>
+            <label class="chk-pill"><input type="checkbox" id="chkOnion"> 👻 洋蔥皮殘影</label>
+            <label class="chk-pill"><input type="checkbox" id="chkScroll" checked> 🏃 地面捲動前進</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Camera Diagram & Animation Tips -->
+      <div class="side-stack">
+        <div class="card">
+          <div class="card-title">
+            <span>📷 攝影機擺放位置示意</span>
+            <span class="badge blue" id="camAngleBadge">鏡頭高度：與眼同高</span>
+          </div>
+          <div class="cam-diagram-box">
+            <canvas id="camDiagram" width="440" height="230"></canvas>
+          </div>
+          <div class="telemetry-grid">
+            <div class="tele-item">
+              <div class="tele-label">身體重心高度</div>
+              <div class="tele-val" id="teleBob">標準 (0%)</div>
+            </div>
+            <div class="tele-item">
+              <div class="tele-label">左腳狀態</div>
+              <div class="tele-val" id="teleLeftLeg">向前著地</div>
+            </div>
+            <div class="tele-item">
+              <div class="tele-label">右腳狀態</div>
+              <div class="tele-val" id="teleRightLeg">向後蹬離</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>✨ 這個視角怎麼畫才像走路？</span>
+            <span class="badge teal">動畫秘笈</span>
+          </div>
+          <ul class="tip-list" id="angleTips"></ul>
+          <div class="scratch-tip-box" style="margin-top:12px;">
+            <h4>🐱 Scratch 實作小提醒</h4>
+            <div id="scratchTipText"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 六視角同步對照 ==================== -->
+  <section id="tab-sync" class="tab-panel">
+    <div class="sync-toolbar">
+      <button class="btn primary" id="syncPlayBtn">⏸️ 暫停同步</button>
+      <div style="flex:1; min-width:220px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800; margin-bottom:4px;">
+          <span>同步步態進度（六個鏡頭同時定格比較同一瞬間！）</span>
+          <span id="syncPhaseLabel">1/8 左腳著地</span>
+        </div>
+        <input type="range" id="syncSlider" class="timeline-slider" min="0" max="999" value="0">
+      </div>
+      <div class="speed-group" style="margin-left:0;">
+        <span>步速</span>
+        <input type="range" id="syncSpeed" min="0.2" max="1.8" step="0.1" value="0.8">
+        <span id="syncSpeedVal">0.8x</span>
+      </div>
+      <label class="chk-pill"><input type="checkbox" id="syncGuides" checked> 🦴 重心線</label>
+      <label class="chk-pill"><input type="checkbox" id="syncOnion"> 👻 洋蔥皮</label>
+    </div>
+
+    <div class="sync-grid" id="syncGrid"></div>
+  </section>
+
+  <!-- ==================== TAB 3: 8 格分解圖 ==================== -->
+  <section id="tab-sheet" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>🎞️ 完整 8 格走路循環分解圖（Keyframe Sprite Sheet）</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="sheetAngleSelect" class="btn" style="padding:7px 12px;">
+            <option value="front">🐱 正面視角（Front）</option>
+            <option value="side" selected>🚶 側面視角（Side）</option>
+            <option value="back">🎀 背面視角（Back）</option>
+            <option value="low">⬆️ 仰視視角（Low-Angle）</option>
+            <option value="top">⬇️ 俯視視角（Top-Down）</option>
+            <option value="threeQuarter">🧭 斜側 3/4（Three-Quarter）</option>
+          </select>
+          <label class="chk-pill"><input type="checkbox" id="sheetShowGuides" checked> 顯示參考線</label>
+          <button class="btn blue" id="btnDownloadSheet">💾 下載 8 格參考圖（PNG）</button>
+        </div>
+      </div>
+      <p style="margin:0; font-size:0.88rem; color:var(--muted);">
+        標準走路循環包含「左步 4 格＋右步 4 格」共 8 個關鍵影格：<strong>著地（Contact）→ 壓低（Down）→ 經過（Passing）→ 蹬高（Up）</strong>。若在 Scratch 製作輕量版，也可以只畫第 1、3、5、7 格（4 張造型循環）！
+      </p>
+      <div class="sheet-grid" id="sheetGrid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 鍵盤試走劇場 ==================== -->
+  <section id="tab-playground" class="tab-panel">
+    <div class="play-grid">
+      <div class="card">
+        <div class="card-title">
+          <span>🎮 小晴河畔散步小劇場（即時方向切換體驗）</span>
+          <span class="badge purple" id="playModeBadge">目前狀態：待機呼吸</span>
+        </div>
+        <canvas id="playCanvas" width="800" height="500"></canvas>
+        <p style="margin:10px 0 0; font-size:0.84rem; color:var(--muted);">
+          💡 提示：用鍵盤 <strong>↑ ↓ ← →</strong> 或 <strong>W A S D</strong> 移動小晴，觀察遊戲角色如何依照移動方向即時切換正面、背面、側面與斜側 3/4 走路動畫！
+        </p>
+      </div>
+
+      <div class="side-stack">
+        <div class="card">
+          <div class="card-title"><span>📷 切換遊戲鏡頭模式</span></div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn active-toggle" data-cam-mode="auto">🎬 經典平視 RPG（依上下左右自動換面向）</button>
+            <button class="btn" data-cam-mode="top">⬇️ 純俯視鳥瞰模式（頭頂視角全方向移動）</button>
+            <button class="btn" data-cam-mode="low">⬆️ 巨貓仰視劇場（低角度迫力視角）</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>🕹️ 觸控／滑鼠方向鍵</span></div>
+          <div class="dpad">
+            <div></div>
+            <button class="dpad-btn" data-key="up">▲<span>背面</span></button>
+            <div></div>
+            <button class="dpad-btn" data-key="left">◀<span>朝左</span></button>
+            <button class="dpad-btn" id="btnCenterCat">🐱<span>回中間</span></button>
+            <button class="dpad-btn" data-key="right">▶<span>朝右</span></button>
+            <div></div>
+            <button class="dpad-btn" data-key="down">▼<span>正面</span></button>
+            <div></div>
+          </div>
+          <div style="text-align:center; font-size:0.8rem; color:var(--muted);">
+            可同時按住兩個方向鍵（例如 ↓＋→）觸發 <strong>3/4 斜側走路</strong>！
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: 原檔拆解室 ==================== -->
+  <section id="tab-original" class="tab-panel">
+    <div class="orig-grid">
+      <div class="card">
+        <div class="card-title">
+          <span>📂 上傳原檔《A1-貓.sprite3》原始走路重播</span>
+          <span class="badge">原始 SVG 造型</span>
+        </div>
+        <div class="orig-stage">
+          <img id="origPlayerImg" alt="原檔小晴造型">
+          <div class="stage-overlay-pill" style="top:10px; left:10px;">
+            <span id="origFrameLabel">造型 1（中心點 Y: 273.3）</span>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn primary" id="origPlayBtn">⏸️ 暫停原檔動畫</button>
+          <label class="chk-pill"><input type="checkbox" id="origShowShift" checked> 呈現原檔中心點 Y 軸位移</label>
+        </div>
+        <div class="orig-strip" id="origStrip"></div>
+      </div>
+
+      <div class="side-stack">
+        <div class="card">
+          <div class="card-title"><span>🎨 從 A1-貓.sprite3 萃取的角色設計 DNA</span></div>
+          <p style="margin:0 0 8px; font-size:0.88rem;">
+            原檔 <code>A1-貓.sprite3</code>（劇中名稱：<strong>小晴</strong>）共有 23 個 SVG 造型，原版採用可愛的「大頭搖擺＋造型中心點 Y 軸移動」呈現走路。本互動教室完整保留了小晴的標誌特徵，並依同一套幾何與配色風格延伸出全身四肢與尾巴：
+          </p>
+          <div class="palette-row">
+            <div class="swatch"><span class="swatch-dot" style="background:#ffc24d;"></span><div><strong>#FFC24D</strong><br>主毛色</div></div>
+            <div class="swatch"><span class="swatch-dot" style="background:#fff000;"></span><div><strong>#FFF000</strong><br>亮黃內耳</div></div>
+            <div class="swatch"><span class="swatch-dot" style="background:#fbff00;"></span><div><strong>#FBFF00</strong><br>頰側條紋</div></div>
+            <div class="swatch"><span class="swatch-dot" style="background:#ff0000;"></span><div><strong>#FF0000</strong><br>紅蝴蝶結</div></div>
+            <div class="swatch"><span class="swatch-dot" style="background:#ffa4a4;"></span><div><strong>#FFA4A4</strong><br>粉紅鼻/肉球</div></div>
+          </div>
+          <ul class="tip-list">
+            <li><strong>原檔技巧解析：</strong>造型 1～5 透過「左右微微歪頭」加上中心點從 Y=273 移至 Y=52，做出 Q 版可愛走動感；缺點是少了四肢透視與背／側／俯／仰等方向變化。</li>
+            <li><strong>跨視角一致關鍵：</strong>不管鏡頭轉到正面、側面、背面、仰視還是俯視，<strong>頭頂的紅色蝴蝶結、兩頰三道黃色斑紋、六根黑色鬍鬚</strong>永遠是最強的角色辨識錨點！</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>🧩 Scratch 走路循環積木參考範本</span></div>
+          <div class="scratch-blocks">
+            <div class="sb sb-hat">當 ⚑ 被點擊</div>
+            <div class="sb sb-motion">迴轉方式設為 <span class="sb-pill">左-右</span></div>
+            <div class="sb sb-ctrl">重複無限次</div>
+            <div class="sb sb-ctrl sb-indent">如果 <span class="sb-pill">向右鍵被按下？</span> 那麼</div>
+            <div class="sb sb-motion sb-indent" style="margin-left:40px;">面朝 <span class="sb-pill">90</span> 度</div>
+            <div class="sb sb-motion sb-indent" style="margin-left:40px;">移動 <span class="sb-pill">6</span> 點</div>
+            <div class="sb sb-looks sb-indent" style="margin-left:40px;">造型換成下一個（側面 1～8 循環）</div>
+            <div class="sb sb-ctrl sb-indent" style="margin-left:40px;">等待 <span class="sb-pill">0.08</span> 秒</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  A1-貓（小晴）多視角走路動畫互動教室｜以原檔 <code>A1-貓.sprite3</code> 延伸製作，支援離線課堂教學與 PNG 參考圖匯出
+</footer>
+
+<script>
+// ==================== 1. 原檔 A1-貓.sprite3 內嵌造型資料 ====================
+const ORIGINAL_COSTUMES = [{"name":"1","cx":69.5,"cy":273.3,"uri":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNDMuMDk3MTYiIGhlaWdodD0iMTIyLjAyNTYiIHZpZXdCb3g9IjAsMCwxNDMuMDk3MTYsMTIyLjAyNTYiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xNzAuNTQ5ODQsOTMuMjc5MjMpIj48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpc1BhaW50aW5nTGF5ZXImcXVvdDs6dHJ1ZX0iIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTTMwMC41NDI5NSwtNDQuMjY5MzVjMC42NTQxNCw2LjIxODU4IDQuNjkyODQsMTkuNDE4OTYgNS4xMzIyNSwyNi44MTY3NWMwLjY5OTE3LDExLjc3MTQ1IC0wLjY0NDA0LDI1LjIyNjU2IC02Ljc2OTMsMzIuMDQwODhjLTguNjc1MjMsOS42NTExOCAtMjkuODgwMDYsMTAuNTg0NzcgLTQ1Ljc0NzY5LDEyLjI1MzkzYy0xMy42MTkwNSwxLjQzMjYzIC00MC4zMjA1LDMuOTk2OSAtNTEuMTk2MDEsLTEuMjQzNDljLTE2LjM2NDY4LC03Ljg4NTM4IC0xNC42MDIzMiwtMzAuNTk4NzkgLTE2LjUwNjI3LC00OC42OTg0M2MtMC43NzU4MywtNy4zNzUyOSAyLjYyOTk0LC0xNC4wNjgyNCA0Ljc2MTMsLTIwLjQ0NTYxYzYuNTc1MjksLTE5LjY3NDI3IDIzLjMyNzczLC0zMy45NjUzIDQ5LjA4OTIzLC0zNi42NzUyMmMyNS40NDM4OCwtMi42NzY1MiA0MS42MDc1LDAuNDAxMzggNTEuNDYxMTYsMTkuMDQwMjVjMS4xNDY1NywyLjE2ODgyIDAuMTgyMjYsMC4xODEwNCAxLjQxNDAxLDEuOTc0NzhjMi4zNzQ1NCwzLjQ1NzkzIDcuODMxMDQsOS44OTUyNiA4LjM2MTMxLDE0LjkzNjE5eiIgZmlsbD0iI2ZmYzI0ZCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PGcgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNMjA5LjQyMjAyLC02OC4yNDgxOWMzLjkxOTczLDEwLjg5ODEyIC0zLjM5NDk1LDEyLjU1OTI5IC0xMC43NTU5NywxNS4yMDY4MmMtNy4zNjEwMiwyLjY0NzU0IC0xMS45ODA5MSw1LjI3ODg4IC0xNS45MDA2NCwtNS42MTkyNmMtMS44ODA2NCwtNS4yMjg4MSAtMS4wMDUxMiwtMTAuOTEyNDggLTAuMDMyOTIsLTE1LjI0OTg2YzEuMDU0MTEsLTQuNzAyOCAyLjQzNDY0LC03Ljg5OTQ2IDYuMjYzOTMsLTkuMjc2NzNjNC41NTM3LC0xLjYzNzg0IDguMjk0NDgsMS4wMzA1OCAxMi41NTQxOCw1LjMyNDgxYzIuNjI2MDYsMi42NDczNSA2LjM3NjUyLDUuNDU3OTQgNy44NzE0MSw5LjYxNDIyeiIgZmlsbD0iI2ZmYzI0ZCIvPjxwYXRoIGQ9Ik0yMDAuODU5NjIsLTY1LjM5NTYzYzIuNTEwNTUsNi45MjQ0MiAwLjQ5Mzg2LDcuMzU0MTUgLTIuNTE0NjgsOC40NDQ5NWMtMC40MzE0LDAuMTU2NDEgLTEuNTY5NTEsMS4wMjU0NyAtMi4wNTEwNywwLjk1MzIzYy0yLjg3Njc4LC0wLjQzMTUxIC00LjE3ODU4LDAuNDgzNDUgLTYuMzI5MTQsLTUuNDQ4MDZjLTIuNTEwNTUsLTYuOTI0NDIgLTIuMTA2ODcsLTEzLjQyMjA0IDAuOTAxNjcsLTE0LjUxMjgzYzMuMDA4NTUsLTEuMDkwOCA3LjQ4MjY2LDMuNjM4MjkgOS45OTMyMiwxMC41NjI3MXoiIGZpbGw9IiNmZmYwMDAiLz48L2c+PHBhdGggZD0iTTIyOS41NzgyOSwtNDYuNzcyODJjMC4zNTk0OCwzLjQxNzM4IC0xLjkwNjMzLDYuNDU2NzQgLTUuMDYwODQsNi43ODg1NmMtMy4xNTQ1MSwwLjMzMTgzIC02LjAwMzE3LC0yLjE2OTUxIC02LjM2MjY1LC01LjU4Njg5Yy0wLjM1OTQ4LC0zLjQxNzM4IDEuOTA2MzMsLTYuNDU2NzQgNS4wNjA4NCwtNi43ODg1NmMzLjE1NDUxLC0wLjMzMTgzIDYuMDAzMTcsMi4xNjk1MSA2LjM2MjY1LDUuNTg2ODl6IiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMjYxLjkwMTQyLC01MC4xNzI5N2MwLjM1OTQ4LDMuNDE3MzggLTIuMDQ4NCw2LjQ3MTY3IC01LjM3ODE3LDYuODIxOTVjLTMuMzI5NzYsMC4zNTAyNyAtNi4zMjA0OSwtMi4xMzYxMyAtNi42Nzk5OCwtNS41NTM1MWMtMC4zNTk0OCwtMy40MTczOCAyLjA0ODQsLTYuNDcxNjcgNS4zNzgxNywtNi44MjE5NWMzLjMyOTc2LC0wLjM1MDI3IDYuMzIwNDksMi4xMzYxMyA2LjY3OTk4LDUuNTUzNTF6IiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpbmRleCZxdW90OzpudWxsfSIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNMjcxLjc3NTkyLC04NS4zNzc5MmMzLjI3MjksLTUuMDg2NjEgNi4zNzY1NCwtOC40NzUgMTEuMTcxMzgsLTcuODIwNTdjNC4wMzIwNSwwLjU1MDMyIDYuMDQ3NTQsMy4zODk3MyA4LjA1NzE0LDcuNzcwMjVjMS44NTM0Niw0LjA0MDE1IDMuODkyNSw5LjQxNzIzIDMuMTQxMDQsMTQuOTIyOTJjLTEuNTY2MjIsMTEuNDc1MjEgLTYuNjMyNTEsOS44NjI3OSAtMTQuMzgzMzIsOC44MDQ5MmMtNy43NTA4LC0xLjA1Nzg4IC0xNS4yNTEwMiwtMS4xNjA2MSAtMTMuNjg0ODEsLTEyLjYzNTgzYzAuNTk3MzEsLTQuMzc2MzcgMy42ODA4NiwtNy45MDU4NCA1LjY5ODU2LC0xMS4wNDE2OHoiIGZpbGw9IiNmZmMyNGQiLz48cGF0aCBkPSJNMjgyLjYyMjQ1LC04NS43Mzg3NmMzLjE2OTY3LDAuNDQwODkgNC45MTY1Niw2LjcxMjI4IDMuOTAxODEsMTQuMDA3NTNjLTAuODY5MjUsNi4yNDkxNiAtMi4zMzI5Myw1LjYyNTEzIC01LjA1Njk2LDYuNjQ1NzljLTAuNDU1OTksMC4xNzA4NyAtMS43NTAwMiwtMC40NDIzNSAtMi4yMDQ1MywtMC41MDU1N2MtMy4xNjk2NywtMC40NDA4OSAtNS4yMzE2NSwtMC40NDE1OSAtNC4yMTY4OCwtNy43MzY4M2MxLjAxNDc2LC03LjI5NTI1IDQuNDA2OSwtMTIuODUxODEgNy41NzY1NiwtMTIuNDEwOTJ6IiBmaWxsPSIjZmZmMDAwIi8+PC9nPjxwYXRoIGQ9Ik0yNDIuNTk1ODcsLTIzLjI5NDEzbDEuMDg4MzksMTAuMzQ2NmwtMTcuMzQ0MzMsMTEuNDk2MDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNDMuNjYwNDgsLTEzLjE3MzU0bDE0LjYwOTk3LDcuNTQyNTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xODkuMzYwNjMsLTMzLjcxMzAzbDIxLjQ3NDA5LC0yLjI1ODkyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIxMy44MDI5MSwtMjEuMDg1OThsLTI1LjI5NjMyLDMuNDUwNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmJmZjAwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xOTAuMTU5NTksLTAuNjM3MzdsMjYuMjcyNDIsLTMuNTUzMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZiZmYwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjk3LjI1NTMyLC00Ny4wMzY1N2wtMTguODk1MTYsMi4zODI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTMwMS43MTM2MywtMzIuMzA3MzVsLTIwLjUxODUzLDEuOTYxMDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZiZmYwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjgwLjM1MTcsLTE4LjYxMjI0bDIyLjQyOTY1LC0yLjU1NjgyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE3Ni4zODA4OSwtMjguMTc1MDNjMCwwIDE1LjUwNzkxLC0yLjczMzI0IDIyLjQ1MjY2LC0yLjA2MzE5YzcuNDUzMTIsMC43MTkxMSAyMC44NDg3OCw2LjI0MTA2IDIwLjg0ODc4LDYuMjQxMDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNzEuNzk5ODQsLTkuMTY3MTVjMCwwIDguNjM1MzksLTUuMzk2MzQgMTcuNTMyMSwtNy4yMjgzNmMzLjk2Mzg1LC0wLjgxNjI0IDEwLjY0ODk3LC0xLjE4ODM1IDE2LjE4OTI2LC0wLjgwMDgxYzcuNTUzNCwwLjUyODM2IDEzLjYxNDE2LDIuMDYyOTEgMTMuNjE0MTYsMi4wNjI5MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI1OC44MjUzOSwtMy43MTU1NmMwLDAgMy4zMTc0NywtMi41MTIxMyAxMS40MzgwMSwtMy43MTI1OGM0LjExMDY2LC0wLjYwNzY3IDcuMjQ3OCwtMi44NTIwOCAxMS4xNDYxNywtMy4xMTM5NGMyLjQ1NzU4LC0wLjE2NTA5IDUuNzQ3MzgsLTEuMjkwODYgNy40ODcyMiwtMS4wOTA2MWMzLjc4NDYyLDAuNDM1NjIgOC4xMjU1MSwyLjU3OTk2IDEyLjMzMzU1LDQuNjU3NzZjNS44OTEwMiwyLjkwODc5IDExLjE2NjY2LDUuOTEzOTUgMTEuMTY2NjYsNS45MTM5NSIgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aW5kZXgmcXVvdDs6bnVsbH0iIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNjAuNjM4MywtMjcuMjUwNjljMCwwIDExLjg2MjkxLC04LjgxODc3IDE4Ljk4MTc4LC0xMS4yMjY4NmM2LjYzMzMxLC0yLjI0Mzg0IDIyLjM3Nzc4LC0yLjc2MzggMjIuMzc3NzgsLTIuNzYzOCIgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aW5kZXgmcXVvdDs6bnVsbH0iIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNTkuMDY1NjMsLTE3LjgwODQzYzAsMCA1LjYwODc4LC0yLjc2MjA5IDEyLjg4NjkxLC00Ljg1MDYyYzUuMzM4MzgsLTEuNTMxOSAxMS45NTQ2LC0yLjU1OSAxNi4wMDE1NCwtMi41ODU0NGM5LjA4MzE5LC0wLjA1OTM1IDE4LjY1MjQ1LDMuNDIyIDE4LjY1MjQ1LDMuNDIyIiBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpbmRleCZxdW90OzpudWxsfSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE3My42NTYyMyw2LjE3OTcxYzAsMCA1LjA5NzY2LC0zLjI5ODA2IDEwLjgxNTE1LC02LjUzNDYzYzQuMDg0MDksLTIuMzExOTQgOC4yOTcwOCwtNC42OTc4IDEyLjA1MTA4LC01LjM0NjI5YzEuNzI1NzYsLTAuMjk4MTIgNS4wNzM4MywwLjY0MDIzIDcuNTM2ODMsMC42NjYzN2MzLjkwNjk1LDAuMDQxNDcgNy4xNjU3MywyLjEwNTI3IDExLjMwNDEzLDIuNDgwMDJjOC4xNzUzNSwwLjc0MDMxIDExLjYyOTI3LDMuMDYxMjUgMTEuNjI5MjcsMy4wNjEyNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI1MS45NDI4MiwtMzQuODczNTVjMC4zODU2MSwzLjY2NTc2IC01LjE2NjgyLDExLjIwMTk5IC0xMC4wMTg1NSwxMS43MTIzNmMtMi43MTY2NCwwLjI4NTc3IC0yLjUyMjY0LC0wLjA5NjIzIC00LjE2MzI4LC0xLjI0Yy0xLjI4OTQzLC0wLjg5ODkyIC0zLjU2NzgsLTIuODI5MjMgLTMuNzM3NSwtNC40NDI0MWMtMC4xMjc0NywtMS4yMTE3OCAtMy4zNDEyNiwtMy45OTYgLTIuNjkzNDMsLTUuMDUyNzhjMS4zMTE5MiwtMi4xNDAxIDcuMDgwMSwtMi43MTE2OSAxMC4zMjgwMywtMy4wNTMzNWM0Ljg1MTc0LC0wLjUxMDM3IDkuODk5MTIsLTEuNTg5NTggMTAuMjg0NzQsMi4wNzYxOXoiIGZpbGw9IiNmZmE0YTQiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxnIGZpbGw9IiNmZjAwMDAiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCI+PHBhdGggZD0iTTIzMC45MDc3NCwtNjguNzYzNTlsLTEuNDE0NzIsLTEzLjQ0ODhsMTcuMTMzMzksLTEuODAyMzFsMS40MTQ3MiwxMy40NDg4eiIvPjxwYXRoIGQ9Ik0yMjAuMTYwNTksLTY0LjE2MDc2bC0xLjg1MjEyLC0xOS4yMzA3MmwyMC45MTA4Niw3Ljg1MDA3eiIvPjxwYXRoIGQ9Ik0yMzkuMTQ2NzIsLTc1Ljk5MzA0bDE4LjgxOTY4LC0xMi4wMjk0NGwyLjE5MDAxLDE5LjE5NTE2eiIgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aW5kZXgmcXVvdDs6bnVsbH0iLz48L2c+PC9nPjwvZz48L3N2Zz4="},{"name":"2","cx":72.8,"cy":219.2,"uri":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNDAuNjAyOCIgaGVpZ2h0PSIxMjAuMTIxMzQiIHZpZXdCb3g9IjAsMCwxNDAuNjAyOCwxMjAuMTIxMzQiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xNjcuMTg0OTIsMzkuMjEyNjQpIj48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpc1BhaW50aW5nTGF5ZXImcXVvdDs6dHJ1ZX0iIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTTMwMS43NzY1NCwxNy4yNTk2NmMtMC4zNTMwMSw2LjI0MjkyIDEuNTEzMzYsMTkuOTIwNTYgMC43NTkwMiwyNy4yOTI4OWMtMS4yMDAzNCwxMS43MzA5NSAtNC42ODY5MywyNC43OTU3IC0xMS44MjcwMSwzMC41Mzc5Yy0xMC4xMTI1NCw4LjEzMjcyIC0zMS4xOTIwOSw1LjY0ODgyIC00Ny4xMjE4MSw0Ljc0ODA3Yy0xMy42NzIzNSwtMC43NzMxMSAtNDAuNDM5MDQsLTIuNTMwMjIgLTUwLjMzMTgxLC05LjQ0OTE0Yy0xNC44ODU5MywtMTAuNDExMSAtOS40OTg4LC0zMi41NDY2OCAtOC40NzEzNCwtNTAuNzE3MTdjMC40MTg2NywtNy40MDQxNiA0Ljg1NTA4LC0xMy40NjMyOSA3Ljk4Mjk1LC0xOS40MTU2MWM5LjY0OTUyLC0xOC4zNjI5NSAyOC40Nzk1OSwtMjkuNzc4MTUgNTQuMzQxOSwtMjguMzE1NzVjMjUuNTQzNDYsMS40NDQzNiA0MS4wMDMsNy4wNzgwOSA0Ny43MzU0NywyNy4wNTc0OGMwLjc4MzM5LDIuMzI0OCAwLjE1MDgyLDAuMjA3OTcgMS4wNzg1MiwyLjE3NjIzYzEuNzg4NCwzLjc5NDM4IDYuMTQwMjcsMTEuMDI0NDUgNS44NTQxMSwxNi4wODUxeiIgZmlsbD0iI2ZmYzI0ZCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PGcgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNMjE1LjY4OTE5LC0yMS4wNDE0NGMyLjExODY4LDExLjM4NjE1IC01LjM2Nzg0LDExLjg1MTA3IC0xMy4wNTg1LDEzLjI4MjFjLTcuNjkwNjYsMS40MzEwNCAtMTIuNjczMTYsMy4yODYyOSAtMTQuNzkxODQsLTguMDk5ODdjLTEuMDE2NTEsLTUuNDYyOTYgMC43NjA0LC0xMC45MzIyNiAyLjQxNjU2LC0xNS4wNTcyMWMxLjc5NTY3LC00LjQ3MjQ3IDMuNjcxNjUsLTcuNDA1OTQgNy42NzI0MiwtOC4xNTAzNmM0Ljc1NzYzLC0wLjg4NTI4IDguMDIxMzEsMi4zNDkyNSAxMS41MzYxLDcuMjcxODNjMi4xNjY4MywzLjAzNDcyIDUuNDE3MjUsNi40MTExNCA2LjIyNTI2LDEwLjc1MzUzeiIgZmlsbD0iI2ZmYzI0ZCIvPjxwYXRoIGQ9Ik0yMDYuNzc5ODEsLTE5LjYwMDk4YzEuMzY1OTQsNy4yMzc3MyAtMC42OTM1OCw3LjMzOCAtMy44MzgyNiw3LjkzMTVjLTAuNDUwOTIsMC4wODUxIC0xLjcxMzgyLDAuNzYwMSAtMi4xNzc1MywwLjYxMTQ3Yy0yLjc3MDE0LC0wLjg4NzkgLTQuMjAxOTgsLTAuMTkzODggLTUuMzcyMDYsLTYuMzkzNzdjLTEuMzY1OTQsLTcuMjM3NzMgMC4wNzU5OCwtMTMuNTg2MTkgMy4yMjA2NCwtMTQuMTc5NjZjMy4xNDQ2NywtMC41OTM0OSA2LjgwMTI1LDQuNzkyNzQgOC4xNjcyMSwxMi4wMzA0N3oiIGZpbGw9IiNmZmYwMDAiLz48L2c+PHBhdGggZD0iTTIzMi4xMzUwMSwzLjM5MjE4Yy0wLjE5Mzk5LDMuNDMwNzcgLTIuOTE4NTEsNi4wNjY3OSAtNi4wODUzNSw1Ljg4NzcxYy0zLjE2Njg2LC0wLjE3OTA3IC01LjU3Njg0LC0zLjEwNTQyIC01LjM4Mjg1LC02LjUzNjE4YzAuMTkzOTksLTMuNDMwNzcgMi45MTg1MSwtNi4wNjY3OSA2LjA4NTM1LC01Ljg4NzcxYzMuMTY2ODYsMC4xNzkwNyA1LjU3Njg0LDMuMTA1NDIgNS4zODI4NSw2LjUzNjE4eiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTI2NC41ODQ2NSw1LjIyNzA2Yy0wLjE5Mzk5LDMuNDMwNzcgLTMuMDYxMTMsNi4wNTg3MSAtNi40MDM5Myw1Ljg2OTdjLTMuMzQyNzksLTAuMTg5MDIgLTUuODk1NDEsLTMuMTIzNDQgLTUuNzAxNDEsLTYuNTU0MmMwLjE5Mzk5LC0zLjQzMDc3IDMuMDYxMTMsLTYuMDU4NzEgNi40MDM5MywtNS44Njk3YzMuMzQyNzksMC4xODkwMiA1Ljg5NTQxLDMuMTIzNDQgNS43MDE0MSw2LjU1NDJ6IiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpbmRleCZxdW90OzpudWxsfSIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNMjc5Ljk4NDY5LC0yNy45MzUxNmM0LjA0NzMsLTQuNDk0OTggNy42NTQ4MiwtNy4zNDA5NyAxMi4yODIzMiwtNS45MjUwMWMzLjg5MTM0LDEuMTkwNzEgNS40MjQ2Nyw0LjMxNjkzIDYuNzA0NzEsOC45NjMzM2MxLjE4MDU4LDQuMjg1MzcgMi4zMjk2Miw5LjkyMDExIDAuNzAzNzMsMTUuMjMzNjVjLTMuMzg4NzQsMTEuMDc0NzQgLTguMTMwMzMsOC42Njk2MyAtMTUuNjEwNjYsNi4zODA3NmMtNy40ODAzMiwtMi4yODg4OCAtMTQuODY2NjksLTMuNTk0NzggLTExLjQ3Nzk1LC0xNC42Njk1MmMxLjI5MjM4LC00LjIyMzY0IDQuOTAyNzEsLTcuMjEyMSA3LjM5NzgzLC05Ljk4MzJ6IiBmaWxsPSIjZmZjMjRkIi8+PHBhdGggZD0iTTI5MC43NDgzOSwtMjYuNTQ5NDJjMy4wNTc3MywwLjk0NDIgMy43NzQ3OSw3LjQxNDczIDEuNjAxNjMsMTQuNDUyMzNjLTEuODYxNTQsNi4wMjg0NiAtMy4yMDYwMSw1LjE3NzQ3IC02LjA1ODYsNS43NDc0MmMtMC40Nzc1MSwwLjA5NTQyIC0xLjY1NjI3LC0wLjcxNzY2IC0yLjA5NDcyLC0wLjg1MzA1Yy0zLjA1NzczLC0wLjk0NDIgLTUuMDkyODIsLTEuMjc2MDIgLTIuOTE5NjYsLTguMzEzNjJjMi4xNzMxNiwtNy4wMzc1OSA2LjQxMzYzLC0xMS45NzcyOCA5LjQ3MTM0LC0xMS4wMzMwOHoiIGZpbGw9IiNmZmYwMDAiLz48L2c+PHBhdGggZD0iTTI0MS4yMTMxLDI4LjY1NjY3bC0wLjU4NzM0LDEwLjM4NzFsLTE4Ljk2NTQyLDguNTYxNDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNTMuODQ3NjIsNDguNjA3ODFsLTEzLjIwOTA0LC05Ljc5MDk1IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTkwLjM0MjAzLDkuODIzNzNsMjEuNTU4MTQsMS4yMTkwMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmJmZjAwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMTIuNDM5MjMsMjYuMjEyMThsLTI1LjUyMjExLC0wLjY1NjcyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE4NS44MTg4Niw0Mi41OTg0bDI2LjUwMjA0LDAuNzEyMTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZiZmYwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjc5Ljk0MzQ2LDEzLjMxNzQxbDE5LjAzMjUyLDAuNjgyOTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZiZmYwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzAxLjAxMSwyOS4yNTQ0MWwtMjAuNTY3MTQsLTEuMzU5NTkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZiZmYwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzAwLjI3NjEzLDQwLjQxOTU5bC0yMi41NDkxMywtMS4wNzg0MyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmJmZjAwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNzYuNjQxMzksMTMuMjA1MzhjMCwwIDE1Ljc0NTU3LC0wLjIwNzI4IDIyLjQ5MjU3LDEuNTY5MzZjNy4yNDA5LDEuOTA2NyAxOS41NzU4OSw5LjUwODI1IDE5LjU3NTg5LDkuNTA4MjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNjkuMDY3MjUsMzEuMjMwODVjMCwwIDkuMzg5OTIsLTMuOTM5NTEgMTguNDY1MzgsLTQuMzE4OTljNC4wNDM0OCwtMC4xNjkwOCAxMC43MDE2LDAuNTM3MjQgMTYuMTA3NzQsMS44MDk0OGM3LjM3MDUxLDEuNzM0NTMgMTMuMTA2MTYsNC4yMjI0OSAxMy4xMDYxNiw0LjIyMjQ5IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjU0LjA4Nzc2LDUwLjU4NzQ5YzAsMCAzLjY3Nzg1LC0xLjk0Njc2IDExLjg4NTc2LC0xLjgyNzUxYzQuMTU0OSwwLjA2MDM3IDcuNjExNzcsLTEuNjUxMSAxMS41MDE1OCwtMS4yODM1MWMyLjQ1MjE5LDAuMjMxNzMgNS44ODAwOCwtMC4zNTExMSA3LjU2NTE4LDAuMTI1OTZjMy42NjU1NCwxLjAzNzc2IDcuNjA1NzEsMy44NTEzOCAxMS40MjU0Nyw2LjU3OGM1LjM0NzQzLDMuODE3MSAxMC4wNzE5Nyw3LjYzMDQ5IDEwLjA3MTk3LDcuNjMwNDkiIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2luZGV4JnF1b3Q7Om51bGx9IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjU5LjY1Njc1LDI3LjY0ODk3YzAsMCAxMy4xMjUxNywtNi43OTkyIDIwLjUzODM3LC04LjAzMjc3YzYuOTA3NTcsLTEuMTQ5NDQgMjIuNTMxMTgsMC44NjU4MSAyMi41MzExOCwwLjg2NTgxIiBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpbmRleCZxdW90OzpudWxsfSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI1Ni41ODgxMSwzNi43MTYxMmMwLDAgNS45Nzk1NiwtMS44MjU1IDEzLjQ5ODYzLC0yLjcxODFjNS41MTUxMSwtMC42NTQ3MSAxMi4yMTA0LC0wLjYwNTk0IDE2LjIwOTA1LDAuMDE3ODdjOC45NzQ4MywxLjQwMDEyIDE3Ljg2MDgsNi4zNzMwNiAxNy44NjA4LDYuMzczMDYiIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2luZGV4JnF1b3Q7Om51bGx9IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTY4LjQzNDkyLDQ2LjY3NjY2YzAsMCA1LjU2MTE0LC0yLjQzNjYgMTEuNzI0MiwtNC43MTI5NmM0LjQwMjM2LC0xLjYyNjA1IDguOTQzODMsLTMuMzA0MzYgMTIuNzUzMjUsLTMuMzQxNTZjMS43NTEyMywtMC4wMTcxMSA0LjkwNTE2LDEuNDQ2NzUgNy4zMzE5OCwxLjg2ODA5YzMuODQ5NTgsMC42NjgzNyA2LjczNDYzLDMuMjI4NzIgMTAuNzU5MTMsNC4yNjMyMWM3Ljk1MDM1LDIuMDQzNjEgMTAuOTg2NzEsNC44ODkxMSAxMC45ODY3MSw0Ljg4OTExIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjUyLjI5ODMxLDE4LjcyODYyYy0wLjIwODA5LDMuNjgwMTEgLTYuODk4NzMsMTAuMjI2ODMgLTExLjc2OTQ2LDkuOTUxNDJjLTIuNzI3MjcsLTAuMTU0MjIgLTIuNDc0NDQsLTAuNTAwMSAtMy45MTAxLC0xLjg5MjUxYy0xLjEyODMzLC0xLjA5NDMzIC0zLjA2NzEzLC0zLjM2NTQ4IC0yLjk3NTU2LC00Ljk4NDk4YzAuMDY4NzksLTEuMjE2NTIgLTIuNjU2MTYsLTQuNDgwNzIgLTEuODQ3MDIsLTUuNDE5NzVjMS42Mzg1OCwtMS45MDE2NCA3LjQyMzcsLTEuNTM5NDggMTAuNjg0MzMsLTEuMzU1MDljNC44NzA3MywwLjI3NTQyIDEwLjAyNTkxLDAuMDIwOCA5LjgxNzgyLDMuNzAwOTF6IiBmaWxsPSIjZmZhNGE0IiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48ZyBmaWxsPSIjZmYwMDAwIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiPjxwYXRoIGQ9Ik0yMzYuOTc4OCwtMTguMDk5NjZsMC43NjM0NCwtMTMuNTAxNDRsMTcuMjAwNDYsMC45NzI2MWwtMC43NjM0NCwxMy41MDE0NHoiLz48cGF0aCBkPSJNMjI1LjYzMTk1LC0xNS4yODI1bDEuMjYwMjYsLTE5LjI3ODU1bDE5LjM3ODc3LDExLjEwNjM1eiIvPjxwYXRoIGQ9Ik0yNDYuMjcxODYsLTIzLjkxMjE1bDIwLjUwNzI3LC04Ljg1MDk3bC0wLjkyMTA0LDE5LjI5NzcyeiIgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aW5kZXgmcXVvdDs6bnVsbH0iLz48L2c+PC9nPjwvZz48L3N2Zz4="},{"name":"3","cx":70.7,"cy":174.7,"uri":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNDMuMDk0OTYiIGhlaWdodD0iMTIyLjAxMDAxIiB2aWV3Qm94PSIwLDAsMTQzLjA5NDk2LDEyMi4wMTAwMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE2OS4yNTQ4OSwtNS4zNDU0MSkiPjxnIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2lzUGFpbnRpbmdMYXllciZxdW90Ozp0cnVlfSIgZmlsbC1ydWxlPSJub256ZXJvIiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1kYXNoYXJyYXk9IiIgc3Ryb2tlLWRhc2hvZmZzZXQ9IjAiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTogbm9ybWFsIj48cGF0aCBkPSJNMjk5LjI1NzQzLDU0LjM2MDM0YzAuNjUyNDcsNi4yMTg3NSA0LjY4NzYyLDE5LjQyMDIyIDUuMTI1MDMsMjYuODE4MTJjMC42OTYsMTEuNzcxNjUgLTAuNjUwODMsMjUuMjI2MzggLTYuNzc3OTMsMzIuMDM5MDdjLTguNjc3ODIsOS42NDg4MyAtMjkuODgyOSwxMC41NzY3NCAtNDUuNzUwOTcsMTIuMjQxNjNjLTEzLjYxOTQ0LDEuNDI4OTYgLTQwLjMyMTU3LDMuOTg2MDUgLTUxLjE5NTY4LC0xLjI1NzI2Yy0xNi4zNjI1NiwtNy44ODk3OCAtMTQuNTk0MDksLTMwLjYwMjcyIC0xNi40OTMxOCwtNDguNzAyODdjLTAuNzczODUsLTcuMzc1NSAyLjYzMzczLC0xNC4wNjc1NCA0Ljc2NjgsLTIwLjQ0NDM0YzYuNTgwNTgsLTE5LjY3MjQ5IDIzLjMzNjg3LC0zMy45NTkwNCA0OS4wOTkwOCwtMzYuNjYyMDJjMjUuNDQ0NTksLTIuNjY5NjggNDEuNjA3NCwwLjQxMjU3IDUxLjQ1NjA0LDE5LjA1NDA4YzEuMTQ1OTksMi4xNjkxMyAwLjE4MjIxLDAuMTgxMDkgMS40MTM0NywxLjk3NTE2YzIuMzczNjIsMy40NTg1NyA3LjgyODM3LDkuODk3MzcgOC4zNTcyOSwxNC45Mzg0M3oiIGZpbGw9IiNmZmMyNGQiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxnIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCI+PHBhdGggZD0iTTIwOC4xNDI5NSwzMC4zNTY5OWMzLjkxNjgxLDEwLjg5OTE3IC0zLjM5ODMzLDEyLjU1ODM3IC0xMC43NjAwNywxNS4yMDM5M2MtNy4zNjE3MywyLjY0NTU2IC0xMS45ODIzMyw1LjI3NTY0IC0xNS44OTkxMywtNS42MjM1M2MtMS44NzkyMywtNS4yMjkzMSAtMS4wMDIxOSwtMTAuOTEyNzYgLTAuMDI4ODEsLTE1LjI0OTg3YzEuMDU1MzgsLTQuNzAyNTIgMi40MzY3NywtNy44OTg4IDYuMjY2NDMsLTkuMjc1MDRjNC41NTQxNSwtMS42MzY2MSA4LjI5NDIsMS4wMzI4MSAxMi41NTI3NCw1LjMyODE5YzIuNjI1MzUsMi42NDgwNiA2LjM3NTA1LDUuNDU5NjYgNy44Njg4Myw5LjYxNjM0eiIgZmlsbD0iI2ZmYzI0ZCIvPjxwYXRoIGQ9Ik0xOTkuNTc5NzgsMzMuMjA3MjRjMi41MDg2OSw2LjkyNTA5IDAuNDkxODgsNy4zNTQyOSAtMi41MTY5Niw4LjQ0NDI3Yy0wLjQzMTQ0LDAuMTU2MyAtMS41Njk3OCwxLjAyNTA1IC0yLjA1MTMyLDAuOTUyNjhjLTIuODc2NjYsLTAuNDMyMjggLTQuMTc4NzIsMC40ODIzMyAtNi4zMjc2NywtNS40NDk3NmMtMi41MDg2OSwtNi45MjUwOSAtMi4xMDMyNywtMTMuNDIyNjEgMC45MDU1NiwtMTQuNTEyNThjMy4wMDg4NCwtMS4wODk5OSA3LjQ4MTY4LDMuNjQwMyA5Ljk5MDM5LDEwLjU2NTM5eiIgZmlsbD0iI2ZmZjAwMCIvPjwvZz48cGF0aCBkPSJNMjI4LjI5MzQ1LDUxLjgzNzc4YzAuMzU4NTYsMy40MTc0OCAtMS45MDgwOCw2LjQ1NjIzIC01LjA2MjY2LDYuNzg3MTljLTMuMTU0NiwwLjMzMDk5IC02LjAwMjU5LC0yLjE3MTEyIC02LjM2MTE1LC01LjU4ODZjLTAuMzU4NTYsLTMuNDE3NDggMS45MDgwOCwtNi40NTYyMyA1LjA2MjY2LC02Ljc4NzE5YzMuMTU0NiwtMC4zMzA5OSA2LjAwMjU5LDIuMTcxMTIgNi4zNjExNSw1LjU4ODZ6IiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMjYwLjYxNzUsNDguNDQ2MzJjMC4zNTg1NiwzLjQxNzQ4IC0yLjA1MDE1LDYuNDcxMTMgLTUuMzgwMDEsNi44MjA1Yy0zLjMyOTg1LDAuMzQ5MzcgLTYuMzE5OTEsLTIuMTM3ODMgLTYuNjc4NDgsLTUuNTU1MzFjLTAuMzU4NTYsLTMuNDE3NDggMi4wNTAxNSwtNi40NzExMyA1LjM4MDAxLC02LjgyMDVjMy4zMjk4NSwtMC4zNDkzNyA2LjMxOTkxLDIuMTM3ODMgNi42Nzg0OCw1LjU1NTMxeiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aW5kZXgmcXVvdDs6bnVsbH0iIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCI+PHBhdGggZD0iTTI3MC41MDE0NSwxMy4yNDQwM2MzLjI3NDI3LC01LjA4NTczIDYuMzc4ODIsLTguNDczMjkgMTEuMTczNDgsLTcuODE3NTdjNC4wMzE5LDAuNTUxNDEgNi4wNDY2MywzLjM5MTM2IDguMDU1MDUsNy43NzI0MmMxLjg1MjM3LDQuMDQwNjYgMy44ODk5Niw5LjQxODI4IDMuMTM3MDMsMTQuOTIzNzZjLTEuNTY5MzEsMTEuNDc0NzcgLTYuNjM1MTYsOS44NjEgLTE0LjM4NTY5LDguODAxMDZjLTcuNzUwNTIsLTEuMDU5OTYgLTE1LjI1MDcxLC0xLjE2NDcyIC0xMy42ODE0MiwtMTIuNjM5NTFjMC41OTg0OSwtNC4zNzYyMSAzLjY4Mjk4LC03LjkwNDg1IDUuNzAxNTMsLTExLjA0MDE1eiIgZmlsbD0iI2ZmYzI0ZCIvPjxwYXRoIGQ9Ik0yODEuMzQ4MSwxMi44ODYxMWMzLjE2OTU1LDAuNDQxNzUgNC45MTQ3NSw2LjcxMzYgMy44OTgwNCwxNC4wMDg1OGMtMC44NzA5NCw2LjI0ODkzIC0yLjMzNDQ0LDUuNjI0NTEgLTUuMDU4NzMsNi42NDQ0M2MtMC40NTYwMywwLjE3MDc1IC0xLjc0OTkxLC0wLjQ0MjgyIC0yLjIwNDM5LC0wLjUwNjE3Yy0zLjE2OTU1LC0wLjQ0MTc1IC01LjIzMTUyLC0wLjQ0Mjk5IC00LjIxNDgsLTcuNzM3OTZjMS4wMTY3MSwtNy4yOTQ5NyA0LjQxMDM1LC0xMi44NTA2MiA3LjU3OTg5LC0xMi40MDg4OHoiIGZpbGw9IiNmZmYwMDAiLz48L2c+PHBhdGggZD0iTTI0MS4zMDQ3Miw3NS4zMTk5N2wxLjA4NTYxLDEwLjM0NjlsLTE3LjM0NzQyLDExLjQ5MTQxIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjQyLjM2NjYxLDg1LjQ0MDg1bDE0LjYwNzkzLDcuNTQ2NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE4OC4wNzIyNyw2NC44ODY3NWwyMS40NzQ3LC0yLjI1MzE1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE4Ny4yMTM5Miw4MC45NjQwOGwyNS4yOTcyNSwtMy40NDM3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIxNS4xMzU3Miw5NC40MTY1MWwtMjYuMjczMzgsMy41NDYxMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmJmZjAwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNzcuMDc0NzQsNTMuOTY5NTNsMTguODk1ODEsLTIuMzc3MzEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZiZmYwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzAwLjQyNDg5LDY2LjMyMjY3bC0yMC41MTkwNiwxLjk1NTQ5IiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI3OS4wNTkyOSw4MC4wMTIwMWwyMi40MzAzMywtMi41NTA3OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmJmZjAwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNzUuMDkxMDQsNzAuNDIxMjZjMCwwIDE1LjUwODY1LC0yLjcyOTA3IDIyLjQ1MzIyLC0yLjA1NzE1YzcuNDUyOTIsMC43MjExMSAyMC44NDcxLDYuMjQ2NjcgMjAuODQ3MSw2LjI0NjY3IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTcwLjUwNDg5LDg5LjQyNzljMCwwIDguNjM2ODMsLTUuMzk0MDIgMTcuNTM0MDQsLTcuMjIzNjVjMy45NjQwNiwtMC44MTUxNyAxMC42NDkyOSwtMS4xODU0OCAxNi4xODk0OCwtMC43OTY0NmM3LjU1MzI2LDAuNTMwMzkgMTMuNjEzNiwyLjA2NjU3IDEzLjYxMzYsMi4wNjY1NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI1Ny41Mjg5Niw5NC45MDI4OWMwLDAgMy4zMTgxNiwtMi41MTEyNCAxMS40MzkwMSwtMy43MDk1YzQuMTEwODIsLTAuNjA2NTYgNy4yNDg1OCwtMi44NTAxMiAxMS4xNDcwMSwtMy4xMTA5NWMyLjQ1NzYyLC0wLjE2NDQyIDUuNzQ3NzIsLTEuMjg5MzEgNy40ODc1MSwtMS4wODg1OWMzLjc4NDUxLDAuNDM2NjQgOC4xMjQ4MSwyLjU4MjE1IDEyLjMzMjMsNC42NjEwN2M1Ljg5MDI1LDIuOTEwMzggMTEuMTY1MDYsNS45MTY5NCAxMS4xNjUwNiw1LjkxNjk0IiBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpbmRleCZxdW90OzpudWxsfSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI1OS4zNDgyMiw3MS4zNjgyNmMwLDAgMTEuODY1MjgsLTguODE1NTcgMTguOTg0OCwtMTEuMjIxNzZjNi42MzM5MiwtMi4yNDIwNiAyMi4zNzg1MiwtMi43NTc3OCAyMi4zNzg1MiwtMi43NTc3OCIgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aW5kZXgmcXVvdDs6bnVsbH0iIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNTcuNzczLDgwLjgxMDFjMCwwIDUuNjA5NTIsLTIuNzYwNTggMTIuODg4MjIsLTQuODQ3MTZjNS4zMzg4LC0xLjUzMDQ3IDExLjk1NTI4LC0yLjU1NTc4IDE2LjAwMjIyLC0yLjU4MTEzYzkuMDgzMjEsLTAuMDU2OTEgMTguNjUxNTMsMy40MjcwMSAxOC42NTE1MywzLjQyNzAxIiBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpbmRleCZxdW90OzpudWxsfSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE3Mi4zNTcxNSwxMDQuNzc1MjhjMCwwIDUuMDk4NTQsLTMuMjk2NjkgMTAuODE2OTEsLTYuNTMxNzJjNC4wODQ3LC0yLjMxMDg0IDguMjk4MzUsLTQuNjk1NTcgMTIuMDUyNTEsLTUuMzQzMDRjMS43MjU4MywtMC4yOTc2NiA1LjA3MzY2LDAuNjQxNiA3LjUzNjY0LDAuNjY4NDFjMy45MDY5NCwwLjA0MjUyIDcuMTY1MTcsMi4xMDcyIDExLjMwMzQ1LDIuNDgzMDZjOC4xNzUxNiwwLjc0MjUxIDExLjYyODQ1LDMuMDY0MzcgMTEuNjI4NDUsMy4wNjQzNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI1MC42NTQ3OCw2My43NDMwN2MwLjM4NDYzLDMuNjY1ODcgLTUuMTY5ODMsMTEuMjAwNTkgLTEwLjAyMTcxLDExLjcwOTY3Yy0yLjcxNjcyLDAuMjg1MDQgLTIuNTIyNjEsLTAuMDk2OSAtNC4xNjI5NSwtMS4yNDExMmMtMS4yODkxOSwtMC44OTkyNyAtMy41NjcwNCwtMi44MzAyIC0zLjczNjMsLTQuNDQzNDFjLTAuMTI3MTQsLTEuMjExODIgLTMuMzQwMTgsLTMuOTk2ODggLTIuNjkyMDYsLTUuMDUzNWMxLjMxMjQ5LC0yLjEzOTc0IDcuMDgwODQsLTIuNzA5OCAxMC4zMjg4NSwtMy4wNTA1N2M0Ljg1MTg3LC0wLjUwOTA3IDkuODk5NTUsLTEuNTg2OTEgMTAuMjg0MTgsMi4wNzg5NXoiIGZpbGw9IiNmZmE0YTQiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxnIGZpbGw9IiNmZjAwMDAiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCI+PHBhdGggZD0iTTIyOS42Mjg4MSwyOS44NDczN2wtMS40MTExMSwtMTMuNDQ5MThsMTcuMTMzODgsLTEuNzk3N2wxLjQxMTExLDEzLjQ0OTE4eiIvPjxwYXRoIGQ9Ik0yMTguODgwNDQsMzQuNDQ3MzFsLTEuODQ2OTYsLTE5LjIzMTIxbDIwLjkwODc1LDcuODU1Njl6Ii8+PHBhdGggZD0iTTIzNy44Njk3NCwyMi42MjAxM2wxOC44MjI5MSwtMTIuMDI0MzhsMi4xODQ4NCwxOS4xOTU3NHoiIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2luZGV4JnF1b3Q7Om51bGx9Ii8+PC9nPjwvZz48L2c+PC9zdmc+"},{"name":"4","cx":74.3,"cy":112.4,"uri":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNDAuMzYxNiIgaGVpZ2h0PSIxMjEuMTExMjIiIHZpZXdCb3g9IjAsMCwxNDAuMzYxNiwxMjEuMTExMjIiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xNjUuNjk5NzgsLTY3LjYyMDcxKSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWRhc2hhcnJheT0iIiBzdHJva2UtZGFzaG9mZnNldD0iMCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOiBub3JtYWwiPjxwYXRoIGQ9Ik0zMDAuNzE1NDgsMTI1LjYxNDI4Yy0wLjQ0NjEzLDYuMjM2OTUgMS4yMTU5NCwxOS45NDA5MiAwLjM1MTY5LDI3LjMwMTE4Yy0xLjM3NTI0LDExLjcxMTc0IC01LjA1NjM5LDI0LjcyMzAxIC0xMi4yODEzNywzMC4zNTgwM2MtMTAuMjMyNzcsNy45ODA5MiAtMzEuMjcyOSw1LjE4Mjc4IC00Ny4xODc0MSw0LjA0NDQyYy0xMy42NTkzLC0wLjk3NzA0IC00MC4zOTY3OCwtMy4xMzMzNCAtNTAuMTg1MjIsLTEwLjE5OTFjLTE0LjcyODk0LC0xMC42MzIwNyAtOS4wMTIxLC0zMi42ODQ3OSAtNy43MTM2NCwtNTAuODM3OTJjMC41MjkxLC03LjM5NzA5IDUuMDU1NDMsLTEzLjM4OTM1IDguMjcxNzcsLTE5LjI5NDM0YzkuOTIyNDQsLTE4LjIxNjkyIDI4LjkyMDc1LC0yOS4zNDk4OSA1NC43NTgzNiwtMjcuNTAxNzRjMjUuNTE5MDYsMS44MjUzNSA0MC44OTI4Myw3LjY4OTEyIDQ3LjMyNjQzLDI3Ljc2Njc0YzAuNzQ4NjEsMi4zMzYyNCAwLjE0NzcsMC4yMTAxOCAxLjA0NTkyLDIuMTkyMDhjMS43MzE1OCwzLjgyMDY2IDUuOTc1MDgsMTEuMTE0ODQgNS42MTM0NSwxNi4xNzA2NnoiIGZpbGw9IiNmZmMyNGQiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxnIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCI+PHBhdGggZD0iTTIxNS4yMDkyLDg2LjAzMjljMS45NDg1NSwxMS40MTY1IC01LjU0NDA3LDExLjc2OTY1IC0xMy4yNTUyMywxMy4wODU3N2MtNy43MTExNiwxLjMxNjEzIC0xMi43MjA3OCwzLjA5NjgyIC0xNC42NjkzNCwtOC4zMTk2OWMtMC45MzQ4OSwtNS40Nzc1MSAwLjkyMzQ1LC0xMC45MTk3IDIuNjQwOTYsLTE1LjAxOTQ4YzEuODYyMjEsLTQuNDQ1MTkgMy43ODE3NSwtNy4zNTAzMiA3Ljc5MzE4LC04LjAzNDk3YzQuNzcwMzEsLTAuODE0MiA3Ljk4NTM2LDIuNDY4NjcgMTEuNDI2Myw3LjQ0MzE2YzIuMTIxMywzLjA2NjcxIDUuMzIwOTgsNi40OTEyNCA2LjA2NDEsMTAuODQ1MjN6IiBmaWxsPSIjZmZjMjRkIi8+PHBhdGggZD0iTTIwNi4yNzkzNCw4Ny4zNDAyNmMxLjI1NzgsNy4yNTczIC0wLjgwMzAxLDcuMzI2ODUgLTMuOTU2MTgsNy44NzMzNWMtMC40NTIxNCwwLjA3ODM2IC0xLjcyNDk4LDAuNzM0NDUgLTIuMTg2NDEsMC41Nzg5Yy0yLjc1NjU4LC0wLjkyOTE0IC00LjE5ODYyLC0wLjI1NjU1IC01LjI3NjA2LC02LjQ3MzIxYy0xLjI1NzgsLTcuMjU3MyAwLjI3ODY4LC0xMy41ODM1NCAzLjQzMTg2LC0xNC4xMzAwM2MzLjE1MzE4LC0wLjU0NjUgNi43Mjg5OCw0Ljg5MzY4IDcuOTg2NzksMTIuMTUwOTl6IiBmaWxsPSIjZmZmMDAwIi8+PC9nPjxwYXRoIGQ9Ik0yMzEuMjg4NjQsMTEwLjcwOTJjLTAuMjQ1MTcsMy40Mjc0OSAtMy4wMDg3MSw2LjAyMjU2IC02LjE3MjUyLDUuNzk2MjRjLTMuMTYzODQsLTAuMjI2MzEgLTUuNTI5ODgsLTMuMTg4MyAtNS4yODQ3MiwtNi42MTU3N2MwLjI0NTE3LC0zLjQyNzQ5IDMuMDA4NzEsLTYuMDIyNTYgNi4xNzI1MiwtNS43OTYyNGMzLjE2Mzg0LDAuMjI2MzEgNS41Mjk4OCwzLjE4ODMgNS4yODQ3Miw2LjYxNTc3eiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTI2My43MDcyOCwxMTMuMDI4MDZjLTAuMjQ1MTcsMy40Mjc0OSAtMy4xNTExOSw2LjAxMjM3IC02LjQ5MDgsNS43NzM0OWMtMy4zMzk2LC0wLjIzODg4IC01Ljg0ODE0LC0zLjIxMTA3IC01LjYwMjk4LC02LjYzODU0YzAuMjQ1MTcsLTMuNDI3NDkgMy4xNTExOSwtNi4wMTIzNyA2LjQ5MDgsLTUuNzczNDljMy4zMzk2LDAuMjM4ODggNS44NDgxNCwzLjIxMTA3IDUuNjAyOTgsNi42Mzg1NHoiIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxnIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2luZGV4JnF1b3Q7Om51bGx9IiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiPjxwYXRoIGQ9Ik0yNzkuNjAwNDIsODAuMDk5MzNjNC4xMTM5MywtNC40MzQwOSA3Ljc2MzUsLTcuMjI1OTQgMTIuMzY5MzcsLTUuNzQxMDhjMy44NzMxMywxLjI0ODY0IDUuMzU5NjUsNC4zOTc0IDYuNTcwMjEsOS4wNjIzN2MxLjExNjUxLDQuMzAyNTEgMi4xODEzNSw5Ljk1Mzc3IDAuNDc2MzYsMTUuMjQyNDdjLTMuNTUzNjEsMTEuMDIyOTIgLTguMjU4NzgsOC41NDczNSAtMTUuNzA0MTMsNi4xNDcxMWMtNy40NDUzNCwtMi40MDAyNSAtMTQuODExMzksLTMuODE2MjEgLTExLjI1Nzc5LC0xNC44MzkxNWMxLjM1NTI1LC00LjIwMzg5IDUuMDA5NzgsLTcuMTM4MTQgNy41NDU5NywtOS44NzE3MXoiIGZpbGw9IiNmZmMyNGQiLz48cGF0aCBkPSJNMjkwLjM0MjI2LDgxLjY0NTUyYzMuMDQzMywwLjk4OTczIDMuNjYzNzQsNy40NzAyMyAxLjM4NTgyLDE0LjQ3NDYyYy0xLjk1MTMsNi4wMDAwMSAtMy4yODI5MSw1LjEyOTA2IC02LjE0MzY4LDUuNjU2MzdjLTAuNDc4ODgsMC4wODgyOSAtMS42NDUzNywtMC43NDIyOSAtMi4wODE3NiwtMC44ODQyYy0zLjA0MzMsLTAuOTg5NzMgLTUuMDczMjIsLTEuMzUxODggLTIuNzk1MjgsLTguMzU2MjZjMi4yNzc5MiwtNy4wMDQzOCA2LjU5MTYyLC0xMS44ODAyNCA5LjYzNDkxLC0xMC44OTA1M3oiIGZpbGw9IiNmZmYwMDAiLz48L2c+PHBhdGggZD0iTTIzOS45ODg3MiwxMzYuMTA2MzRsLTAuNzQyMjYsMTAuMzc3MThsLTE5LjA5MTA2LDguMjc3NTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNTIuMzI0MTUsMTU2LjI0Mzc5bC0xMy4wNjE0NywtOS45ODY5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIxMC45NDE4OCwxMTguMDU2OThsLTIxLjUzNzU0LC0xLjU0MDU3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIxMS4yNTQ1NCwxMzMuMjMyNzdsLTI1LjUwOTQ3LC0xLjAzNzQ3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIxMC44ODEwOSwxNTAuMzI3NDZsLTI2LjQ4ODQ2LC0xLjEwNzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZiZmYwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjc4Ljk0MzY3LDEyMS4zNDY2OGwxOS4wMjAyMSwwLjk2NjkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZiZmYwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjc5LjIyNjQ5LDEzNS45Mjk5NGwyMC41NDQ1NiwxLjY2NjMzIiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI5OC44Njk2NSwxNDguNzQ5MjRsLTIyLjUzMDUzLC0xLjQxNDc3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE3NS42NTQ3NSwxMTkuNjkzMjZjMCwwIDE1Ljc0NjkxLDAuMDI3NjggMjIuNDY2NjUsMS45MDQ4YzcuMjExNjQsMi4wMTQ1MiAxOS40MzE4Myw5Ljc5OTI5IDE5LjQzMTgzLDkuNzk5MjkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNjcuODEyNTEsMTM3LjYwMzcxYzAsMCA5LjQ0NzY1LC0zLjc5ODk2IDE4LjUyNzc2LC00LjA0Mjk4YzQuMDQ1NTUsLTAuMTA4NzIgMTAuNjkyMzksMC42OTY4NiAxNi4wNzg5NiwyLjA0OTY0YzcuMzQzOCwxLjg0NDMyIDEzLjA0MTcsNC40MTc1OCAxMy4wNDE3LDQuNDE3NTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNTIuNTM0NzEsMTU4LjIyNjhjMCwwIDMuNzA2NDksLTEuODkxNjUgMTEuOTExNzIsLTEuNjQ5OTVjNC4xNTM1MywwLjEyMjM2IDcuNjM1NTYsLTEuNTM3MzQgMTEuNTE5NDUsLTEuMTExNzZjMi40NDg0NywwLjI2ODMgNS44ODQ2NywtMC4yNjMzMyA3LjU2MjQ3LDAuMjM4ODJjMy42NDk2NiwxLjA5MjMzIDcuNTQ3NCwzLjk2NDQ1IDExLjMyNjA0LDYuNzQ3NzVjNS4yODk4OCwzLjg5NjQ3IDkuOTU3LDcuNzc5OTIgOS45NTcsNy43Nzk5MiIgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aW5kZXgmcXVvdDs6bnVsbH0iIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNTguNDQ1MzYsMTM1LjM3Mzk1YzAsMCAxMy4yMjUxNywtNi42MDI1OSAyMC42NTU5NSwtNy43MjU0NGM2LjkyMzk2LC0xLjA0NjI1IDIyLjUxNTc1LDEuMjAxOTIgMjIuNTE1NzUsMS4yMDE5MiIgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aW5kZXgmcXVvdDs6bnVsbH0iIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNTUuMjQxNzcsMTQ0LjM5NDNjMCwwIDYuMDA2MTMsLTEuNzM2MDggMTMuNTM3NjcsLTIuNTE2MzljNS41MjQyNywtMC41NzIzNCAxMi4yMTgwOCwtMC40MjM2OSAxNi4yMDY5NywwLjI1OTcyYzguOTUyOTQsMS41MzM4OCAxNy43NjM3MSw2LjYzODg1IDE3Ljc2MzcxLDYuNjM4ODUiIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2luZGV4JnF1b3Q7Om51bGx9IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTY2Ljk0OTc4LDE1My4wMzgzN2MwLDAgNS41OTY4OCwtMi4zNTMzNSAxMS43OTMyMiwtNC41Mzc1YzQuNDI2MTQsLTEuNTYwMTggOC45OTIxMywtMy4xNzA1NCAxMi44MDE2OCwtMy4xNTA4OWMxLjc1MTI5LDAuMDA5MDMgNC44ODMwMywxLjUxOTc3IDcuMzAzMjksMS45NzcyOGMzLjgzOTE4LDAuNzI1NzMgNi42ODU3LDMuMzI4ODUgMTAuNjk0MzEsNC40MjMyOGM3LjkxODk3LDIuMTYyMDMgMTAuOTEyNTMsNS4wNTI1IDEwLjkxMjUzLDUuMDUyNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI1MS4yMjA4NSwxMjYuMzQ0NzljLTAuMjYyOTgsMy42NzY2IC03LjA1MDU3LDEwLjEyMjc1IC0xMS45MTY2Myw5Ljc3NDdjLTIuNzI0NjcsLTAuMTk0OSAtMi40NjY3MiwtMC41MzY5NyAtMy44ODE0NCwtMS45NTA2NGMtMS4xMTE4NywtMS4xMTEwNSAtMy4wMTY1OCwtMy40MTA4NyAtMi45MDA4NSwtNS4wMjg4MmMwLjA4Njk0LC0xLjIxNTM3IC0yLjU4OSwtNC41MTk4NCAtMS43NjU5NCwtNS40NDY3YzEuNjY2NzcsLTEuODc2OTcgNy40NDU4MywtMS40Mjg1NCAxMC43MDMzNiwtMS4xOTU1MmM0Ljg2NjA4LDAuMzQ4MDYgMTAuMDI0NDksMC4xNzAzOSA5Ljc2MTUsMy44NDY5OXoiIGZpbGw9IiNmZmE0YTQiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxnIGZpbGw9IiNmZjAwMDAiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCI+PHBhdGggZD0iTTIzNi40NTI1Niw4OS4yOTIwMmwwLjk2NDgxLC0xMy40ODg1NWwxNy4xODQwMiwxLjIyOTE1bC0wLjk2NDgxLDEzLjQ4ODU1eiIvPjxwYXRoIGQ9Ik0yMjUuMDY0OTYsOTEuOTM5NTZsMS41NDc3OSwtMTkuMjU3NmwxOS4yMTA4OSwxMS4zOTQyNnoiLz48cGF0aCBkPSJNMjQ1LjgzMTMyLDgzLjYxODg1bDIwLjYzNzA2LC04LjU0Mzk5bC0xLjIwODg4LDE5LjI4MTgyeiIgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aW5kZXgmcXVvdDs6bnVsbH0iLz48L2c+PC9nPjwvZz48L3N2Zz4="},{"name":"5","cx":68.1,"cy":52.1,"uri":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNDMuMjk0NTQiIGhlaWdodD0iMTI2LjY5NzQ1IiB2aWV3Qm94PSIwLDAsMTQzLjI5NDU0LDEyNi42OTc0NSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE3MS44OTEyMywtMTI3Ljg4ODQ1KSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWRhc2hhcnJheT0iIiBzdHJva2UtZGFzaG9mZnNldD0iMCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOiBub3JtYWwiPjxwYXRoIGQ9Ik0yOTguNjU2NTUsMTc1LjI2Mzc0YzEuMTUwNDgsNi4xNDYxNCA2LjIzNDIzLDE4Ljk4MDM0IDcuMjY1MTgsMjYuMzE5MWMxLjY0MDQ0LDExLjY3NzU1IDEuMzgwMDIsMjUuMTk3MDIgLTQuMTc5MzQsMzIuNDgwMzhjLTcuODczNzQsMTAuMzE1NDcgLTI4LjkzNTUxLDEyLjk0NTcxIC00NC42MTgzLDE1Ljg4MTMyYy0xMy40NjA0MSwyLjUxOTYzIC0zOS44NzA0LDcuMjE1ODYgLTUxLjEzMDk2LDIuODY0MDRjLTE2Ljk0NDA4LC02LjU0ODMyIC0xNy4wMDc5MiwtMjkuMzI5OTIgLTIwLjM1NjUsLTQ3LjIxODcxYy0xLjM2NDQ5LC03LjI4OTM4IDEuNDkzODYsLTE0LjIzMzc4IDMuMTA3MiwtMjAuNzYxNDdjNC45NzcxOCwtMjAuMTM3OTkgMjAuNTMwMjYsLTM1LjcyNTgzIDQ1Ljk5MTY0LC00MC40OTE4N2MyNS4xNDc0OCwtNC43MDczMSA0MS41MDU4MSwtMi45MzQ4OSA1Mi44MjE3MywxNC44NTQyYzEuMzE2NzIsMi4wNjk5NCAwLjE5NjE4LDAuMTY1ODUgMS41Njc3NCwxLjg1NTA5YzIuNjQ0MDcsMy4yNTY0OCA4LjU5ODk4LDkuMjM1NzUgOS41MzE1OSwxNC4yMTc5NHoiIGZpbGw9IiNmZmMyNGQiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxnIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCI+PHBhdGggZD0iTTIwNS45MDY4MiwxNTguNjY1NjljNC43ODA2NCwxMC41NDg4OCAtMi4zNzczNiwxMi43OTA5OSAtOS41MDI0OSwxNi4wMjAwMmMtNy4xMjUxMiwzLjIyOTAzIC0xMS41MTkyMyw2LjIyMjE5IC0xNi4yOTk4OSwtNC4zMjY2OWMtMi4yOTM3LC01LjA2MTI0IC0xLjg3NjU2LC0xMC43OTY4MSAtMS4yNTUxNCwtMTUuMTk4MTZjMC42NzM3OCwtNC43NzIxNyAxLjc5MzY0LC04LjA2OTE5IDUuNTAwMjIsLTkuNzQ4OTRjNC40MDc3OCwtMS45OTc1NiA4LjM1MDM5LDAuMzYyNDMgMTIuOTQwNTgsNC4zMDE0NGMyLjgyOTgsMi40MjgzNCA2Ljc5MzQ4LDQuOTI5MjggOC42MTY2OSw4Ljk1MjM3eiIgZmlsbD0iI2ZmYzI0ZCIvPjxwYXRoIGQ9Ik0xOTcuNjAwNjEsMTYyLjE5NTM3YzMuMDU3NDksNi43MDA5MSAxLjA4MTcyLDcuMjkwOTEgLTEuODI5NzEsOC42MTkzNGMtMC40MTc0OCwwLjE5MDQ4IC0xLjQ4MjI2LDEuMTQ3OTggLTEuOTY4MDcsMS4xMTQ1NmMtMi45MDIxMSwtMC4xOTk1NCAtNC4xMjYzOCwwLjgxNjgyIC02Ljc0NTQ1LC00LjkyMzIzYy0zLjA1NzQ5LC02LjcwMDkxIC0zLjE3NTkzLC0xMy4yMDk5OCAtMC4yNjQ0OCwtMTQuNTM4NDFjMi45MTE0NCwtMS4zMjg0NCA3Ljc1MDIsMy4wMjY4MiAxMC44MDc3LDkuNzI3NzR6IiBmaWxsPSIjZmZmMDAwIi8+PC9nPjxwYXRoIGQ9Ik0yMjcuNzE5NTgsMTc4LjQ1NjM4YzAuNjMyMjMsMy4zNzc1OCAtMS4zODI2OCw2LjU4ODc2IC00LjUwMDQyLDcuMTcyMzVjLTMuMTE3NzcsMC41ODM2MSAtNi4xNTc3NSwtMS42ODEzNyAtNi43ODk5OCwtNS4wNTg5MmMtMC42MzIyMywtMy4zNzc1OCAxLjM4MjY4LC02LjU4ODc2IDQuNTAwNDIsLTcuMTcyMzVjMy4xMTc3NywtMC41ODM2MSA2LjE1Nzc1LDEuNjgxMzcgNi43ODk5OCw1LjA1ODkyeiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTI1OS42NjYxNiwxNzIuNDc2MzVjMC42MzIyMywzLjM3NzU4IC0xLjUyMzA4LDYuNjE1MDUgLTQuODE0MDYsNy4yMzEwN2MtMy4yOTA5NywwLjYxNjAzIC02LjQ3MTM4LC0xLjYyMjY2IC03LjEwMzYxLC01LjAwMDIyYy0wLjYzMjIzLC0zLjM3NzU4IDEuNTIzMDgsLTYuNjE1MDUgNC44MTQwNiwtNy4yMzEwN2MzLjI5MDk3LC0wLjYxNjAzIDYuNDcxMzgsMS42MjI2NiA3LjEwMzYxLDUuMDAwMjJ6IiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpbmRleCZxdW90OzpudWxsfSIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNMjY2LjY4NzEsMTM2LjU5MzIxYzIuODU0NjcsLTUuMzMyNTggNS42NzY3MiwtOC45NTg4NSAxMC41MDg1OSwtOC42OTA4NGM0LjA2MzE4LDAuMjI1MzggNi4yOTk3NywyLjg5NDEgOC42NTQwMyw3LjA5OTQ1YzIuMTcxMzMsMy44Nzg1OSA0LjYzNDgsOS4wNzQ5MyA0LjMyNzA2LDE0LjYyMzE0Yy0wLjY0MTQsMTEuNTYzODEgLTUuODIwNjMsMTAuMzYyNjcgLTEzLjYzMTMsOS45Mjk0NmMtNy44MTA2NywtMC40MzMyMiAtMTUuMjk0OTgsMC4wNjU1MyAtMTQuNjUzNTksLTExLjQ5ODI4YzAuMjQ0NiwtNC40MTAxNiAzLjAzNTM0LC04LjE3NTQzIDQuNzk1MiwtMTEuNDYyOTF6IiBmaWxsPSIjZmZjMjRkIi8+PHBhdGggZD0iTTI3Ny40Njk4MiwxMzUuMzY0MTVjMy4xOTQ4MSwwLjE4NTQyIDUuNDM4NzYsNi4yOTY2MSA1LjAxMjAxLDEzLjY0OTcyYy0wLjM2NTU3LDYuMjk4NzMgLTEuODc0NTUsNS43OTQwNCAtNC41MDgsNy4wMjk3NGMtMC40NDA4MiwwLjIwNjg4IC0xLjc3OTg0LC0wLjMwMDY2IC0yLjIzNzk1LC0wLjMyNzI0Yy0zLjE5NDgxLC0wLjE4NTQyIC01LjI1MDIxLC0wLjAyMDg0IC00LjgyMzQ1LC03LjM3Mzk0YzAuNDI2NzQsLTcuMzUzMTEgMy4zNjI2LC0xMy4xNjM2OCA2LjU1NzQsLTEyLjk3ODI3eiIgZmlsbD0iI2ZmZjAwMCIvPjwvZz48cGF0aCBkPSJNMjQyLjU3NzE1LDIwMC44MTYxM2wxLjkxNDIsMTAuMjI2MDhsLTE2LjM2NzA4LDEyLjg0OTMxIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjU5LjYxNzA2LDIxNy4xNjYxbC0xNS4xNjc1MiwtNi4zNDcyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIwOS45MDIwMiwxOTAuNzI0ODVsLTIxLjIyMzkzLDMuOTcyODUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZiZmYwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjE0LjA1MzgyLDIwNS4zMjUwMmwtMjQuOTM4MzYsNS40NjY5OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmJmZjAwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xOTIuMTI1NjEsMjI3LjYwMjkzbDI1LjkwMzA5LC01LjY0NzU3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI3Ni41MTQyOSwxNzYuNjU4MThsMTguNjQzNDEsLTMuODg5MjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZiZmYwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjgwLjQ4NjkzLDE5MC42OTI3N2wyMC4yOTUzMywtMy41OTkzMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmJmZjAwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMDIuNzM5MzIsMTk4LjExMDI5bC0yMi4xNTI1Myw0LjM0NjQyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE3Ni4xODM5OSwyMDEuMjU4MjZjMCwwIDE1LjIzODk0LC0zLjk2NzQ2IDIyLjIxNTA1LC0zLjg1NjJjNy40ODY3NywwLjExOTM5IDIxLjI4MTkzLDQuNTQ5ODkgMjEuMjgxOTMsNC41NDk4OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE3My4xNDEyMywyMjAuNTcyMTdjMCwwIDguMTc1MDYsLTYuMDcxMTMgMTYuODk2MzEsLTguNjEwMzZjMy44ODU2NiwtMS4xMzEzMyAxMC41MTk0NywtMi4wMzgwNyAxNi4wNzMwMSwtMi4wOTU4NmM3LjU3MTQ0LC0wLjA3ODc3IDEzLjczNTcxLDAuOTY1MDUgMTMuNzM1NzEsMC45NjUwNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI2MC4zMjM3NCwyMTkuMDMwODRjMCwwIDMuMTA1NDUsLTIuNzY5OTQgMTEuMTAzNjQsLTQuNjE3NDJjNC4wNDg3MywtMC45MzUyIDYuOTk1OSwtMy40MjM4NCAxMC44NjA3MiwtMy45OTczM2MyLjQzNjQ1LC0wLjM2MTUzIDUuNjI1NDIsLTEuNzQ3MzcgNy4zNzU3MiwtMS42ODcyMmMzLjgwNzM3LDAuMTMwODYgOC4zMDYxNSwxLjkyMDM5IDEyLjY2NzIxLDMuNjU0MTljNi4xMDUyMywyLjQyNzI2IDExLjYwNDc1LDQuOTk5ODcgMTEuNjA0NzUsNC45OTk4NyIgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aW5kZXgmcXVvdDs6bnVsbH0iIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNjAuMjQ0NDEsMTk1LjQyNjEzYzAsMCAxMS4xMTc4OCwtOS43NDEyNSAxOC4wMjA4NCwtMTIuNzEyMmM2LjQzMjE0LC0yLjc2ODMxIDIyLjA4NDI1LC00LjU0ODU1IDIyLjA4NDI1LC00LjU0ODU1IiBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpbmRleCZxdW90OzpudWxsfSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI1OS40MzM2MywyMDQuOTY0MDdjMCwwIDUuMzY5MzQsLTMuMjAyNzYgMTIuNDU2NjQsLTUuODY3OTRjNS4xOTg0MiwtMS45NTQ4NiAxMS43MTEwMiwtMy41MDg5NyAxNS43NDI4MSwtMy44NTk3YzkuMDQ5MjEsLTAuNzg3MjIgMTguODY2NzIsMS45MTU5MyAxOC44NjY3MiwxLjkxNTkzIiBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpbmRleCZxdW90OzpudWxsfSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE3Ni4yMjE3NSwyMzUuNzIwODdjMCwwIDQuODE2OTEsLTMuNjk2MDUgMTAuMjU2NTgsLTcuMzgwNDhjMy44ODU2NCwtMi42MzE4NSA3Ljg5Mzg0LC01LjM0NzczIDExLjU4Mzc3LC02LjI5NTAxYzEuNjk2MywtMC40MzU0OSA1LjEwODgzLDAuMjMxNDcgNy41NjU5OCwwLjA2MDEyYzMuODk3NywtMC4yNzE4MiA3LjMxMTQyLDEuNTI0MTUgMTEuNDY2NTMsMS41NjU5OWM4LjIwODM5LDAuMDgyNjYgMTEuODM3MjIsMi4xMTkyNyAxMS44MzcyMiwyLjExOTI3IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjUwLjk2NTkxLDE4OC41MjQ3OGMwLjY3ODIsMy42MjMwNiAtNC4yNTIzMywxMS41ODAwOCAtOS4wNDc1MywxMi40Nzc3Yy0yLjY4NSwwLjUwMjU5IC0yLjUyMjI1LDAuMTA2MjkgLTQuMjQ5MjgsLTAuOTAyMzFjLTEuMzU3MzMsLTAuNzkyNjggLTMuNzgzMSwtMi41MzQxNSAtNC4wODE1NSwtNC4xMjg1NWMtMC4yMjQxOCwtMS4xOTc2NyAtMy42NTA3OSwtMy43MTUzMiAtMy4wODk3NiwtNC44MjA2NGMxLjEzNjE2LC0yLjIzODM2IDYuODM5OTcsLTMuMjcwNDcgMTAuMDUwMDcsLTMuODcxMzZjNC43OTUyMiwtMC44OTc2IDkuNzM5ODYsLTIuMzc3OTIgMTAuNDE4MDUsMS4yNDUxNXoiIGZpbGw9IiNmZmE0YTQiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxnIGZpbGw9IiNmZjAwMDAiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCI+PHBhdGggZD0iTTIyNy4yODIxLDE1Ni40Mjk4bC0yLjQ4ODE0LC0xMy4yOTIxNGwxNi45MzM4MSwtMy4xNjk4MWwyLjQ4ODE0LDEzLjI5MjE0eiIvPjxwYXRoIGQ9Ik0yMTYuOTM4NDgsMTYxLjg3OTI0bC0zLjM4NzU2LC0xOS4wMjAzOWwyMS40NzI3OSw2LjE0ODczeiIvPjxwYXRoIGQ9Ik0yMzQuOTE1MTIsMTQ4LjU2MzIzbDE3Ljc5NDkzLC0xMy40OTkybDMuNzIxNTMsMTguOTU3ODV6IiBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpbmRleCZxdW90OzpudWxsfSIvPjwvZz48L2c+PC9nPjwvc3ZnPg=="},{"name":"12","cx":70.7,"cy":58.3,"uri":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNDEuNDc3NjMiIGhlaWdodD0iMTE2LjU3NzQ5IiB2aWV3Qm94PSIwLDAsMTQxLjQ3NzYzLDExNi41Nzc0OSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE2OS4yNjExOCwtMTIxLjcxMTI2KSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWRhc2hhcnJheT0iIiBzdHJva2UtZGFzaG9mZnNldD0iMCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOiBub3JtYWwiPjxnIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCI+PC9nPjxnIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2luZGV4JnF1b3Q7Om51bGx9IiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiPjwvZz48ZyBzdHJva2UtbGluZWNhcD0iYnV0dCI+PC9nPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PC9nPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PC9nPjxwYXRoIGQ9Ik0zMDIuMjIwMDksMTcyLjQ1Njk5YzAsNi4yNTI4OSAyLjYzNTU3LDE5LjgwMzM1IDIuMjk4NjMsMjcuMjA2NTFjLTAuNTM2MTUsMTEuNzggLTMuMjc5NiwyNS4wMjA3NSAtMTAuMDg0MTMsMzEuMTU2ODljLTkuNjM3MjksOC42OTA2NSAtMzAuODIzNDMsNy40MDA3NyAtNDYuNzc4NjEsNy40MDA3N2MtMTMuNjk0MiwwIC00MC41MTczOSwtMC4yNDMxOCAtNTAuNzg0OTksLTYuNTkyNTdjLTE1LjQ0OTk1LC05LjU1NDExIC0xMS4zMjEwOCwtMzEuOTU4NTIgLTExLjMyMTA4LC01MC4xNTgwMmMwLC03LjQxNTk4IDQuMDg3MjYsLTEzLjcxNTkxIDYuODc0MTEsLTE5LjgzNTMyYzguNTk3NDQsLTE4Ljg3ODQ0IDI2Ljc1MzAzLC0zMS4zMzg0OCA1Mi42NTY2NiwtMzEuMzM4NDhjMjUuNTg0MjYsMCA0MS4zMzcyLDQuNzUxOTcgNDkuMTg2ODgsMjQuMzE5NDFjMC45MTMzOSwyLjI3Njg3IDAuMTYyMzIsMC4xOTkxMSAxLjE5OTY2LDIuMTExODdjMS45OTk3NiwzLjY4NzM3IDYuNzUyODcsMTAuNjYwMjEgNi43NTI4NywxNS43Mjg5NXoiIGZpbGw9IiNmZmMyNGQiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxnIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCI+PHBhdGggZD0iTTIxNC4xMDc3MSwxMzkuMDc3MDVjMi43NTgxMSwxMS4yNDgzOSAtNC42OTAyMiwxMi4xMzUyMSAtMTIuMjg3ODIsMTMuOTk4MTRjLTcuNTk3NiwxLjg2MjkzIC0xMi40Njc0MiwzLjk5NjUyIC0xNS4yMjU1MywtNy4yNTE4OGMtMS4zMjMzMSwtNS4zOTY4NiAwLjE0MjAxLC0xMC45NTc3NSAxLjU2MjY0LC0xNS4xNjk2M2MxLjU0MDMxLC00LjU2NjcyIDMuMjQ3NjksLTcuNjAxNDEgNy4yMDAwNSwtOC41NzA1MmM0LjcwMDA2LC0xLjE1MjQ2IDguMTQxMTUsMS44OTI2NiAxMS45MjgyMyw2LjYwODk2YzIuMzM0NywyLjkwNzU1IDUuNzcwNTUsNi4wOTUwNyA2LjgyMjQyLDEwLjM4NDkzeiIgZmlsbD0iI2ZmYzI0ZCIvPjxwYXRoIGQ9Ik0yMDUuMjkzODgsMTQxLjAxODJjMS43NzIzOCw3LjE0OTA2IC0wLjI3ODIxLDcuMzY1NDYgLTMuMzg0MzUsOC4xMzU1M2MtMC40NDU0LDAuMTEwNDIgLTEuNjY4MTgsMC44NTU2NCAtMi4xMzk1NCwwLjczMzQzYy0yLjgxNTg1LC0wLjczMDA5IC00LjIwNjIyLDAuMDQzNjUgLTUuNzI0NDYsLTYuMDgwMjljLTEuNzcyMzgsLTcuMTQ5MDYgLTAuNjkxMTYsLTEzLjU2ODggMi40MTQ5OSwtMTQuMzM4ODZjMy4xMDYxNSwtMC43NzAwNyA3LjA2MDk4LDQuNDAxMTMgOC44MzMzNiwxMS41NTAxOXoiIGZpbGw9IiNmZmYwMDAiLz48L2c+PHBhdGggZD0iTTIzMS45MDY3MiwxNjIuNTQzMjVjMCwzLjQzNjI0IC0yLjU3MTM1LDYuMjIxODcgLTUuNzQzMjYsNi4yMjE4N2MtMy4xNzE5MiwwIC01Ljc0MzI2LC0yLjc4NTYzIC01Ljc0MzI2LC02LjIyMTg3YzAsLTMuNDM2MjQgMi41NzEzNSwtNi4yMjE4NyA1Ljc0MzI2LC02LjIyMTg3YzMuMTcxOTIsMCA1Ljc0MzI2LDIuNzg1NjMgNS43NDMyNiw2LjIyMTg3eiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTI2NC40MDgyMiwxNjIuNTQzMjVjMCwzLjQzNjI0IC0yLjcxNDIsNi4yMjE4NyAtNi4wNjIzNCw2LjIyMTg3Yy0zLjM0ODEzLDAgLTYuMDYyMzQsLTIuNzg1NjMgLTYuMDYyMzQsLTYuMjIxODdjMCwtMy40MzYyNCAyLjcxNDIsLTYuMjIxODcgNi4wNjIzNCwtNi4yMjE4N2MzLjM0ODEzLDAgNi4wNjIzNCwyLjc4NTYzIDYuMDYyMzQsNi4yMjE4N3oiIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxnIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2luZGV4JnF1b3Q7Om51bGx9IiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiPjxwYXRoIGQ9Ik0yNzcuOTExNSwxMjguNTY0NWMzLjc4NzA4LC00LjcxNjMgNy4yMjgxNywtNy43NjE0MSAxMS45MjgyMywtNi42MDg5NmMzLjk1MjM1LDAuOTY5MTIgNS42NTk3Myw0LjAwMzggNy4yMDAwNCw4LjU3MDUyYzEuNDIwNjMsNC4yMTE4OCAyLjg4NTk1LDkuNzcyNzcgMS41NjI2NCwxNS4xNjk2M2MtMi43NTgxMSwxMS4yNDgzOSAtNy42Mjc5Miw5LjExNDggLTE1LjIyNTUzLDcuMjUxODhjLTcuNTk3NiwtMS44NjI5MyAtMTUuMDQ1OTIsLTIuNzQ5NzQgLTEyLjI4NzgyLC0xMy45OTgxNGMxLjA1MTg3LC00LjI4OTg2IDQuNDg3NzMsLTcuNDc3MzggNi44MjI0MiwtMTAuMzg0OTN6IiBmaWxsPSIjZmZjMjRkIi8+PHBhdGggZD0iTTI4OC43MzYyNywxMjkuMzQwMzdjMy4xMDYxNSwwLjc3MDA3IDQuMTg3MzcsNy4xODk4IDIuNDE0OTksMTQuMzM4ODZjLTEuNTE4MjQsNi4xMjM5NCAtMi45MDg2MSw1LjM1MDIgLTUuNzI0NDYsNi4wODAyOWMtMC40NzEzNiwwLjEyMjIyIC0xLjY5NDE0LC0wLjYyMyAtMi4xMzk1NCwtMC43MzM0M2MtMy4xMDYxNSwtMC43NzAwNyAtNS4xNTY3NCwtMC45ODY0NyAtMy4zODQzNSwtOC4xMzU1M2MxLjc3MjM4LC03LjE0OTA2IDUuNzI3MjEsLTEyLjMyMDI2IDguODMzMzYsLTExLjU1MDE5eiIgZmlsbD0iI2ZmZjAwMCIvPjwvZz48cGF0aCBkPSJNMjQyLjM5NjY0LDE4Ny4yNTQ5NHYxMC40MDM2OWwtMTguNDUxODMsOS42MTg1MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI1Ni4xMzczNiwyMDYuNDYwOThsLTEzLjc0MDczLC05LjAyOTYyIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjEyLjEzNjA3LDE3MS4zMjM5OGgtMjEuNTkyNTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZiZmYwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjEzLjUzMDY3LDE4Ni40Mzg3OGwtMjUuNTE4NDksMC43ODUxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmJmZjAwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xODcuODc3ODQsMjA0LjMwMTcybDI2LjQ5OTk3LC0wLjc4NTE4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmYmZmMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI4MC4xOTkyOCwxNjkuNzUzNmwxOS4wNDA3MiwtMC4zOTI1OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmJmZjAwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yODEuNTIxODQsMTg0LjI3OTUybDIwLjYxMTA5LDAuMTk2MyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmJmZjAwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMDIuMDI5NTYsMTk1LjY2NDY5bC0yMi41NzQwNSwwLjE5NjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZiZmYwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTc3LjA1NTYyLDE3NS40NzM3YzAsMCAxNS43MDg3NSwtMS4wOTU4NyAyMi41NDUyOSwwLjI5NzAzYzcuMzM2OTksMS40OTQ4NyAyMC4wODE0Niw4LjM4NzkyIDIwLjA4MTQ2LDguMzg3OTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNzAuNTExMTksMTkzLjg5ODAzYzAsMCA5LjE1MjU0LC00LjQ2MzM0IDE4LjE5MjA5LC01LjM1NDU2YzQuMDI3NDksLTAuMzk3MDggMTAuNzE0ODYsLTAuMDY3NzggMTYuMTg0MjEsMC44OTcyNGM3LjQ1NjY4LDEuMzE1NjcgMTMuMzIzNjQsMy40NzU4NCAxMy4zMjM2NCwzLjQ3NTg0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjU2LjQ4ODg4LDIwOC40MjM5NGMwLDAgMy41NjIwNywtMi4xNTEyOSAxMS43NjM2NCwtMi40OTU2MmM0LjE1MTY3LC0wLjE3NDMgNy41MDY0LC0yLjA3ODE5IDExLjQxMDc4LC0xLjkzMDc5YzIuNDYxMzcsMC4wOTI5MiA1Ljg1MDg5LC0wLjY4MjUxIDcuNTYwMjMsLTAuMzAxMzRjMy43MTgyOCwwLjgyOTE2IDcuODExMDIsMy40MTU4NiAxMS43Nzg2LDUuOTIyNDhjNS41NTQzOSwzLjUwOTEyIDEwLjQ4NjY5LDcuMDQ5NyAxMC40ODY2OSw3LjA0OTciIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2luZGV4JnF1b3Q7Om51bGx9IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjYwLjc1Mzk5LDE4NS4yMDc2MWMwLDAgMTIuNzIwMzksLTcuNTI5MzMgMjAuMDUyMTMsLTkuMTc5NDdjNi44MzE2NSwtMS41Mzc1OCAyMi41NDQxMiwtMC40MDc1NyAyMi41NDQxMiwtMC40MDc1NyIgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aW5kZXgmcXVvdDs6bnVsbH0iIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNTguMjAyMTUsMTk0LjQzMzUzYzAsMCA1Ljg2Njk2LC0yLjE2MDE3IDEzLjMyMzY0LC0zLjQ3NTg0YzUuNDY5MzUsLTAuOTY1MDIgMTIuMTU2NzIsLTEuMjk0MzIgMTYuMTg0MjEsLTAuODk3MjRjOS4wMzk1NiwwLjg5MTIyIDE4LjE5MjEsNS4zNTQ1NiAxOC4xOTIxLDUuMzU0NTYiIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2luZGV4JnF1b3Q7Om51bGx9IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTcwLjc1MTg2LDIwOS4zNTQ4OWMwLDAgNS40MTQ3MSwtMi43NDY2NyAxMS40Mzk0MywtNS4zNjczNGM0LjMwMzU1LC0xLjg3MTk5IDguNzQzMDEsLTMuODA0MDIgMTIuNTQ0MjYsLTQuMDU2MjJjMS43NDc0OCwtMC4xMTU5NCA0Ljk3OTAyLDEuMTY3NTIgNy40MjU3NiwxLjQ1MTE5YzMuODgxMTcsMC40NDk5NyA2LjkwNjE3LDIuODQzMzcgMTAuOTgyNjUsMy42NDljOC4wNTMwNCwxLjU5MTUyIDExLjI0NTIxLDQuMjYxMDYgMTEuMjQ1MjEsNC4yNjEwNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI1Mi45MDM3LDE3Ni43MTY5YzAsMy42ODU5OSAtNi4zMTAzNywxMC41OTk5OSAtMTEuMTg4ODcsMTAuNTk5OTljLTIuNzMxNjMsMCAtMi40OTg3MywtMC4zNTk2MSAtNC4wMTA3MSwtMS42Njg3NGMtMS4xODgzMSwtMS4wMjg4OCAtMy4yNTIyNCwtMy4xODY5NSAtMy4yNTIyNCwtNC44MDkwNGMwLC0xLjIxODQ2IC0yLjkwNDg4LC00LjMyMzYyIC0yLjE1MDA1LC01LjMwNjgzYzEuNTI4NjEsLTEuOTkxMTEgNy4zMjQ5NCwtMS45NTYxMiAxMC41OTA3OCwtMS45NTYxMmM0Ljg3ODUxLDAgMTAuMDExMSwtMC41NDUyNSAxMC4wMTExLDMuMTQwNzR6IiBmaWxsPSIjZmZhNGE0IiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48ZyBmaWxsPSIjZmYwMDAwIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiPjxwYXRoIGQ9Ik0yMzUuNTI5NDYsMTQwLjgxMjIydi0xMy41MjNoMTcuMjI3OTN2MTMuNTIzeiIvPjxwYXRoIGQ9Ik0yMjQuMzU5NzcsMTQ0LjI2NTQ4bDAuMTY5ODgsLTE5LjMxODk1bDE5Ljk3NDg4LDkuOTk0NTl6Ii8+PHBhdGggZD0iTTI0NC40Nzk1NSwxMzQuNDg0MzZsMTkuOTc0ODgsLTkuOTk0NmwwLjE2OTg4LDE5LjMxODk0eiIgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aW5kZXgmcXVvdDs6bnVsbH0iLz48L2c+PC9nPjwvZz48L3N2Zz4="}];
+
+// ==================== 2. 視角教學文案與元資料 ====================
+const ANGLE_META = {
+  front: {
+    name: '正面視角',
+    en: 'Front View',
+    icon: '🐱',
+    title: '🐱 正面視角（Front View）走路示範',
+    camTag: '平視鏡頭 0°',
+    camHeight: '鏡頭高度：與眼同高（正前方）',
+    shortDesc: '觀察近大遠小的透視腳步與左右重心微移',
+    tips: [
+      '<strong>近大遠小是靈魂：</strong>正面看不太到前後距離，必須把「往前跨的腳」畫得<strong>較大、位置較低</strong>；「往後退的腳」畫得<strong>較小、較高且顏色略暗</strong>。',
+      '<strong>身體上下起伏＋左右搖擺：</strong>每踏出一步重心就會先「壓低」再「蹬高」，同時身體微微倒向著地腳那一側，頭頂紅蝴蝶結會慢半拍跟著彈跳。',
+      '<strong>手腳反向擺動：</strong>左腳往前跨大時，右手往前揮動並略微遮住身體，左手往後縮，畫面才不會像機器人同手同腳。'
+    ],
+    scratchTip: '正面走路常搭配「尺寸改變 +1」做出從遠處慢慢走近鏡頭的戲劇效果！建議準備 4 張造型（左跨→中立→右跨→中立），每隔 0.12 秒切換一次。'
+  },
+  side: {
+    name: '側面視角',
+    en: 'Side View',
+    icon: '🚶',
+    title: '🚶 側面視角（Side View）走路示範',
+    camTag: '平視鏡頭 90°',
+    camHeight: '鏡頭高度：與眼同高（正側面）',
+    shortDesc: '經典四階段步態：著地→壓低→經過→蹬高',
+    tips: [
+      '<strong>最清晰的步態教學角：</strong>側面能把動畫四大關鍵影格「<strong>著地 → 壓低 → 經過 → 蹬高</strong>」看得一清二楚，最容易看出跨步幅度與膝蓋彎曲。',
+      '<strong>前後景深用明暗區分：</strong>把靠鏡頭遠的那一側手腳（遠側肢體）填上稍微深一點的橘黃色 <code>#DF981E</code>，疊在身體後方，一眼就能分辨左右腳不會打架！',
+      '<strong>身體微前傾＋尾巴平衡：</strong>走路其實是「不斷往前傾再接住自己」，身體往前傾斜約 5°～8°，後方尾巴呈 S 形波浪擺動，速度感立刻提升。'
+    ],
+    scratchTip: '在 Scratch 裡只需畫好「朝右走」的側面造型，把角色迴轉方式設成「左-右」，朝左走時就能自動水平翻轉，省下一半作畫時間！'
+  },
+  back: {
+    name: '背面視角',
+    en: 'Back View',
+    icon: '🎀',
+    title: '🎀 背面視角（Back View）走路示範',
+    camTag: '平視鏡頭 180°',
+    camHeight: '鏡頭高度：與眼同高（正後方）',
+    shortDesc: '看不到臉怎麼認？靠紅蝴蝶結、耳背、尾巴與抬起的粉色肉球！',
+    tips: [
+      '<strong>翻起的腳底肉球是亮點：</strong>從背面看角色走遠，當腳往後抬起準備往前跨時，會清楚露出<strong>腳底與粉紅色肉球</strong>，這是背面走路最具說服力的細節！',
+      '<strong>強辨識背影設計：</strong>雖然看不到五官，但小晴頭頂的<strong>紅色蝴蝶結</strong>、兩側微微探出的鬍鬚尖、背部三道黃色虎斑與<strong>疊在身體最前方的尾巴</strong>，讓觀眾一秒認出她。',
+      '<strong>圖層前後要對調：</strong>跟正面相反，背面走路時「尾巴」在最上層，雙手則躲在身體兩側並隨步幅前後微縮。'
+    ],
+    scratchTip: '製作 RPG 探索或「走進門口／走過橋」的場景時，搭配「尺寸改變 -1」與背面走路循環，就能輕鬆演出角色越走越遠的景深感！'
+  },
+  low: {
+    name: '仰視視角',
+    en: 'Low-Angle',
+    icon: '⬆️',
+    title: '⬆️ 仰視視角（Low-Angle）走路示範',
+    camTag: '超低角度 +42° 仰拍',
+    camHeight: '鏡頭高度：貼近地面往上看',
+    shortDesc: '下寬上窄誇張透視！巨型貓掌與粉紅肉球跨過鏡頭上方',
+    tips: [
+      '<strong>強烈「下大上小」透視張力：</strong>鏡頭貼著地面仰拍時，離鏡頭最近的<strong>腳掌會變得超巨大</strong>，身體往上收窄，頭顯得高高在上，瞬間充滿英雄感或巨貓迫力！',
+      '<strong>五官位置要往上移：</strong>抬頭看球體般的貓頭時，會看見圓潤的<strong>下巴陰影</strong>，眼睛、粉紅鼻子與嘴巴都要畫得比平視更偏臉部上方，蝴蝶結退到頭頂高處。',
+      '<strong>跨步肉球特寫：</strong>腳抬起跨過鏡頭正上方時，整片腳底與四顆粉紅肉球會放大掃過畫面下方，動畫戲劇張力滿點！'
+    ],
+    scratchTip: '想在 Scratch 故事動畫裡製造「大魔王登場」或「從螞蟻視角看貓咪走過」的震撼分鏡？用仰視視角搭配低沉腳步音效，效果超吸睛！'
+  },
+  top: {
+    name: '俯視視角',
+    en: 'Top-Down',
+    icon: '⬇️',
+    title: '⬇️ 俯視視角（Top-Down）走路示範',
+    camTag: '高空鳥瞰 -78° 俯拍',
+    camHeight: '鏡頭高度：正上方垂直俯拍',
+    shortDesc: '頭頂與紅蝴蝶結佔滿視線，四肢從頭下交替探出＋肩膀扭轉',
+    tips: [
+      '<strong>頭頂面積最大、蝴蝶結變主角：</strong>從正上方往下看，身體大部分會被圓滾滾的大頭遮住，<strong>紅蝴蝶結正居圓心</strong>，耳朵向兩旁展開，只露出前緣一點點鼻子與鬍鬚。',
+      '<strong>肩膀左右扭轉帶動四肢：</strong>鳥瞰視角看不見上下起伏，動感全靠「<strong>身體左右旋轉扭動</strong>」以及左腳／右腳、左手／右手輪流從大頭下方探出與收回！',
+      '<strong>地面影子貼身相隨：</strong>在角色最底層加上一個柔和橢圓投影，能立刻讓角色「踩在地板上」，不會像漂浮在空中。'
+    ],
+    scratchTip: '俯視視角是 Scratch 迷宮遊戲、捉迷藏、農場地圖最實用的角度！搭配「面朝移動方向」就能用同一組俯視走路造型支援 360 度任意行走！'
+  },
+  threeQuarter: {
+    name: '斜側 3/4',
+    en: '3/4 View',
+    icon: '🧭',
+    title: '🧭 斜側 3/4 視角（Three-Quarter View）走路示範',
+    camTag: '斜前平視 38°',
+    camHeight: '鏡頭高度：與眼同高（斜前方）',
+    shortDesc: '動畫師最愛的全能視角！兼顧可愛五官與立體跨步深度',
+    tips: [
+      '<strong>結合正面與側面的優點：</strong>既能看清楚小晴可愛的雙眼、粉紅鼻子與笑容，又能展現清晰的腿部前後跨步距離，是繪本與卡通最常用的黃金視角。',
+      '<strong>五官不對稱透視：</strong>注意遠側的眼睛會比近側稍微窄一點、鼻子偏離臉部中線靠向前進方向，近側臉頰的黃色斑紋比遠側更完整。',
+      '<strong>立體重疊層次：</strong>遠側手腳縮小壓暗躲在身後，近側手腳放大明亮跨在身前，尾巴從斜後方優雅伸出，畫面自然呈現 3D 體積感！'
+    ],
+    scratchTip: '如果一款 Scratch 冒險遊戲只想畫「一組最百搭的走路動畫」，斜側 3/4 視角往往比純側面更有立體感與角色魅力！'
+  }
+};
+
+const KEYFRAME_INFO = [
+  { name: '左腳著地', en: 'Contact L', desc: '左腳向前伸直踩地、右腳在後撐地，右手前擺、左手後擺。身體高度位於中偏低。' },
+  { name: '壓低緩衝', en: 'Down L', desc: '左腳承受全身重量微彎，重心降至最低點！頭頂蝴蝶結因慣性微微延遲彈起。' },
+  { name: '經過中點', en: 'Passing L', desc: '左腳站直支撐，右腳抬膝向前越過左腳中線，雙手經過身體兩側，重心開始回升。' },
+  { name: '蹬高推離', en: 'Up L', desc: '左腳腳尖用力向後蹬地，重心衝至最高點！右腳準備向前伸出落地。' },
+  { name: '右腳著地', en: 'Contact R', desc: '右腳向前踏地、左腳留於後方，左手前揮、右手後擺，與第 1 格完全左右對稱。' },
+  { name: '壓低緩衝', en: 'Down R', desc: '右腳承重緩衝、重心再次降至最低點，頭部微微向右側傾斜平衡重心。' },
+  { name: '經過中點', en: 'Passing R', desc: '右腳撐直身體，左腳抬起向前經過中線，準備進入下一次跨步。' },
+  { name: '蹬高推離', en: 'Up R', desc: '右腳向後推離地面，重心來到第二個最高峰，隨後無縫銜接回第 1 格循環！' }
+];
+
+// ==================== 3. 核心走路運動學計算 ====================
+function getWalkState(phase, isIdle = false) {
+  const p = ((phase % 1) + 1) % 1;
+  if (isIdle) {
+    const breath = Math.sin(p * Math.PI * 2);
+    return {
+      phase: p,
+      bob: breath * 0.22,
+      sway: 0,
+      tilt: breath * 0.015,
+      bowtieLag: Math.sin(p * Math.PI * 2 - 0.5) * 0.25,
+      tailWag: Math.sin(p * Math.PI * 2) * 0.45,
+      strideL: 0, strideR: 0,
+      liftL: 0, liftR: 0,
+      armL: 0, armR: 0,
+      twist: 0,
+      isIdle: true
+    };
+  }
+  const t = p * Math.PI * 2;
+  // bob: +1 = Down (lowest on screen, +Y), -1 = Up (highest on screen, -Y)
+  const bob = Math.sin(2 * t);
+  const bowtieLag = Math.sin(2 * t - 0.85);
+  // Left foot planted 0..0.5 (stride +1 -> -1), lifted 0.5..1.0
+  const strideL = Math.cos(t);
+  const strideR = -Math.cos(t);
+  const liftL = Math.max(0, -Math.sin(t));
+  const liftR = Math.max(0, Math.sin(t));
+  // Contralateral arms
+  const armL = -strideL;
+  const armR = -strideR;
+  // Weight shifts slightly toward planted foot (left when t in 0..pi -> sin(t)>0)
+  const sway = -Math.sin(t);
+  const tilt = Math.sin(t) * 0.085;
+  const tailWag = Math.sin(t - 0.55);
+  const twist = Math.cos(t);
+  return { phase: p, bob, sway, tilt, bowtieLag, tailWag, strideL, strideR, liftL, liftR, armL, armR, twist, isIdle: false };
+}
+
+// ==================== 4. 色彩與繪圖共用元件（忠實還原 A1-貓.sprite3） ====================
+const CAT = {
+  fur: '#ffc24d',
+  furDark: '#e09a20',
+  furMid: '#f2ae34',
+  furShade: '#d48c16',
+  innerEar: '#fff000',
+  stripe: '#fbff00',
+  belly: '#fff4c2',
+  bow: '#ff0000',
+  bowDark: '#cc0000',
+  pink: '#ffa4a4',
+  pinkDark: '#f27979',
+  black: '#111111'
+};
+
+function drawRoundCapsule(ctx, x1, y1, x2, y2, r1, r2, fill) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 0.001;
+  const ux = dx / len, uy = dy / len;
+  const nx = -uy, ny = ux;
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.arc(x1, y1, r1, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+  ctx.arc(x2, y2, r2, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawPawPads(ctx, x, y, scale, rot = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = CAT.pink;
+  // Main pad
+  ctx.beginPath();
+  ctx.ellipse(0, 3, 7.5, 5.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // 3 toe beans
+  const toes = [[-7, -4.5], [0, -6.5], [7, -4.5]];
+  toes.forEach(([tx, ty]) => {
+    ctx.beginPath();
+    ctx.ellipse(tx, ty, 3.1, 3.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
+// A1-貓招牌紅色蝴蝶結（忠實還原原檔：中間方塊＋左右兩片三角形）
+function drawRedBowtie(ctx, x, y, scaleX = 1, scaleY = 1, rot = 0, shade = false) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(scaleX, scaleY);
+  ctx.fillStyle = shade ? CAT.bowDark : CAT.bow;
+  // Left wing
+  ctx.beginPath();
+  ctx.moveTo(-2, 0);
+  ctx.lineTo(-22, -10.5);
+  ctx.lineTo(-21.5, 10.5);
+  ctx.closePath();
+  ctx.fill();
+  // Right wing
+  ctx.beginPath();
+  ctx.moveTo(2, 0);
+  ctx.lineTo(22, -10.5);
+  ctx.lineTo(21.5, 10.5);
+  ctx.closePath();
+  ctx.fill();
+  // Center rectangle
+  ctx.fillRect(-8.5, -7, 17, 14);
+  // Subtle highlight fold
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.fillRect(-5, -5, 10, 4);
+  ctx.restore();
+}
+
+// 繪製 A1-貓 原版圓潤麻糬頭輪廓
+function pathCatHeadFront(ctx, w = 62, h = 54) {
+  ctx.beginPath();
+  ctx.moveTo(0, -h);
+  ctx.bezierCurveTo(w * 0.68, -h, w * 0.94, -h * 0.56, w * 0.98, -h * 0.08);
+  ctx.bezierCurveTo(w * 1.05, h * 0.44, w * 0.96, h * 0.88, w * 0.68, h * 0.96);
+  ctx.bezierCurveTo(w * 0.35, h * 1.03, -w * 0.35, h * 1.03, -w * 0.68, h * 0.96);
+  ctx.bezierCurveTo(-w * 0.96, h * 0.88, -w * 1.05, h * 0.44, -w * 0.98, -h * 0.08);
+  ctx.bezierCurveTo(-w * 0.94, -h * 0.56, -w * 0.68, -h, 0, -h);
+  ctx.closePath();
+}
+
+function drawCatEar(ctx, x, y, flipX = 1, showInner = true, fillOuter = CAT.fur, scaleX = 1, scaleY = 1, rot = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(flipX * scaleX, scaleY);
+  ctx.fillStyle = fillOuter;
+  ctx.beginPath();
+  ctx.moveTo(-16, 14);
+  ctx.bezierCurveTo(-22, -10, -14, -26, -3, -24);
+  ctx.bezierCurveTo(9, -22, 18, -4, 15, 12);
+  ctx.bezierCurveTo(10, 20, -12, 22, -16, 14);
+  ctx.closePath();
+  ctx.fill();
+  if (showInner) {
+    ctx.fillStyle = CAT.innerEar;
+    ctx.beginPath();
+    ctx.moveTo(-8, 10);
+    ctx.bezierCurveTo(-12, -6, -7, -17, -1, -16);
+    ctx.bezierCurveTo(6, -15, 10, -2, 8, 9);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawWhiskers(ctx, x, y, dir = 1, spread = 1, lenScale = 1, curveY = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = CAT.black;
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = 'round';
+  const lines = [
+    { sy: -8 * spread, cy: -16 * spread + curveY, ey: -14 * spread + curveY * 1.2, ex: 42 * lenScale },
+    { sy: 2 * spread, cy: -3 * spread + curveY * 0.8, ey: 5 * spread + curveY, ex: 46 * lenScale },
+    { sy: 13 * spread, cy: 11 * spread + curveY * 0.5, ey: 22 * spread + curveY, ex: 45 * lenScale }
+  ];
+  lines.forEach(l => {
+    ctx.beginPath();
+    ctx.moveTo(0, l.sy);
+    ctx.quadraticCurveTo(dir * l.ex * 0.55, l.cy, dir * l.ex, l.ey);
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function drawCheekStripes(ctx, x, y, dir = 1, scaleX = 1, spread = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = CAT.stripe;
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  const ys = [-14, 1, 15];
+  ys.forEach((sy, idx) => {
+    const len = (idx === 1 ? 23 : 20) * scaleX;
+    ctx.beginPath();
+    ctx.moveTo(0, sy * spread);
+    ctx.lineTo(dir * len, (sy + (idx === 0 ? -1 : 1)) * spread);
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function drawCatFaceFeatures(ctx, ox = 0, oy = 0, scaleX = 1, scaleY = 1, eyeAsym = 0) {
+  ctx.save();
+  ctx.translate(ox, oy);
+  ctx.scale(scaleX, scaleY);
+  // Eyes
+  ctx.fillStyle = CAT.black;
+  const leftEyeW = 5.8 * (1 - eyeAsym * 0.25);
+  const rightEyeW = 5.8 * (1 + eyeAsym * 0.12);
+  ctx.beginPath();
+  ctx.ellipse(-16 + eyeAsym * 5, -14, leftEyeW, 6.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(16 + eyeAsym * 3, -14, rightEyeW, 6.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Pink nose (inverted soft triangle, matching A1-貓)
+  ctx.fillStyle = CAT.pink;
+  ctx.beginPath();
+  ctx.moveTo(-9.5 + eyeAsym * 5, -2);
+  ctx.quadraticCurveTo(0 + eyeAsym * 5, -4, 9.5 + eyeAsym * 5, -2);
+  ctx.quadraticCurveTo(10.5 + eyeAsym * 5, 4, 0 + eyeAsym * 5, 11);
+  ctx.quadraticCurveTo(-10.5 + eyeAsym * 5, 4, -9.5 + eyeAsym * 5, -2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Signature A1-貓 mouth (vertical stem + gentle inverted V)
+  ctx.strokeStyle = CAT.black;
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const mx = eyeAsym * 5;
+  ctx.beginPath();
+  ctx.moveTo(mx, 10.5);
+  ctx.lineTo(mx, 21);
+  ctx.lineTo(mx - 17, 29.5);
+  ctx.moveTo(mx, 21);
+  ctx.lineTo(mx + 14.5, 29);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawTabbyTail(ctx, points, width = 13, color = CAT.fur, stripeColor = CAT.stripe) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  if (points.length === 3) {
+    ctx.quadraticCurveTo(points[1][0], points[1][1], points[2][0], points[2][1]);
+  } else {
+    ctx.bezierCurveTo(points[1][0], points[1][1], points[2][0], points[2][1], points[3][0], points[3][1]);
+  }
+  ctx.stroke();
+
+  // Cute yellow tabby bands along the tail
+  ctx.strokeStyle = stripeColor;
+  ctx.lineWidth = 3.2;
+  const evalPt = (u) => {
+    if (points.length === 3) {
+      const a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u;
+      return [a * points[0][0] + b * points[1][0] + c * points[2][0],
+              a * points[0][1] + b * points[1][1] + c * points[2][1]];
+    }
+    const a = Math.pow(1 - u, 3), b = 3 * Math.pow(1 - u, 2) * u, c = 3 * (1 - u) * u * u, d = u * u * u;
+    return [a * points[0][0] + b * points[1][0] + c * points[2][0] + d * points[3][0],
+            a * points[0][1] + b * points[1][1] + c * points[2][1] + d * points[3][1]];
+  };
+  [0.35, 0.58, 0.8].forEach(u => {
+    const p0 = evalPt(u - 0.02);
+    const p1 = evalPt(u + 0.02);
+    const ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) + Math.PI / 2;
+    const hw = width * 0.38;
+    const pm = evalPt(u);
+    ctx.beginPath();
+    ctx.moveTo(pm[0] - Math.cos(ang) * hw, pm[1] - Math.sin(ang) * hw);
+    ctx.lineTo(pm[0] + Math.cos(ang) * hw, pm[1] + Math.sin(ang) * hw);
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+// ==================== 5. 六大視角角色繪製器 ====================
+function drawCatByAngle(ctx, angle, state, opts = {}) {
+  const {
+    cx = 400, cy = 275, scale = 1, flipX = 1, alpha = 1,
+    tint = null, showGuides = false
+  } = opts;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy);
+  ctx.scale(scale * flipX, scale);
+
+  let cogX = 0, cogY = 0;
+
+  if (angle === 'front') {
+    const bobY = state.bob * 10;
+    const swayX = state.sway * 7;
+    cogX = swayX;
+    cogY = 48 + bobY;
+
+    // Ground shadow
+    if (!tint) {
+      ctx.fillStyle = 'rgba(15,23,42,0.12)';
+      ctx.beginPath();
+      ctx.ellipse(swayX * 0.4, 146, 54 - state.bob * 4, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Tail peeking behind
+    const tailX = 36 + state.tailWag * 26;
+    drawTabbyTail(ctx, [[swayX + 8, 72 + bobY], [tailX, 58 + bobY], [tailX + 18, 22 + bobY - Math.abs(state.tailWag) * 10]], 12, tint || CAT.furDark, tint || CAT.stripe);
+
+    // Legs (sorted by stride so back leg draws first!)
+    const legs = [
+      { side: -1, stride: state.strideL, lift: state.liftL },
+      { side: 1, stride: state.strideR, lift: state.liftR }
+    ].sort((a, b) => a.stride - b.stride);
+
+    legs.forEach(leg => {
+      const s = 1 + leg.stride * 0.16;
+      const hipX = swayX + leg.side * 19;
+      const hipY = 74 + bobY;
+      const footX = swayX * 0.5 + leg.side * (20 + leg.stride * 3);
+      const footY = 136 + leg.stride * 9 - leg.lift * 24;
+      const fill = tint || (leg.stride < -0.15 ? CAT.furDark : CAT.fur);
+      drawRoundCapsule(ctx, hipX, hipY, footX, footY, 13 * s, 11.5 * s, fill);
+      // Paw oval
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.ellipse(footX, footY + 3 * s, 14.5 * s, 9.5 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (leg.lift > 0.25 && !tint) {
+        drawPawPads(ctx, footX, footY + 5 * s, 0.55 * s);
+      }
+    });
+
+    // Back-swinging arms behind torso
+    const arms = [
+      { side: -1, swing: state.armL },
+      { side: 1, swing: state.armR }
+    ];
+    const drawFrontArm = (arm) => {
+      const s = 1 + arm.swing * 0.15;
+      const shX = swayX + arm.side * 34;
+      const shY = 30 + bobY;
+      const handX = swayX + arm.side * (42 + arm.swing * 4);
+      const handY = 72 + bobY + arm.swing * 12;
+      const fill = tint || (arm.swing < -0.1 ? CAT.furDark : CAT.fur);
+      drawRoundCapsule(ctx, shX, shY, handX, handY, 10.5 * s, 10 * s, fill);
+    };
+    arms.filter(a => a.swing < 0).forEach(drawFrontArm);
+
+    // Torso
+    ctx.save();
+    ctx.translate(swayX, 46 + bobY);
+    ctx.rotate(state.tilt * 0.45);
+    ctx.fillStyle = tint || CAT.fur;
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 39, 44, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!tint) {
+      ctx.fillStyle = CAT.belly;
+      ctx.beginPath();
+      ctx.ellipse(0, 12, 23, 27, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Subtle neck shadow under chin
+      ctx.fillStyle = 'rgba(185, 112, 10, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, -25, 29, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Forward-swinging arms in front of torso
+    arms.filter(a => a.swing >= 0).forEach(drawFrontArm);
+
+    // Head (Exact A1-貓 front face!)
+    ctx.save();
+    ctx.translate(swayX * 1.1, -36 + bobY * 1.12);
+    ctx.rotate(state.tilt);
+    drawCatEar(ctx, -40, -45, 1, !tint, tint || CAT.fur, 1, 1, -0.18 + state.bowtieLag * 0.04);
+    drawCatEar(ctx, 40, -45, -1, !tint, tint || CAT.fur, 1, 1, 0.18 - state.bowtieLag * 0.04);
+    ctx.fillStyle = tint || CAT.fur;
+    pathCatHeadFront(ctx, 62, 54);
+    ctx.fill();
+    if (!tint) {
+      drawCheekStripes(ctx, -37, 10, -1, 1, 1);
+      drawCheekStripes(ctx, 37, 10, 1, 1, 1);
+      drawCatFaceFeatures(ctx, 0, 0, 1, 1, 0);
+      drawWhiskers(ctx, -28, 17, -1, 1, 1, 0);
+      drawWhiskers(ctx, 28, 17, 1, 1, 1, 0);
+    }
+    drawRedBowtie(ctx, 0, -51 + state.bowtieLag * 3.5, 1, 1, state.tilt * 0.6, !!tint);
+    ctx.restore();
+  }
+
+  else if (angle === 'side') {
+    const bobY = state.bob * 12;
+    const lean = state.isIdle ? 0 : 0.09;
+    cogX = 0;
+    cogY = 46 + bobY;
+
+    // Ground shadow
+    if (!tint) {
+      ctx.fillStyle = 'rgba(15,23,42,0.12)';
+      ctx.beginPath();
+      ctx.ellipse(0, 146, 56 - state.bob * 5, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const drawSideLeg = (stride, lift, fill) => {
+      const hipX = -2;
+      const hipY = 74 + bobY;
+      const footX = stride * 42;
+      const footY = 138 - lift * 28;
+      // Compute natural knee bend forward (+X)
+      const midX = (hipX + footX) * 0.5 + 10 + lift * 14;
+      const midY = (hipY + footY) * 0.5 - lift * 6;
+      drawRoundCapsule(ctx, hipX, hipY, midX, midY, 13.5, 11, fill);
+      drawRoundCapsule(ctx, midX, midY, footX, footY, 11, 10, fill);
+      // Paw pointing right
+      ctx.save();
+      ctx.translate(footX + 6, footY + 2);
+      ctx.rotate(-lift * 0.35 + stride * 0.14);
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 15, 8.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const drawSideArm = (swing, fill) => {
+      const shX = 6;
+      const shY = 28 + bobY;
+      const handX = shX + swing * 32;
+      const handY = shY + 46 - Math.abs(swing) * 7;
+      const elX = (shX + handX) * 0.5 - 6;
+      const elY = (shY + handY) * 0.5 + 4;
+      drawRoundCapsule(ctx, shX, shY, elX, elY, 10.5, 9, fill);
+      drawRoundCapsule(ctx, elX, elY, handX, handY, 9, 9.5, fill);
+    };
+
+    // Far-side arm & leg (richer amber shade for instant silhouette separation)
+    drawSideArm(state.armL, tint || CAT.furShade);
+    drawSideLeg(state.strideL, state.liftL, tint || CAT.furShade);
+
+    // Tail trailing behind (-X)
+    const wagY = state.tailWag * 16;
+    drawTabbyTail(ctx, [
+      [-26, 66 + bobY],
+      [-64, 52 + bobY + wagY * 0.5],
+      [-82, 16 + bobY - wagY * 0.7],
+      [-68, -8 + bobY - wagY]
+    ], 13, tint || CAT.fur, tint || CAT.stripe);
+
+    // Torso (slightly leaning forward)
+    ctx.save();
+    ctx.translate(2, 46 + bobY);
+    ctx.rotate(lean);
+    ctx.fillStyle = tint || CAT.fur;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 34, 43, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!tint) {
+      ctx.fillStyle = CAT.belly;
+      ctx.beginPath();
+      ctx.ellipse(17, 9, 15, 29, -0.06, 0, Math.PI * 2);
+      ctx.fill();
+      // Back tabby stripes
+      ctx.strokeStyle = CAT.stripe;
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      [-12, 2, 16].forEach(sy => {
+        ctx.beginPath();
+        ctx.moveTo(-30, sy);
+        ctx.lineTo(-14, sy + 2);
+        ctx.stroke();
+      });
+    }
+    ctx.restore();
+
+    // Head in side profile (faithful A1-貓!)
+    ctx.save();
+    ctx.translate(10, -34 + bobY * 1.12);
+    ctx.rotate(lean * 0.6 + state.bob * 0.03);
+    // Far ear behind
+    drawCatEar(ctx, 12, -45, -1, false, tint || CAT.furDark, 0.85, 0.95, 0.14);
+    // Side head contour (plump bun + gentle cat muzzle on right)
+    ctx.fillStyle = tint || CAT.fur;
+    ctx.beginPath();
+    ctx.moveTo(-4, -52);
+    ctx.bezierCurveTo(36, -52, 54, -28, 54, -6);
+    ctx.bezierCurveTo(64, 2, 65, 14, 55, 22);
+    ctx.bezierCurveTo(54, 42, 34, 52, 0, 52);
+    ctx.bezierCurveTo(-40, 52, -58, 32, -56, -4);
+    ctx.bezierCurveTo(-54, -36, -34, -52, -4, -52);
+    ctx.closePath();
+    ctx.fill();
+    // Near ear in front
+    drawCatEar(ctx, -12, -44, 1, !tint, tint || CAT.fur, 0.92, 1.0, -0.14 + state.bowtieLag * 0.05);
+    // Bowtie on top of crown (angled cleanly)
+    drawRedBowtie(ctx, 4, -50 + state.bowtieLag * 3.5, 0.92, 0.95, 0.12 + state.bowtieLag * 0.06, !!tint);
+    if (!tint) {
+      // Side eye
+      ctx.fillStyle = CAT.black;
+      ctx.beginPath();
+      ctx.ellipse(29, -12, 5.2, 6.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Pink nose on muzzle tip
+      ctx.fillStyle = CAT.pink;
+      ctx.beginPath();
+      ctx.ellipse(57, 2, 7.5, 5.5, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      // Mouth curve
+      ctx.strokeStyle = CAT.black;
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(57, 8);
+      ctx.quadraticCurveTo(54, 18, 42, 22);
+      ctx.stroke();
+      // 3 bright yellow cheek stripes
+      drawCheekStripes(ctx, -2, 12, -1, 1.05, 1);
+      // 3 black whiskers sweeping slightly backward & forward
+      drawWhiskers(ctx, 30, 16, 1, 0.92, 0.95, 0);
+    }
+    ctx.restore();
+
+    // Near-side leg & arm
+    drawSideLeg(state.strideR, state.liftR, tint || CAT.fur);
+    drawSideArm(state.armR, tint || CAT.fur);
+  }
+
+  else if (angle === 'back') {
+    const bobY = state.bob * 10;
+    const swayX = -state.sway * 7; // Mirrored because looking from behind
+    cogX = swayX;
+    cogY = 48 + bobY;
+
+    if (!tint) {
+      ctx.fillStyle = 'rgba(15,23,42,0.12)';
+      ctx.beginPath();
+      ctx.ellipse(swayX * 0.4, 146, 54 - state.bob * 4, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Arms (sorted: receding arm is smaller)
+    const arms = [
+      { side: -1, swing: state.armR }, // Viewer's left = cat's right
+      { side: 1, swing: state.armL }   // Viewer's right = cat's left
+    ];
+    arms.forEach(arm => {
+      const s = 1 - arm.swing * 0.14;
+      const shX = swayX + arm.side * 34;
+      const shY = 30 + bobY;
+      const handX = swayX + arm.side * (43 - arm.swing * 4);
+      const handY = 72 + bobY - arm.swing * 10;
+      const fill = tint || (arm.swing > 0.1 ? CAT.furDark : CAT.fur);
+      drawRoundCapsule(ctx, shX, shY, handX, handY, 10.5 * s, 9.8 * s, fill);
+    });
+
+    // Legs (viewer's left = cat's right, viewer's right = cat's left)
+    // When stride < 0 (foot goes BACK toward camera!) or lift > 0 -> show pink sole!
+    const legs = [
+      { side: -1, stride: state.strideR, lift: state.liftR },
+      { side: 1, stride: state.strideL, lift: state.liftL }
+    ].sort((a, b) => b.stride - a.stride); // Farther forward drawn first
+
+    legs.forEach(leg => {
+      const s = 1 - leg.stride * 0.14;
+      const hipX = swayX + leg.side * 19;
+      const hipY = 74 + bobY;
+      const footX = swayX * 0.5 + leg.side * 20;
+      const footY = 136 - leg.stride * 8 - leg.lift * 26;
+      const fill = tint || (leg.stride > 0.15 ? CAT.furDark : CAT.fur);
+      drawRoundCapsule(ctx, hipX, hipY, footX, footY, 13 * s, 11.5 * s, fill);
+      // Foot/Heel facing camera
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.ellipse(footX, footY + 2 * s, 14 * s, (10 + leg.lift * 5) * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Reveal cute pink paw pads when heel lifts toward viewer!
+      if ((leg.lift > 0.12 || leg.stride < -0.35) && !tint) {
+        const padAlpha = Math.min(1, Math.max(leg.lift * 1.4, (-leg.stride - 0.3) * 1.5));
+        ctx.save();
+        ctx.globalAlpha = alpha * padAlpha;
+        drawPawPads(ctx, footX, footY + 2 * s, 0.78 * s);
+        ctx.restore();
+      }
+    });
+
+    // Torso (Back with 3 signature yellow tabby stripes!)
+    ctx.save();
+    ctx.translate(swayX, 46 + bobY);
+    ctx.rotate(-state.tilt * 0.45);
+    ctx.fillStyle = tint || CAT.fur;
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 39, 44, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!tint) {
+      ctx.strokeStyle = CAT.stripe;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      [-10, 4, 18].forEach((sy, idx) => {
+        const w = idx === 1 ? 22 : 18;
+        ctx.beginPath();
+        ctx.moveTo(-w, sy);
+        ctx.lineTo(w, sy);
+        ctx.stroke();
+      });
+    }
+    ctx.restore();
+
+    // Tail in FRONT of back!
+    const wag = state.tailWag * 34;
+    drawTabbyTail(ctx, [
+      [swayX, 74 + bobY],
+      [swayX + wag * 0.7, 54 + bobY],
+      [swayX + wag * 1.2, 22 + bobY - Math.abs(state.tailWag) * 8]
+    ], 13.5, tint || CAT.furMid, tint || CAT.stripe);
+
+    // Back of Head
+    ctx.save();
+    ctx.translate(swayX * 1.1, -36 + bobY * 1.12);
+    ctx.rotate(-state.tilt);
+    // Tiny whisker tips peeking on both sides
+    if (!tint) {
+      drawWhiskers(ctx, -45, 16, -1, 0.85, 0.55, 0);
+      drawWhiskers(ctx, 45, 16, 1, 0.85, 0.55, 0);
+    }
+    // Ears from behind (no yellow inner triangles)
+    drawCatEar(ctx, -40, -45, 1, false, tint || CAT.fur, 1, 1, -0.18 - state.bowtieLag * 0.04);
+    drawCatEar(ctx, 40, -45, -1, false, tint || CAT.fur, 1, 1, 0.18 + state.bowtieLag * 0.04);
+    ctx.fillStyle = tint || CAT.fur;
+    pathCatHeadFront(ctx, 62, 54);
+    ctx.fill();
+    // Subtle back-of-head tabby stripes
+    if (!tint) {
+      ctx.strokeStyle = CAT.stripe;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      [-12, 3, 18].forEach((sy) => {
+        ctx.beginPath();
+        ctx.moveTo(-54, sy);
+        ctx.lineTo(-36, sy);
+        ctx.moveTo(54, sy);
+        ctx.lineTo(36, sy);
+        ctx.stroke();
+      });
+    }
+    // Signature Red Bowtie clearly visible from behind!
+    drawRedBowtie(ctx, 0, -51 + state.bowtieLag * 3.5, 1.02, 1.02, -state.tilt * 0.6, !!tint);
+    ctx.restore();
+  }
+
+  else if (angle === 'low') {
+    // 仰視視角：鏡頭貼近地面往上看 -> 腳超大、下巴明顯、頭小且高、五官上移！
+    const bobY = state.bob * 12;
+    const swayX = state.sway * 9;
+    cogX = swayX;
+    cogY = 26 + bobY;
+
+    // Ground shadow wide at bottom
+    if (!tint) {
+      ctx.fillStyle = 'rgba(15,23,42,0.13)';
+      ctx.beginPath();
+      ctx.ellipse(swayX * 0.5, 168, 86 - state.bob * 6, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Tail far behind lower torso
+    drawTabbyTail(ctx, [
+      [swayX + 10, 62 + bobY],
+      [swayX + 46 + state.tailWag * 22, 48 + bobY],
+      [swayX + 62 + state.tailWag * 26, 18 + bobY]
+    ], 11, tint || CAT.furDark, tint || CAT.stripe);
+
+    // Tapered Torso (wide hips at bottom, narrower shoulders toward top!)
+    ctx.save();
+    ctx.translate(swayX, 26 + bobY);
+    ctx.rotate(state.tilt * 0.4);
+    ctx.fillStyle = tint || CAT.fur;
+    ctx.beginPath();
+    ctx.moveTo(-31, -36);
+    ctx.bezierCurveTo(-48, -12, -52, 46, -34, 58);
+    ctx.quadraticCurveTo(0, 72, 34, 58);
+    ctx.bezierCurveTo(52, 46, 48, -12, 31, -36);
+    ctx.closePath();
+    ctx.fill();
+    if (!tint) {
+      // Underside tummy / lower belly prominently visible from below!
+      ctx.fillStyle = CAT.belly;
+      ctx.beginPath();
+      ctx.ellipse(0, 18, 28, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Arms foreshortened upward
+    const arms = [
+      { side: -1, swing: state.armL },
+      { side: 1, swing: state.armR }
+    ];
+    arms.forEach(arm => {
+      const s = 1 + arm.swing * 0.24;
+      const shX = swayX + arm.side * 34;
+      const shY = -2 + bobY;
+      const handX = swayX + arm.side * (54 + arm.swing * 8);
+      const handY = 44 + bobY + arm.swing * 20;
+      const fill = tint || (arm.swing < -0.15 ? CAT.furDark : CAT.fur);
+      drawRoundCapsule(ctx, shX, shY, handX, handY, 10 * s, 12 * s, fill);
+      if (arm.swing > 0.1 && !tint) {
+        drawPawPads(ctx, handX, handY + 2, 0.55 * s);
+      }
+    });
+
+    // Cute neck connecting shoulders to chin (prevents floating head in low-angle!)
+    ctx.fillStyle = tint || CAT.furDark;
+    ctx.beginPath();
+    ctx.ellipse(swayX * 0.92, -16 + bobY * 0.92, 22, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head from BELOW (smaller due to distance up, chin prominent, features shifted UP!)
+    ctx.save();
+    ctx.translate(swayX * 0.88, -50 + bobY * 0.9);
+    ctx.scale(0.86, 0.86);
+    ctx.rotate(state.tilt * 0.9);
+    // Ears sit further back/higher
+    drawCatEar(ctx, -38, -46, 1, !tint, tint || CAT.furDark, 0.92, 0.82, -0.22);
+    drawCatEar(ctx, 38, -46, -1, !tint, tint || CAT.furDark, 0.92, 0.82, 0.22);
+    // Bowtie perched high on top crest (foreshortened)
+    drawRedBowtie(ctx, 0, -55 + state.bowtieLag * 3, 0.95, 0.72, state.tilt * 0.5, !!tint);
+    // Head base
+    ctx.fillStyle = tint || CAT.fur;
+    pathCatHeadFront(ctx, 64, 52);
+    ctx.fill();
+    if (!tint) {
+      // Underside chin shadow — key visual cue for Low-Angle!
+      ctx.fillStyle = 'rgba(205, 130, 15, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 36, 46, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Cheek stripes curved higher
+      drawCheekStripes(ctx, -38, -2, -1, 0.95, 0.85);
+      drawCheekStripes(ctx, 38, -2, 1, 0.95, 0.85);
+      // Facial features shifted HIGHER UP on face!
+      drawCatFaceFeatures(ctx, 0, -16, 0.96, 0.86, 0);
+      drawWhiskers(ctx, -28, 2, -1, 0.85, 1.0, -8);
+      drawWhiskers(ctx, 28, 2, 1, 0.85, 1.0, -8);
+    }
+    ctx.restore();
+
+    // GIANT FOREGROUND LEGS & PAWS striding over the camera!
+    const legs = [
+      { side: -1, stride: state.strideL, lift: state.liftL },
+      { side: 1, stride: state.strideR, lift: state.liftR }
+    ].sort((a, b) => a.stride - b.stride);
+
+    legs.forEach(leg => {
+      // Dramatic perspective scale when foot swings forward & lifts over camera!
+      const s = 1.05 + leg.stride * 0.38 + leg.lift * 0.28;
+      const hipX = swayX + leg.side * 24;
+      const hipY = 66 + bobY;
+      const footX = swayX * 0.35 + leg.side * (36 + leg.stride * 12);
+      const footY = 148 + leg.stride * 18 - leg.lift * 34;
+      const fill = tint || (leg.stride < -0.2 ? CAT.furDark : CAT.fur);
+      drawRoundCapsule(ctx, hipX, hipY, footX, footY, 16, 19 * s, fill);
+      // Giant Paw + Underside Toe Beans!
+      ctx.save();
+      ctx.translate(footX, footY + 4);
+      ctx.rotate(leg.side * (-0.08 + leg.lift * 0.14));
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 23 * s, (15 + leg.lift * 7) * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (!tint) {
+        // Show big pink paw pads clearly whenever lifted or striding near camera!
+        const showPad = Math.min(1, 0.28 + leg.lift * 1.1 + Math.max(0, leg.stride) * 0.45);
+        ctx.globalAlpha = alpha * showPad;
+        drawPawPads(ctx, 0, 1, 1.32 * s);
+      }
+      ctx.restore();
+    });
+  }
+
+  else if (angle === 'top') {
+    // 俯視視角（鳥瞰 RPG 視角）：正上方往下看，頭頂與紅蝴蝶結最大、四肢前後交替探出、肩膀左右扭轉！
+    const twist = state.twist * 0.16;
+    const swayX = state.sway * 5;
+    cogX = swayX;
+    cogY = 0;
+
+    // Ground shadow directly beneath
+    if (!tint) {
+      ctx.fillStyle = 'rgba(15,23,42,0.14)';
+      ctx.beginPath();
+      ctx.ellipse(swayX, 8, 62, 54, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Alternating feet stepping out from underneath (Bottom = Front direction of travel, Top = Back)
+    const drawTopFoot = (side, stride, lift) => {
+      const fx = swayX + side * 26;
+      const fy = 12 + stride * 64;
+      const sc = 1.05 + lift * 0.16;
+      const fill = tint || (lift > 0.15 ? CAT.fur : CAT.furDark);
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 15 * sc, 23 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (!tint) {
+        ctx.strokeStyle = 'rgba(160,95,10,0.42)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        [-4.5, 4.5].forEach(tx => {
+          ctx.beginPath();
+          ctx.moveTo(tx * sc, 13 * sc);
+          ctx.lineTo(tx * sc, 21 * sc);
+          ctx.stroke();
+        });
+      }
+      ctx.restore();
+    };
+    drawTopFoot(-1, state.strideL, state.liftL);
+    drawTopFoot(1, state.strideR, state.liftR);
+
+    // Tail extending behind (top edge, -Y) wagging left/right
+    const wag = state.tailWag * 34;
+    drawTabbyTail(ctx, [
+      [swayX, -38],
+      [swayX + wag * 0.65, -76],
+      [swayX + wag * 1.15, -108]
+    ], 14, tint || CAT.fur, tint || CAT.stripe);
+
+    // Twisting shoulders & arms
+    ctx.save();
+    ctx.translate(swayX, -8);
+    ctx.rotate(twist);
+    // Arms reaching forward (+Y) and back (-Y)
+    const drawTopArm = (side, swing) => {
+      const ax = side * 46;
+      const ay = 10 + swing * 28;
+      drawRoundCapsule(ctx, side * 30, 0, ax, ay, 11, 12, tint || CAT.furMid);
+    };
+    drawTopArm(-1, state.armL);
+    drawTopArm(1, state.armR);
+
+    // Oval back / shoulders visible slightly behind head
+    ctx.fillStyle = tint || CAT.furMid;
+    ctx.beginPath();
+    ctx.ellipse(0, -10, 46, 38, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!tint) {
+      ctx.strokeStyle = CAT.stripe;
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      [-28, -18].forEach(sy => {
+        ctx.beginPath();
+        ctx.moveTo(-16, sy);
+        ctx.lineTo(16, sy);
+        ctx.stroke();
+      });
+    }
+    ctx.restore();
+
+    // Giant Crown of Head (Closest to top-down camera!)
+    ctx.save();
+    ctx.translate(swayX * 1.1, 14);
+    ctx.rotate(twist * 0.55);
+    // Whiskers fanning out on left & right leading edge
+    if (!tint) {
+      drawWhiskers(ctx, -40, 26, -1, 0.72, 0.88, 6);
+      drawWhiskers(ctx, 40, 26, 1, 0.72, 0.88, 6);
+    }
+    // Tiny pink nose peeking at front/bottom rim
+    if (!tint) {
+      ctx.fillStyle = CAT.pink;
+      ctx.beginPath();
+      ctx.ellipse(0, 54, 9, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Round dome of cat head
+    ctx.fillStyle = tint || CAT.fur;
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 62, 54, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Ears splayed outward on upper-left & upper-right of crown
+    drawCatEar(ctx, -46, -24, 1, !tint, tint || CAT.fur, 0.95, 0.72, -0.65);
+    drawCatEar(ctx, 46, -24, -1, !tint, tint || CAT.fur, 0.95, 0.72, 0.65);
+    // Top-down cheek/temple tabby stripes
+    if (!tint) {
+      ctx.strokeStyle = CAT.stripe;
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      [-2, 10, 22].forEach(sy => {
+        ctx.beginPath();
+        ctx.moveTo(-55, sy);
+        ctx.lineTo(-38, sy + 2);
+        ctx.moveTo(55, sy);
+        ctx.lineTo(38, sy + 2);
+        ctx.stroke();
+      });
+    }
+    // Iconic Red Bowtie right in the CENTER-TOP of the crown!
+    drawRedBowtie(ctx, 0, -4, 1.22, 1.25, state.bowtieLag * 0.06, !!tint);
+    ctx.restore();
+  }
+
+  else if (angle === 'threeQuarter') {
+    // 斜側 3/4 視角（朝右前走）
+    const bobY = state.bob * 11;
+    const swayX = state.sway * 5;
+    const lean = state.isIdle ? 0 : 0.05;
+    cogX = swayX;
+    cogY = 46 + bobY;
+
+    if (!tint) {
+      ctx.fillStyle = 'rgba(15,23,42,0.12)';
+      ctx.beginPath();
+      ctx.ellipse(swayX * 0.4, 146, 56 - state.bob * 4, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const draw3QLeg = (isFar, stride, lift, fill) => {
+      const sc = isFar ? 0.92 : 1.04;
+      const hipX = swayX + (isFar ? 14 : -13);
+      const hipY = 74 + bobY;
+      const footX = hipX + stride * 30;
+      const footY = 138 + (isFar ? -4 : 4) + stride * 6 - lift * 26;
+      const kneeX = (hipX + footX) * 0.5 + 8 + lift * 10;
+      const kneeY = (hipY + footY) * 0.5 - lift * 4;
+      drawRoundCapsule(ctx, hipX, hipY, kneeX, kneeY, 13 * sc, 11 * sc, fill);
+      drawRoundCapsule(ctx, kneeX, kneeY, footX, footY, 11 * sc, 10 * sc, fill);
+      ctx.save();
+      ctx.translate(footX + 4, footY + 2);
+      ctx.rotate(-lift * 0.28);
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 15 * sc, 9 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const draw3QArm = (isFar, swing, fill) => {
+      const sc = isFar ? 0.92 : 1.03;
+      const shX = swayX + (isFar ? 24 : -24);
+      const shY = 30 + bobY;
+      const handX = shX + swing * 24 + (isFar ? 6 : -4);
+      const handY = shY + 44 + swing * 8;
+      drawRoundCapsule(ctx, shX, shY, handX, handY, 10.5 * sc, 10 * sc, fill);
+    };
+
+    // Tail curving out back-left
+    const wag = state.tailWag * 16;
+    drawTabbyTail(ctx, [
+      [swayX - 24, 68 + bobY],
+      [swayX - 58, 56 + bobY + wag * 0.5],
+      [swayX - 72, 20 + bobY - wag * 0.6],
+      [swayX - 56, -4 + bobY - wag]
+    ], 12.5, tint || CAT.furDark, tint || CAT.stripe);
+
+    // Far arm & far leg
+    draw3QArm(true, state.armR, tint || CAT.furDark);
+    draw3QLeg(true, state.strideR, state.liftR, tint || CAT.furDark);
+
+    // Torso
+    ctx.save();
+    ctx.translate(swayX, 46 + bobY);
+    ctx.rotate(lean + state.tilt * 0.35);
+    ctx.fillStyle = tint || CAT.fur;
+    ctx.beginPath();
+    ctx.ellipse(0, 5, 37, 43, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!tint) {
+      ctx.fillStyle = CAT.belly;
+      ctx.beginPath();
+      ctx.ellipse(11, 10, 20, 28, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Near leg & near arm
+    draw3QLeg(false, state.strideL, state.liftL, tint || CAT.fur);
+    draw3QArm(false, state.armL, tint || CAT.fur);
+
+    // 3/4 Head (both eyes visible, nose shifted toward right!)
+    ctx.save();
+    ctx.translate(swayX * 1.05 + 5, -36 + bobY * 1.1);
+    ctx.rotate(state.tilt * 0.75 + lean * 0.5);
+    // Far ear (right side, smaller)
+    drawCatEar(ctx, 36, -45, -1, !tint, tint || CAT.furDark, 0.85, 0.96, 0.18);
+    // Near ear (left side, fuller)
+    drawCatEar(ctx, -38, -45, 1, !tint, tint || CAT.fur, 1.02, 1.02, -0.18 + state.bowtieLag * 0.04);
+    ctx.fillStyle = tint || CAT.fur;
+    pathCatHeadFront(ctx, 61, 53);
+    ctx.fill();
+    if (!tint) {
+      drawCheekStripes(ctx, -34, 11, -1, 1.05, 1);
+      drawCheekStripes(ctx, 41, 10, 1, 0.65, 0.95);
+      drawCatFaceFeatures(ctx, 11, 0, 0.96, 1, 0.55);
+      drawWhiskers(ctx, -22, 17, -1, 1, 1.05, 0);
+      drawWhiskers(ctx, 36, 16, 1, 0.9, 0.78, 0);
+    }
+    drawRedBowtie(ctx, 6, -51 + state.bowtieLag * 3.5, 0.96, 0.98, 0.08 + state.tilt * 0.5, !!tint);
+    ctx.restore();
+  }
+
+  // Optional Center-of-Gravity & Bob Guides
+  if (showGuides && !tint) {
+    // Vertical center axis
+    ctx.save();
+    ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(cogX, -110);
+    ctx.lineTo(cogX, 155);
+    ctx.stroke();
+
+    // COG marker (yellow/blue target circle)
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#2563eb';
+    ctx.beginPath();
+    ctx.arc(cogX, cogY, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(cogX, cogY, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Label
+    ctx.scale(flipX, 1); // keep text unflipped
+    const tx = cogX * flipX + 12;
+    ctx.fillStyle = 'rgba(37, 99, 235, 0.9)';
+    ctx.font = 'bold 12px "Microsoft JhengHei", sans-serif';
+    ctx.fillText('重心', tx, cogY + 4);
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+// ==================== 6. 背景地面與透視輔助網格 ====================
+function drawStageBackground(ctx, w, h, angle, phase, opts = {}) {
+  const { showGrid = true, scrollBg = true, showBobWave = false, flipX = 1 } = opts;
+  const scroll = scrollBg ? phase : 0;
+
+  // Sky / backdrop gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  if (angle === 'low') {
+    grad.addColorStop(0, '#dbeafe');
+    grad.addColorStop(0.72, '#eff6ff');
+    grad.addColorStop(0.73, '#fef3c7');
+    grad.addColorStop(1, '#fde68a');
+  } else if (angle === 'top') {
+    grad.addColorStop(0, '#f0fdf4');
+    grad.addColorStop(1, '#dcfce7');
+  } else {
+    grad.addColorStop(0, '#fffbeb');
+    grad.addColorStop(0.64, '#fffdf7');
+    grad.addColorStop(0.65, '#f8fafc');
+    grad.addColorStop(1, '#f1f5f9');
+  }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  if (!showGrid) return;
+
+  ctx.save();
+  if (angle === 'front' || angle === 'back') {
+    const horizonY = h * 0.56;
+    const vx = w * 0.5;
+    // Horizon line
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.lineTo(w, horizonY);
+    ctx.stroke();
+
+    // Perspective converging rays
+    ctx.strokeStyle = 'rgba(249, 115, 22, 0.18)';
+    for (let i = -4; i <= 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(vx, horizonY);
+      ctx.lineTo(vx + i * w * 0.24, h);
+      ctx.stroke();
+    }
+    // Scrolling horizontal depth lines (front = moving toward viewer; back = receding away)
+    const dir = angle === 'front' ? 1 : -1;
+    for (let k = 0; k < 8; k++) {
+      let u = (k / 8 + (scroll * 2 * dir % 1) + 1) % 1;
+      const y = horizonY + Math.pow(u, 1.85) * (h - horizonY);
+      ctx.strokeStyle = `rgba(249, 115, 22, ${0.08 + u * 0.22})`;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+  }
+  else if (angle === 'side') {
+    const groundY = h * 0.805;
+    ctx.strokeStyle = '#fb923c';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(w, groundY);
+    ctx.stroke();
+
+    // Scrolling ground ticks so stride distance is crystal clear
+    const spacing = 84;
+    const offset = ((scroll * spacing * 2 * flipX) % spacing + spacing) % spacing;
+    ctx.strokeStyle = 'rgba(249, 115, 22, 0.28)';
+    ctx.lineWidth = 2;
+    for (let x = -spacing; x < w + spacing; x += spacing) {
+      const gx = x - offset;
+      ctx.beginPath();
+      ctx.moveTo(gx, groundY);
+      ctx.lineTo(gx - 18 * flipX, h);
+      ctx.stroke();
+    }
+  }
+  else if (angle === 'low') {
+    // Low horizon near bottom! Dramatic worm's-eye grid
+    const horizonY = h * 0.73;
+    const vx = w * 0.5;
+    ctx.strokeStyle = '#93c5fd';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.lineTo(w, horizonY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = 'rgba(217, 119, 6, 0.22)';
+    for (let i = -5; i <= 5; i++) {
+      ctx.beginPath();
+      ctx.moveTo(vx, horizonY);
+      ctx.lineTo(vx + i * w * 0.28, h);
+      ctx.stroke();
+    }
+    for (let k = 0; k < 5; k++) {
+      const u = (k / 5 + (scroll * 2 % 1)) % 1;
+      const y = horizonY + Math.pow(u, 1.7) * (h - horizonY);
+      ctx.strokeStyle = `rgba(217, 119, 6, ${0.12 + u * 0.25})`;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+  }
+  else if (angle === 'top') {
+    // Top-down tile grid scrolling upward (so cat moves forward toward bottom!)
+    const tile = 56;
+    const offset = (scroll * tile * 2) % tile;
+    ctx.strokeStyle = 'rgba(22, 163, 74, 0.16)';
+    ctx.lineWidth = 1.5;
+    for (let x = 0; x < w; x += tile) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = -tile; y < h + tile; y += tile) {
+      const gy = y - offset;
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(w, gy);
+      ctx.stroke();
+    }
+    // Direction arrow on floor
+    ctx.fillStyle = 'rgba(22, 163, 74, 0.22)';
+    ctx.font = 'bold 13px "Microsoft JhengHei", sans-serif';
+    ctx.fillText('▼ 前進方向（俯視地面網格）', 18, h - 16);
+  }
+  else if (angle === 'threeQuarter') {
+    const horizonY = h * 0.60;
+    const vx = w * 0.72;
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.lineTo(w, horizonY);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(249, 115, 22, 0.18)';
+    for (let i = -5; i <= 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(vx, horizonY);
+      ctx.lineTo(vx + i * w * 0.22, h);
+      ctx.stroke();
+    }
+    for (let k = 0; k < 7; k++) {
+      const u = (k / 7 + (scroll * 2 % 1)) % 1;
+      const y = horizonY + Math.pow(u, 1.8) * (h - horizonY);
+      ctx.strokeStyle = `rgba(249, 115, 22, ${0.08 + u * 0.2})`;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+  }
+
+  // Optional Bob Curve mini-wave in bottom-left of main stage
+  if (showBobWave) {
+    const bx = 20, by = h - 76, bw = 175, bh = 54;
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.strokeStyle = '#bfdbfe';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#1d4ed8';
+    ctx.font = 'bold 11px "Microsoft JhengHei", sans-serif';
+    ctx.fillText('重心高低起伏波 (Bob)', bx + 10, by + 15);
+
+    ctx.strokeStyle = '#93c5fd';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const u = i / 40;
+      const px = bx + 12 + u * (bw - 24);
+      const py = by + 36 + Math.sin(u * Math.PI * 4) * 11;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Current dot
+    const curX = bx + 12 + phase * (bw - 24);
+    const curY = by + 36 + Math.sin(phase * Math.PI * 4) * 11;
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(curX, curY, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ==================== 7. 迷你 3D 攝影機架設示意圖 ====================
+function drawCameraDiagram(ctx, w, h, angle) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#fffdf7';
+  ctx.fillRect(0, 0, w, h);
+
+  // Ground plane ellipse
+  const catX = w * 0.5, catY = h * 0.62;
+  ctx.fillStyle = '#fef3c7';
+  ctx.strokeStyle = '#fcd34d';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(catX, catY + 26, 130, 32, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // "Front direction" arrow on ground (cat always faces RIGHT in diagram!)
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(catX + 26, catY + 26);
+  ctx.lineTo(catX + 86, catY + 26);
+  ctx.lineTo(catX + 78, catY + 20);
+  ctx.moveTo(catX + 86, catY + 26);
+  ctx.lineTo(catX + 78, catY + 32);
+  ctx.stroke();
+  ctx.fillStyle = '#b45309';
+  ctx.font = 'bold 11px "Microsoft JhengHei", sans-serif';
+  ctx.fillText('角色前進方向', catX + 46, catY + 46);
+
+  // Mini side-view cat icon at center
+  drawCatByAngle(ctx, 'side', getWalkState(0.15, true), { cx: catX, cy: catY - 12, scale: 0.27 });
+
+  // Camera position based on angle
+  let camX = catX + 138, camY = catY - 18, label = '正前方平拍';
+  if (angle === 'front') { camX = catX + 142; camY = catY - 18; label = '鏡頭在角色正前方'; }
+  else if (angle === 'side') { camX = catX + 6; camY = catY + 62; label = '鏡頭在角色正側面'; }
+  else if (angle === 'back') { camX = catX - 142; camY = catY - 18; label = '鏡頭在角色正後方'; }
+  else if (angle === 'low') { camX = catX + 132; camY = catY + 38; label = '鏡頭貼近地面 42° 仰拍'; }
+  else if (angle === 'top') { camX = catX + 10; camY = 30; label = '鏡頭在正上方垂直俯拍'; }
+  else if (angle === 'threeQuarter') { camX = catX + 110; camY = catY + 36; label = '鏡頭在斜前方 38°'; }
+
+  const ang = Math.atan2((catY - 16) - camY, catX - camX);
+
+  // Glowing FOV Cone
+  ctx.save();
+  ctx.translate(camX, camY);
+  ctx.rotate(ang);
+  const coneGrad = ctx.createLinearGradient(0, 0, 120, 0);
+  coneGrad.addColorStop(0, 'rgba(37, 99, 235, 0.32)');
+  coneGrad.addColorStop(1, 'rgba(37, 99, 235, 0.02)');
+  ctx.fillStyle = coneGrad;
+  ctx.beginPath();
+  ctx.moveTo(10, 0);
+  ctx.lineTo(132, -38);
+  ctx.lineTo(132, 38);
+  ctx.closePath();
+  ctx.fill();
+
+  // Camera Body
+  ctx.fillStyle = '#1e40af';
+  ctx.beginPath();
+  ctx.roundRect(-16, -11, 26, 22, 5);
+  ctx.fill();
+  // Lens
+  ctx.fillStyle = '#3b82f6';
+  ctx.beginPath();
+  ctx.moveTo(10, -6);
+  ctx.lineTo(18, -10);
+  ctx.lineTo(18, 10);
+  ctx.lineTo(10, 6);
+  ctx.closePath();
+  ctx.fill();
+  // Rec light
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.arc(-8, -5, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Bottom caption
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 12.5px "Microsoft JhengHei", sans-serif';
+  ctx.fillText('🎥 ' + label, 14, 22);
+}
+
+// ==================== 8. 主舞台互動邏輯（Tab 1） ====================
+const state = {
+  activeTab: 'stage',
+  angle: 'front',
+  phase: 0,
+  playing: true,
+  speed: 1.0,
+  flipX: 1,
+  showGrid: true,
+  showGuides: true,
+  showOnion: false,
+  scrollBg: true,
+  // Tab 2 Sync
+  syncPlaying: true,
+  syncPhase: 0,
+  syncSpeed: 0.8,
+  syncGuides: true,
+  syncOnion: false
+};
+
+const mainCanvas = document.getElementById('mainStage');
+const mainCtx = mainCanvas.getContext('2d');
+const camCanvas = document.getElementById('camDiagram');
+const camCtx = camCanvas.getContext('2d');
+
+function updateAngleUI() {
+  const meta = ANGLE_META[state.angle];
+  document.getElementById('stageTitle').textContent = meta.title;
+  document.getElementById('stageCamTag').textContent = meta.camTag;
+  document.getElementById('camAngleBadge').textContent = meta.camHeight;
+  document.getElementById('btnFlipDir').style.display = (state.angle === 'side' || state.angle === 'threeQuarter') ? 'inline-flex' : 'none';
+
+  const ul = document.getElementById('angleTips');
+  ul.innerHTML = meta.tips.map(t => `<li>${t}</li>`).join('');
+  document.getElementById('scratchTipText').innerHTML = meta.scratchTip;
+
+  document.querySelectorAll('#angleBar .angle-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.angle === state.angle);
+  });
+  drawCameraDiagram(camCtx, camCanvas.width, camCanvas.height, state.angle);
+}
+
+function updateTelemetry(ws) {
+  const idx = Math.floor(((ws.phase + 0.0625) % 1) * 8);
+  const kf = KEYFRAME_INFO[idx];
+  document.getElementById('phasePill').textContent = `階段 ${idx + 1}/8｜${kf.name}`;
+  document.getElementById('phasePercent').textContent = `${Math.round(ws.phase * 100)}%`;
+  document.getElementById('phaseSlider').value = Math.round(ws.phase * 999);
+
+  document.querySelectorAll('#kfTicks .kf-tick').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+
+  // Telemetry text
+  const bobPct = Math.round(-ws.bob * 100);
+  const bobLabel = bobPct > 25 ? `蹬高 (+${bobPct}%)` : bobPct < -25 ? `壓低 (${bobPct}%)` : `中立 (${bobPct}%)`;
+  document.getElementById('teleBob').textContent = bobLabel;
+  document.getElementById('teleLeftLeg').textContent = ws.liftL > 0.25 ? '抬膝前擺' : ws.strideL > 0.35 ? '向前著地' : ws.strideL < -0.35 ? '向後蹬離' : '支撐身體';
+  document.getElementById('teleRightLeg').textContent = ws.liftR > 0.25 ? '抬膝前擺' : ws.strideR > 0.35 ? '向前著地' : ws.strideR < -0.35 ? '向後蹬離' : '支撐身體';
+}
+
+function renderMainStage() {
+  const w = mainCanvas.width, h = mainCanvas.height;
+  drawStageBackground(mainCtx, w, h, state.angle, state.phase, {
+    showGrid: state.showGrid,
+    scrollBg: state.scrollBg,
+    showBobWave: state.showGuides,
+    flipX: state.flipX
+  });
+
+  const baseScale = state.angle === 'top' ? 1.24 : state.angle === 'low' ? 1.06 : 1.22;
+  const cy = state.angle === 'top' ? h * 0.50 : state.angle === 'low' ? h * 0.48 : h * 0.52;
+
+  // Onion skinning (Previous frame in blue, Next frame in orange)
+  if (state.showOnion) {
+    drawCatByAngle(mainCtx, state.angle, getWalkState(state.phase - 0.125), {
+      cx: w * 0.5, cy, scale: baseScale, flipX: state.flipX, alpha: 0.24, tint: '#3b82f6'
+    });
+    drawCatByAngle(mainCtx, state.angle, getWalkState(state.phase + 0.125), {
+      cx: w * 0.5, cy, scale: baseScale, flipX: state.flipX, alpha: 0.22, tint: '#10b981'
+    });
+  }
+
+  const ws = getWalkState(state.phase);
+  drawCatByAngle(mainCtx, state.angle, ws, {
+    cx: w * 0.5, cy, scale: baseScale, flipX: state.flipX, showGuides: state.showGuides
+  });
+  updateTelemetry(ws);
+}
+
+// ==================== 9. Tab 2：六視角同步對照牆 ====================
+const ANGLE_KEYS = ['front', 'side', 'back', 'low', 'top', 'threeQuarter'];
+const syncCanvases = {};
+
+function initSyncWall() {
+  const grid = document.getElementById('syncGrid');
+  grid.innerHTML = '';
+  ANGLE_KEYS.forEach(key => {
+    const meta = ANGLE_META[key];
+    const card = document.createElement('div');
+    card.className = 'sync-card';
+    card.innerHTML = `
+      <div class="sync-card-head">
+        <span>${meta.icon} ${meta.name}（${meta.en}）</span>
+        <span class="badge">${meta.camTag}</span>
+      </div>
+      <canvas width="420" height="288"></canvas>
+      <div class="sync-card-foot">${meta.shortDesc}</div>
+    `;
+    card.addEventListener('click', () => {
+      state.angle = key;
+      updateAngleUI();
+      switchTab('stage');
+    });
+    grid.appendChild(card);
+    syncCanvases[key] = card.querySelector('canvas');
+  });
+}
+
+function renderSyncWall() {
+  const idx = Math.floor(((state.syncPhase + 0.0625) % 1) * 8);
+  document.getElementById('syncPhaseLabel').textContent = `${idx + 1}/8 ${KEYFRAME_INFO[idx].name}`;
+  document.getElementById('syncSlider').value = Math.round(state.syncPhase * 999);
+
+  ANGLE_KEYS.forEach(key => {
+    const cv = syncCanvases[key];
+    const ctx = cv.getContext('2d');
+    const w = cv.width, h = cv.height;
+    drawStageBackground(ctx, w, h, key, state.syncPhase, { showGrid: true, scrollBg: true });
+    const sc = key === 'top' ? 0.72 : key === 'low' ? 0.60 : 0.72;
+    const cy = key === 'top' ? h * 0.50 : key === 'low' ? h * 0.47 : h * 0.52;
+    if (state.syncOnion) {
+      drawCatByAngle(ctx, key, getWalkState(state.syncPhase - 0.125), {
+        cx: w * 0.5, cy, scale: sc, alpha: 0.24, tint: '#3b82f6'
+      });
+    }
+    drawCatByAngle(ctx, key, getWalkState(state.syncPhase), {
+      cx: w * 0.5, cy, scale: sc, showGuides: state.syncGuides
+    });
+  });
+}
+
+// ==================== 10. Tab 3：8 格關鍵影格分解圖與 PNG 匯出 ====================
+function renderSheet() {
+  const angle = document.getElementById('sheetAngleSelect').value;
+  const showGuides = document.getElementById('sheetShowGuides').checked;
+  const grid = document.getElementById('sheetGrid');
+  grid.innerHTML = '';
+
+  KEYFRAME_INFO.forEach((kf, i) => {
+    const p = i / 8;
+    const card = document.createElement('div');
+    card.className = 'frame-card';
+    card.innerHTML = `
+      <div class="frame-head">
+        <span>#${i + 1} ${kf.name}</span>
+        <span style="font-size:0.74rem; color:#64748b;">${kf.en}</span>
+      </div>
+      <canvas width="320" height="272"></canvas>
+      <div class="frame-desc">${kf.desc}</div>
+    `;
+    grid.appendChild(card);
+
+    const cv = card.querySelector('canvas');
+    const ctx = cv.getContext('2d');
+    drawStageBackground(ctx, cv.width, cv.height, angle, p, { showGrid: showGuides, scrollBg: false });
+    const sc = angle === 'top' ? 0.68 : angle === 'low' ? 0.56 : 0.68;
+    const cy = angle === 'top' ? cv.height * 0.50 : angle === 'low' ? cv.height * 0.47 : cv.height * 0.52;
+    drawCatByAngle(ctx, angle, getWalkState(p), { cx: cv.width * 0.5, cy, scale: sc, showGuides });
+
+    card.addEventListener('click', () => {
+      state.angle = angle;
+      state.phase = p;
+      state.playing = false;
+      syncPlayBtnUI();
+      updateAngleUI();
+      switchTab('stage');
+    });
+  });
+}
+
+function downloadSpriteSheetPNG() {
+  const angle = document.getElementById('sheetAngleSelect').value;
+  const showGuides = document.getElementById('sheetShowGuides').checked;
+  const meta = ANGLE_META[angle];
+  const cols = 4, rows = 2, cw = 360, ch = 330, pad = 24, headerH = 74;
+  const out = document.createElement('canvas');
+  out.width = cols * cw + pad * 2;
+  out.height = rows * ch + headerH + pad * 2;
+  const ctx = out.getContext('2d');
+
+  ctx.fillStyle = '#fffaf0';
+  ctx.fillRect(0, 0, out.width, out.height);
+
+  // Title banner
+  ctx.fillStyle = '#f97316';
+  ctx.fillRect(0, 0, out.width, headerH);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 26px "Microsoft JhengHei", sans-serif';
+  ctx.fillText(`A1-貓（小晴）走路循環 8 格分解圖｜${meta.name}（${meta.en}）`, pad, 46);
+
+  KEYFRAME_INFO.forEach((kf, i) => {
+    const col = i % cols, row = Math.floor(i / cols);
+    const x = pad + col * cw, y = headerH + pad + row * ch;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x + 8, y + 8, cw - 16, ch - 16, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#fdba74';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.clip();
+
+    ctx.translate(x + 8, y + 42);
+    const iw = cw - 16, ih = ch - 58;
+    drawStageBackground(ctx, iw, ih, angle, i / 8, { showGrid: showGuides, scrollBg: false });
+    const sc = angle === 'top' ? 0.66 : angle === 'low' ? 0.60 : 0.66;
+    drawCatByAngle(ctx, angle, getWalkState(i / 8), { cx: iw * 0.5, cy: ih * 0.52, scale: sc, showGuides });
+    ctx.restore();
+
+    ctx.fillStyle = '#c2410c';
+    ctx.font = 'bold 16px "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`#${i + 1} ${kf.name} (${kf.en})`, x + 22, y + 32);
+  });
+
+  const a = document.createElement('a');
+  a.download = `A1-貓_${meta.name}_8格走路分解圖.png`;
+  a.href = out.toDataURL('image/png');
+  a.click();
+}
+
+// ==================== 11. Tab 4：鍵盤試走小劇場 ====================
+const playCanvas = document.getElementById('playCanvas');
+const playCtx = playCanvas.getContext('2d');
+const pg = {
+  x: 400, y: 270,
+  camMode: 'auto', // auto | top | low
+  facing: 'front',
+  flipX: 1,
+  phase: 0,
+  moving: false,
+  keys: { up: false, down: false, left: false, right: false }
+};
+
+function updatePlayground(dt) {
+  let vx = 0, vy = 0;
+  if (pg.keys.left) vx -= 1;
+  if (pg.keys.right) vx += 1;
+  if (pg.keys.up) vy -= 1;
+  if (pg.keys.down) vy += 1;
+
+  pg.moving = (vx !== 0 || vy !== 0);
+  if (pg.moving) {
+    const len = Math.hypot(vx, vy);
+    const speed = 170;
+    pg.x = Math.max(75, Math.min(725, pg.x + (vx / len) * speed * dt));
+    pg.y = Math.max(125, Math.min(430, pg.y + (vy / len) * speed * dt));
+    pg.phase = (pg.phase + dt * 1.35) % 1;
+
+    if (pg.camMode === 'auto') {
+      if (vy > 0 && vx === 0) { pg.facing = 'front'; pg.flipX = 1; }
+      else if (vy < 0 && vx === 0) { pg.facing = 'back'; pg.flipX = 1; }
+      else if (vy === 0 && vx !== 0) { pg.facing = 'side'; pg.flipX = vx > 0 ? 1 : -1; }
+      else if (vy > 0 && vx !== 0) { pg.facing = 'threeQuarter'; pg.flipX = vx > 0 ? 1 : -1; }
+      else { pg.facing = 'back'; pg.flipX = 1; }
+    } else if (pg.camMode === 'top') {
+      pg.facing = 'top';
+      pg.flipX = 1;
+    } else {
+      pg.facing = 'low';
+      pg.flipX = 1;
+    }
+  } else {
+    pg.phase = (pg.phase + dt * 0.45) % 1;
+    if (pg.camMode === 'top') pg.facing = 'top';
+    if (pg.camMode === 'low') pg.facing = 'low';
+  }
+
+  // Badge update
+  const meta = ANGLE_META[pg.facing];
+  document.getElementById('playModeBadge').textContent = pg.moving
+    ? `走路中｜${meta.name}${pg.flipX < 0 ? '（朝左）' : ''}`
+    : `待機呼吸｜${meta.name}`;
+
+  // Draw gentle park & river backdrop (subtle nod to A1-貓's river story!)
+  const w = playCanvas.width, h = playCanvas.height;
+  playCtx.clearRect(0, 0, w, h);
+
+  // Lawn & gentle lavender-blue river at top
+  playCtx.fillStyle = '#dcfce7';
+  playCtx.fillRect(0, 0, w, h);
+
+  // River strip
+  const rGrad = playCtx.createLinearGradient(0, 0, 0, 95);
+  rGrad.addColorStop(0, '#c4b5fd');
+  rGrad.addColorStop(1, '#93c5fd');
+  playCtx.fillStyle = rGrad;
+  playCtx.fillRect(0, 0, w, 86);
+  // Riverbank
+  playCtx.fillStyle = '#fef08a';
+  playCtx.fillRect(0, 86, w, 14);
+
+  // Walking path tiles
+  playCtx.fillStyle = '#fef9c3';
+  playCtx.beginPath();
+  playCtx.roundRect(90, 140, 620, 290, 36);
+  playCtx.fill();
+  playCtx.strokeStyle = '#fde047';
+  playCtx.lineWidth = 3;
+  playCtx.stroke();
+
+  // Cute decorative flowers
+  const flowers = [[52, 160], [748, 175], [58, 390], [742, 405], [210, 118], [590, 118]];
+  flowers.forEach(([fx, fy]) => {
+    playCtx.fillStyle = '#fda4af';
+    playCtx.beginPath();
+    playCtx.arc(fx, fy, 7, 0, Math.PI * 2);
+    playCtx.fill();
+    playCtx.fillStyle = '#fef08a';
+    playCtx.beginPath();
+    playCtx.arc(fx, fy, 3, 0, Math.PI * 2);
+    playCtx.fill();
+  });
+
+  // Depth scale in auto mode (walking down toward viewer gets subtly larger!)
+  const depthScale = pg.camMode === 'auto' ? (0.58 + ((pg.y - 125) / 305) * 0.34) : 0.78;
+  const ws = getWalkState(pg.phase, !pg.moving);
+
+  playCtx.save();
+  if (pg.camMode === 'top' && pg.moving) {
+    // Rotate top-down cat toward movement vector!
+    const moveAng = Math.atan2(vy, vx) - Math.PI / 2;
+    playCtx.translate(pg.x, pg.y);
+    playCtx.rotate(moveAng);
+    drawCatByAngle(playCtx, 'top', ws, { cx: 0, cy: 0, scale: depthScale });
+  } else {
+    drawCatByAngle(playCtx, pg.facing, ws, { cx: pg.x, cy: pg.y - 24, scale: depthScale, flipX: pg.flipX });
+  }
+  playCtx.restore();
+}
+
+// ==================== 12. Tab 5：原檔《A1-貓.sprite3》拆解播放 ====================
+let origPlaying = true;
+let origIndex = 0;
+let origTimer = 0;
+
+function initOriginalLab() {
+  if (!ORIGINAL_COSTUMES.length) return;
+  // Set header brand icon to original costume 12 (straight front A1-貓!)
+  const frontOrig = ORIGINAL_COSTUMES.find(c => c.name === '12') || ORIGINAL_COSTUMES[0];
+  document.getElementById('brandCatImg').src = frontOrig.uri;
+
+  const strip = document.getElementById('origStrip');
+  strip.innerHTML = '';
+  ORIGINAL_COSTUMES.forEach((c, idx) => {
+    const div = document.createElement('div');
+    div.className = 'orig-thumb' + (idx === 0 ? ' active' : '');
+    div.innerHTML = `<img src="${c.uri}" alt="造型 ${c.name}"><small>造型 ${c.name}</small>`;
+    div.addEventListener('click', () => {
+      origPlaying = false;
+      document.getElementById('origPlayBtn').textContent = '▶️ 播放原檔動畫';
+      origIndex = idx;
+      renderOriginalFrame();
+    });
+    strip.appendChild(div);
+  });
+  renderOriginalFrame();
+}
+
+function renderOriginalFrame() {
+  if (!ORIGINAL_COSTUMES.length) return;
+  const c = ORIGINAL_COSTUMES[origIndex];
+  const img = document.getElementById('origPlayerImg');
+  img.src = c.uri;
+  const showShift = document.getElementById('origShowShift').checked;
+  // Original costumes 1..5 shift rotationCenterY from 273 -> 52 (moving upward as she walks!)
+  const shiftY = showShift ? (c.cy - 160) * 0.35 : 0;
+  img.style.transform = `translateY(${shiftY.toFixed(1)}px)`;
+  document.getElementById('origFrameLabel').textContent = `原檔造型 ${c.name}（中心點 Y: ${c.cy}）`;
+
+  document.querySelectorAll('#origStrip .orig-thumb').forEach((el, i) => {
+    el.classList.toggle('active', i === origIndex);
+  });
+}
+
+// ==================== 13. 事件綁定與動畫主迴圈 ====================
+function switchTab(tabId) {
+  state.activeTab = tabId;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+  if (tabId === 'sheet') renderSheet();
+}
+
+function syncPlayBtnUI() {
+  document.getElementById('btnPlayPause').textContent = state.playing ? '⏸️ 暫停' : '▶️ 播放';
+  document.getElementById('playStatusText').textContent = state.playing ? '循環播放中' : '已暫停（可手動拖曳逐格檢視）';
+  document.getElementById('playDot').style.background = state.playing ? '#4ade80' : '#facc15';
+}
+
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+document.querySelectorAll('#angleBar .angle-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.angle = btn.dataset.angle;
+    state.flipX = 1;
+    updateAngleUI();
+    renderMainStage();
+  });
+});
+
+document.getElementById('btnPlayPause').addEventListener('click', () => {
+  state.playing = !state.playing;
+  syncPlayBtnUI();
+});
+
+document.getElementById('btnPrevFrame').addEventListener('click', () => {
+  state.playing = false;
+  syncPlayBtnUI();
+  const idx = Math.floor(((state.phase + 0.001) % 1) * 8);
+  state.phase = ((idx - 1 + 8) % 8) / 8;
+  renderMainStage();
+});
+
+document.getElementById('btnNextFrame').addEventListener('click', () => {
+  state.playing = false;
+  syncPlayBtnUI();
+  const idx = Math.floor(((state.phase + 0.001) % 1) * 8);
+  state.phase = ((idx + 1) % 8) / 8;
+  renderMainStage();
+});
+
+document.getElementById('btnFlipDir').addEventListener('click', () => {
+  state.flipX *= -1;
+  renderMainStage();
+});
+
+document.getElementById('phaseSlider').addEventListener('input', (e) => {
+  state.playing = false;
+  syncPlayBtnUI();
+  state.phase = Number(e.target.value) / 1000;
+  renderMainStage();
+});
+
+document.querySelectorAll('#kfTicks .kf-tick').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.playing = false;
+    syncPlayBtnUI();
+    state.phase = Number(btn.dataset.p);
+    renderMainStage();
+  });
+});
+
+document.getElementById('speedSlider').addEventListener('input', (e) => {
+  state.speed = Number(e.target.value);
+  document.getElementById('speedVal').textContent = state.speed.toFixed(1) + 'x';
+});
+
+document.getElementById('chkGrid').addEventListener('change', e => { state.showGrid = e.target.checked; renderMainStage(); });
+document.getElementById('chkGuides').addEventListener('change', e => { state.showGuides = e.target.checked; renderMainStage(); });
+document.getElementById('chkOnion').addEventListener('change', e => { state.showOnion = e.target.checked; renderMainStage(); });
+document.getElementById('chkScroll').addEventListener('change', e => { state.scrollBg = e.target.checked; renderMainStage(); });
+
+// Tab 2 Controls
+document.getElementById('syncPlayBtn').addEventListener('click', (e) => {
+  state.syncPlaying = !state.syncPlaying;
+  e.target.textContent = state.syncPlaying ? '⏸️ 暫停同步' : '▶️ 播放同步';
+});
+document.getElementById('syncSlider').addEventListener('input', (e) => {
+  state.syncPlaying = false;
+  document.getElementById('syncPlayBtn').textContent = '▶️ 播放同步';
+  state.syncPhase = Number(e.target.value) / 1000;
+  renderSyncWall();
+});
+document.getElementById('syncSpeed').addEventListener('input', (e) => {
+  state.syncSpeed = Number(e.target.value);
+  document.getElementById('syncSpeedVal').textContent = state.syncSpeed.toFixed(1) + 'x';
+});
+document.getElementById('syncGuides').addEventListener('change', e => { state.syncGuides = e.target.checked; renderSyncWall(); });
+document.getElementById('syncOnion').addEventListener('change', e => { state.syncOnion = e.target.checked; renderSyncWall(); });
+
+// Tab 3 Controls
+document.getElementById('sheetAngleSelect').addEventListener('change', renderSheet);
+document.getElementById('sheetShowGuides').addEventListener('change', renderSheet);
+document.getElementById('btnDownloadSheet').addEventListener('click', downloadSpriteSheetPNG);
+
+// Tab 4 Playground Controls
+const keyMap = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+window.addEventListener('keydown', (e) => {
+  if (state.activeTab !== 'playground') return;
+  const k = keyMap[e.code];
+  if (k) {
+    e.preventDefault();
+    pg.keys[k] = true;
+    const b = document.querySelector(`.dpad-btn[data-key="${k}"]`);
+    if (b) b.classList.add('pressed');
+  }
+});
+window.addEventListener('keyup', (e) => {
+  const k = keyMap[e.code];
+  if (k) {
+    pg.keys[k] = false;
+    const b = document.querySelector(`.dpad-btn[data-key="${k}"]`);
+    if (b) b.classList.remove('pressed');
+  }
+});
+document.querySelectorAll('.dpad-btn[data-key]').forEach(btn => {
+  const k = btn.dataset.key;
+  const on = (e) => { e.preventDefault(); pg.keys[k] = true; btn.classList.add('pressed'); };
+  const off = () => { pg.keys[k] = false; btn.classList.remove('pressed'); };
+  btn.addEventListener('pointerdown', on);
+  btn.addEventListener('pointerup', off);
+  btn.addEventListener('pointerleave', off);
+  btn.addEventListener('pointercancel', off);
+});
+document.getElementById('btnCenterCat').addEventListener('click', () => {
+  pg.x = 400; pg.y = 270; pg.facing = pg.camMode === 'top' ? 'top' : pg.camMode === 'low' ? 'low' : 'front'; pg.flipX = 1;
+});
+document.querySelectorAll('[data-cam-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    pg.camMode = btn.dataset.camMode;
+    document.querySelectorAll('[data-cam-mode]').forEach(b => b.classList.toggle('active-toggle', b === btn));
+    if (pg.camMode === 'top') pg.facing = 'top';
+    else if (pg.camMode === 'low') pg.facing = 'low';
+    else pg.facing = 'front';
+  });
+});
+
+// Tab 5 Original Lab Controls
+document.getElementById('origPlayBtn').addEventListener('click', (e) => {
+  origPlaying = !origPlaying;
+  e.target.textContent = origPlaying ? '⏸️ 暫停原檔動畫' : '▶️ 播放原檔動畫';
+});
+document.getElementById('origShowShift').addEventListener('change', renderOriginalFrame);
+
+// Animation Loop
+let lastTs = performance.now();
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+
+  if (state.activeTab === 'stage') {
+    if (state.playing) {
+      state.phase = (state.phase + dt * 0.95 * state.speed) % 1;
+    }
+    renderMainStage();
+  } else if (state.activeTab === 'sync') {
+    if (state.syncPlaying) {
+      state.syncPhase = (state.syncPhase + dt * 0.95 * state.syncSpeed) % 1;
+    }
+    renderSyncWall();
+  } else if (state.activeTab === 'playground') {
+    updatePlayground(dt);
+  } else if (state.activeTab === 'original') {
+    if (origPlaying && ORIGINAL_COSTUMES.length >= 5) {
+      origTimer += dt;
+      if (origTimer >= 0.24) {
+        origTimer = 0;
+        // Loop costumes 1..5 (the original "小晴走路" walk sequence!)
+        origIndex = (origIndex + 1) % 5;
+        renderOriginalFrame();
+      }
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+// Init all views (+ optional URL query params for direct bookmarking: ?tab=sync&angle=low&phase=0.25)
+initOriginalLab();
+initSyncWall();
+const qp = new URLSearchParams(location.search);
+if (qp.get('angle') && ANGLE_META[qp.get('angle')]) state.angle = qp.get('angle');
+if (qp.get('phase') !== null) {
+  const p = parseFloat(qp.get('phase'));
+  if (!Number.isNaN(p)) { state.phase = p; state.syncPhase = p; }
+}
+if (qp.get('pause') === '1') { state.playing = false; state.syncPlaying = false; syncPlayBtnUI(); }
+updateAngleUI();
+renderMainStage();
+renderSyncWall();
+renderSheet();
+if (qp.get('tab')) switchTab(qp.get('tab'));
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+

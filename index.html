@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>互動動畫教學小站｜角色動畫・分鏡・走路示範</title>
+<style>
+  :root {
+    --bg: #fffaf0;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --accent: #f97316;
+    --accent-dark: #ea580c;
+    --accent-soft: #fff7ed;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --border: #e2e8f0;
+    --radius: 20px;
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Hero Header */
+  header {
+    background: linear-gradient(135deg, #f59e0b 0%, #f97316 52%, #ef4444 100%);
+    color: #fff;
+    padding: 40px 22px 46px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 26px rgba(249, 115, 22, 0.22);
+  }
+  header::before, header::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+  }
+  header::before { width: 320px; height: 320px; top: -120px; right: -60px; }
+  header::after  { width: 200px; height: 200px; bottom: -90px; left: -40px; }
+
+  .hero-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .hero-text { max-width: 680px; }
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 4px 13px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    backdrop-filter: blur(4px);
+  }
+  header h1 {
+    margin: 0;
+    font-size: clamp(1.65rem, 3.5vw, 2.25rem);
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+  }
+  header p {
+    margin: 10px 0 0;
+    font-size: 0.98rem;
+    opacity: 0.95;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  @media (max-width: 720px) {
+    .hero-actions { align-items: flex-start; }
+  }
+  .share-btn {
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+  }
+  .share-btn:hover { background: #fff; color: var(--accent-dark); border-color: #fff; }
+
+  /* Main Container */
+  main {
+    max-width: 1080px;
+    width: 100%;
+    margin: -22px auto 48px;
+    padding: 0 18px;
+    position: relative;
+    z-index: 2;
+    flex: 1;
+  }
+
+  /* Filter Bar */
+  .toolbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fpill {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .fpill:hover { border-color: #fb923c; background: var(--accent-soft); }
+  .fpill.active { background: var(--accent); border-color: var(--accent-dark); color: #fff; }
+  .privacy-note {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--green);
+    background: var(--green-soft);
+    border: 1px solid #bbf7d0;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  /* App Cards Grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  @media (max-width: 780px) {
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+
+  .app-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .app-card:hover {
+    transform: translateY(-4px);
+    border-color: #fb923c;
+    box-shadow: 0 16px 34px rgba(249, 115, 22, 0.14);
+  }
+
+  .card-banner {
+    padding: 20px 22px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .card-banner.orange { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); }
+  .card-banner.blue   { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
+  .card-banner.purple { background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); }
+
+  .card-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: #fff;
+    border: 2px solid rgba(255,255,255,0.9);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+    flex-shrink: 0;
+  }
+  .card-head-text h2 {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #c2410c;
+    border: 1px solid rgba(249, 115, 22, 0.25);
+  }
+  .tag.blue   { color: #1d4ed8; border-color: rgba(37, 99, 235, 0.25); }
+  .tag.purple { color: #6d28d9; border-color: rgba(124, 58, 237, 0.25); }
+  .tag.green  { color: #15803d; border-color: rgba(22, 163, 74, 0.25); }
+
+  .card-body {
+    padding: 18px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 12px;
+  }
+  .card-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #334155;
+  }
+  .feat-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.84rem;
+    color: #475569;
+  }
+  .feat-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+  }
+  .feat-list li::before {
+    content: "✦";
+    color: var(--accent);
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .card-footer {
+    margin-top: auto;
+    padding-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .file-hint {
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .launch-btn {
+    text-decoration: none;
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 5px 14px rgba(249, 115, 22, 0.28);
+    transition: all 0.15s ease;
+  }
+  .launch-btn:hover {
+    background: linear-gradient(135deg, #ea580c, #c2410c);
+    transform: translateY(-1px);
+  }
+  .launch-btn.blue {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    box-shadow: 0 5px 14px rgba(37, 99, 235, 0.28);
+  }
+  .launch-btn.blue:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  }
+
+  /* Quick Guide Box */
+  .guide-box {
+    margin-top: 26px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 22px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 760px) {
+    .guide-box { grid-template-columns: 1fr; }
+  }
+  .guide-item h3 {
+    margin: 0 0 4px;
+    font-size: 0.94rem;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .guide-item p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding: 18px 16px 26px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-pill">✨ 純前端離線・0 Token・手機電腦皆可用</div>
+      <h1>🎬 互動動畫與分鏡教學小站</h1>
+      <p>免安裝、免登入！探索角色多視角走路、4 大表情、基礎動作、閃身步 10 招與影視分鏡景別，還能上傳自己的 Scratch 角色即時互動。</p>
+    </div>
+    <div class="hero-actions">
+      <button class="share-btn" id="btnCopyUrl">🔗 複製本頁網址分享給同學</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div class="filter-pills" id="filterBar">
+      <button class="fpill active" data-cat="all">📚 全部互動教材</button>
+      <button class="fpill" data-cat="creator">🛠️ 角色動畫生成器</button>
+      <button class="fpill" data-cat="walk">🚶 多視角走路教室</button>
+      <button class="fpill" data-cat="other">🧩 其他課堂互動工具</button>
+    </div>
+    <div class="privacy-note">🔒 隱私保護：上傳頭像僅於本機瀏覽器運算，不傳送雲端</div>
+  </div>
+
+  <section class="cards-grid" id="cardsGrid"></section>
+
+  <section class="guide-box">
+    <div class="guide-item">
+      <h3>📱 手機・平板・電腦免安裝</h3>
+      <p>所有互動舞台皆採用 HTML5 Canvas 製作，開啟網址即可直接拖曳時間軸、慢動作觀察與點擊觸控操作。</p>
+    </div>
+    <div class="guide-item">
+      <h3>🐱 支援 Scratch <code>.sprite3</code> 匯入</h3>
+      <p>學生可直接把自己在 Scratch 繪製的角色匯出成 <code>.sprite3</code> 或 PNG 頭像，拖進生成器立即變身互動網頁！</p>
+    </div>
+    <div class="guide-item">
+      <h3>🖼️ 一鍵匯出分解圖與成品</h3>
+      <p>內建關鍵影格 PNG 參考圖下載與獨立 HTML 打包功能，方便課堂作業展示或帶回 Scratch 造型編輯器臨摹。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  互動動畫與分鏡教學小站｜所有教材均為純靜態網頁，可直接部署於 Netlify、GitHub Pages 或 Cloudflare Pages
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== 教材清單設定區（未來新增網頁只要在這裡加一筆！） ====================
+const APPS = [
+  {
+    id: 'anim-studio',
+    category: 'creator',
+    theme: 'orange',
+    btnTheme: '',
+    icon: '🎬',
+    title: '角色動畫互動網頁生成器（含閃身步 10 招）',
+    href: './anim-studio.html',
+    fileLabel: 'anim-studio.html',
+    tags: [
+      { text: '0 Token 純離線', cls: 'green' },
+      { text: '4 表情 × 14 動作', cls: '' },
+      { text: '中景・近景・特寫', cls: 'purple' }
+    ],
+    desc: '自由上傳 PNG / SVG 頭像或 Scratch .sprite3 角色檔，即時組合表情、基礎動作、爆紅「閃身步 10 招」與三大分鏡，並一鍵打包匯出專屬教學網頁！',
+    features: [
+      '內建 正常 / 大笑 / 哭哭 / 生氣 4 種動態表情與特效',
+      '收錄 走路 / 跌倒 / 跳起來 / 轉圈 ＋ 影片《閃身步完整版 10 招》',
+      '中景 / 近景 / 特寫三大分鏡自動跟拍與同步三連拍對照',
+      '一鍵生成並下載獨立 HTML 成品網頁與 6 格分解圖 PNG'
+    ]
+  },
+  {
+    id: 'cat-walk-lab',
+    category: 'walk',
+    theme: 'blue',
+    btnTheme: 'blue',
+    icon: '🐱',
+    title: 'A1-貓（小晴）多視角走路動畫互動教室',
+    href: './cat-walk-lab.html',
+    fileLabel: 'cat-walk-lab.html',
+    tags: [
+      { text: '6 大鏡頭視角', cls: 'blue' },
+      { text: '8 格分解圖', cls: '' },
+      { text: '鍵盤試走劇場', cls: 'purple' }
+    ],
+    desc: '以 Scratch 角色「A1-貓（小晴）」為範例，完整示範正面、側面、背面、仰視、俯視與斜側 3/4 六種視角的走路透視與步態原理。',
+    features: [
+      '六視角同步對照牆：同一瞬間對比 6 個鏡頭的腳步與重心',
+      '內建攝影機擺放位置示意圖、洋蔥皮殘影與重心起伏波（Bob）',
+      '支援鍵盤 ↑↓←→ / 觸控方向鍵，親手操作小晴在河畔自由走動',
+      '內嵌原檔 A1-貓.sprite3 SVG 造型拆解與 Scratch 積木範本'
+    ]
+  },
+  {
+    id: 'polygon-lab',
+    category: 'other',
+    theme: 'purple',
+    btnTheme: 'blue',
+    icon: '📐',
+    title: '正多邊形外角互動教學實驗室',
+    href: './多邊形外角實驗室.html',
+    fileLabel: '多邊形外角實驗室.html',
+    tags: [{ text: '數學幾何', cls: 'purple' }, { text: 'Scratch 畫圖基礎', cls: 'blue' }],
+    desc: '透過動態旋轉與角度拆解，直觀理解正多邊形外角和恆為 360° 的幾何原理。',
+    features: ['搭配 Scratch 畫正多邊形積木觀念教學', '手機與電腦皆可即時操作觀察']
+  },
+  {
+    id: 'ai-coach',
+    category: 'other',
+    theme: 'blue',
+    btnTheme: 'blue',
+    icon: '📊',
+    title: 'AI 智能讀書計畫儀表板',
+    href: './ai_coach.html',
+    fileLabel: 'ai_coach.html',
+    tags: [{ text: '學習規劃', cls: 'blue' }],
+    desc: '協助整理課業進度與自主學習排程的互動儀表板工具。',
+    features: ['視覺化檢視讀書計畫與完成度']
+  },
+  {
+    id: 'login-practice',
+    category: 'other',
+    theme: 'orange',
+    btnTheme: '',
+    icon: '🔐',
+    title: '帳號密碼登入練習',
+    href: './login.html',
+    fileLabel: 'login.html',
+    tags: [{ text: '資訊課練習', cls: 'green' }],
+    desc: '資訊課帳密輸入與登入流程操作練習網頁。',
+    features: ['協助學生熟悉帳號密碼輸入格式']
+  },
+  {
+    id: 'account-typing',
+    category: 'other',
+    theme: 'orange',
+    btnTheme: '',
+    icon: '⌨️',
+    title: '輸入帳號練習',
+    href: './輸入帳號練習.html',
+    fileLabel: '輸入帳號練習.html',
+    tags: [{ text: '打字基礎', cls: 'green' }],
+    desc: '練習輸入校園帳號與英數符號的互動教學頁面。',
+    features: ['適合低中年級資訊課暖身練習']
+  },
+  {
+    id: 'class-log',
+    category: 'other',
+    theme: 'purple',
+    btnTheme: 'blue',
+    icon: '📝',
+    title: '上課紀錄（自動刷新檢視）',
+    href: './上課紀錄.html',
+    fileLabel: '上課紀錄.html',
+    tags: [{ text: '課堂看板', cls: 'purple' }],
+    desc: '課堂 Notion 上課紀錄的自動刷新顯示包裝頁。',
+    features: ['方便教室大螢幕即時呈現課程進度']
+  }
+];
+
+function renderCards(filterCat = 'all') {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+  const list = filterCat === 'all' ? APPS : APPS.filter(a => a.category === filterCat);
+
+  list.forEach(app => {
+    const card = document.createElement('article');
+    card.className = 'app-card';
+    card.innerHTML = `
+      <div class="card-banner ${app.theme}">
+        <div class="card-icon">${app.icon}</div>
+        <div class="card-head-text">
+          <h2>${app.title}</h2>
+          <div class="tag-row">
+            ${app.tags.map(t => `<span class="tag ${t.cls}">${t.text}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-desc">${app.desc}</p>
+        <ul class="feat-list">
+          ${app.features.map(f => `<li>${f}</li>`).join('')}
+        </ul>
+        <div class="card-footer">
+          <span class="file-hint">${app.fileLabel}</span>
+          <a class="launch-btn ${app.btnTheme}" href="${app.href}">🚀 進入互動教室 →</a>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+document.querySelectorAll('#filterBar .fpill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#filterBar .fpill').forEach(b => b.classList.toggle('active', b === btn));
+    renderCards(btn.dataset.cat);
+  });
+});
+
+document.getElementById('btnCopyUrl').addEventListener('click', async () => {
+  const url = location.href;
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast('✅ 已複製網址！可直接貼給同學或做成 QR Code');
+  } catch {
+    showToast('🔗 請直接複製瀏覽器上方網址列分享');
+  }
+});
+
+renderCards('all');
+</script>
+</body>
+</html>
