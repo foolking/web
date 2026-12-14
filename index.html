@@ -395,10 +395,10 @@
 <main>
   <div class="toolbar">
     <div class="filter-pills" id="filterBar">
-      <button class="fpill active" data-cat="all">📚 全部互動教材</button>
-      <button class="fpill" data-cat="creator">🛠️ 角色動畫生成器</button>
-      <button class="fpill" data-cat="walk">🚶 多視角走路教室</button>
-      <button class="fpill" data-cat="other">🧩 其他課堂互動工具</button>
+      <button class="fpill active" data-cat="all">📚 全部教材</button>
+      <button class="fpill" data-cat="nkes_angel">👼 nkes_angel</button>
+      <button class="fpill" data-cat="nkes_maker">🛠️ nkes_maker</button>
+      <button class="fpill" data-cat="fo01king">⭐ fo01king</button>
     </div>
     <div class="privacy-note">🔒 隱私保護：上傳頭像僅於本機瀏覽器運算，不傳送雲端</div>
   </div>
@@ -432,17 +432,17 @@
 const APPS = [
   {
     id: 'anim-studio',
-    category: 'creator',
+    category: 'nkes_angel',
     theme: 'orange',
     btnTheme: '',
     icon: '🎬',
     title: '角色動畫互動網頁生成器（含閃身步 10 招）',
-    href: './anim-studio.html',
-    fileLabel: 'anim-studio.html',
+    href: './nkes_angel/anim-studio.html',
+    fileLabel: 'nkes_angel/anim-studio.html',
     tags: [
+      { text: 'nkes_angel', cls: 'purple' },
       { text: '0 Token 純離線', cls: 'green' },
-      { text: '4 表情 × 14 動作', cls: '' },
-      { text: '中景・近景・特寫', cls: 'purple' }
+      { text: '4 表情 × 14 動作', cls: '' }
     ],
     desc: '自由上傳 PNG / SVG 頭像或 Scratch .sprite3 角色檔，即時組合表情、基礎動作、爆紅「閃身步 10 招」與三大分鏡，並一鍵打包匯出專屬教學網頁！',
     features: [
@@ -453,89 +453,67 @@ const APPS = [
     ]
   },
   {
-    id: 'cat-walk-lab',
-    category: 'walk',
-    theme: 'blue',
-    btnTheme: 'blue',
-    icon: '🐱',
-    title: 'A1-貓（小晴）多視角走路動畫互動教室',
-    href: './cat-walk-lab.html',
-    fileLabel: 'cat-walk-lab.html',
-    tags: [
-      { text: '6 大鏡頭視角', cls: 'blue' },
-      { text: '8 格分解圖', cls: '' },
-      { text: '鍵盤試走劇場', cls: 'purple' }
-    ],
-    desc: '以 Scratch 角色「A1-貓（小晴）」為範例，完整示範正面、側面、背面、仰視、俯視與斜側 3/4 六種視角的走路透視與步態原理。',
-    features: [
-      '六視角同步對照牆：同一瞬間對比 6 個鏡頭的腳步與重心',
-      '內建攝影機擺放位置示意圖、洋蔥皮殘影與重心起伏波（Bob）',
-      '支援鍵盤 ↑↓←→ / 觸控方向鍵，親手操作小晴在河畔自由走動',
-      '內嵌原檔 A1-貓.sprite3 SVG 造型拆解與 Scratch 積木範本'
-    ]
-  },
-  {
     id: 'polygon-lab',
-    category: 'other',
+    category: 'nkes_maker',
     theme: 'purple',
     btnTheme: 'blue',
     icon: '📐',
     title: '正多邊形外角互動教學實驗室',
-    href: './多邊形外角實驗室.html',
-    fileLabel: '多邊形外角實驗室.html',
-    tags: [{ text: '數學幾何', cls: 'purple' }, { text: 'Scratch 畫圖基礎', cls: 'blue' }],
+    href: './nkes_maker/多邊形外角實驗室.html',
+    fileLabel: 'nkes_maker/多邊形外角實驗室.html',
+    tags: [{ text: 'nkes_maker', cls: 'blue' }, { text: '數學幾何', cls: 'purple' }],
     desc: '透過動態旋轉與角度拆解，直觀理解正多邊形外角和恆為 360° 的幾何原理。',
     features: ['搭配 Scratch 畫正多邊形積木觀念教學', '手機與電腦皆可即時操作觀察']
   },
   {
     id: 'ai-coach',
-    category: 'other',
+    category: 'nkes_maker',
     theme: 'blue',
     btnTheme: 'blue',
     icon: '📊',
     title: 'AI 智能讀書計畫儀表板',
-    href: './ai_coach.html',
-    fileLabel: 'ai_coach.html',
-    tags: [{ text: '學習規劃', cls: 'blue' }],
+    href: './nkes_maker/ai_coach.html',
+    fileLabel: 'nkes_maker/ai_coach.html',
+    tags: [{ text: 'nkes_maker', cls: 'blue' }, { text: '學習規劃', cls: 'green' }],
     desc: '協助整理課業進度與自主學習排程的互動儀表板工具。',
     features: ['視覺化檢視讀書計畫與完成度']
   },
   {
     id: 'login-practice',
-    category: 'other',
+    category: 'nkes_maker',
     theme: 'orange',
     btnTheme: '',
     icon: '🔐',
     title: '帳號密碼登入練習',
-    href: './login.html',
-    fileLabel: 'login.html',
-    tags: [{ text: '資訊課練習', cls: 'green' }],
+    href: './nkes_maker/login.html',
+    fileLabel: 'nkes_maker/login.html',
+    tags: [{ text: 'nkes_maker', cls: 'blue' }, { text: '資訊課練習', cls: 'green' }],
     desc: '資訊課帳密輸入與登入流程操作練習網頁。',
     features: ['協助學生熟悉帳號密碼輸入格式']
   },
   {
     id: 'account-typing',
-    category: 'other',
+    category: 'nkes_maker',
     theme: 'orange',
     btnTheme: '',
     icon: '⌨️',
     title: '輸入帳號練習',
-    href: './輸入帳號練習.html',
-    fileLabel: '輸入帳號練習.html',
-    tags: [{ text: '打字基礎', cls: 'green' }],
+    href: './nkes_maker/輸入帳號練習.html',
+    fileLabel: 'nkes_maker/輸入帳號練習.html',
+    tags: [{ text: 'nkes_maker', cls: 'blue' }, { text: '打字基礎', cls: 'green' }],
     desc: '練習輸入校園帳號與英數符號的互動教學頁面。',
     features: ['適合低中年級資訊課暖身練習']
   },
   {
     id: 'class-log',
-    category: 'other',
+    category: 'nkes_maker',
     theme: 'purple',
     btnTheme: 'blue',
     icon: '📝',
     title: '上課紀錄（自動刷新檢視）',
-    href: './上課紀錄.html',
-    fileLabel: '上課紀錄.html',
-    tags: [{ text: '課堂看板', cls: 'purple' }],
+    href: './nkes_maker/上課紀錄.html',
+    fileLabel: 'nkes_maker/上課紀錄.html',
+    tags: [{ text: 'nkes_maker', cls: 'blue' }, { text: '課堂看板', cls: 'purple' }],
     desc: '課堂 Notion 上課紀錄的自動刷新顯示包裝頁。',
     features: ['方便教室大螢幕即時呈現課程進度']
   }
@@ -545,6 +523,11 @@ function renderCards(filterCat = 'all') {
   const grid = document.getElementById('cardsGrid');
   grid.innerHTML = '';
   const list = filterCat === 'all' ? APPS : APPS.filter(a => a.category === filterCat);
+
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;background:#fff;border:1.5px dashed #cbd5e1;border-radius:18px;padding:34px 20px;text-align:center;color:#64748b;font-weight:800;">📂 資料夾 <code>${filterCat}/</code> 已建立，目前尚未放入網頁檔案，之後放進來即可顯示於此！</div>`;
+    return;
+  }
 
   list.forEach(app => {
     const card = document.createElement('article');
