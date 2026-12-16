@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>腋下很痛！重心玩具物理互動實驗室（統一 60×50 背板最終版）</title>
+  <style>
+    :root {
+      --bg: #f8f4ea;
+      --paper: #fffdf8;
+      --grid: rgba(148, 163, 184, 0.22);
+      --ink: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --ok: #10b981;
+      --ok-soft: #d1fae5;
+      --warn: #f97316;
+      --warn-soft: #ffedd5;
+      --bad: #ef4444;
+      --bad-soft: #fee2e2;
+      --border: #e2d9c8;
+      --shadow: 0 10px 28px -12px rgba(30, 41, 59, 0.16);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 60%, #1e3a5f 100%);
+      color: #fff;
+      padding: 18px 24px;
+      border-bottom: 4px solid var(--accent);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.2);
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1e293b; display: grid; place-items: center;
+      font-size: 24px; font-weight: 900;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.45);
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1.32rem; letter-spacing: 0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 0.84rem; color: #cbd5e1; }
+    .spec-pill-header {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fde68a;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-tab {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.18); }
+    .nav-tab.active {
+      background: var(--accent);
+      color: #1e293b;
+      border-color: var(--accent);
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+    }
+
+    main { max-width: 1440px; margin: 20px auto 48px; padding: 0 18px; }
+    .section-view { display: none; }
+    .section-view.active { display: block; }
+
+    .card {
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .card-title {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin: 0 0 12px; font-size: 1.03rem; font-weight: 800; color: var(--ink);
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-ok { background: var(--ok-soft); color: #065f46; }
+    .pill-warn { background: var(--warn-soft); color: #9a3412; }
+    .pill-bad { background: var(--bad-soft); color: #991b1b; }
+    .pill-info { background: var(--primary-soft); color: #1e40af; }
+    .pill-gold { background: var(--accent-soft); color: #92400e; }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) { .lab-grid { grid-template-columns: 1fr; } }
+
+    .sim-stage-wrap { display: flex; flex-direction: column; gap: 12px; }
+    #simCanvas {
+      width: 100%; height: 640px; display: block;
+      border-radius: 14px; border: 2px solid #d4c5ab;
+      background: #f5efe2; cursor: grab; touch-action: none;
+    }
+    #simCanvas:active { cursor: grabbing; }
+
+    .sim-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn {
+      border: 1.5px solid var(--border); background: #fff; color: var(--ink);
+      padding: 7px 13px; border-radius: 10px; font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .btn:hover { background: #f1f5f9; border-color: #cbd5e1; transform: translateY(-1px); }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.primary:hover { background: #1d4ed8; }
+    .btn.accent { background: var(--accent); color: #1e293b; border-color: #d97706; }
+    .btn.accent:hover { background: #d97706; color: #fff; }
+    .btn.danger { background: var(--bad-soft); color: #991b1b; border-color: #fca5a5; }
+    .btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .btn.sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    .telemetry-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metric-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 8px 10px; text-align: center;
+    }
+    .metric-box .label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .metric-box .val { font-size: 1.02rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
+
+    .phase-banner {
+      background: linear-gradient(90deg, #eff6ff, #f8fafc);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.86rem;
+    }
+
+    .toggles-row { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+    .toggle-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; background: #f1f5f9;
+      border: 1px solid #cbd5e1; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; user-select: none;
+    }
+    .toggle-chip input { margin: 0; accent-color: var(--primary); }
+
+    .controls-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Pattern Grid */
+    .pattern-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    @media (max-width: 780px) { .pattern-grid { grid-template-columns: repeat(2, 1fr); } }
+    .pattern-card {
+      border: 2px solid var(--border); border-radius: 12px; padding: 10px 8px;
+      background: #fff; cursor: pointer; text-align: center; transition: all 0.16s ease;
+    }
+    .pattern-card:hover { border-color: #94a3b8; transform: translateY(-2px); }
+    .pattern-card.selected {
+      border-color: var(--primary); background: var(--primary-soft);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.16);
+    }
+    .pattern-card svg { width: 68px; height: 68px; display: block; margin: 0 auto 6px; }
+    .pattern-card .p-name { font-size: 0.85rem; font-weight: 800; }
+    .pattern-card .p-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    /* 4 CG Hole Presets */
+    .cghole-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 780px) { .cghole-grid { grid-template-columns: repeat(2, 1fr); } }
+    .cghole-btn {
+      border: 1.5px solid var(--border); background: #fff; border-radius: 10px;
+      padding: 9px 9px; text-align: left; cursor: pointer; transition: all 0.15s ease;
+    }
+    .cghole-btn:hover { border-color: var(--primary); background: #f8fafc; }
+    .cghole-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .cghole-btn .tag { font-size: 0.72rem; font-weight: 800; color: var(--accent); }
+    .cghole-btn .title { font-size: 0.84rem; font-weight: 800; margin-top: 2px; }
+    .cghole-btn .sub { font-size: 0.72rem; opacity: 0.85; margin-top: 3px; }
+
+    /* Dual Panel */
+    .dual-panel { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+    @media (max-width: 860px) { .dual-panel { grid-template-columns: 1fr; } }
+
+    .slider-group { margin-bottom: 10px; }
+    .slider-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.84rem; font-weight: 700; margin-bottom: 3px;
+    }
+    .slider-header span.num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #f1f5f9; padding: 1px 7px; border-radius: 6px; color: var(--primary);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .slider-hint { font-size: 0.74rem; color: var(--muted); }
+
+    .rule-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .rule-item {
+      border-radius: 10px; padding: 8px 11px; font-size: 0.81rem;
+      border: 1.5px solid transparent; display: flex; justify-content: space-between;
+      align-items: center; gap: 8px;
+    }
+    .rule-item.pass { background: var(--ok-soft); border-color: #6ee7b7; color: #064e3b; }
+    .rule-item.warn { background: var(--warn-soft); border-color: #fdba74; color: #7c2d12; }
+    .rule-item.fail { background: var(--bad-soft); border-color: #fca5a5; color: #7f1d1d; }
+    .rule-item .r-eq { font-family: ui-monospace, monospace; font-weight: 800; white-space: nowrap; }
+
+    /* Blueprint & XY Zone */
+    .blueprint-box { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+    #blueprintCanvas {
+      width: 280px; height: 280px; border: 2px solid #cbd5e1;
+      border-radius: 12px; background: #fffdf7; cursor: crosshair; touch-action: none;
+    }
+    #xyZoneCanvas {
+      width: 100%; height: 205px; display: block;
+      border: 1.5px solid #cbd5e1; border-radius: 10px; background: #fff;
+      cursor: crosshair; touch-action: none;
+    }
+    .tool-mode-bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+
+    /* Scenario Grid */
+    .scenario-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (max-width: 640px) { .scenario-grid { grid-template-columns: 1fr; } }
+    .scenario-btn {
+      border: 1.5px dashed #cbd5e1; background: #fff; border-radius: 10px;
+      padding: 9px 11px; text-align: left; cursor: pointer; transition: all 0.15s ease;
+    }
+    .scenario-btn:hover { border-style: solid; border-color: var(--primary); background: var(--primary-soft); }
+    .scenario-btn strong { display: block; font-size: 0.84rem; margin-bottom: 2px; }
+    .scenario-btn span { font-size: 0.75rem; color: var(--muted); }
+
+    /* Tab 2 */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr);
+      gap: 20px; align-items: start;
+    }
+    @media (max-width: 960px) { .guide-grid { grid-template-columns: 1fr; } }
+    .step-list { display: flex; flex-direction: column; gap: 10px; }
+    .step-card {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px;
+      background: #fff; cursor: pointer; transition: all 0.16s ease;
+    }
+    .step-card.active { border-color: var(--primary); background: var(--primary-soft); }
+    .step-card h4 { margin: 0 0 4px; font-size: 0.94rem; }
+    .step-card p { margin: 0; font-size: 0.83rem; color: #334155; }
+    #compassCanvas {
+      width: 100%; max-width: 420px; height: 420px; display: block;
+      margin: 0 auto; border-radius: 14px; border: 2px solid var(--border); background: #fffdf7;
+    }
+
+    .spec-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .spec-table th, .spec-table td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .spec-table th { background: #f1f5f9; font-weight: 800; color: #334155; }
+    .spec-table tr:hover td { background: #f8fafc; }
+
+    /* Tab 3: Quiz */
+    .quiz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .quiz-grid { grid-template-columns: 1fr; } }
+    .quiz-card { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-opt {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: #fff; font-size: 0.86rem;
+      font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .quiz-opt:hover { border-color: var(--primary); background: #f8fafc; }
+    .quiz-opt.correct { background: var(--ok-soft); border-color: var(--ok); color: #064e3b; }
+    .quiz-opt.wrong { background: var(--bad-soft); border-color: var(--bad); color: #7f1d1d; }
+    .quiz-feedback {
+      display: none; padding: 10px 12px; border-radius: 10px; font-size: 0.83rem;
+      background: #f8fafc; border-left: 4px solid var(--primary);
+    }
+    .quiz-feedback.show { display: block; }
+
+    .grain-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .grain-box { border-radius: 12px; padding: 12px; text-align: center; font-size: 0.83rem; }
+    .grain-box.bad { background: var(--bad-soft); border: 1.5px solid #fca5a5; }
+    .grain-box.good { background: var(--ok-soft); border: 1.5px solid #6ee7b7; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">⚖️</div>
+        <div>
+          <h1>
+            「腋下很痛」重心玩具互動物理實驗室
+            <span class="spec-pill-header">統一背板規格：寬 60 × 高 50 mm</span>
+          </h1>
+          <p>100×100mm 必成功最終版 ｜ 固定斜邊 a = 78.1mm（d = 6mm）× 黃金可行區地圖 × 挖洞調重心 × 1:1 SVG 匯出</p>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="lab">🧪 物理互動實驗室</button>
+        <button class="nav-tab" data-tab="blueprint">📐 圓規畫法與 60×50 規格表</button>
+        <button class="nav-tab" data-tab="quiz">🎯 工程師 Debug 挑戰</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== TAB 1: INTERACTIVE PHYSICS LAB ==================== -->
+    <section id="tab-lab" class="section-view active">
+      <div class="lab-grid">
+        <!-- Left Column: Unified 60x50 Pegboard Simulator -->
+        <div class="card sim-stage-wrap">
+          <div class="card-title">
+            <span>📌 統一 60×50 背板即時剛體模擬</span>
+            <span id="simStatusBadge" class="pill pill-info">準備就緒</span>
+          </div>
+
+          <canvas id="simCanvas" width="420" height="640"></canvas>
+
+          <div class="phase-banner">
+            <span id="phaseText">點擊「重新掉落」或直接拖曳角色釋放，觀察支點、力臂與重心變化！</span>
+          </div>
+
+          <div class="telemetry-bar">
+            <div class="metric-box">
+              <div class="label">目前傾角 θ</div>
+              <div class="val" id="statAngle">0.0°</div>
+            </div>
+            <div class="metric-box">
+              <div class="label">已接觸木釘</div>
+              <div class="val" id="statPegs">0 / 8</div>
+            </div>
+            <div class="metric-box">
+              <div class="label">重心低於腋下</div>
+              <div class="val" id="statCgDrop">12.9 mm</div>
+            </div>
+          </div>
+
+          <div class="sim-toolbar">
+            <div class="btn-group">
+              <button class="btn primary" id="btnDrop">▶ 重新掉落</button>
+              <button class="btn" id="btnPause">⏸ 暫停</button>
+            </div>
+            <div class="btn-group" id="speedBtns">
+              <button class="btn sm" data-speed="0.25">0.25× 慢動作</button>
+              <button class="btn sm" data-speed="0.5">0.5×</button>
+              <button class="btn sm active" data-speed="1">1× 原速</button>
+            </div>
+          </div>
+
+          <div class="toggles-row">
+            <label class="toggle-chip"><input type="checkbox" id="chkCG" checked /> 🔴 重心與重力</label>
+            <label class="toggle-chip"><input type="checkbox" id="chkTorque" checked /> 🟡 支點、力臂與力矩</label>
+            <label class="toggle-chip"><input type="checkbox" id="chkCompass" checked /> 🟢 雙圓規安全弧</label>
+            <label class="toggle-chip"><input type="checkbox" id="chkPyth" checked /> 📐 60×50 斜邊</label>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="controls-stack">
+          <!-- 1. Five Verified 100x100mm Patterns -->
+          <div class="card">
+            <div class="card-title">
+              <span>🎨 1. 選擇 5 種 100×100mm 必成功圖案範例（不同卡榫位置）</span>
+              <span class="pill pill-ok">全數專為 60×50 背板驗證過關</span>
+            </div>
+            <div class="pattern-grid" id="patternGrid"></div>
+            <div id="patternDescBox" style="margin-top:10px; font-size:0.83rem; color:#334155; background:#f8fafc; padding:9px 12px; border-radius:10px; border:1px solid #e2e8f0;"></div>
+          </div>
+
+          <!-- 2. Four Internal CG Hole Positions Lab (Unified 60x50 Board) -->
+          <div class="card">
+            <div class="card-title">
+              <span>🕳️ 2. 不同「角色挖洞位置」重心實驗（背板鎖定寬 60 × 高 50 mm）</span>
+              <span id="boardSpecBadge" class="pill pill-gold">固定斜邊 a = 78.1 mm｜傾角 39.8°</span>
+            </div>
+            <div class="cghole-grid" id="cgHolePresets"></div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; background:#f8fafc; padding:9px 12px; border-radius:10px; border:1px solid #e2e8f0;">
+              <div class="slider-group" style="margin:0;">
+                <div class="slider-header"><span>木釘實測直徑 d（標準 6mm）</span><span class="num" id="valPegD">6.0 mm</span></div>
+                <input type="range" id="rngPegD" min="5" max="8" step="0.5" value="6" />
+              </div>
+              <div class="slider-group" style="margin:0;">
+                <div class="slider-header"><span>木材打磨摩擦係數 μ（標準 0.22）</span><span class="num" id="valMu">0.22</span></div>
+                <input type="range" id="rngMu" min="0.10" max="0.42" step="0.01" value="0.22" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Interactive (X, Y) Golden Zone + Sliders + 100x100 Blueprint -->
+          <div class="dual-panel">
+            <div class="card">
+              <div class="card-title">
+                <span>🔧 3. (X, Y) 黃金可行區地圖、卡榫位置與通關診斷</span>
+                <button class="btn sm" id="btnResetParams">↺ 還原標準值</button>
+              </div>
+
+              <div style="font-size:0.76rem; color:var(--muted); margin-bottom:6px;">
+                點擊或拖曳下方座標圖內的藍點，直接感受 <b>60×50 背板</b> 的安全綠區與危險紅／橘區：
+              </div>
+              <canvas id="xyZoneCanvas" width="460" height="205"></canvas>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px;">
+                <div class="slider-group" style="margin:0;">
+                  <div class="slider-header"><span>手寬 X</span><span class="num" id="valX">21 mm</span></div>
+                  <input type="range" id="rngX" min="8" max="32" step="0.5" value="21" />
+                </div>
+                <div class="slider-group" style="margin:0;">
+                  <div class="slider-header"><span>腋下寬 Y</span><span class="num" id="valY">48 mm</span></div>
+                  <input type="range" id="rngY" min="24" max="62" step="0.5" value="48" />
+                </div>
+              </div>
+
+              <div class="slider-group" style="margin-top:8px;">
+                <div class="slider-header"><span>腋下／卡榫上下位置偏移</span><span class="num" id="valNotch">0 mm</span></div>
+                <input type="range" id="rngNotch" min="-8" max="24" step="1" value="0" />
+                <div class="slider-hint">往右（下移卡榫）會使重心相對變高！超過臨界值即頭重腳輕翻覆。</div>
+              </div>
+
+              <div class="rule-list" id="ruleList"></div>
+            </div>
+
+            <!-- Interactive 100x100mm Blueprint + Cutout/Weight CG Tuner -->
+            <div class="card blueprint-box">
+              <div class="card-title" style="width:100%; margin-bottom:2px;">
+                <span>📐 100×100mm 藍圖與自由挖洞</span>
+              </div>
+              <div style="font-size:0.75rem; color:var(--muted); text-align:center;">
+                點擊圖案放置<b>減重洞</b>或<b>硬幣配重</b>，即時觀察 🔴 重心移動！
+              </div>
+              <canvas id="blueprintCanvas" width="280" height="280"></canvas>
+              <div class="tool-mode-bar">
+                <button class="btn sm active" id="modeHole">⚪ 挖減重洞</button>
+                <button class="btn sm" id="modeWeight">💰 貼硬幣配重</button>
+                <button class="btn sm danger" id="btnClearMods">✕ 清除孔/幣</button>
+              </div>
+              <div style="width:100%; display:flex; flex-direction:column; gap:6px; margin-top:2px;">
+                <label style="font-size:0.76rem; display:flex; align-items:center; justify-content:center; gap:6px; color:#475569;">
+                  <input type="checkbox" id="chkSvgGuide" checked /> 匯出含 100×100 方格與圓規參考線
+                </label>
+                <button class="btn accent" id="btnDownloadSvg" style="width:100%; justify-content:center;">
+                  ⬇ 下載 1:1 雷切/列印 SVG (100×100mm)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Quick Failure / Rescue Experiments -->
+          <div class="card">
+            <div class="card-title">
+              <span>⚡ 4. 一鍵載入「為什麼會失敗？」經典實驗（動手看懂物理原理！）</span>
+            </div>
+            <div class="scenario-grid">
+              <button class="scenario-btn" data-scenario="fall">
+                <strong>💥 實驗 A：手做太短，直接摔死！</strong>
+                <span>將尺寸縮為 X=8mm、Y=32mm（總寬 48mm ≤ 84.1mm），直接墜落摔死。</span>
+              </button>
+              <button class="scenario-btn" data-scenario="stuck">
+                <strong>❌ 實驗 B：腋下太寬，卡死在半路！</strong>
+                <span>將 Y 拉大為 58mm（X+Y=79 ≥ 72.1mm），身體超出圓規弧撞釘卡住。</span>
+              </button>
+              <button class="scenario-btn" data-scenario="flip">
+                <strong>⚠️ 實驗 C：重心高於支點，倒栽蔥翻覆！</strong>
+                <span>卡榫下移 +22mm 並頭頂加重（Δy=-12.9mm），產生反向翻轉力矩！</span>
+              </button>
+              <button class="scenario-btn" data-scenario="rescue">
+                <strong>✨ 實驗 D：神救援！挖減重洞拉低重心！</strong>
+                <span>上方挖 2 個減重圓孔＋腳底貼硬幣，把頭重腳輕的香菇救回完美擺盪！</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: COMPASS BLUEPRINT & 60x50 SPEC TABLES ==================== -->
+    <section id="tab-blueprint" class="section-view">
+      <div class="guide-grid">
+        <div class="card">
+          <div class="card-title">
+            <span>🧭 統一 60×50 背板專用：100×100mm 雙圓規畫法（四步驟互動圖解）</span>
+            <span class="pill pill-ok">已修正舊簡報圓心誤差</span>
+          </div>
+          <p style="font-size:0.84rem; color:#475569; margin-top:0;">
+            全班背板統一鑽孔為 <strong>橫向間距（寬）60 mm × 縱向高低差（高）50 mm</strong>、木釘直徑 <strong>6 mm</strong>，因此斜邊中心距固定為 <strong>a = 78.1 mm</strong>！點選以下步驟在圖解畫布中觀看 <strong>2 cm － 5 cm － 2 cm</strong> 正確圓規畫法：
+          </p>
+          <div class="step-list" id="compassSteps">
+            <div class="step-card active" data-cstep="1">
+              <h4>步驟 1：備好 100×100 mm 正方形木板，畫出「腋下水平基準線」</h4>
+              <p>從頂部往下量 <strong>32～36 mm</strong> 畫一條水平線，標出中央 <strong>Y = 48～50 mm</strong> 的兩個腋下點 <strong>A<sub>L</sub>、A<sub>R</sub></strong>，左右再各往外量 <strong>X = 20～21 mm</strong>（總寬 90 mm &gt; 84.1 mm）。</p>
+            </div>
+            <div class="step-card" data-cstep="2">
+              <h4>步驟 2：圓規針插在「右腋下 A<sub>R</sub>」，半徑打開至左手指尖 (R = X + Y = 70 mm)</h4>
+              <p>往下畫出<strong>左側安全圓弧</strong>！因為擺盪時角色會以右腋下為圓心旋轉，所有落在這道半徑 70 mm（&lt; 72.1 mm）弧線內的身體部位，都能俐落閃過下一根木釘。</p>
+            </div>
+            <div class="step-card" data-cstep="3">
+              <h4>步驟 3：換邊！圓規針插在「左腋下 A<sub>L</sub>」，同樣半徑 R = 70 mm</h4>
+              <p>往下畫出<strong>右側安全圓弧</strong>！兩條圓弧在下方交會出<strong>「盾牌安全交集區」</strong>（高度約 65 mm，完美落在 100 mm 正方形木板內！）。</p>
+            </div>
+            <div class="step-card" data-cstep="4">
+              <h4>步驟 4：設計角色外框 ＋ 檢查「腋下 ≥ 90°」與「重心低於腋下 10～18 mm」</h4>
+              <p>雙臂確實延伸到總寬 90 mm、下半身完整留在盾牌區內、重心低於腋下連線 10～18 mm，即可 100% 保證成功！</p>
+            </div>
+          </div>
+
+          <div class="grain-compare">
+            <div class="grain-box bad">
+              <strong>❌ 錯誤：水平木紋</strong>
+              <p style="margin:4px 0 0;">木纖維橫向延伸，手臂細長處撞擊木釘時極易沿纖維裂斷。</p>
+            </div>
+            <div class="grain-box good">
+              <strong>✅ 正確：垂直木紋（或雷切合板）</strong>
+              <p style="margin:4px 0 0;">實木切割時木紋上下走向，搭配腋下圓角 ≥ 90° 與砂紙打磨，堅固耐撞又滑順！</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <div class="card-title" style="width:100%;">
+            <span>📐 100×100mm 圓規繪圖示範板</span>
+            <button class="btn sm primary" id="btnNextCompass">下一步 ➔</button>
+          </div>
+          <canvas id="compassCanvas" width="420" height="420"></canvas>
+          <p id="compassCaption" style="font-size:0.84rem; color:#334155; text-align:center; max-width:400px; margin-top:10px;"></p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-title">
+          <span>📊 統一 60×50 背板專用：黃金可行區 5 組 (X, Y) 比例實測對照表</span>
+          <span class="pill pill-info">皆符合 X+Y &lt; 72.1 且 84.1 &lt; 2X+Y ≤ 100</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>比例類型</th>
+                <th>手寬 X</th>
+                <th>腋下寬 Y</th>
+                <th>防卡檢核 X+Y (&lt;72.1)</th>
+                <th>防墜檢核 2X+Y (&gt;84.1)</th>
+                <th>實測下降時間</th>
+                <th>擺盪手感與適用造型</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="xyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ENGINEER DEBUG QUIZ ==================== -->
+    <section id="tab-quiz" class="section-view">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>🎯 工程師 Debug 挑戰：你真的懂 60×50 重心玩具的原理了嗎？</span>
+          <span id="quizScore" class="pill pill-info">已完成 0 / 4 題</span>
+        </div>
+        <p style="margin:0; font-size:0.86rem; color:#475569;">
+          每一題都是真實 60×50 背板課堂中最常遇到的現象！作答後可點選「🔬 在模擬器親眼驗證」直接觀看剛體物理模擬結果。
+        </p>
+      </div>
+      <div class="quiz-grid" id="quizGrid"></div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    // =========================================================================
+    // 1. 統一背板常數（寬 60mm × 高 50mm）與 5 種驗證圖案幾何
+    // =========================================================================
+    const BOARD_DX = 60.0;
+    const BOARD_DY = 50.0;
+
+    function makeArc(cx, cy, r, a0, a1, steps = 10) {
+      const out = [];
+      for (let i = 0; i <= steps; i++) {
+        const a = a0 + (a1 - a0) * (i / steps);
+        out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+      }
+      return out;
+    }
+
+    const PATTERNS = [
+      {
+        id: "classic_clown", code: "01", name: "經典小丑人偶", subtitle: "中位對稱腋下",
+        notchLabel: "中位對稱腋下（距頂 34mm）", color: "#f59e0b", stroke: "#b45309",
+        X: 21, Y: 48, armpitL: [-24, -16], armpitR: [24, -16],
+        desc: "左右完全對稱、雙臂平直、腋下圓角 ≥ 90°，重心低於腋下 12.9mm，最適合作為 60×50 背板第一件理解支點切換與力矩的入門範例。",
+        pts: [
+          ...makeArc(0, -32, 12, Math.PI * 1.12, Math.PI * 1.88, 10),
+          [12, -26], [42, -26], [45, -23], [45, -18], [42, -16], [25, -16], [23, -13],
+          [21, 5], [18, 27], [13, 39], [4, 41], [0, 33], [-4, 41], [-13, 39], [-18, 27], [-21, 5],
+          [-23, -13], [-25, -16], [-42, -16], [-45, -18], [-45, -23], [-42, -26], [-12, -26]
+        ]
+      },
+      {
+        id: "bunny", code: "02", name: "大耳垂兔", subtitle: "高位耳際卡榫",
+        notchLabel: "高位耳下凹槽（距頂 28mm）", color: "#f472b6", stroke: "#be185d",
+        X: 21, Y: 48, armpitL: [-24, -22], armpitR: [24, -22],
+        desc: "打破「一定要畫手臂」的刻板印象！把支點凹槽上移至雙耳下方，下方圓胖臉頰與身體讓重心低於支點 13.5mm，擺盪極為平穩。",
+        pts: [
+          ...makeArc(0, -24, 19, Math.PI * 1.18, Math.PI * 1.82, 8),
+          [17, -35], [34, -41], [43, -37], [45, -29], [42, -22], [25, -22], [23, -19],
+          [24, -4], [21, 14], [14, 30], [6, 40], [0, 42], [-6, 40], [-14, 30], [-21, 14], [-24, -4],
+          [-23, -19], [-25, -22], [-42, -22], [-45, -29], [-43, -37], [-34, -41], [-17, -35]
+        ]
+      },
+      {
+        id: "mushroom", code: "03", name: "圓點香菇", subtitle: "寬傘簷卡榫",
+        notchLabel: "傘帽下緣凹槽（距頂 32mm）", color: "#f87171", stroke: "#b91c1c",
+        X: 21, Y: 48, armpitL: [-24, -18], armpitR: [24, -18],
+        desc: "優化原教案香菇易頭重腳輕問題！壓低傘帽弧高並拉長厚實菇柄，使重心低於傘緣 11.4mm，結構最粗壯、木板最不易斷裂。",
+        pts: [
+          ...Array.from({ length: 21 }, (_, i) => {
+            const a = Math.PI + Math.PI * (i / 20);
+            return [45 * Math.cos(a), -18 + 24 * Math.sin(a)];
+          }),
+          [43, -17], [26, -18], [23, -15],
+          [23, 8], [19, 28], [11, 39], [0, 42], [-11, 39], [-19, 28], [-23, 8],
+          [-23, -15], [-26, -18], [-43, -17]
+        ]
+      },
+      {
+        id: "owl_monster", code: "04", name: "展翅貓頭鷹", subtitle: "長翼窄身型",
+        notchLabel: "斜翼圓弧腋下（距頂 32mm）", color: "#a78bfa", stroke: "#5b21b6",
+        X: 22, Y: 46, armpitL: [-23, -18], armpitR: [23, -18],
+        desc: "縮小身體寬度 Y 至 46mm、加長翅膀 X 至 22mm，讓 X+Y=68mm 擁有 4.1mm 超高防卡餘裕，手工線鋸誤差稍大也能輕鬆過關！",
+        pts: [
+          [-16, -34], [-19, -43], [-10, -37], [0, -39], [10, -37], [19, -43], [16, -34],
+          [22, -29], [44, -31], [45, -24], [42, -18], [25, -18], [22, -15],
+          [22, 4], [18, 25], [12, 38], [5, 42], [0, 38], [-5, 42], [-12, 38], [-18, 25], [-22, 4],
+          [-22, -15], [-25, -18], [-42, -18], [-45, -24], [-44, -31], [-22, -29]
+        ]
+      },
+      {
+        id: "rocket", code: "05", name: "太空小火箭", subtitle: "2-5-2 黃金比例",
+        notchLabel: "標準 20-50-20 翼鰭（距頂 36mm）", color: "#38bdf8", stroke: "#0369a1",
+        X: 20, Y: 50, armpitL: [-25, -14], armpitR: [25, -14],
+        desc: "精準對應老師手繪木板照片的「2cm－5cm－2cm」圓規標準尺寸！尖鼻減重、寬艙增重，展現最俐落的左右交替擺盪韻律。",
+        pts: [
+          [0, -44], [10, -37], [17, -26],
+          [25, -24], [43, -24], [45, -19], [43, -14], [27, -14], [24, -11],
+          [23, 8], [19, 28], [13, 39], [6, 44], [0, 39], [-6, 44], [-13, 39], [-19, 28], [-23, 8],
+          [-24, -11], [-27, -14], [-43, -14], [-45, -19], [-43, -24], [-25, -24],
+          [-17, -26], [-10, -37]
+        ]
+      }
+    ];
+
+    // 4 種「角色內部挖洞位置」重心對照預設
+    const CG_HOLE_PRESETS = [
+      {
+        id: "top", tag: "洞位 ①", title: "上方減重洞", sub: "CG 下沉至 13.3mm 更穩！",
+        patIdx: 2,
+        mods: [{ type: "hole", x: -15, y: -26, r: 7.5 }, { type: "hole", x: 15, y: -26, r: 7.5 }]
+      },
+      {
+        id: "center", tag: "洞位 ②", title: "中央平衡洞", sub: "火箭舷窗｜CG 不變減重",
+        patIdx: 4,
+        mods: [{ type: "hole", x: 0, y: -2, r: 8.5 }]
+      },
+      {
+        id: "bottom", tag: "洞位 ③", title: "下方挖洞警示", sub: "CG 升至 6.8mm 逼近翻覆",
+        patIdx: 2,
+        mods: [{ type: "hole", x: 0, y: 24, r: 11.5 }, { type: "hole", x: 0, y: 5, r: 9.5 }]
+      },
+      {
+        id: "side", tag: "洞位 ④", title: "單側偏心洞", sub: "CG 右偏 +1.3mm 不對稱擺",
+        patIdx: 0,
+        mods: [{ type: "hole", x: -11, y: 4, r: 8.5 }, { type: "hole", x: -11, y: 22, r: 6.5 }]
+      }
+    ];
+
+    // 統一 60x50 黃金區 5 組 (X, Y) 實測組合
+    const XY_COMBOS = [
+      { name: "窄身超長手型", X: 26, Y: 40, time: "1.10 秒", note: "防卡餘裕達 6.1mm、擺幅寬大緩慢優雅，適合纖長機器人或小精靈" },
+      { name: "長翼高容錯型（04 貓頭鷹）", X: 22, Y: 46, time: "0.99 秒", note: "防卡餘裕 4.1mm、手鋸誤差容忍度極高，最推薦初學者手工鋸切" },
+      { name: "標準均衡型（01~03 範例）", X: 21, Y: 48, time: "0.94 秒", note: "總寬 90mm 最勻稱，適用小丑、大耳兔、香菇等多數圓潤造型" },
+      { name: "經典 2-5-2 型（05 火箭）", X: 20, Y: 50, time: "0.86 秒", note: "完全對應老師木板 2cm－5cm－2cm 圓規標準畫法，換手俐落" },
+      { name: "胖身極限型", X: 18, Y: 52, time: "0.86 秒", note: "最寬圓胖肚子配置（X+Y=70 < 72.1），適合胖企鵝、胖河豚造型" }
+    ];
+
+    // =========================================================================
+    // 2. 狀態管理
+    // =========================================================================
+    const state = {
+      patternIdx: 0,
+      cgHoleIdx: -1,
+      dx: BOARD_DX,
+      dy: BOARD_DY,
+      pegD: 6.0,
+      mu: 0.22,
+      X: 21,
+      Y: 48,
+      notchShift: 0,
+      mods: [],
+      toolMode: "hole",
+      speed: 1,
+      paused: false,
+      showCG: true,
+      showTorque: true,
+      showCompass: true,
+      showPyth: true,
+      compassStep: 1
+    };
+
+    let geom = null;
+    let body = {
+      x: 0, y: 0, theta: 0.05, vx: 0, vy: 0, omega: 0,
+      pegsHit: new Set(), activePegIdx: -1, activeContact: null,
+      stuckTimer: 0, flipped: false, done: false, outcome: "RUNNING", dragging: false
+    };
+
+    // =========================================================================
+    // 3. 幾何變形與複合質心／轉動慣量精算
+    // =========================================================================
+    function computeDeformedGeometry() {
+      const pat = PATTERNS[state.patternIdx];
+      const X0 = pat.X, Y0 = pat.Y;
+      const halfY0 = Y0 / 2, halfY = state.Y / 2;
+      const aY0 = pat.armpitL[1];
+      const shift = state.notchShift;
+
+      const rawPts = pat.pts.map(([x, y]) => {
+        const ax = Math.abs(x);
+        const sgn = x >= 0 ? 1 : -1;
+        const nx = ax <= halfY0 ? x * (state.Y / Y0) : sgn * (halfY + (ax - halfY0) * (state.X / X0));
+        let ny = y;
+        if (ax > halfY0 - 1.5 && y <= aY0 + 3.5) ny = y + shift;
+        else if (ax >= halfY0 - 2.5 && Math.abs(y - aY0) <= 4.5) ny = y + shift * 0.7;
+        return [nx, ny];
+      });
+
+      const armpitL = [-halfY, aY0 + shift];
+      const armpitR = [halfY, aY0 + shift];
+
+      const n = rawPts.length;
+      let area2 = 0, cx0 = 0, cy0 = 0;
+      for (let i = 0; i < n; i++) {
+        const [x0, y0] = rawPts[i], [x1, y1] = rawPts[(i + 1) % n];
+        const cr = x0 * y1 - x1 * y0;
+        area2 += cr;
+        cx0 += (x0 + x1) * cr;
+        cy0 += (y0 + y1) * cr;
+      }
+      const area0 = Math.abs(area2) / 2;
+      cx0 /= (3 * area2);
+      cy0 /= (3 * area2);
+
+      let Iz0 = 0;
+      for (let i = 0; i < n; i++) {
+        const x0 = rawPts[i][0] - cx0, y0 = rawPts[i][1] - cy0;
+        const x1 = rawPts[(i + 1) % n][0] - cx0, y1 = rawPts[(i + 1) % n][1] - cy0;
+        const cr = x0 * y1 - x1 * y0;
+        Iz0 += cr * (x0 * x0 + x0 * x1 + x1 * x1 + y0 * y0 + y0 * y1 + y1 * y1);
+      }
+      Iz0 = Math.abs(Iz0) / 12;
+
+      let totalMass = area0, sumMx = area0 * cx0, sumMy = area0 * cy0;
+      const scaledMods = state.mods.map(m => {
+        const dm = m.type === "hole" ? -(Math.PI * m.r * m.r) : (2.8 * Math.PI * m.r * m.r);
+        return { ...m, sx: m.x, sy: m.y, sr: m.r, dm };
+      });
+      for (const m of scaledMods) {
+        if (totalMass + m.dm < area0 * 0.25) continue;
+        totalMass += m.dm;
+        sumMx += m.dm * m.sx;
+        sumMy += m.dm * m.sy;
+      }
+      const cgX = sumMx / totalMass, cgY = sumMy / totalMass;
+
+      let Iz = Iz0 + area0 * ((cx0 - cgX) ** 2 + (cy0 - cgY) ** 2);
+      for (const m of scaledMods) {
+        Iz += 0.5 * m.dm * m.sr * m.sr + m.dm * ((m.sx - cgX) ** 2 + (m.sy - cgY) ** 2);
+      }
+      Iz = Math.max(Iz, Iz0 * 0.3);
+
+      const localPts = rawPts.map(([x, y]) => [x - cgX, y - cgY]);
+      let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+      let maxRL = 0, maxRR = 0;
+      for (const [x, y] of rawPts) {
+        if (x < xmin) xmin = x;
+        if (x > xmax) xmax = x;
+        if (y < ymin) ymin = y;
+        if (y > ymax) ymax = y;
+        const dL = Math.hypot(x - armpitL[0], y - armpitL[1]);
+        const dR = Math.hypot(x - armpitR[0], y - armpitR[1]);
+        if (dL > maxRL) maxRL = dL;
+        if (dR > maxRR) maxRR = dR;
+      }
+
+      const a = Math.hypot(state.dx, state.dy);
+      return {
+        pat, rawPts, localPts, armpitL, armpitR,
+        localArmpitL: [armpitL[0] - cgX, armpitL[1] - cgY],
+        localArmpitR: [armpitR[0] - cgX, armpitR[1] - cgY],
+        scaledMods,
+        mass: totalMass, invM: 1 / totalMass, Iz, invI: 1 / Iz,
+        cgX, cgY, cgDrop: cgY - armpitL[1],
+        width: xmax - xmin, height: ymax - ymin,
+        effX: state.X, effY: state.Y,
+        XplusY: state.X + state.Y,
+        twoXplusY: 2 * state.X + state.Y,
+        maxR: Math.max(maxRL, maxRR),
+        a, passLimit: a - state.pegD, spanLimit: a + state.pegD,
+        slopeDeg: Math.atan2(state.dy, state.dx) * 180 / Math.PI
+      };
+    }
+
+    // =========================================================================
+    // 4. 2D 剛體物理引擎（統一 60×50 背板）
+    // =========================================================================
+    const NUM_PEGS = 8;
+    function getPegs() {
+      return Array.from({ length: NUM_PEGS }, (_, i) => ({
+        x: i % 2 === 0 ? -state.dx / 2 : state.dx / 2,
+        y: i * state.dy,
+        idx: i
+      }));
+    }
+
+    function resetSimulation() {
+      geom = computeDeformedGeometry();
+      const pegs = getPegs();
+      const pegR = state.pegD / 2;
+      body.x = pegs[0].x - geom.localArmpitL[0] + 2.0;
+      body.y = pegs[0].y - geom.localArmpitL[1] - pegR - 2.0;
+      body.theta = 0.05;
+      body.vx = 0; body.vy = 0; body.omega = 0;
+      body.pegsHit = new Set();
+      body.activePegIdx = -1;
+      body.activeContact = null;
+      body.stuckTimer = 0;
+      body.flipped = false;
+      body.done = false;
+      body.outcome = "RUNNING";
+      state.paused = false;
+      document.getElementById("btnPause").textContent = "⏸ 暫停";
+      updateDiagnosticsUI();
+      drawBlueprint();
+      drawXYZone();
+    }
+
+    function closestPointOnSeg(px, py, ax, ay, bx, by) {
+      const vx = bx - ax, vy = by - ay;
+      const wx = px - ax, wy = py - ay;
+      const c1 = vx * wx + vy * wy;
+      if (c1 <= 0) return [ax, ay];
+      const c2 = vx * vx + vy * vy;
+      if (c2 <= c1) return [bx, by];
+      const t = c1 / c2;
+      return [ax + t * vx, ay + t * vy];
+    }
+
+    function stepPhysics(dt) {
+      if (!geom || body.done || body.dragging) return;
+      const pegs = getPegs();
+      const pegR = state.pegD / 2;
+      const g = 9800 * 0.85, restitution = 0.12, mu = state.mu;
+
+      body.vy += g * dt;
+      body.vx *= (1 - 0.35 * dt);
+      body.vy *= (1 - 0.35 * dt);
+      body.omega *= (1 - 0.6 * dt);
+      body.x += body.vx * dt;
+      body.y += body.vy * dt;
+      body.theta += body.omega * dt;
+
+      if (Math.abs(body.theta) > (115 * Math.PI / 180)) body.flipped = true;
+
+      const lpts = geom.localPts, n = lpts.length;
+      let c = Math.cos(body.theta), s = Math.sin(body.theta);
+      let wpts = lpts.map(([lx, ly]) => [body.x + lx * c - ly * s, body.y + lx * s + ly * c]);
+      let touchedNow = false, bestContact = null;
+
+      for (let iter = 0; iter < 4; iter++) {
+        for (let p = 0; p < pegs.length; p++) {
+          const peg = pegs[p];
+          if (Math.abs(peg.y - body.y) > 85) continue;
+          let bestD2 = 1e18, bqx = 0, bqy = 0;
+          for (let i = 0; i < n; i++) {
+            const [ax, ay] = wpts[i], [bx, by] = wpts[(i + 1) % n];
+            const [qx, qy] = closestPointOnSeg(peg.x, peg.y, ax, ay, bx, by);
+            const d2 = (peg.x - qx) ** 2 + (peg.y - qy) ** 2;
+            if (d2 < bestD2) { bestD2 = d2; bqx = qx; bqy = qy; }
+          }
+          if (bestD2 < pegR * pegR) {
+            const dist = Math.sqrt(bestD2);
+            if (dist < 1e-6) continue;
+            const nx = (bqx - peg.x) / dist, ny = (bqy - peg.y) / dist;
+            const pen = pegR - dist;
+            body.x += nx * pen * 0.85;
+            body.y += ny * pen * 0.85;
+
+            const rx = bqx - body.x, ry = bqy - body.y;
+            const vpx = body.vx - body.omega * ry, vpy = body.vy + body.omega * rx;
+            const vn = vpx * nx + vpy * ny;
+            touchedNow = true;
+            body.activePegIdx = peg.idx;
+            bestContact = { px: peg.x, py: peg.y, qx: bqx, qy: bqy, leverX: body.x - peg.x };
+
+            if (vn < 0) {
+              body.pegsHit.add(peg.idx);
+              const rcn = rx * ny - ry * nx;
+              const j = -(1 + restitution) * vn / (geom.invM + (rcn * rcn) * geom.invI);
+              body.vx += j * nx * geom.invM;
+              body.vy += j * ny * geom.invM;
+              body.omega += j * rcn * geom.invI;
+
+              const tx = -ny, ty = nx;
+              const vt = vpx * tx + vpy * ty, rct = rx * ty - ry * tx;
+              const maxJt = mu * j;
+              const jt = Math.max(-maxJt, Math.min(maxJt, -vt / (geom.invM + (rct * rct) * geom.invI)));
+              body.vx += jt * tx * geom.invM;
+              body.vy += jt * ty * geom.invM;
+              body.omega += jt * rct * geom.invI;
+
+              c = Math.cos(body.theta); s = Math.sin(body.theta);
+              wpts = lpts.map(([lx, ly]) => [body.x + lx * c - ly * s, body.y + lx * s + ly * c]);
+            }
+          }
+        }
+      }
+
+      body.activeContact = touchedNow ? bestContact : null;
+      if (!touchedNow) body.activePegIdx = -1;
+
+      const spd = Math.hypot(body.vx, body.vy) + Math.abs(body.omega) * 20;
+      if (spd < 12 && body.y < pegs[NUM_PEGS - 1].y + 40) {
+        body.stuckTimer += dt;
+        if (body.stuckTimer > 0.85) { body.outcome = "STUCK"; body.done = true; }
+      } else {
+        body.stuckTimer = 0;
+      }
+
+      const bottomY = pegs[NUM_PEGS - 1].y + 85;
+      if (body.y > bottomY) {
+        body.done = true;
+        if (body.flipped && geom.cgDrop <= 3) body.outcome = "FLIP";
+        else if (body.pegsHit.size < NUM_PEGS - 1 || (geom.twoXplusY <= geom.spanLimit && body.flipped)) body.outcome = "FALL";
+        else if (body.flipped) body.outcome = "FLIP";
+        else body.outcome = "SUCCESS";
+      }
+    }
+
+    // =========================================================================
+    // 5. 模擬器畫布渲染
+    // =========================================================================
+    const simCanvas = document.getElementById("simCanvas");
+    const sctx = simCanvas.getContext("2d");
+
+    function getSimTransform() {
+      const pegs = getPegs();
+      const totalH = pegs[NUM_PEGS - 1].y + 185;
+      const scale = Math.min((simCanvas.height - 30) / totalH, (simCanvas.width - 70) / 145);
+      return { scale, ox: simCanvas.width / 2, oy: 56 };
+    }
+
+    function drawSimulator() {
+      const ctx = sctx;
+      ctx.clearRect(0, 0, simCanvas.width, simCanvas.height);
+      const { scale, ox, oy } = getSimTransform();
+      const pegs = getPegs();
+      const boardWmm = 100, boardHmm = pegs[NUM_PEGS - 1].y + 115;
+
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.scale(scale, scale);
+
+      const bx = -boardWmm / 2, by = -45;
+      ctx.fillStyle = "#e8cfa6";
+      ctx.strokeStyle = "#a67c52";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boardWmm, boardHmm, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boardWmm, boardHmm, 6);
+      ctx.clip();
+      ctx.strokeStyle = "rgba(140, 90, 43, 0.12)";
+      ctx.lineWidth = 1;
+      for (let gx = bx + 6; gx < bx + boardWmm; gx += 7) {
+        ctx.beginPath();
+        ctx.moveTo(gx, by);
+        ctx.bezierCurveTo(gx + 2, by + boardHmm * 0.33, gx - 2, by + boardHmm * 0.66, gx + 1, by + boardHmm);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(30, 41, 59, 0.12)";
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath();
+      ctx.moveTo(-30, by); ctx.lineTo(-30, by + boardHmm);
+      ctx.moveTo(30, by); ctx.lineTo(30, by + boardHmm);
+      for (const p of pegs) { ctx.moveTo(bx, p.y); ctx.lineTo(bx + boardWmm, p.y); }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      if (state.showPyth) {
+        const p1 = pegs[2], p2 = pegs[3];
+        ctx.save();
+        ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 1.3; ctx.setLineDash([3, 2]);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p1.x, p2.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        ctx.fillStyle = "#1e40af"; ctx.font = "bold 7.4px sans-serif";
+        ctx.textAlign = "right"; ctx.fillText("高50", p1.x - 3, (p1.y + p2.y) / 2 + 2);
+        ctx.textAlign = "center"; ctx.fillText("寬60", (p1.x + p2.x) / 2, p2.y + 9);
+        ctx.fillStyle = "#b45309"; ctx.fillText("a=78.1mm", (p1.x + p2.x) / 2 + 12, (p1.y + p2.y) / 2 - 4);
+        ctx.restore();
+      }
+
+      if (state.showCompass && geom) {
+        ctx.save();
+        ctx.translate(body.x, body.y);
+        ctx.rotate(body.theta);
+        const safeR = geom.passLimit;
+        ctx.strokeStyle = geom.maxR < safeR ? "rgba(16, 185, 129, 0.55)" : "rgba(239, 68, 68, 0.72)";
+        ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(geom.localArmpitL[0], geom.localArmpitL[1], safeR, -0.3, Math.PI * 0.65); ctx.stroke();
+        ctx.beginPath(); ctx.arc(geom.localArmpitR[0], geom.localArmpitR[1], safeR, Math.PI * 0.35, Math.PI + 0.3); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      if (geom) {
+        ctx.save();
+        ctx.translate(body.x, body.y);
+        ctx.rotate(body.theta);
+        ctx.shadowColor = "rgba(15, 23, 42, 0.22)"; ctx.shadowBlur = 5; ctx.shadowOffsetX = 1.5; ctx.shadowOffsetY = 2.5;
+        ctx.beginPath();
+        geom.localPts.forEach(([lx, ly], idx) => idx === 0 ? ctx.moveTo(lx, ly) : ctx.lineTo(lx, ly));
+        ctx.closePath();
+        ctx.fillStyle = geom.pat.color; ctx.fill();
+        ctx.shadowColor = "transparent"; ctx.lineWidth = 1.5; ctx.strokeStyle = geom.pat.stroke; ctx.stroke();
+
+        for (const m of geom.scaledMods) {
+          const mx = m.sx - geom.cgX, my = m.sy - geom.cgY;
+          ctx.beginPath(); ctx.arc(mx, my, m.sr, 0, Math.PI * 2);
+          if (m.type === "hole") {
+            ctx.fillStyle = "#e8cfa6"; ctx.fill(); ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.2; ctx.stroke();
+          } else {
+            ctx.fillStyle = "#cbd5e1"; ctx.fill(); ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.2; ctx.stroke();
+            ctx.fillStyle = "#1e293b"; ctx.font = "bold 6px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("$", mx, my + 0.4);
+          }
+        }
+        ctx.fillStyle = "#fef08a"; ctx.strokeStyle = "#854d0e"; ctx.lineWidth = 1;
+        for (const ap of [geom.localArmpitL, geom.localArmpitR]) {
+          ctx.beginPath(); ctx.arc(ap[0], ap[1], 2.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      const pegR = state.pegD / 2;
+      for (const peg of pegs) {
+        const isActive = peg.idx === body.activePegIdx, wasHit = body.pegsHit.has(peg.idx);
+        ctx.beginPath(); ctx.arc(peg.x + 1.2, peg.y + 1.6, pegR, 0, Math.PI * 2); ctx.fillStyle = "rgba(15, 23, 42, 0.22)"; ctx.fill();
+        ctx.beginPath(); ctx.arc(peg.x, peg.y, pegR, 0, Math.PI * 2);
+        ctx.fillStyle = isActive ? "#fbbf24" : (wasHit ? "#a3e635" : "#d9b382"); ctx.fill();
+        ctx.lineWidth = isActive ? 1.8 : 1.1; ctx.strokeStyle = isActive ? "#b45309" : "#6b4423"; ctx.stroke();
+        ctx.beginPath(); ctx.arc(peg.x, peg.y, pegR * 0.35, 0, Math.PI * 2); ctx.fillStyle = "#78350f"; ctx.fill();
+      }
+
+      if (state.showCG && geom) {
+        ctx.save();
+        ctx.strokeStyle = "#dc2626"; ctx.fillStyle = "#dc2626"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(body.x, body.y); ctx.lineTo(body.x, body.y + 26); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(body.x, body.y + 29); ctx.lineTo(body.x - 3.5, body.y + 22); ctx.lineTo(body.x + 3.5, body.y + 22); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(body.x, body.y, 4.2, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(body.x - 5.5, body.y); ctx.lineTo(body.x + 5.5, body.y); ctx.moveTo(body.x, body.y - 5.5); ctx.lineTo(body.x, body.y + 5.5); ctx.stroke();
+        ctx.font = "bold 7px sans-serif"; ctx.fillStyle = "#b91c1c"; ctx.textAlign = "left";
+        ctx.fillText("CG (mg)", body.x + 6, body.y + 20);
+        ctx.restore();
+      }
+
+      if (state.showTorque && body.activeContact) {
+        const { px, py, leverX } = body.activeContact;
+        ctx.save();
+        ctx.strokeStyle = "#eab308"; ctx.lineWidth = 1.8; ctx.setLineDash([2.5, 2]);
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(body.x, py); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "rgba(220, 38, 38, 0.45)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(body.x, py); ctx.lineTo(body.x, body.y); ctx.stroke();
+        const cw = leverX > 0;
+        ctx.strokeStyle = cw ? "#ea580c" : "#2563eb"; ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (cw) ctx.arc(px, py, 13, -Math.PI * 0.7, Math.PI * 0.15, false);
+        else ctx.arc(px, py, 13, -Math.PI * 0.3, -Math.PI * 1.15, true);
+        ctx.stroke();
+        ctx.fillStyle = cw ? "#c2410c" : "#1d4ed8"; ctx.font = "bold 7.2px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`r⊥=${Math.abs(leverX).toFixed(0)}mm ${cw ? "順時針" : "逆時針"}`, (px + body.x) / 2, py - 8);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      updateTelemetryUI();
+    }
+
+    // =========================================================================
+    // 6. 互動式 (X, Y) 黃金可行區座標圖（統一 60×50 背板專用）
+    // =========================================================================
+    const xyCanvas = document.getElementById("xyZoneCanvas");
+    const xctx = xyCanvas.getContext("2d");
+    const XY_BOUNDS = { Ymin: 24, Ymax: 64, Xmin: 8, Xmax: 34, pl: 42, pr: 14, pt: 14, pb: 28 };
+
+    function xyToPx(Y, X) {
+      const { Ymin, Ymax, Xmin, Xmax, pl, pr, pt, pb } = XY_BOUNDS;
+      const pw = xyCanvas.width - pl - pr, ph = xyCanvas.height - pt - pb;
+      return [
+        pl + ((Y - Ymin) / (Ymax - Ymin)) * pw,
+        pt + ph - ((X - Xmin) / (Xmax - Xmin)) * ph
+      ];
+    }
+    function pxToXY(px, py) {
+      const { Ymin, Ymax, Xmin, Xmax, pl, pr, pt, pb } = XY_BOUNDS;
+      const pw = xyCanvas.width - pl - pr, ph = xyCanvas.height - pt - pb;
+      const Y = Ymin + ((px - pl) / pw) * (Ymax - Ymin);
+      const X = Xmin + ((pt + ph - py) / ph) * (Xmax - Xmin);
+      return [Math.max(8, Math.min(32, Math.round(X * 2) / 2)), Math.max(24, Math.min(62, Math.round(Y * 2) / 2))];
+    }
+
+    function drawXYZone() {
+      if (!geom) return;
+      const ctx = xctx;
+      const W = xyCanvas.width, H = xyCanvas.height;
+      const { Ymin, Ymax, Xmin, Xmax, pl, pr, pt, pb } = XY_BOUNDS;
+      const pw = W - pl - pr, ph = H - pt - pb;
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(pl, pt, pw, ph);
+
+      const passL = geom.passLimit, spanL = geom.spanLimit;
+
+      // 裁切至繪圖區域
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pl, pt, pw, ph); ctx.clip();
+
+      // 1) 墜落紅區 (2X + Y <= spanL)
+      ctx.fillStyle = "rgba(239, 68, 68, 0.16)";
+      ctx.beginPath();
+      ctx.moveTo(...xyToPx(Ymin, (spanL - Ymin) / 2));
+      ctx.lineTo(...xyToPx(Ymax, (spanL - Ymax) / 2));
+      ctx.lineTo(...xyToPx(Ymax, Xmin));
+      ctx.lineTo(...xyToPx(Ymin, Xmin));
+      ctx.closePath(); ctx.fill();
+
+      // 2) 卡死橘區 (X + Y >= passL)
+      ctx.fillStyle = "rgba(249, 115, 22, 0.18)";
+      ctx.beginPath();
+      ctx.moveTo(...xyToPx(passL - Xmax, Xmax));
+      ctx.lineTo(...xyToPx(Ymax, Xmax));
+      ctx.lineTo(...xyToPx(Ymax, passL - Ymax));
+      ctx.closePath(); ctx.fill();
+
+      // 3) 黃金必成功綠區 (X+Y <= passL, 2X+Y >= spanL, 2X+Y <= 100)
+      const X_tip = spanL - passL, Y_tip = 2 * passL - spanL;
+      const X_topR = 100 - passL, Y_topR = 2 * passL - 100;
+      ctx.fillStyle = "rgba(16, 185, 129, 0.32)";
+      ctx.beginPath();
+      ctx.moveTo(...xyToPx(Y_tip, X_tip));
+      ctx.lineTo(...xyToPx(Y_topR, X_topR));
+      ctx.lineTo(...xyToPx(100 - 2 * Xmax, Xmax));
+      ctx.lineTo(...xyToPx(Ymin, Xmax));
+      ctx.lineTo(...xyToPx(Ymin, (spanL - Ymin) / 2));
+      ctx.closePath(); ctx.fill();
+
+      // 邊界線
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = "#ea580c"; // 防卡線 X+Y = passL
+      ctx.beginPath(); ctx.moveTo(...xyToPx(passL - Xmax, Xmax)); ctx.lineTo(...xyToPx(Ymax, passL - Ymax)); ctx.stroke();
+
+      ctx.strokeStyle = "#dc2626"; // 防墜線 2X+Y = spanL
+      ctx.beginPath(); ctx.moveTo(...xyToPx(Ymin, (spanL - Ymin) / 2)); ctx.lineTo(...xyToPx(Ymax, (spanL - Ymax) / 2)); ctx.stroke();
+
+      ctx.strokeStyle = "#475569"; ctx.setLineDash([4, 3]); // 總寬 100mm 上限
+      ctx.beginPath(); ctx.moveTo(...xyToPx(100 - 2 * Xmax, Xmax)); ctx.lineTo(...xyToPx(Ymax, (100 - Ymax) / 2)); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 標示三區名稱
+      ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "#991b1b"; ctx.fillText("墜落區", ...xyToPx(34, 13));
+      ctx.fillStyle = "#9a3412"; ctx.fillText("卡死區", ...xyToPx(56, 26));
+      ctx.fillStyle = "#065f46"; ctx.fillText("100×100 黃金綠區", ...xyToPx(36, 28));
+
+      // 畫出目前 (Y, X) 紅點
+      const [cx, cy] = xyToPx(state.Y, state.X);
+      ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#2563eb"; ctx.fill();
+      ctx.lineWidth = 2.2; ctx.strokeStyle = "#fff"; ctx.stroke();
+
+      ctx.restore();
+
+      // 外框與座標軸刻度
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1;
+      ctx.strokeRect(pl, pt, pw, ph);
+      ctx.fillStyle = "#475569"; ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      for (let yv = 28; yv <= 60; yv += 8) {
+        const [tx] = xyToPx(yv, Xmin);
+        ctx.fillText(yv, tx, pt + ph + 12);
+      }
+      ctx.font = "bold 10.5px sans-serif";
+      ctx.fillText("腋下寬 Y (mm)", pl + pw / 2, H - 3);
+      ctx.textAlign = "right"; ctx.font = "10px monospace";
+      for (let xv = 12; xv <= 32; xv += 6) {
+        const [, ty] = xyToPx(Ymin, xv);
+        ctx.fillText(xv, pl - 5, ty + 3.5);
+      }
+      ctx.save(); ctx.translate(12, pt + ph / 2); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center"; ctx.font = "bold 10.5px sans-serif"; ctx.fillText("手寬 X", 0, 0);
+      ctx.restore();
+    }
+
+    let draggingXY = false;
+    function handleXYPointer(e) {
+      const rect = xyCanvas.getBoundingClientRect();
+      const px = (e.clientX - rect.left) * (xyCanvas.width / rect.width);
+      const py = (e.clientY - rect.top) * (xyCanvas.height / rect.height);
+      const [nX, nY] = pxToXY(px, py);
+      state.X = nX; state.Y = nY;
+      syncSlidersFromState();
+      resetSimulation();
+    }
+    xyCanvas.addEventListener("pointerdown", e => { draggingXY = true; xyCanvas.setPointerCapture(e.pointerId); handleXYPointer(e); });
+    xyCanvas.addEventListener("pointermove", e => { if (draggingXY) handleXYPointer(e); });
+    xyCanvas.addEventListener("pointerup", () => { draggingXY = false; });
+
+    // =========================================================================
+    // 7. 100x100mm 互動藍圖畫布（支援點選挖減重孔 / 貼硬幣配重）
+    // =========================================================================
+    const bpCanvas = document.getElementById("blueprintCanvas");
+    const bctx = bpCanvas.getContext("2d");
+
+    function drawBlueprint() {
+      if (!geom) return;
+      const ctx = bctx, W = bpCanvas.width, H = bpCanvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const pad = 20, box = W - pad * 2, s = box / 100, cx = W / 2, cy = H / 2;
+
+      ctx.fillStyle = "#fffdf7"; ctx.fillRect(pad, pad, box, box);
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+      for (let i = 0; i <= 10; i++) {
+        const p = pad + i * 10 * s;
+        ctx.beginPath(); ctx.moveTo(p, pad); ctx.lineTo(p, pad + box); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, p); ctx.lineTo(pad + box, p); ctx.stroke();
+      }
+      ctx.strokeStyle = geom.width <= 100 && geom.height <= 100 ? "#64748b" : "#ef4444";
+      ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]); ctx.strokeRect(pad, pad, box, box); ctx.setLineDash([]);
+
+      ctx.fillStyle = "#64748b"; ctx.font = "10px monospace"; ctx.textAlign = "center";
+      ctx.fillText("100 mm", W / 2, 13);
+      ctx.save(); ctx.translate(11, H / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("100 mm", 0, 0); ctx.restore();
+
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+      const R = geom.passLimit;
+      ctx.save(); ctx.beginPath(); ctx.rect(-50, -50, 100, 100); ctx.clip();
+      ctx.strokeStyle = geom.maxR < R ? "rgba(16, 185, 129, 0.75)" : "rgba(239, 68, 68, 0.85)";
+      ctx.lineWidth = 0.8; ctx.setLineDash([2.2, 2]);
+      ctx.beginPath(); ctx.arc(geom.armpitL[0], geom.armpitL[1], R, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(geom.armpitR[0], geom.armpitR[1], R, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]); ctx.restore();
+
+      ctx.beginPath();
+      geom.rawPts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+      ctx.closePath();
+      ctx.fillStyle = geom.pat.color + "44"; ctx.fill();
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.1; ctx.stroke();
+
+      ctx.strokeStyle = "#d97706"; ctx.lineWidth = 0.9; ctx.setLineDash([1.5, 1.5]);
+      ctx.beginPath(); ctx.moveTo(geom.armpitL[0], geom.armpitL[1]); ctx.lineTo(geom.armpitR[0], geom.armpitR[1]); ctx.stroke();
+      ctx.setLineDash([]);
+      for (const ap of [geom.armpitL, geom.armpitR]) {
+        ctx.beginPath(); ctx.arc(ap[0], ap[1], 1.8, 0, Math.PI * 2); ctx.fillStyle = "#f59e0b"; ctx.fill();
+      }
+
+      for (const m of geom.scaledMods) {
+        ctx.beginPath(); ctx.arc(m.sx, m.sy, m.sr, 0, Math.PI * 2);
+        if (m.type === "hole") { ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = "#334155"; ctx.lineWidth = 0.9; ctx.stroke(); }
+        else { ctx.fillStyle = "#94a3b8"; ctx.fill(); ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 0.9; ctx.stroke(); }
+      }
+
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(geom.cgX, geom.cgY, 2.8, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(geom.cgX - 5, geom.cgY); ctx.lineTo(geom.cgX + 5, geom.cgY);
+      ctx.moveTo(geom.cgX, geom.cgY - 5); ctx.lineTo(geom.cgX, geom.cgY + 5); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#334155"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`外框 ${geom.width.toFixed(0)}×${geom.height.toFixed(0)}mm ｜ CG (${geom.cgX.toFixed(1)}, ${geom.cgY.toFixed(1)})`, W / 2, H - 5);
+    }
+
+    bpCanvas.addEventListener("click", (e) => {
+      const rect = bpCanvas.getBoundingClientRect();
+      const px = (e.clientX - rect.left) * (bpCanvas.width / rect.width);
+      const py = (e.clientY - rect.top) * (bpCanvas.height / rect.height);
+      const s = (bpCanvas.width - 40) / 100;
+      const mx = (px - bpCanvas.width / 2) / s, my = (py - bpCanvas.height / 2) / s;
+      if (Math.abs(mx) > 48 || Math.abs(my) > 48) return;
+      state.cgHoleIdx = -1;
+      renderCgHolePresets();
+      state.mods.push({ type: state.toolMode, x: mx, y: my, r: state.toolMode === "hole" ? 6.5 : 5.5 });
+      resetSimulation();
+    });
+
+    // =========================================================================
+    // 8. 診斷與即時狀態更新
+    // =========================================================================
+    function updateDiagnosticsUI() {
+      if (!geom) return;
+      document.getElementById("boardSpecBadge").textContent = `寬 60 × 高 50 mm｜斜邊 a = ${geom.a.toFixed(1)} mm（d=${state.pegD}）`;
+      document.getElementById("statCgDrop").textContent = `${geom.cgDrop.toFixed(1)} mm`;
+
+      const r1Pass = geom.XplusY < geom.passLimit && geom.maxR < geom.passLimit;
+      const r2Pass = geom.twoXplusY > geom.spanLimit;
+      const r3Pass = geom.cgDrop >= 8 && geom.cgDrop <= 28;
+      const r3Warn = geom.cgDrop > 2 && geom.cgDrop < 8;
+      const r4Pass = geom.width <= 100 && geom.height <= 100;
+
+      const rules = [
+        { cls: r1Pass ? "pass" : "fail", text: r1Pass ? "✅ 通關密碼一（防卡死）：身體在圓規弧內" : "❌ 通關密碼一失敗：身體過寬會卡死！", eq: `${geom.maxR.toFixed(1)} ${r1Pass ? "<" : "≥"} ${geom.passLimit.toFixed(1)}` },
+        { cls: r2Pass ? "pass" : "fail", text: r2Pass ? "✅ 通關密碼二（防墜落）：雙臂寬足以勾釘" : "💥 通關密碼二失敗：雙臂太短會摔死！", eq: `${geom.twoXplusY.toFixed(1)} ${r2Pass ? ">" : "≤"} ${geom.spanLimit.toFixed(1)}` },
+        { cls: r3Pass ? "pass" : (r3Warn ? "warn" : "fail"), text: r3Pass ? "✅ 通關密碼三（重心高度）：低於支點線" : (geom.cgDrop <= 2 ? "⚠️ 重心高於或貼近支點：易翻跟斗！" : "⚠️ 重心偏高（建議 10~18 mm）"), eq: `Δy = ${geom.cgDrop.toFixed(1)}mm` },
+        { cls: r4Pass ? "pass" : "fail", text: r4Pass ? "✅ 100×100mm 木板範圍通過" : "⚠️ 已超出 100×100mm 材料上限！", eq: `${geom.width.toFixed(0)}×${geom.height.toFixed(0)}mm` }
+      ];
+      document.getElementById("ruleList").innerHTML = rules.map(r => `<div class="rule-item ${r.cls}"><span>${r.text}</span><span class="r-eq">${r.eq}</span></div>`).join("");
+    }
+
+    function updateTelemetryUI() {
+      const deg = body.theta * 180 / Math.PI;
+      document.getElementById("statAngle").textContent = `${deg >= 0 ? "+" : ""}${deg.toFixed(1)}°`;
+      document.getElementById("statPegs").textContent = `${body.pegsHit.size} / ${NUM_PEGS}`;
+
+      const badge = document.getElementById("simStatusBadge");
+      const phaseEl = document.getElementById("phaseText");
+
+      if (body.outcome === "SUCCESS") {
+        badge.className = "pill pill-ok"; badge.textContent = "✅ 完美擺盪過關！";
+        const asym = Math.abs(geom.cgX) > 0.6 ? `（重心水平偏置 ${geom.cgX > 0 ? "+" : ""}${geom.cgX.toFixed(1)}mm，呈現不對稱擺幅！）` : "";
+        phaseEl.textContent = `🎉 恭喜！在 60×50 背板順利接觸 ${body.pegsHit.size} 根木釘完成穩定下降！${asym}`;
+      } else if (body.outcome === "STUCK") {
+        badge.className = "pill pill-bad"; badge.textContent = "❌ 卡住下不去";
+        phaseEl.textContent = "🔧 Debug：X+Y ≥ 72.1mm 導致撞釘卡死，請磨窄腋下／腰側或降低摩擦力 μ。";
+      } else if (body.outcome === "FALL") {
+        badge.className = "pill pill-bad"; badge.textContent = "💥 直接墜落摔死";
+        phaseEl.textContent = "🔧 Debug：雙手總寬 2X+Y ≤ 84.1mm 勾不住下根木釘！請加長手寬 X。";
+      } else if (body.outcome === "FLIP") {
+        badge.className = "pill pill-warn"; badge.textContent = "⚠️ 重心過高翻覆";
+        phaseEl.textContent = "🔧 Debug：重心太高（高於或貼近支點）！試著在上方挖減重洞或腳底貼硬幣拉低重心。";
+      } else {
+        badge.className = "pill pill-info"; badge.textContent = state.paused ? "⏸ 暫停觀察中" : "▶ 擺盪進行中";
+        if (body.activeContact) {
+          const dir = body.activeContact.leverX > 0 ? "重心在支點右側 → 順時針力矩向右擺盪" : "重心在支點左側 → 逆時針力矩向左擺盪";
+          phaseEl.textContent = `🟡 第 ${body.activePegIdx + 1} 根木釘為支點：${dir}`;
+        } else {
+          phaseEl.textContent = "⬇️ 傾角大於摩擦角 → 脫鉤滑落，由另一側手臂接住下一根木釘！";
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9. 1:1 精準 100×100mm SVG 下載
+    // =========================================================================
+    function downloadCurrentSvg() {
+      if (!geom) return;
+      const includeGuide = document.getElementById("chkSvgGuide").checked;
+      const sx = x => (x + 50).toFixed(2), sy = y => (y + 50).toFixed(2);
+      const ptsStr = geom.rawPts.map(([x, y]) => `${sx(x)},${sy(y)}`).join(" ");
+      const alx = sx(geom.armpitL[0]), aly = sy(geom.armpitL[1]);
+      const arx = sx(geom.armpitR[0]), ary = sy(geom.armpitR[1]);
+      const cgx = sx(geom.cgX), cgy = sy(geom.cgY);
+      const R = geom.passLimit.toFixed(2);
+
+      const gridLines = Array.from({ length: 9 }, (_, i) => {
+        const v = (i + 1) * 10;
+        return `<line x1="${v}" y1="0" x2="${v}" y2="100"/><line x1="0" y1="${v}" x2="100" y2="${v}"/>`;
+      }).join("");
+
+      const holeCuts = geom.scaledMods.filter(m => m.type === "hole")
+        .map(m => `    <circle cx="${sx(m.sx)}" cy="${sy(m.sy)}" r="${m.sr.toFixed(2)}" />`).join("\n");
+
+      const guideBlock = includeGuide ? `
+  <g id="reference_guide" opacity="0.48">
+    <rect x="0" y="0" width="100" height="100" fill="#fffdf7" stroke="#94a3b8" stroke-width="0.4" stroke-dasharray="2,2"/>
+    <g stroke="#e2e8f0" stroke-width="0.2">${gridLines}</g>
+    <circle cx="${alx}" cy="${aly}" r="${R}" fill="none" stroke="#10b981" stroke-width="0.3" stroke-dasharray="1.5,1.5"/>
+    <circle cx="${arx}" cy="${ary}" r="${R}" fill="none" stroke="#10b981" stroke-width="0.3" stroke-dasharray="1.5,1.5"/>
+    <line x1="${alx}" y1="${aly}" x2="${arx}" y2="${ary}" stroke="#f59e0b" stroke-width="0.35" stroke-dasharray="1,1"/>
+    <circle cx="${alx}" cy="${aly}" r="1.2" fill="#f59e0b"/><circle cx="${arx}" cy="${ary}" r="1.2" fill="#f59e0b"/>
+    <circle cx="${cgx}" cy="${cgy}" r="1.8" fill="none" stroke="#dc2626" stroke-width="0.4"/>
+    <line x1="${(geom.cgX+47).toFixed(2)}" y1="${cgy}" x2="${(geom.cgX+53).toFixed(2)}" y2="${cgy}" stroke="#dc2626" stroke-width="0.35"/>
+    <line x1="${cgx}" y1="${(geom.cgY+47).toFixed(2)}" x2="${cgx}" y2="${(geom.cgY+53).toFixed(2)}" stroke="#dc2626" stroke-width="0.35"/>
+    <text x="50" y="98" font-family="sans-serif" font-size="2.5" fill="#475569" text-anchor="middle">${geom.pat.code} ${geom.pat.name} | 適用60×50背板 | X=${geom.effX} Y=${geom.effY} | 木紋垂直</text>
+  </g>` : "";
+
+      const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">\n  <title>${geom.pat.code}_${geom.pat.name}_60x50背板專用_100x100mm</title>${guideBlock}\n  <g id="cut_layer" fill="none" stroke="#ff0000" stroke-width="0.25" stroke-linejoin="round">\n    <polygon points="${ptsStr}" />\n${holeCuts}\n  </g>\n</svg>`;
+      const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `${geom.pat.code}_${geom.pat.id}_100x100mm.svg`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 10. 圓規示範板（Tab 2）
+    // =========================================================================
+    const compassCanvas = document.getElementById("compassCanvas");
+    const cctx = compassCanvas.getContext("2d");
+
+    function drawCompassDemo() {
+      const ctx = cctx, W = compassCanvas.width, H = compassCanvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const pad = 35, box = W - pad * 2, s = box / 100, cx = W / 2, cy = H / 2;
+
+      ctx.fillStyle = "#f5e6c8"; ctx.fillRect(pad, pad, box, box);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)"; ctx.lineWidth = 1;
+      for (let i = 0; i <= 10; i++) {
+        const p = pad + i * 10 * s;
+        ctx.beginPath(); ctx.moveTo(p, pad); ctx.lineTo(p, pad + box); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, p); ctx.lineTo(pad + box, p); ctx.stroke();
+      }
+      ctx.strokeStyle = "#8c5a2b"; ctx.lineWidth = 2; ctx.strokeRect(pad, pad, box, box);
+      ctx.fillStyle = "#475569"; ctx.font = "bold 12px monospace"; ctx.textAlign = "center";
+      ctx.fillText("100 mm（統一 60×50 背板專用 10×10cm 木板）", W / 2, 22);
+
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+      const ay = -14, al = -25, ar = 25, R = 70, step = state.compassStep;
+
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(-45, ay); ctx.lineTo(45, ay); ctx.stroke();
+      for (const tx of [-45, -25, 25, 45]) { ctx.beginPath(); ctx.moveTo(tx, ay - 3); ctx.lineTo(tx, ay + 3); ctx.stroke(); }
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath(); ctx.arc(al, ay, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ar, ay, 2, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 4.2px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("X=20mm", -35, ay - 4.5); ctx.fillText("Y=50mm（兩圓心距）", 0, ay - 4.5); ctx.fillText("X=20mm", 35, ay - 4.5);
+      ctx.fillStyle = "#b91c1c"; ctx.fillText("A_L", al, ay + 6.5); ctx.fillText("A_R", ar, ay + 6.5);
+
+      if (step >= 2) {
+        ctx.save(); ctx.beginPath(); ctx.rect(-50, -50, 100, 100); ctx.clip();
+        ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(ar, ay, R, Math.PI * 0.52, Math.PI * 1.05); ctx.stroke();
+        const ang = Math.PI * 0.78;
+        ctx.setLineDash([2, 1.5]); ctx.beginPath(); ctx.moveTo(ar, ay); ctx.lineTo(ar + R * Math.cos(ang), ay + R * Math.sin(ang)); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = "#1d4ed8"; ctx.fillText("R = 70mm (<72.1)", -5, 18); ctx.restore();
+      }
+      if (step >= 3) {
+        ctx.save(); ctx.beginPath(); ctx.rect(-50, -50, 100, 100); ctx.clip();
+        ctx.strokeStyle = "#10b981"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(al, ay, R, -0.05, Math.PI * 0.48); ctx.stroke();
+        ctx.fillStyle = "rgba(16, 185, 129, 0.18)";
+        ctx.beginPath(); ctx.moveTo(-45, ay);
+        ctx.arc(ar, ay, R, Math.PI, Math.PI - Math.acos(25 / R), true);
+        ctx.arc(al, ay, R, Math.acos(25 / R), 0, true); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#065f46"; ctx.fillText("盾牌安全區（身體畫在裡面必不卡！）", 0, 32); ctx.restore();
+      }
+      if (step >= 4) {
+        const rocket = PATTERNS[4];
+        ctx.beginPath(); rocket.pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)); ctx.closePath();
+        ctx.fillStyle = "rgba(56, 189, 248, 0.42)"; ctx.fill(); ctx.strokeStyle = "#0369a1"; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, -1.4, 2.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#b91c1c"; ctx.fillText("重心 CG（低於腋下 12.6mm）", 0, 6);
+      }
+      ctx.restore();
+
+      const captions = [
+        "",
+        "步驟 1：在 100×100mm 木板上畫水平線，標出 20－50－20mm（總寬 90mm > 84.1mm）。",
+        "步驟 2：針尖插在右腋下 A_R，鉛筆對準左手尖（半徑 R=70mm < 72.1mm），畫出左下安全弧。",
+        "步驟 3：換邊插在左腋下 A_L，同樣半徑 70mm 畫出右下安全弧，交會形成「盾牌安全區」！",
+        "步驟 4：雙臂達 90mm 總寬、下半身留在盾牌區內、重心低於腋下 10～18mm → 100% 保證成功！"
+      ];
+      document.getElementById("compassCaption").textContent = captions[step];
+    }
+
+    // =========================================================================
+    // 11. 互動 Debug 測驗（Tab 3，專為統一 60×50 背板設計）
+    // =========================================================================
+    const QUIZZES = [
+      {
+        q: "Q1. 小明做好的人偶放上統一 60×50 背板，結果卡在第二根木釘中間下不去！最可能的原因與 Debug 方法是？",
+        opts: [
+          "A. 手做太短了，應該把兩隻手接長",
+          "B. X + Y 太大（超過 72.1mm），身體超出圓規安全弧撞到木釘，應把腋下或腰側磨窄",
+          "C. 重心太低了，應該把頭做大一點"
+        ],
+        ans: 1,
+        explain: "在 60×50 背板（a=78.1, d=6）上，只要 X + Y ≥ 72.1mm 或身體超出 R=72.1mm 圓規弧，擺盪時就會直接卡住！用砂紙將腋下與腰側磨窄即可順利過關。",
+        action: () => applyScenario("stuck")
+      },
+      {
+        q: "Q2. 在 60×50 背板上，如果想在太空火箭的「正中央（重心附近）」雷切一個圓形裝飾舷窗，會發生什麼事？",
+        opts: [
+          "A. 重心位置幾乎不變，可以順利減重且照常穩定擺盪過關！",
+          "B. 只要挖洞就一定會頭重腳輕翻跟斗",
+          "C. 會讓總寬變小而直接摔死"
+        ],
+        ans: 0,
+        explain: "挖洞在重心附近（洞位 ② 中央平衡洞），對整體重心座標的影響微乎其微（12.6 → 12.7mm），既美觀又能減輕重量與撞擊聲！",
+        action: () => selectCgHolePreset(1)
+      },
+      {
+        q: "Q3. 小華設計了一隻大頭香菇，寬度都符合密碼一與密碼二，放上 60×50 背板卻「倒栽蔥翻跟斗」！怎麼不重畫外框就把它救回來？",
+        opts: [
+          "A. 在香菇傘帽（上方）加貼兩枚硬幣增重",
+          "B. 在菇柄最底部挖一個超大洞減重",
+          "C. 在傘帽上方挖減重圓孔，或在菇柄底部貼硬幣，把重心拉回腋下支點下方！"
+        ],
+        ans: 2,
+        explain: "記住核心重心口訣：「哪邊挖洞變輕，重心就往反方向跑」！在上方挖洞減輕質量、下方貼硬幣增加質量，就能把重心穩穩拉到腋下下方！",
+        action: () => applyScenario("rescue")
+      },
+      {
+        q: "Q4. 為什麼角色勾住右邊木釘時，會自動「逆時針」往左擺回來，而不是停在右邊不動？",
+        opts: [
+          "A. 因為木釘有磁鐵把角色彈開",
+          "B. 因為重心位於右邊木釘（支點）的「左側」，重力對支點產生逆時針力矩 τ = r⊥ × mg！",
+          "C. 因為空氣阻力把它吹向左邊"
+        ],
+        ans: 1,
+        explain: "當右腋下勾住木釘變成支點時，重心落在支點左側，重力垂直向下拉動這段水平力臂 r⊥，自然產生逆時針回復力矩把角色擺向左側！",
+        action: () => { selectPattern(0); state.speed = 0.25; updateSpeedButtons(); resetSimulation(); }
+      }
+    ];
+    const quizAnswered = new Set();
+
+    function renderQuiz() {
+      const grid = document.getElementById("quizGrid");
+      grid.innerHTML = QUIZZES.map((item, qi) => `
+        <div class="card quiz-card" id="qcard-${qi}">
+          <div style="font-weight:800; font-size:0.94rem;">${item.q}</div>
+          ${item.opts.map((opt, oi) => `<button class="quiz-opt" data-qi="${qi}" data-oi="${oi}">${opt}</button>`).join("")}
+          <div class="quiz-feedback" id="qfb-${qi}">
+            <div id="qfb-text-${qi}"></div>
+            <button class="btn sm primary" style="margin-top:8px;" data-verify-q="${qi}">🔬 切換到模擬器親眼驗證</button>
+          </div>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll(".quiz-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const qi = Number(btn.dataset.qi), oi = Number(btn.dataset.oi), item = QUIZZES[qi];
+          const card = document.getElementById(`qcard-${qi}`);
+          card.querySelectorAll(".quiz-opt").forEach((b, idx) => {
+            b.classList.remove("correct", "wrong");
+            if (idx === item.ans) b.classList.add("correct");
+            else if (idx === oi) b.classList.add("wrong");
+          });
+          document.getElementById(`qfb-text-${qi}`).innerHTML =
+            `<strong>${oi === item.ans ? "✅ 答對了！" : "❌ 再想一下，正確答案是綠色選項："}</strong> ${item.explain}`;
+          document.getElementById(`qfb-${qi}`).classList.add("show");
+          quizAnswered.add(qi);
+          document.getElementById("quizScore").textContent = `已完成 ${quizAnswered.size} / ${QUIZZES.length} 題`;
+        });
+      });
+
+      grid.querySelectorAll("[data-verify-q]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          switchMainTab("lab");
+          QUIZZES[Number(btn.dataset.verifyQ)].action();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 12. UI 初始化與事件綁定
+    // =========================================================================
+    function renderPatternCards() {
+      const grid = document.getElementById("patternGrid");
+      grid.innerHTML = PATTERNS.map((p, idx) => {
+        const poly = p.pts.map(([x, y]) => `${(x + 50).toFixed(1)},${(y + 50).toFixed(1)}`).join(" ");
+        return `
+          <div class="pattern-card ${idx === state.patternIdx ? "selected" : ""}" data-pidx="${idx}">
+            <svg viewBox="0 0 100 100">
+              <rect x="2" y="2" width="96" height="96" rx="8" fill="#fffdf7" stroke="#e2e8f0" stroke-width="2"/>
+              <polygon points="${poly}" fill="${p.color}" fill-opacity="0.82" stroke="${p.stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+              <circle cx="${p.armpitL[0] + 50}" cy="${p.armpitL[1] + 50}" r="3" fill="#fef08a" stroke="#854d0e" stroke-width="1.5"/>
+              <circle cx="${p.armpitR[0] + 50}" cy="${p.armpitR[1] + 50}" r="3" fill="#fef08a" stroke="#854d0e" stroke-width="1.5"/>
+            </svg>
+            <div class="p-name">${p.code} ${p.name}</div>
+            <div class="p-sub">${p.subtitle}</div>
+          </div>
+        `;
+      }).join("");
+      grid.querySelectorAll(".pattern-card").forEach(el => el.addEventListener("click", () => selectPattern(Number(el.dataset.pidx))));
+      const p = PATTERNS[state.patternIdx];
+      document.getElementById("patternDescBox").innerHTML = `<strong>${p.code} ${p.name}</strong>（${p.notchLabel}）：${p.desc}`;
+    }
+
+    function selectPattern(idx) {
+      state.patternIdx = idx;
+      state.cgHoleIdx = -1;
+      const p = PATTERNS[idx];
+      state.X = p.X; state.Y = p.Y; state.notchShift = 0; state.mods = [];
+      syncSlidersFromState();
+      renderPatternCards();
+      renderCgHolePresets();
+      resetSimulation();
+    }
+
+    function renderCgHolePresets() {
+      const wrap = document.getElementById("cgHolePresets");
+      wrap.innerHTML = CG_HOLE_PRESETS.map((h, i) => `
+        <button class="cghole-btn ${i === state.cgHoleIdx ? "active" : ""}" data-cgh="${i}">
+          <div class="tag">${h.tag}</div>
+          <div class="title">${h.title}</div>
+          <div class="sub">${h.sub}</div>
+        </button>
+      `).join("");
+      wrap.querySelectorAll(".cghole-btn").forEach(btn => btn.addEventListener("click", () => selectCgHolePreset(Number(btn.dataset.cgh))));
+    }
+
+    function selectCgHolePreset(idx) {
+      state.cgHoleIdx = idx;
+      const h = CG_HOLE_PRESETS[idx];
+      state.patternIdx = h.patIdx;
+      const p = PATTERNS[h.patIdx];
+      state.X = p.X; state.Y = p.Y; state.notchShift = 0;
+      state.mods = h.mods.map(m => ({ ...m }));
+      syncSlidersFromState();
+      renderPatternCards();
+      renderCgHolePresets();
+      resetSimulation();
+    }
+
+    function renderXYTable() {
+      const tbody = document.getElementById("xyTableBody");
+      tbody.innerHTML = XY_COMBOS.map((c, i) => `
+        <tr>
+          <td><strong>${c.name}</strong></td>
+          <td><code>${c.X} mm</code></td>
+          <td><code>${c.Y} mm</code></td>
+          <td><strong style="color:#065f46;">${c.X + c.Y} mm ✅</strong></td>
+          <td><strong style="color:#1e40af;">${2 * c.X + c.Y} mm ✅</strong></td>
+          <td>${c.time}</td>
+          <td>${c.note}</td>
+          <td><button class="btn sm primary" data-xy-idx="${i}">套用模擬</button></td>
+        </tr>
+      `).join("");
+      tbody.querySelectorAll("[data-xy-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const c = XY_COMBOS[Number(btn.dataset.xyIdx)];
+          switchMainTab("lab");
+          state.patternIdx = c.X === 22 ? 3 : (c.X === 20 ? 4 : 0);
+          state.cgHoleIdx = -1;
+          state.X = c.X; state.Y = c.Y; state.notchShift = 0; state.mods = [];
+          syncSlidersFromState();
+          renderPatternCards();
+          renderCgHolePresets();
+          resetSimulation();
+        });
+      });
+    }
+
+    function applyScenario(type) {
+      state.pegD = 6.0; state.mu = 0.22; state.cgHoleIdx = -1;
+      state.mods = []; state.notchShift = 0;
+      if (type === "fall") { state.patternIdx = 0; state.X = 8; state.Y = 32; }
+      else if (type === "stuck") { state.patternIdx = 0; state.X = 21; state.Y = 58; }
+      else if (type === "flip") {
+        state.patternIdx = 2; state.X = 21; state.Y = 48; state.notchShift = 22;
+        state.mods = [{ type: "weight", x: 0, y: -30, r: 10 }, { type: "hole", x: 0, y: 20, r: 8 }];
+      } else if (type === "rescue") {
+        state.patternIdx = 2; state.X = 21; state.Y = 48; state.notchShift = 14;
+        state.mods = [{ type: "hole", x: -16, y: -25, r: 7 }, { type: "hole", x: 16, y: -25, r: 7 }, { type: "weight", x: 0, y: 28, r: 6.5 }];
+      }
+      syncSlidersFromState();
+      renderPatternCards();
+      renderCgHolePresets();
+      resetSimulation();
+    }
+
+    function syncSlidersFromState() {
+      const bind = (id, val, txt) => {
+        document.getElementById(id).value = val;
+        document.getElementById(id.replace("rng", "val")).textContent = txt;
+      };
+      bind("rngPegD", state.pegD, `${state.pegD.toFixed(1)} mm`);
+      bind("rngMu", state.mu, `${state.mu.toFixed(2)}`);
+      bind("rngX", state.X, `${state.X} mm`);
+      bind("rngY", state.Y, `${state.Y} mm`);
+      bind("rngNotch", state.notchShift, `${state.notchShift >= 0 ? "+" : ""}${state.notchShift} mm`);
+    }
+
+    function updateSpeedButtons() {
+      document.querySelectorAll("#speedBtns button").forEach(b => b.classList.toggle("active", Number(b.dataset.speed) === state.speed));
+    }
+
+    function switchMainTab(tabName) {
+      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabName));
+      document.querySelectorAll(".section-view").forEach(v => v.classList.toggle("active", v.id === `tab-${tabName}`));
+      if (tabName === "blueprint") drawCompassDemo();
+    }
+
+    document.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchMainTab(btn.dataset.tab)));
+
+    [
+      ["rngPegD", v => { state.pegD = Number(v); }],
+      ["rngMu", v => { state.mu = Number(v); }],
+      ["rngX", v => { state.X = Number(v); }],
+      ["rngY", v => { state.Y = Number(v); }],
+      ["rngNotch", v => { state.notchShift = Number(v); }]
+    ].forEach(([id, fn]) => {
+      document.getElementById(id).addEventListener("input", e => { fn(e.target.value); syncSlidersFromState(); resetSimulation(); });
+    });
+
+    document.getElementById("btnDrop").addEventListener("click", resetSimulation);
+    document.getElementById("btnPause").addEventListener("click", () => {
+      state.paused = !state.paused;
+      document.getElementById("btnPause").textContent = state.paused ? "▶ 繼續" : "⏸ 暫停";
+      updateTelemetryUI();
+    });
+    document.querySelectorAll("#speedBtns button").forEach(b => b.addEventListener("click", () => { state.speed = Number(b.dataset.speed); updateSpeedButtons(); }));
+    ["chkCG", "chkTorque", "chkCompass", "chkPyth"].forEach(id => {
+      document.getElementById(id).addEventListener("change", e => { state["show" + id.slice(3)] = e.target.checked; });
+    });
+
+    document.getElementById("btnResetParams").addEventListener("click", () => selectPattern(state.patternIdx));
+    document.getElementById("modeHole").addEventListener("click", () => {
+      state.toolMode = "hole";
+      document.getElementById("modeHole").classList.add("active");
+      document.getElementById("modeWeight").classList.remove("active");
+    });
+    document.getElementById("modeWeight").addEventListener("click", () => {
+      state.toolMode = "weight";
+      document.getElementById("modeWeight").classList.add("active");
+      document.getElementById("modeHole").classList.remove("active");
+    });
+    document.getElementById("btnClearMods").addEventListener("click", () => {
+      state.mods = []; state.cgHoleIdx = -1; renderCgHolePresets(); resetSimulation();
+    });
+    document.getElementById("btnDownloadSvg").addEventListener("click", downloadCurrentSvg);
+    document.querySelectorAll(".scenario-btn").forEach(btn => btn.addEventListener("click", () => applyScenario(btn.dataset.scenario)));
+
+    document.querySelectorAll("#compassSteps .step-card").forEach(card => {
+      card.addEventListener("click", () => {
+        state.compassStep = Number(card.dataset.cstep);
+        document.querySelectorAll("#compassSteps .step-card").forEach(c => c.classList.toggle("active", Number(c.dataset.cstep) === state.compassStep));
+        drawCompassDemo();
+      });
+    });
+    document.getElementById("btnNextCompass").addEventListener("click", () => {
+      state.compassStep = (state.compassStep % 4) + 1;
+      document.querySelectorAll("#compassSteps .step-card").forEach(c => c.classList.toggle("active", Number(c.dataset.cstep) === state.compassStep));
+      drawCompassDemo();
+    });
+
+    function canvasToWorld(evt) {
+      const rect = simCanvas.getBoundingClientRect();
+      const px = (evt.clientX - rect.left) * (simCanvas.width / rect.width);
+      const py = (evt.clientY - rect.top) * (simCanvas.height / rect.height);
+      const { scale, ox, oy } = getSimTransform();
+      return [(px - ox) / scale, (py - oy) / scale];
+    }
+    simCanvas.addEventListener("pointerdown", e => {
+      const [wx, wy] = canvasToWorld(e);
+      if (Math.hypot(wx - body.x, wy - body.y) < 55) {
+        body.dragging = true; body.done = false; body.outcome = "RUNNING";
+        body.pegsHit.clear(); body.flipped = false;
+        body.vx = 0; body.vy = 0; body.omega = 0; body.theta = 0.05;
+        simCanvas.setPointerCapture(e.pointerId);
+      }
+    });
+    simCanvas.addEventListener("pointermove", e => { if (body.dragging) { const [wx, wy] = canvasToWorld(e); body.x = wx; body.y = wy; } });
+    simCanvas.addEventListener("pointerup", () => { if (body.dragging) { body.dragging = false; body.stuckTimer = 0; } });
+
+    renderPatternCards();
+    renderCgHolePresets();
+    renderXYTable();
+    renderQuiz();
+    syncSlidersFromState();
+    resetSimulation();
+    drawCompassDemo();
+
+    function animate() {
+      if (!state.paused && !body.dragging && !body.done) {
+        const subSteps = Math.max(1, Math.round(16 * state.speed));
+        for (let i = 0; i < subSteps; i++) stepPhysics(0.001);
+      }
+      drawSimulator();
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  })();
+  </script>
+</body>
+</html>

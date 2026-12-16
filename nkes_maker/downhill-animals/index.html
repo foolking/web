@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>下坡動物重心互動教室｜免電池走路的物理秘密</title>
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --border: #e2e8f0;
+    --radius: 16px;
+    --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 55%, #0d9488 100%);
+    color: #fff;
+    padding: 20px 24px 18px;
+    box-shadow: 0 4px 18px rgba(2, 132, 199, 0.22);
+  }
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.65rem;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header p {
+    margin: 4px 0 0;
+    font-size: 0.95rem;
+    opacity: 0.92;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    border: 2px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
+  }
+  .nav-tab:hover { background: rgba(255,255,255,0.26); }
+  .nav-tab.active {
+    background: #fff;
+    color: #1d4ed8;
+    border-color: #fff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+  }
+
+  main {
+    max-width: 1280px;
+    margin: 20px auto 40px;
+    padding: 0 18px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Canvas Stage */
+  .stage-wrap {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid #cbd5e1;
+    background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 75%, #f1f5f9 100%);
+  }
+  #simCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: grab;
+  }
+  #simCanvas:active { cursor: grabbing; }
+
+  .status-banner {
+    margin-top: 12px;
+    padding: 12px 15px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.96rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1.5px solid transparent;
+    transition: all 0.2s;
+  }
+  .status-banner.ok { background: var(--green-soft); color: #166534; border-color: #86efac; }
+  .status-banner.stuck { background: var(--amber-soft); color: #92400e; border-color: #fcd34d; }
+  .status-banner.tip { background: var(--red-soft); color: #991b1b; border-color: #fca5a5; }
+
+  /* Phase Indicator Bar */
+  .phase-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .phase-pill {
+    background: #f1f5f9;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .phase-pill strong { display: block; font-size: 0.86rem; margin-bottom: 2px; }
+  .phase-pill.lit {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    color: #1e3a8a;
+    transform: translateY(-2px);
+    box-shadow: 0 3px 8px rgba(59, 130, 246, 0.18);
+  }
+
+  /* Controls */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .preset-btn {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    border-radius: 11px;
+    padding: 9px 10px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover { border-color: #93c5fd; background: #eff6ff; }
+  .preset-btn.active {
+    border-color: var(--primary);
+    background: #dbeafe;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  }
+  .preset-btn.fail { background: #fff7ed; border-color: #fed7aa; }
+  .preset-btn.fail.active { background: #ffedd5; border-color: #ea580c; box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.16); }
+  .preset-btn .p-name { font-weight: 800; font-size: 0.9rem; color: #0f172a; display: block; }
+  .preset-btn .p-sub { font-size: 0.77rem; color: var(--muted); }
+
+  .control-group {
+    margin-bottom: 14px;
+    padding: 11px 13px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .val-badge {
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-family: Consolas, monospace;
+    font-weight: 700;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+    height: 8px;
+  }
+  .range-hints {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .action-btn {
+    flex: 1;
+    min-width: 100px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .action-btn:hover { background: #f1f5f9; }
+  .action-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .action-btn.primary:hover { background: #1d4ed8; }
+  .action-btn.toggle-on { background: #0f766e; color: #fff; border-color: #0f766e; }
+  .action-btn.pin-on { background: #b45309; color: #fff; border-color: #b45309; }
+
+  .metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .metric-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .metric-box .m-label { font-size: 0.75rem; color: var(--muted); }
+  .metric-box .m-val { font-size: 1.05rem; font-weight: 800; font-family: Consolas, monospace; margin-top: 2px; }
+
+  /* Tab 2: Trap Experiment */
+  .trap-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 900px) { .trap-grid { grid-template-columns: 1fr; } }
+  #trapCanvas {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    display: block;
+  }
+
+  /* Tab 3: 4-Step Mechanism Breakdown */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 820px) { .steps-grid { grid-template-columns: 1fr; } }
+  .step-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #1d4ed8;
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #2563eb; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.92rem;
+  }
+  .step-svg { width: 100%; height: 170px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; }
+  .key-box {
+    margin-top: 16px;
+    background: #fffbeb;
+    border: 1.5px solid #fcd34d;
+    border-radius: 14px;
+    padding: 15px 18px;
+  }
+
+  /* Tab 4: Quiz */
+  .quiz-wrap { max-width: 860px; margin: 0 auto; }
+  .quiz-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .quiz-q { font-size: 1.08rem; font-weight: 800; margin: 0 0 12px; color: #0f172a; }
+  .quiz-opts { display: grid; gap: 9px; }
+  .quiz-opt {
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 11px;
+    padding: 11px 14px;
+    text-align: left;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .quiz-opt:hover { background: #eff6ff; border-color: #60a5fa; }
+  .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #166534; }
+  .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+  .quiz-fb {
+    margin-top: 10px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    display: none;
+  }
+  .quiz-fb.show { display: block; }
+  .quiz-fb.ok { background: #ecfdf5; color: #166534; border: 1px solid #86efac; }
+  .quiz-fb.err { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+  .score-bar {
+    background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+    border: 1.5px solid #93c5fd;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>🐾 下坡動物重心互動教室</h1>
+      <p>不用電池就會走路的物理秘密：親手調整重心、斜坡與曬衣夾，看懂「黃金公版」為什麼這麼穩！</p>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="sim">🎮 1. 斜坡走路模擬</button>
+      <button class="nav-tab" data-tab="trap">🎯 2. 重心陷阱實驗</button>
+      <button class="nav-tab" data-tab="steps">⚙️ 3. 四步走路分解</button>
+      <button class="nav-tab" data-tab="quiz">🏆 4. 工程師除錯闖關</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: LIVE RAMP SIMULATOR ==================== -->
+  <section id="tab-sim" class="tab-panel active">
+    <div class="lab-grid">
+      <!-- Left: Canvas + Status + Gait Phases -->
+      <div class="card">
+        <div class="card-title">
+          <span>🏔️ 斜坡即時模擬舞台（可開啟 X 光看內部結構）</span>
+          <span style="font-size:0.82rem;color:var(--muted);font-weight:600;">已走步數：<strong id="stepCount" style="color:var(--primary);font-size:1rem;">0</strong> 步</span>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="simCanvas" width="760" height="440"></canvas>
+        </div>
+
+        <div id="statusBanner" class="status-banner ok">
+          <span id="statusIcon">🟢</span>
+          <span id="statusText">完美黃金下坡！重心鉛垂線落在黃金推進區，不用曬衣夾就能穩穩往下走！</span>
+        </div>
+
+        <div class="phase-bar">
+          <div class="phase-pill" id="ph0"><strong>① 重力拉動</strong>鉛垂線跨過後腳軸心</div>
+          <div class="phase-pill" id="ph1"><strong>② 後腳後擺推步</strong>後腳 0°→19.6° 前進</div>
+          <div class="phase-pill" id="ph2"><strong>③ 前腳斜角微傾</strong>卸力微抬後腳離地</div>
+          <div class="phase-pill" id="ph3"><strong>④ 後腳鐘擺甩回</strong>重力甩回 0° 接住身體</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="action-btn primary" id="btnPlayPause">⏸ 暫停</button>
+          <button class="action-btn" id="btnReset">🔄 回到起點</button>
+          <button class="action-btn" id="btnSlow">🐢 慢動作 (0.3x)</button>
+          <button class="action-btn toggle-on" id="btnXray">🔍 X光透視：開</button>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-box">
+            <div class="m-label">目前總重心 X（相對轉軸）</div>
+            <div class="m-val" id="mComX">+1.0 mm</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">重心鉛垂線落點</div>
+            <div class="m-val" id="mPlumb">-3.7 mm</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">判定結果</div>
+            <div class="m-val" id="mVerdict" style="color:var(--green);">黃金前進</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Controls -->
+      <div class="card">
+        <div class="card-title">🎛️ 實驗控制面板</div>
+
+        <div style="font-size:0.84rem;font-weight:700;color:var(--muted);margin-bottom:6px;">① 選擇動物範例（點一下立刻比較成功 vs 失敗！）</div>
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="v1">
+            <span class="p-name">🐹 V1 黃金水豚（公版）</span>
+            <span class="p-sub">80×42mm｜重心 +1.0mm</span>
+          </button>
+          <button class="preset-btn" data-preset="v2">
+            <span class="p-name">🐱 V2 尖耳萌貓咪</span>
+            <span class="p-sub">耳尾平衡｜重心 +0.8mm</span>
+          </button>
+          <button class="preset-btn" data-preset="v4">
+            <span class="p-name">🦕 V4 背鰭小恐龍</span>
+            <span class="p-sub">三連背鰭｜重心 -0.1mm</span>
+          </button>
+          <button class="preset-btn" data-preset="v5">
+            <span class="p-name">🚌 V5 Q版小巴士</span>
+            <span class="p-sub">流線車身｜重心 +0.6mm</span>
+          </button>
+          <button class="preset-btn fail" data-preset="fail_rear">
+            <span class="p-name">🐕 失敗：屁股太重（柴犬）</span>
+            <span class="p-sub">重心 +7.5mm → 卡住不走！</span>
+          </button>
+          <button class="preset-btn fail" data-preset="fail_front">
+            <span class="p-name">🦒 失敗：頭太重（大頭）</span>
+            <span class="p-sub">重心 -10.5mm → 往前仆街！</span>
+          </button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>📐 斜坡傾斜角度 θ</span>
+            <span class="val-badge" id="valSlope">8.0°</span>
+          </div>
+          <input type="range" id="slSlope" min="0" max="16" step="0.5" value="8">
+          <div class="range-hints"><span>0° 平地</span><span>6°～10° 教室標準坡</span><span>16° 陡坡</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>🎯 動物本身重心位置 X</span>
+            <span class="val-badge" id="valComX">+1.0 mm</span>
+          </div>
+          <input type="range" id="slComX" min="-14" max="14" step="0.5" value="1">
+          <div class="range-hints"><span>← 偏前（頭重易倒）</span><span>0 轉軸</span><span>偏後（屁股重）→</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>📏 重心離地高度 h</span>
+            <span class="val-badge" id="valComH">33.6 mm</span>
+          </div>
+          <input type="range" id="slComH" min="24" max="48" step="1" value="33.6">
+          <div class="range-hints"><span>24 mm（低重心超穩）</span><span>48 mm（高重心易晃）</span></div>
+        </div>
+
+        <div class="control-group" style="background:#fffbeb;border-color:#fde68a;">
+          <div class="control-header">
+            <span>📎 救援道具：木頭曬衣夾</span>
+            <button class="action-btn" id="btnPin" style="flex:0;padding:4px 12px;font-size:0.82rem;min-width:auto;">夾上曬衣夾</button>
+          </div>
+          <div id="pinControls" style="opacity:0.45;pointer-events:none;transition:opacity 0.2s;">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
+              <span>移動曬衣夾位置（調整總重心！）</span>
+              <strong id="valPinX">-34 mm（前胸）</strong>
+            </div>
+            <input type="range" id="slPinX" min="-42" max="44" step="1" value="-34">
+            <div class="range-hints"><span>← 夾在胸前（往前拉）</span><span>夾在尾巴（往後拉）→</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: CENTER OF MASS TRAP LAB ==================== -->
+  <section id="tab-trap" class="tab-panel">
+    <div class="trap-grid">
+      <div class="card">
+        <div class="card-title">
+          <span>🎯 實驗：為什麼自己找剪影，常常會卡住或前翻？</span>
+        </div>
+        <canvas id="trapCanvas" width="680" height="430"></canvas>
+        <div id="trapBanner" class="status-banner ok" style="margin-top:12px;">
+          <span>🟢</span>
+          <span id="trapBannerText">目前身體位置剛好在黃金重心區！</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧪 動手移動剪影與配重，觀察重心紅點！</div>
+        <p style="font-size:0.9rem;color:var(--muted);margin-top:0;">
+          原公版的<strong>前插銷（-11.6 mm）</strong>與<strong>後插銷（+24.8 mm）</strong>，兩者的正中點其實落在轉軸後方 <strong>+6.6 mm</strong>！
+          點下方按鈕看看「視覺置中」會發生什麼事：
+        </p>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button class="action-btn" id="btnTrapCenterSlots">⚠️ 把身體對齊兩插銷中點 (+6.6mm)</button>
+          <button class="action-btn primary" id="btnTrapGolden">✨ 恢復 80×42 黃金公版位置 (+1.0mm)</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>↔️ 左右移動動物身體（固定孔位不動）</span>
+            <span class="val-badge" id="valShiftX">+3.0 mm</span>
+          </div>
+          <input type="range" id="slShiftX" min="-14" max="16" step="0.5" value="3">
+          <div class="range-hints"><span>← 身體偏左（前重）</span><span>黃金對齊</span><span>身體偏右（後重）→</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>🐶 頭部大小（模擬找大頭剪影）</span>
+            <span class="val-badge" id="valHeadW">標準 (0)</span>
+          </div>
+          <input type="range" id="slHeadW" min="0" max="10" step="1" value="0">
+          <div class="range-hints"><span>無大頭（標準公版）</span><span>超大伸出頭 →</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>🦊 尾巴與屁股大小（模擬捲尾柴犬）</span>
+            <span class="val-badge" id="valTailW">標準 (0)</span>
+          </div>
+          <input type="range" id="slTailW" min="0" max="10" step="1" value="0">
+          <div class="range-hints"><span>無大尾（標準公版）</span><span>超厚大屁股＋尾巴 →</span></div>
+        </div>
+
+        <div class="control-group" style="background:#eff6ff;border-color:#bfdbfe;">
+          <div class="control-header" style="margin-bottom:4px;">
+            <span>💡 老師新版「黃金公版」防呆原理</span>
+          </div>
+          <ul style="margin:4px 0 0;padding-left:18px;font-size:0.86rem;color:#1e3a8a;">
+            <li><strong>固定外框 80×42 mm</strong>：前段留 <code>37 mm</code>、後段留 <code>43 mm</code>，刻意比兩插銷中點往左移，直接抵銷插銷置中陷阱！</li>
+            <li><strong>降低重心高度</strong>：高 <code>42 mm</code> 讓重心離地只有 <code>33.6 mm</code>，斜坡角度從 <code>6°～10°</code> 都有超大容錯空間。</li>
+            <li><strong>孔位全鎖死</strong>：轉軸孔距左上角固定 <code>(37, 18) mm</code>，不用憑感覺對齊。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 4-STEP WALKING MECHANISM ==================== -->
+  <section id="tab-steps" class="tab-panel">
+    <div class="card">
+      <div class="card-title">⚙️ 不用馬達、不用電池！下坡動物怎麼一步一步往前走？</div>
+      <p style="margin-top:0;color:var(--muted);font-size:0.94rem;">
+        下坡動物其實是一台<strong>「靠地球重力驅動的雙擺機器」</strong>：前腳跟身體鎖死，後腳透過圓形轉軸自由擺動，並被「身體內」的粉紅色梯形槽限制在 <strong>0°～19.6°</strong> 之間。每次循環重複以下 4 個動作：
+      </p>
+
+      <div class="steps-grid">
+        <!-- Step 1 -->
+        <div class="step-card">
+          <div class="step-badge"><span class="step-num">1</span> 重力往前拉：鉛垂線跨過後腳軸心</div>
+          <svg class="step-svg" viewBox="0 0 360 170">
+            <line x1="20" y1="145" x2="340" y2="115" stroke="#64748b" stroke-width="3"/>
+            <g transform="translate(185,82) rotate(-5.5)">
+              <rect x="-56" y="-26" width="120" height="62" rx="15" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+              <polygon points="-32,36 -18,36 -25,60 -36,60" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/>
+              <rect x="-5" y="-5" width="10" height="63" rx="4" fill="#2dd4bf" stroke="#0f766e" stroke-width="2"/>
+              <circle cx="0" cy="0" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="2" cy="14" r="6" fill="#dc2626"/>
+            </g>
+            <!-- Vertical Gravity Arrow -->
+            <line x1="186" y1="96" x2="186" y2="146" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,3"/>
+            <polygon points="186,152 180,141 192,141" fill="#dc2626"/>
+            <text x="195" y="138" font-size="12" fill="#dc2626" font-weight="bold">重力鉛垂線</text>
+            <text x="26" y="30" font-size="12" fill="#0f172a" font-weight="bold">斜坡讓重力線移到後腳前方！</text>
+          </svg>
+          <p style="margin:0;font-size:0.9rem;">
+            放在平地（0°）時重心在雙腳中間不會動；放上 <strong>6°～10° 斜坡</strong>後，紅色的<strong>重力鉛垂線</strong>會往左下斜偏，剛好跨過後腳軸心（0 mm），產生把身體往前推的力量！
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+          <div class="step-badge"><span class="step-num">2</span> 後腳往後撐：身體往前跨出一大步</div>
+          <svg class="step-svg" viewBox="0 0 360 170">
+            <line x1="20" y1="145" x2="340" y2="115" stroke="#64748b" stroke-width="3"/>
+            <g transform="translate(160,84) rotate(-5.5)">
+              <rect x="-56" y="-26" width="120" height="62" rx="15" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+              <polygon points="-32,36 -18,36 -25,60 -36,60" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/>
+              <g transform="rotate(-20)">
+                <rect x="-5" y="-5" width="10" height="63" rx="4" fill="#2dd4bf" stroke="#0f766e" stroke-width="2"/>
+              </g>
+              <circle cx="0" cy="0" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+            </g>
+            <!-- Forward motion arrow -->
+            <line x1="120" y1="44" x2="72" y2="49" stroke="#2563eb" stroke-width="3.5"/>
+            <polygon points="62,50 75,42 76,55" fill="#2563eb"/>
+            <text x="35" y="34" font-size="12" fill="#2563eb" font-weight="bold">身體前進約 13 mm</text>
+            <text x="200" y="156" font-size="11.5" fill="#0f766e" font-weight="bold">後腳撐住斜坡，擺到 +19.6° 止擋</text>
+          </svg>
+          <p style="margin:0;font-size:0.9rem;">
+            後腳踩住斜坡當支點，身體順勢往斜坡下方滑進，這時後腳相對於身體從 <strong>0° 擺到 +19.6°</strong>（頂到梯形槽後壁），整隻動物往前跨出約 <strong>1.3 公分</strong>！
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+          <div class="step-badge"><span class="step-num">3</span> 前腳斜角落地：身體微傾、後腳離地</div>
+          <svg class="step-svg" viewBox="0 0 360 170">
+            <line x1="20" y1="145" x2="340" y2="115" stroke="#64748b" stroke-width="3"/>
+            <g transform="translate(155,82) rotate(-13)">
+              <rect x="-56" y="-26" width="120" height="62" rx="15" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+              <polygon points="-32,36 -18,36 -25,60 -36,60" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/>
+              <!-- Front beveled foot -->
+              <polygon points="-50,56 -16,56 -16,65 -34,65 -50,61" fill="#f87171" stroke="#b91c1c" stroke-width="2"/>
+              <g transform="rotate(-19)">
+                <rect x="-5" y="-5" width="10" height="60" rx="4" fill="#2dd4bf" stroke="#0f766e" stroke-width="2"/>
+              </g>
+              <circle cx="0" cy="0" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+            </g>
+            <text x="195" y="154" font-size="12" fill="#0f766e" font-weight="bold">↑ 後腳稍微離開斜坡！</text>
+            <text x="20" y="30" font-size="12" fill="#b91c1c" font-weight="bold">前腳斜角設計讓身體能順勢微微往前點頭</text>
+          </svg>
+          <p style="margin:0;font-size:0.9rem;">
+            前腳踩住斜坡時，因為<strong>前腳掌前方有 12° 斜角</strong>，身體的慣性會微微往前點頭（但重心沒超過支點，所以<strong>不會前翻</strong>！），這一下點頭剛好讓後腳卸力稍微離地。
+          </p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step-card">
+          <div class="step-badge"><span class="step-num">4</span> 鐘擺回擺：後腳自動甩回 0° 接下一步</div>
+          <svg class="step-svg" viewBox="0 0 360 170">
+            <line x1="20" y1="145" x2="340" y2="115" stroke="#64748b" stroke-width="3"/>
+            <g transform="translate(155,83) rotate(-6)">
+              <rect x="-56" y="-26" width="120" height="62" rx="15" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+              <polygon points="-32,36 -18,36 -25,60 -36,60" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/>
+              <!-- Ghost rear leg -->
+              <g transform="rotate(-19)" opacity="0.3">
+                <rect x="-5" y="-5" width="10" height="62" rx="4" fill="#2dd4bf" stroke="#0f766e" stroke-width="1.5"/>
+              </g>
+              <!-- Swung forward leg -->
+              <rect x="-5" y="-5" width="10" height="62" rx="4" fill="#2dd4bf" stroke="#0f766e" stroke-width="2"/>
+              <circle cx="0" cy="0" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+            </g>
+            <!-- Swing arrow -->
+            <path d="M 192 128 Q 178 142 164 134" fill="none" stroke="#0d9488" stroke-width="3"/>
+            <polygon points="157,131 169,129 165,139" fill="#0d9488"/>
+            <text x="200" y="148" font-size="12" fill="#0d9488" font-weight="bold">像盪鞦韆往前甩回 0°！</text>
+            <text x="24" y="30" font-size="12" fill="#166534" font-weight="bold">後腳著地接住身體 → 無限循環下一步！</text>
+          </svg>
+          <p style="margin:0;font-size:0.9rem;">
+            後腳一離地，就像鬆開的<strong>鐘擺（盪鞦韆）</strong>，靠重力在 0.1 秒內往前甩回 0° 垂直位置並踩回斜坡，立刻接續第 ① 步——於是動物就「答、答、答」一路走到坡底囉！
+          </p>
+        </div>
+      </div>
+
+      <div class="key-box">
+        <strong style="font-size:1rem;color:#92400e;">🔧 教室實作三大成功秘訣（記住就不必夾曬衣夾！）：</strong>
+        <ul style="margin:8px 0 0;padding-left:20px;font-size:0.92rem;color:#78350f;">
+          <li><strong>秘訣 1｜重心鎖定轉軸正上方（-0.1 ～ +1.0 mm）：</strong>太靠前會往前仆街、太靠後會卡住不動。直接用新版 80×42 黃金公版（或 V1～V5 造型）就天生在甜蜜點！</li>
+          <li><strong>秘訣 2｜腳掌方向不能裝反：</strong>動物面向左方下坡時，<strong>前腳掌長斜角朝左（往前）</strong>、<strong>後腳掌長斜角朝右（往後）</strong>。</li>
+          <li><strong>秘訣 3｜後腳關節必須滑順：</strong>後腳穿過轉軸後用手撥一下，應該要能像盪鞦韆一樣自由搖擺；如果卡卡的，可用砂紙稍微打磨孔洞邊緣。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: ENGINEER DEBUG QUIZ ==================== -->
+  <section id="tab-quiz" class="tab-panel">
+    <div class="quiz-wrap">
+      <div class="score-bar">
+        <span>🏆 小小 Maker 工程師除錯闖關（共 3 關）</span>
+        <span id="quizScoreText" style="color:var(--primary);font-size:1.05rem;">目前得分：0 / 3 顆星 ⭐</span>
+      </div>
+
+      <!-- Q1 -->
+      <div class="quiz-card" data-q="0">
+        <div class="quiz-q">第 1 關｜小明的柴犬放上 8° 斜坡後，站在原地一動也不動，怎麼推都不往前走，最可能是什麼原因？</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" data-ok="false">A. 柴犬的頭太重了，重心太靠前面</button>
+          <button class="quiz-opt" data-ok="true">B. 柴犬的屁股與捲尾太大，總重心太靠後面，重力鉛垂線跨不過後腳軸心</button>
+          <button class="quiz-opt" data-ok="false">C. 忘記裝電池了</button>
+        </div>
+        <div class="quiz-fb"></div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="quiz-card" data-q="1">
+        <div class="quiz-q">第 2 關｜小華把動物放在斜坡上，才走一步就整隻「往前仆街跌倒」，以下哪種調整方式能救回它？</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" data-ok="false">A. 在動物的額頭／胸前多夾一個重物</button>
+          <button class="quiz-opt" data-ok="false">B. 把斜坡墊得超級陡（例如 25°）</button>
+          <button class="quiz-opt" data-ok="true">C. 把重心稍微往後移（例如尾巴微配重）或稍微降低斜坡角度與重心高度</button>
+        </div>
+        <div class="quiz-fb"></div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="quiz-card" data-q="2">
+        <div class="quiz-q">第 3 關｜為什麼在 Inkscape 設計動物身體時，「把剪影左右置中對齊兩個插銷孔」反而很容易失敗？</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" data-ok="true">A. 因為前後兩個插銷孔的正中點在後腳轉軸後方 +6.6 mm，置中對齊會讓整體重心太偏後而卡住</button>
+          <button class="quiz-opt" data-ok="false">B. 因為插銷孔一定要畫成圓形才能走路</button>
+          <button class="quiz-opt" data-ok="false">C. 因為木板左右對齊就會變得沒有摩擦力</button>
+        </div>
+        <div class="quiz-fb"></div>
+      </div>
+
+      <div style="text-align:center;">
+        <button class="action-btn primary" id="btnRetryQuiz" style="max-width:220px;">🔄 重新挑戰測驗</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ===================== TAB NAVIGATION =====================
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'trap') drawTrapCanvas();
+  });
+});
+
+// ===================== TAB 1: LIVE PHYSICS SIMULATOR =====================
+const simCanvas = document.getElementById('simCanvas');
+const ctx = simCanvas.getContext('2d');
+
+const PRESETS = {
+  v1: { name: 'V1 黃金水豚', comX: 1.0, comH: 33.6, color: '#f59e0b', fill: '#fef3c7', shape: 'v1' },
+  v2: { name: 'V2 尖耳萌貓咪', comX: 0.8, comH: 35.7, color: '#db2777', fill: '#fce7f3', shape: 'v2' },
+  v4: { name: 'V4 背鰭小恐龍', comX: -0.1, comH: 34.7, color: '#16a34a', fill: '#dcfce7', shape: 'v4' },
+  v5: { name: 'V5 Q版小巴士', comX: 0.6, comH: 34.2, color: '#2563eb', fill: '#dbeafe', shape: 'v5' },
+  fail_rear: { name: '柴犬（屁股太重）', comX: 7.5, comH: 34.0, color: '#ea580c', fill: '#ffedd5', shape: 'shiba' },
+  fail_front: { name: '大頭動物（頭太重）', comX: -10.5, comH: 43.0, color: '#7c3aed', fill: '#ede9fe', shape: 'bighead' }
+};
+
+const state = {
+  preset: 'v1',
+  slopeDeg: 8.0,
+  baseComX: 1.0,
+  baseComH: 33.6,
+  pinOn: false,
+  pinX: -34,
+  playing: true,
+  slowMo: false,
+  xray: true,
+  // Simulation dynamic variables
+  posAlongRamp: 0,     // mm walked downhill (0..220)
+  cycleT: 0,           // 0..1 gait phase
+  stepCount: 0,
+  tipAngle: 0,         // deg CCW when face-planting
+  wobbleT: 0
+};
+
+function getEffectiveCoM() {
+  // Animal mass = 1.0, Clothespin mass = 0.28 at (pinX, h=34)
+  if (!state.pinOn) {
+    return { x: state.baseComX, h: state.baseComH };
+  }
+  const mA = 1.0, mP = 0.28;
+  const x = (mA * state.baseComX + mP * state.pinX) / (mA + mP);
+  const h = (mA * state.baseComH + mP * 34.0) / (mA + mP);
+  return { x, h };
+}
+
+function getPhysicsStatus() {
+  const com = getEffectiveCoM();
+  const rad = state.slopeDeg * Math.PI / 180;
+  // Plumb line hitting sole relative to hind-leg pivot (x = 0)
+  // Negative = forward (downhill / left), Positive = backward (right)
+  const plumb = com.x - com.h * Math.tan(rad);
+  // Check front bevel tip margin: front bevel edge is at x = -18.16 mm
+  // During a forward walking pitch (~7 deg CCW), plumb shifts forward by com.h * tan(7 deg)
+  const dynamicPlumb = com.x - com.h * Math.tan((state.slopeDeg + 7.5) * Math.PI / 180);
+
+  let mode = 'WALKING';
+  if (plumb < -11.5 || dynamicPlumb < -17.8) {
+    mode = 'TIP';
+  } else if (state.slopeDeg < 2.5 || plumb > -0.7) {
+    mode = 'STUCK';
+  }
+  return { com, plumb, mode };
+}
+
+// Draw stylized animal contour in canonical mm coords (Origin = Pivot (0,0), -x=front/left, +y=down)
+function traceAnimalPath(c, shape) {
+  c.beginPath();
+  if (shape === 'v1') {
+    c.roundRect(-37, -18, 80, 42, 10);
+  } else if (shape === 'v2') {
+    c.moveTo(-27, 24);
+    c.quadraticCurveTo(-38, 24, -38, 12);
+    c.lineTo(-37, -10);
+    c.quadraticCurveTo(-34, -18, -32, -16);
+    c.lineTo(-27, -30); c.lineTo(-19, -18);
+    c.lineTo(-11, -29); c.lineTo(-2, -18);
+    c.lineTo(31, -17);
+    c.quadraticCurveTo(42, -26, 46, -20);
+    c.quadraticCurveTo(48, -14, 42, -8);
+    c.lineTo(43, 14);
+    c.quadraticCurveTo(43, 24, 33, 24);
+    c.closePath();
+  } else if (shape === 'v4') {
+    c.moveTo(-27, 24);
+    c.quadraticCurveTo(-42, 24, -42, 10);
+    c.quadraticCurveTo(-41, -15, -24, -22);
+    c.quadraticCurveTo(-17, -22, -14, -18);
+    // 3 dino plates
+    c.quadraticCurveTo(-8, -29, -2, -18);
+    c.quadraticCurveTo(5, -30, 12, -18);
+    c.quadraticCurveTo(19, -28, 25, -17);
+    c.quadraticCurveTo(38, -14, 43, -1);
+    c.quadraticCurveTo(52, 4, 49, 13);
+    c.quadraticCurveTo(45, 24, 33, 24);
+    c.closePath();
+  } else if (shape === 'v5') {
+    c.moveTo(-27, 24);
+    c.quadraticCurveTo(-43, 24, -43, 12);
+    c.quadraticCurveTo(-43, 0, -33, -1);
+    c.lineTo(-20, -21);
+    c.lineTo(27, -21);
+    c.quadraticCurveTo(42, -20, 43, 2);
+    c.lineTo(43, 15);
+    c.quadraticCurveTo(42, 24, 33, 24);
+    c.closePath();
+  } else if (shape === 'shiba') {
+    // Heavy rear block + curled tail, small front head
+    c.moveTo(-24, 24);
+    c.lineTo(-26, -6);
+    c.lineTo(-34, -14); c.lineTo(-32, -21); c.lineTo(-24, -24);
+    c.lineTo(-20, -34); c.lineTo(-14, -25); c.lineTo(-8, -32); c.lineTo(-5, -20);
+    c.quadraticCurveTo(10, -14, 32, -16);
+    // Big curled tail on rear
+    c.arc(43, -21, 12, Math.PI * 0.7, Math.PI * 2.2);
+    c.lineTo(52, 24);
+    c.closePath();
+  } else if (shape === 'bighead') {
+    // Huge protruding high head in front!
+    c.moveTo(-26, 24);
+    c.lineTo(-34, -8);
+    c.quadraticCurveTo(-56, -12, -55, -28);
+    c.quadraticCurveTo(-54, -48, -26, -46);
+    c.quadraticCurveTo(-8, -44, -4, -18);
+    c.lineTo(32, -16);
+    c.quadraticCurveTo(40, -16, 40, 24);
+    c.closePath();
+  }
+}
+
+function drawFaceDetails(c, shape) {
+  c.save();
+  c.fillStyle = '#1e293b';
+  if (shape === 'v5') {
+    // Bus windows
+    c.fillStyle = 'rgba(255,255,255,0.85)';
+    c.strokeStyle = '#1d4ed8';
+    c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(-29, -3); c.lineTo(-18, -17); c.lineTo(-6, -17); c.lineTo(-6, -3); c.closePath(); c.fill(); c.stroke();
+    c.fillRect(-1, -17, 16, 14); c.strokeRect(-1, -17, 16, 14);
+    c.fillRect(20, -17, 15, 14); c.strokeRect(20, -17, 15, 14);
+    // Headlight
+    c.fillStyle = '#facc15';
+    c.beginPath(); c.arc(-40, 12, 3.2, 0, Math.PI*2); c.fill();
+  } else {
+    // Cute eye & blush
+    const ex = shape === 'bighead' ? -40 : (shape === 'shiba' ? -22 : -26);
+    const ey = shape === 'bighead' ? -30 : (shape === 'shiba' ? -19 : -4);
+    c.beginPath(); c.arc(ex, ey, 2.3, 0, Math.PI*2); c.fill();
+    c.fillStyle = 'rgba(244, 114, 182, 0.45)';
+    c.beginPath(); c.ellipse(ex + 4, ey + 5, 3.5, 2.2, 0, 0, Math.PI*2); c.fill();
+    // Cute smile
+    c.strokeStyle = '#1e293b'; c.lineWidth = 1.3;
+    c.beginPath(); c.arc(ex - 3, ey + 5, 3, 0.1*Math.PI, 0.85*Math.PI); c.stroke();
+  }
+  c.restore();
+}
+
+function drawSim() {
+  const W = simCanvas.width, H = simCanvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const phys = getPhysicsStatus();
+  const slopeRad = state.slopeDeg * Math.PI / 180;
+
+  // Ramp surface line: right-high to left-low (animal walks DOWN to the LEFT!)
+  // Anchor ramp center at (W*0.5, H*0.76)
+  const rcx = W * 0.5, rcy = H * 0.74;
+  const rampLen = 680;
+  const rx1 = rcx - Math.cos(slopeRad) * (rampLen / 2);
+  const ry1 = rcy + Math.sin(slopeRad) * (rampLen / 2);
+  const rx2 = rcx + Math.cos(slopeRad) * (rampLen / 2);
+  const ry2 = rcy - Math.sin(slopeRad) * (rampLen / 2);
+
+  // Draw ramp wooden wedge & felt mat
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(rx1, ry1);
+  ctx.lineTo(rx2, ry2);
+  ctx.lineTo(rx2, H);
+  ctx.lineTo(rx1, H);
+  ctx.closePath();
+  ctx.fillStyle = '#e2d3bd';
+  ctx.fill();
+  // Dark classroom felt mat strip on top of ramp
+  ctx.beginPath();
+  ctx.moveTo(rx1, ry1);
+  ctx.lineTo(rx2, ry2);
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 7;
+  ctx.stroke();
+
+  // Distance tick marks along ramp (every 26 mm = 2 strides)
+  const pxPerMm = 2.65;
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = 1.5;
+  for (let d = -260; d <= 260; d += 40) {
+    const tx = rcx + Math.cos(slopeRad) * d;
+    const ty = rcy - Math.sin(slopeRad) * d;
+    ctx.beginPath();
+    ctx.moveTo(tx, ty - 3);
+    ctx.lineTo(tx, ty + 3);
+    ctx.stroke();
+  }
+
+  // Angle arc badge on left bottom
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(rx1, ry1); ctx.lineTo(rx1 + 110, ry1); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 13px "Microsoft JhengHei"';
+  ctx.fillText(`斜坡角度：${state.slopeDeg.toFixed(1)}°`, rx1 + 14, ry1 - 12);
+  ctx.restore();
+
+  // Compute Animal pose along ramp!
+  // Start at upper right (+140px from rcx), walk down-left to (-140px), wrap smoothly!
+  const travelPx = 155 - ((state.posAlongRamp * pxPerMm) % 310);
+
+  // Gait kinematics (4 phases)
+  let hindLegDeg = 0;       // 0 to +19.6 deg (leaning backward/right)
+  let bodyPitchDeg = 0;     // CCW negative = nose down
+  let activePhase = -1;
+
+  if (phys.mode === 'WALKING') {
+    const t = state.cycleT;
+    if (t < 0.35) {
+      // Phase 0 -> 1: Gravity pulls forward, hind leg sweeps 0 -> 19.6 deg
+      activePhase = t < 0.14 ? 0 : 1;
+      const u = t / 0.35;
+      hindLegDeg = 19.6 * u;
+      bodyPitchDeg = 0.5 * Math.sin(u * Math.PI);
+    } else if (t < 0.55) {
+      // Phase 2: Front foot plants & body pitches CCW onto front bevel (-6 deg), unloading hind foot
+      activePhase = 2;
+      const u = (t - 0.35) / 0.20;
+      hindLegDeg = 19.6;
+      bodyPitchDeg = -6.0 * Math.sin(u * Math.PI * 0.5);
+    } else if (t < 0.82) {
+      // Phase 3: Hind leg swings freely like a pendulum from 19.6 -> 0 deg!
+      activePhase = 3;
+      const u = (t - 0.55) / 0.27;
+      hindLegDeg = 19.6 * (1 - (1 - Math.cos(u * Math.PI)) * 0.5);
+      bodyPitchDeg = -6.0 * (1 - 0.35 * u);
+    } else {
+      // Touchdown & settle back to 0 deg
+      activePhase = 3;
+      const u = (t - 0.82) / 0.18;
+      hindLegDeg = 0;
+      bodyPitchDeg = -3.9 * (1 - u);
+    }
+  } else if (phys.mode === 'STUCK') {
+    hindLegDeg = 4.0 + Math.sin(state.wobbleT * 3) * 0.8;
+    bodyPitchDeg = 1.5;
+  } else if (phys.mode === 'TIP') {
+    hindLegDeg = 19.6;
+    bodyPitchDeg = -state.tipAngle; // Tips nose-down CCW up to -42 deg!
+  }
+
+  // Highlight active phase pill
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('ph' + i).classList.toggle('lit', i === activePhase);
+  }
+
+  // Transform to Ramp-aligned Frame at animal's position (sole at y=+42.66 mm)
+  const baseX = rcx + Math.cos(slopeRad) * travelPx;
+  const baseY = rcy - Math.sin(slopeRad) * travelPx - 3.5;
+
+  ctx.save();
+  ctx.translate(baseX, baseY);
+  ctx.rotate(-slopeRad); // Now +x = uphill/right, -x = downhill/left, +y = perpendicular into ramp
+
+  // Draw COLOR-CODED STABILITY ZONES directly on the ramp under the animal's feet!
+  // Front bevel edge = -18.16 mm, Hind pivot = 0 mm
+  const zY = 0;
+  // Red Tip Zone (-36 .. -11.5 mm)
+  ctx.fillStyle = 'rgba(220, 38, 38, 0.26)';
+  ctx.fillRect(-38 * pxPerMm, zY - 4, 26.5 * pxPerMm, 9);
+  // Green Golden Zone (-11.5 .. -0.7 mm)
+  ctx.fillStyle = 'rgba(22, 163, 74, 0.42)';
+  ctx.fillRect(-11.5 * pxPerMm, zY - 5, 10.8 * pxPerMm, 11);
+  // Amber Stuck Zone (-0.7 .. +24 mm)
+  ctx.fillStyle = 'rgba(217, 119, 6, 0.28)';
+  ctx.fillRect(-0.7 * pxPerMm, zY - 4, 24.7 * pxPerMm, 9);
+
+  // Small zone labels right under ramp
+  ctx.font = 'bold 10.5px "Microsoft JhengHei"';
+  ctx.fillStyle = '#b91c1c'; ctx.fillText('前翻區', -33 * pxPerMm, 19);
+  ctx.fillStyle = '#15803d'; ctx.fillText('黃金區', -11 * pxPerMm, 19);
+  ctx.fillStyle = '#b45309'; ctx.fillText('卡住區', 5 * pxPerMm, 19);
+
+  // Move to Animal Pivot (0, -42.66 mm above sole) and apply body pitch around front foot (-16, 0)!
+  ctx.save();
+  ctx.translate(-16 * pxPerMm, 0);
+  ctx.rotate(bodyPitchDeg * Math.PI / 180);
+  ctx.translate(16 * pxPerMm, -42.66 * pxPerMm);
+  ctx.scale(pxPerMm, pxPerMm);
+
+  const pCfg = PRESETS[state.preset];
+
+  // 1. Draw FIXED FRONT LEG (blue) + FRONT FOOT (red beveled)
+  ctx.fillStyle = '#3b82f6';
+  ctx.strokeStyle = '#1d4ed8';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(-17.0, 23); ctx.lineTo(-3.6, 23); ctx.lineTo(-3.5, 26);
+  ctx.lineTo(-11.5, 37.6); ctx.lineTo(-12.8, 41.8); ctx.lineTo(-19.8, 41.8);
+  ctx.lineTo(-19.5, 37.3); ctx.lineTo(-18.4, 32.0);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Front Foot (bevel pointing LEFT)
+  ctx.fillStyle = '#ef4444';
+  ctx.strokeStyle = '#991b1b';
+  ctx.beginPath();
+  ctx.moveTo(-31.9, 35.2); ctx.lineTo(-8.2, 34.6); ctx.lineTo(-8.2, 42.66);
+  ctx.lineTo(-18.16, 42.66); ctx.lineTo(-31.86, 39.7);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // 2. Draw SWINGING HIND LEG (teal) + HIND FOOT (bevel pointing RIGHT)
+  ctx.save();
+  ctx.rotate(-hindLegDeg * Math.PI / 180);
+  ctx.fillStyle = '#14b8a6';
+  ctx.strokeStyle = '#0f766e';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.roundRect(-3.4, -3.4, 6.8, 44.5, 3.4);
+  ctx.fill(); ctx.stroke();
+  // Hind Foot (mirrored bevel pointing RIGHT)
+  ctx.fillStyle = '#f87171';
+  ctx.strokeStyle = '#991b1b';
+  ctx.beginPath();
+  ctx.moveTo(15.9, 34.4); ctx.lineTo(-7.7, 33.8); ctx.lineTo(-7.7, 41.9);
+  ctx.lineTo(2.2, 41.9); ctx.lineTo(15.9, 38.9);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  // 3. Draw ANIMAL BODY (semi-transparent when X-Ray ON!)
+  ctx.save();
+  ctx.globalAlpha = state.xray ? 0.52 : 0.96;
+  traceAnimalPath(ctx, pCfg.shape);
+  ctx.fillStyle = pCfg.fill;
+  ctx.fill();
+  ctx.globalAlpha = 1.0;
+  ctx.strokeStyle = pCfg.color;
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  drawFaceDetails(ctx, pCfg.shape);
+  ctx.restore();
+
+  // 4. X-Ray Internal Mechanical Details (Trapezoid Pocket, Pin Slots, Pivot Axle)
+  if (state.xray) {
+    // Pink Trapezoid Pocket (0..19.6 deg stops)
+    ctx.fillStyle = 'rgba(217, 70, 239, 0.22)';
+    ctx.strokeStyle = '#c026d3';
+    ctx.lineWidth = 0.8;
+    ctx.setLineDash([2.2, 1.5]);
+    ctx.beginPath();
+    ctx.moveTo(-3.58, 24); ctx.lineTo(-4.48, -5.28); ctx.lineTo(2.97, -5.28); ctx.lineTo(13.39, 24);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Two Pin Slots + Pivot Circle (always visible!)
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 0.8;
+  ctx.fillRect(-13.06, 5.0, 3.0, 9.2); ctx.strokeRect(-13.06, 5.0, 3.0, 9.2);
+  ctx.fillRect(23.28, 4.47, 3.0, 9.2); ctx.strokeRect(23.28, 4.47, 3.0, 9.2);
+  ctx.beginPath(); ctx.arc(0, 0, 1.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // 5. Draw Clothespin if enabled!
+  if (state.pinOn) {
+    ctx.save();
+    ctx.translate(state.pinX, 8);
+    // Wooden clothespin body
+    ctx.fillStyle = '#d97706';
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.roundRect(-14, -4.5, 28, 9, 2); ctx.fill(); ctx.stroke();
+    // Metal spring clip
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 6. Draw Effective Center of Mass (Red Bullseye!)
+  const comY = 42.66 - phys.com.h;
+  ctx.fillStyle = '#dc2626';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.0;
+  ctx.beginPath(); ctx.arc(phys.com.x, comY, 3.4, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(phys.com.x, comY, 1.1, 0, Math.PI*2); ctx.fill();
+
+  // 7. Draw TRUE VERTICAL GRAVITY PLUMB LINE from CoM straight down in WORLD vertical!
+  // World down vector in animal local coords is rotated by +(slopeRad - bodyPitchRad)
+  const worldDownAng = slopeRad - (bodyPitchDeg * Math.PI / 180);
+  const gx = -Math.sin(worldDownAng);
+  const gy = Math.cos(worldDownAng);
+  const lineLen = (42.66 - comY) / Math.max(0.2, Math.cos(worldDownAng)) + 6;
+  const endX = phys.com.x + gx * lineLen;
+  const endY = comY + gy * lineLen;
+
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 1.25;
+  ctx.setLineDash([2.5, 1.8]);
+  ctx.beginPath();
+  ctx.moveTo(phys.com.x, comY);
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Arrowhead at bottom of plumb line
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath(); ctx.arc(endX, endY, 2.0, 0, Math.PI*2); ctx.fill();
+
+  // Dizzy stars if face-planted!
+  if (phys.mode === 'TIP' && state.tipAngle > 25) {
+    ctx.fillStyle = '#eab308';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText('💫 仆街了！', -46, -24);
+  }
+
+  ctx.restore(); // end animal
+  ctx.restore(); // end ramp frame
+
+  // Update telemetry readouts
+  document.getElementById('mComX').textContent = (phys.com.x >= 0 ? '+' : '') + phys.com.x.toFixed(1) + ' mm';
+  document.getElementById('mPlumb').textContent = (phys.plumb >= 0 ? '+' : '') + phys.plumb.toFixed(1) + ' mm';
+  document.getElementById('stepCount').textContent = state.stepCount;
+
+  const banner = document.getElementById('statusBanner');
+  const verdict = document.getElementById('mVerdict');
+  banner.className = 'status-banner ' + (phys.mode === 'WALKING' ? 'ok' : (phys.mode === 'STUCK' ? 'stuck' : 'tip'));
+  if (phys.mode === 'WALKING') {
+    document.getElementById('statusIcon').textContent = '🟢';
+    document.getElementById('statusText').textContent = state.pinOn
+      ? `救援成功！加上曬衣夾後總重心移到 ${phys.com.x.toFixed(1)} mm，鉛垂線落入黃金前進區！`
+      : `完美黃金下坡！鉛垂線落於 ${phys.plumb.toFixed(1)} mm（跨過後腳軸心又遠離前翻點），免曬衣夾穩穩走！`;
+    verdict.textContent = '黃金前進 ✅';
+    verdict.style.color = '#16a34a';
+  } else if (phys.mode === 'STUCK') {
+    document.getElementById('statusIcon').textContent = '🟡';
+    document.getElementById('statusText').textContent = state.slopeDeg < 2.5
+      ? `坡度太緩（${state.slopeDeg.toFixed(1)}°）！重力推力不夠，試著把斜坡角度調高到 6°～10°！`
+      : `卡住不動！鉛垂線落於 ${phys.plumb.toFixed(1)} mm（還在後腳軸心 0 mm 後面），試著把重心往前移，或在胸前「夾上曬衣夾」救援！`;
+    verdict.textContent = '卡住不動 ⚠️';
+    verdict.style.color = '#d97706';
+  } else {
+    document.getElementById('statusIcon').textContent = '🔴';
+    document.getElementById('statusText').textContent = `往前仆街跌倒！重心太靠前或太高，鉛垂線（${phys.plumb.toFixed(1)} mm）逼近前腳斜角翻覆點！試著調慢斜坡、重心往後移，或在尾巴夾曬衣夾！`;
+    verdict.textContent = '往前前翻 ❌';
+    verdict.style.color = '#dc2626';
+  }
+}
+
+let lastTime = performance.now();
+function animate(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  const speedScale = state.slowMo ? 0.3 : 1.0;
+
+  if (state.playing) {
+    const phys = getPhysicsStatus();
+    if (phys.mode === 'WALKING') {
+      state.tipAngle = Math.max(0, state.tipAngle - dt * 120);
+      // Stride frequency scales smoothly with driving torque (-phys.plumb)
+      const drive = Math.max(0.7, Math.min(2.2, (-phys.plumb) / 3.5));
+      const freq = 1.35 * drive * speedScale;
+      const prevT = state.cycleT;
+      state.cycleT += dt * freq;
+      // Forward displacement occurs mainly during phase 0..0.35 (hind leg sweeping 0 -> 19.6 deg = 13mm)
+      if (prevT < 0.35) {
+        const endT = Math.min(0.35, state.cycleT);
+        const frac = (endT - prevT) / 0.35;
+        state.posAlongRamp += 13.0 * frac;
+      }
+      if (state.cycleT >= 1.0) {
+        state.cycleT -= 1.0;
+        state.stepCount++;
+      }
+    } else if (phys.mode === 'TIP') {
+      state.tipAngle = Math.min(40, state.tipAngle + dt * 95 * speedScale);
+    } else {
+      state.tipAngle = Math.max(0, state.tipAngle - dt * 120);
+      state.wobbleT += dt;
+    }
+  }
+  drawSim();
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+// UI Bindings for Tab 1
+function syncSliders() {
+  document.getElementById('slSlope').value = state.slopeDeg;
+  document.getElementById('valSlope').textContent = state.slopeDeg.toFixed(1) + '°';
+  document.getElementById('slComX').value = state.baseComX;
+  document.getElementById('valComX').textContent = (state.baseComX >= 0 ? '+' : '') + state.baseComX.toFixed(1) + ' mm';
+  document.getElementById('slComH').value = state.baseComH;
+  document.getElementById('valComH').textContent = state.baseComH.toFixed(1) + ' mm';
+  document.getElementById('slPinX').value = state.pinX;
+  const pinSide = state.pinX < -8 ? '前胸' : (state.pinX > 12 ? '尾巴' : '身體中央');
+  document.getElementById('valPinX').textContent = `${state.pinX >= 0 ? '+' : ''}${state.pinX} mm（${pinSide}）`;
+}
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const p = PRESETS[btn.dataset.preset];
+    state.preset = btn.dataset.preset;
+    state.baseComX = p.comX;
+    state.baseComH = p.comH;
+    state.tipAngle = 0;
+    state.posAlongRamp = 0;
+    state.cycleT = 0;
+    state.stepCount = 0;
+    // Auto turn off clothespin when switching presets so student sees raw behavior first!
+    state.pinOn = false;
+    updatePinUI();
+    syncSliders();
+  });
+});
+
+document.getElementById('slSlope').addEventListener('input', e => {
+  state.slopeDeg = parseFloat(e.target.value);
+  state.tipAngle = 0;
+  syncSliders();
+});
+document.getElementById('slComX').addEventListener('input', e => {
+  state.baseComX = parseFloat(e.target.value);
+  state.tipAngle = 0;
+  syncSliders();
+});
+document.getElementById('slComH').addEventListener('input', e => {
+  state.baseComH = parseFloat(e.target.value);
+  state.tipAngle = 0;
+  syncSliders();
+});
+document.getElementById('slPinX').addEventListener('input', e => {
+  state.pinX = parseFloat(e.target.value);
+  state.tipAngle = 0;
+  syncSliders();
+});
+
+function updatePinUI() {
+  const btn = document.getElementById('btnPin');
+  const box = document.getElementById('pinControls');
+  btn.textContent = state.pinOn ? '📎 拿掉曬衣夾' : '📎 夾上曬衣夾';
+  btn.classList.toggle('pin-on', state.pinOn);
+  box.style.opacity = state.pinOn ? '1' : '0.45';
+  box.style.pointerEvents = state.pinOn ? 'auto' : 'none';
+}
+document.getElementById('btnPin').addEventListener('click', () => {
+  state.pinOn = !state.pinOn;
+  state.tipAngle = 0;
+  updatePinUI();
+  syncSliders();
+});
+
+document.getElementById('btnPlayPause').addEventListener('click', e => {
+  state.playing = !state.playing;
+  e.target.textContent = state.playing ? '⏸ 暫停' : '▶ 繼續播放';
+});
+document.getElementById('btnReset').addEventListener('click', () => {
+  state.posAlongRamp = 0; state.cycleT = 0; state.stepCount = 0; state.tipAngle = 0;
+});
+document.getElementById('btnSlow').addEventListener('click', e => {
+  state.slowMo = !state.slowMo;
+  e.target.classList.toggle('toggle-on', state.slowMo);
+  e.target.textContent = state.slowMo ? '🐢 慢動作：開 (0.3x)' : '🐢 慢動作 (0.3x)';
+});
+document.getElementById('btnXray').addEventListener('click', e => {
+  state.xray = !state.xray;
+  e.target.classList.toggle('toggle-on', state.xray);
+  e.target.textContent = state.xray ? '🔍 X光透視：開' : '🔍 X光透視：關';
+});
+syncSliders();
+
+// ===================== TAB 2: CENTER OF MASS TRAP LAB =====================
+const trapCanvas = document.getElementById('trapCanvas');
+const tctx = trapCanvas.getContext('2d');
+const trapState = { shiftX: 3.0, headW: 0, tailW: 0 };
+
+function drawTrapCanvas() {
+  const W = trapCanvas.width, H = trapCanvas.height;
+  tctx.clearRect(0, 0, W, H);
+
+  const sc = 4.5;
+  const ox = W * 0.48, oy = H * 0.50; // Pivot (0,0)
+  const X = x => ox + x * sc;
+  const Y = y => oy + y * sc;
+
+  // Grid
+  tctx.strokeStyle = '#f1f5f9'; tctx.lineWidth = 1;
+  for (let gx = -70; gx <= 80; gx += 10) { tctx.beginPath(); tctx.moveTo(X(gx), 15); tctx.lineTo(X(gx), H - 15); tctx.stroke(); }
+  for (let gy = -40; gy <= 45; gy += 10) { tctx.beginPath(); tctx.moveTo(15, Y(gy)); tctx.lineTo(W - 15, Y(gy)); tctx.stroke(); }
+
+  // Highlight Golden CoM vertical band (-1.5 .. +2.5 mm)
+  tctx.fillStyle = 'rgba(22, 163, 74, 0.14)';
+  tctx.fillRect(X(-1.5), 18, 4.0 * sc, H - 36);
+  tctx.strokeStyle = '#16a34a'; tctx.setLineDash([4, 3]); tctx.lineWidth = 1.5;
+  tctx.strokeRect(X(-1.5), 18, 4.0 * sc, H - 36);
+  tctx.setLineDash([]);
+  tctx.fillStyle = '#15803d'; tctx.font = 'bold 12px "Microsoft JhengHei"';
+  tctx.fillText('黃金重心帶', X(-4.5), 34);
+
+  // Two-slot midpoint trap vertical line (+6.61 mm)
+  tctx.strokeStyle = '#ea580c'; tctx.setLineDash([5, 4]); tctx.lineWidth = 2;
+  tctx.beginPath(); tctx.moveTo(X(6.61), 40); tctx.lineTo(X(6.61), H - 24); tctx.stroke();
+  tctx.setLineDash([]);
+  tctx.fillStyle = '#c2410c'; tctx.font = 'bold 12px "Microsoft JhengHei"';
+  tctx.fillText('⚠️ 兩插銷中點 (+6.6mm)', X(8.2), 54);
+
+  // Draw movable 80x42 rounded body centered at shiftX (golden is +3.0 -> -37..+43)
+  const bxMin = trapState.shiftX - 40;
+  const bxMax = trapState.shiftX + 40;
+  tctx.fillStyle = 'rgba(251, 191, 36, 0.34)';
+  tctx.strokeStyle = '#d97706'; tctx.lineWidth = 2.5;
+  tctx.beginPath();
+  tctx.roundRect(X(bxMin), Y(-18), 80 * sc, 42 * sc, 10 * sc);
+  tctx.fill(); tctx.stroke();
+
+  // Optional Extra Head Mass (left side)
+  if (trapState.headW > 0) {
+    const r = 6 + trapState.headW * 1.4;
+    tctx.fillStyle = 'rgba(139, 92, 246, 0.35)';
+    tctx.strokeStyle = '#7c3aed'; tctx.lineWidth = 2;
+    tctx.beginPath(); tctx.arc(X(bxMin - r * 0.45), Y(-14 - trapState.headW * 0.9), r * sc, 0, Math.PI * 2);
+    tctx.fill(); tctx.stroke();
+    tctx.fillStyle = '#6d28d9'; tctx.font = 'bold 12px "Microsoft JhengHei"';
+    tctx.fillText('大頭配重', X(bxMin - r * 0.8), Y(-14 - trapState.headW * 0.9));
+  }
+
+  // Optional Extra Tail/Butt Mass (right side)
+  if (trapState.tailW > 0) {
+    const r = 5 + trapState.tailW * 1.3;
+    tctx.fillStyle = 'rgba(234, 88, 12, 0.35)';
+    tctx.strokeStyle = '#ea580c'; tctx.lineWidth = 2;
+    tctx.beginPath(); tctx.arc(X(bxMax + r * 0.4), Y(-4), r * sc, 0, Math.PI * 2);
+    tctx.fill(); tctx.stroke();
+    tctx.fillStyle = '#c2410c'; tctx.font = 'bold 12px "Microsoft JhengHei"';
+    tctx.fillText('大尾巴', X(bxMax + 2), Y(-4));
+  }
+
+  // Fixed Mechanical Holes (Pivot + 2 Pin Slots + Trapezoid)
+  tctx.fillStyle = 'rgba(217, 70, 239, 0.16)';
+  tctx.strokeStyle = '#c026d3'; tctx.lineWidth = 1.5;
+  tctx.beginPath();
+  tctx.moveTo(X(-3.58), Y(24)); tctx.lineTo(X(-4.48), Y(-5.28)); tctx.lineTo(X(2.97), Y(-5.28)); tctx.lineTo(X(13.39), Y(24));
+  tctx.closePath(); tctx.fill(); tctx.stroke();
+
+  // Fixed Slots & Pivot
+  tctx.fillStyle = '#fff'; tctx.strokeStyle = '#0f172a'; tctx.lineWidth = 2;
+  tctx.fillRect(X(-13.06), Y(5.0), 3 * sc, 9.2 * sc); tctx.strokeRect(X(-13.06), Y(5.0), 3 * sc, 9.2 * sc);
+  tctx.fillRect(X(23.28), Y(4.47), 3 * sc, 9.2 * sc); tctx.strokeRect(X(23.28), Y(4.47), 3 * sc, 9.2 * sc);
+  tctx.beginPath(); tctx.arc(X(0), Y(0), 1.8 * sc, 0, Math.PI * 2); tctx.fill(); tctx.stroke();
+
+  // Labels for fixed holes
+  tctx.fillStyle = '#0f172a'; tctx.font = 'bold 11.5px "Microsoft JhengHei"';
+  tctx.fillText('前插銷', X(-16.5), Y(18.5));
+  tctx.fillText('後插銷', X(20.5), Y(18.5));
+  tctx.fillText('轉軸 (0,0)', X(3.5), Y(-1.5));
+
+  // Compute resulting Total CoM X!
+  // Base 3-layer body centered at shiftX (when shiftX=3.0, total CoM X = +1.0 mm)
+  // Shifting body by dShift shifts total CoM by ~0.78 * dShift
+  // Adding 3-layer head/tail shifts CoM strongly!
+  const comX = 1.0 + (trapState.shiftX - 3.0) * 0.78 - trapState.headW * 1.15 + trapState.tailW * 1.05;
+  const comY = 9.0 - trapState.headW * 0.85;
+
+  // Draw resulting CoM dot
+  tctx.fillStyle = '#dc2626';
+  tctx.strokeStyle = '#fff'; tctx.lineWidth = 2.5;
+  tctx.beginPath(); tctx.arc(X(comX), Y(comY), 9, 0, Math.PI * 2); tctx.fill(); tctx.stroke();
+  tctx.fillStyle = '#dc2626'; tctx.font = 'bold 13px "Microsoft JhengHei"';
+  tctx.fillText(`總重心 X = ${comX >= 0 ? '+' : ''}${comX.toFixed(1)} mm`, X(comX) + 12, Y(comY) + 5);
+
+  // Update banner
+  const b = document.getElementById('trapBanner');
+  const bt = document.getElementById('trapBannerText');
+  if (comX < -2.0) {
+    b.className = 'status-banner tip';
+    bt.textContent = `🔴 重心過前（${comX.toFixed(1)} mm）！三層大頭或身體偏左會讓下坡動物容易往前仆街跌倒！`;
+  } else if (comX > 3.2) {
+    b.className = 'status-banner stuck';
+    bt.textContent = `🟡 重心過後（+${comX.toFixed(1)} mm）！掉進「兩插銷置中陷阱」或大尾巴太重，會在斜坡上卡住不動！`;
+  } else {
+    b.className = 'status-banner ok';
+    bt.textContent = `🟢 黃金重心區（${comX >= 0 ? '+' : ''}${comX.toFixed(1)} mm）！不用曬衣夾就能從 6°～10° 斜坡穩穩走下去！`;
+  }
+}
+
+function syncTrapUI() {
+  document.getElementById('slShiftX').value = trapState.shiftX;
+  document.getElementById('valShiftX').textContent = (trapState.shiftX >= 0 ? '+' : '') + trapState.shiftX.toFixed(1) + ' mm';
+  document.getElementById('slHeadW').value = trapState.headW;
+  document.getElementById('valHeadW').textContent = trapState.headW === 0 ? '標準 (0)' : `加大 +${trapState.headW}`;
+  document.getElementById('slTailW').value = trapState.tailW;
+  document.getElementById('valTailW').textContent = trapState.tailW === 0 ? '標準 (0)' : `加大 +${trapState.tailW}`;
+  drawTrapCanvas();
+}
+document.getElementById('slShiftX').addEventListener('input', e => { trapState.shiftX = parseFloat(e.target.value); syncTrapUI(); });
+document.getElementById('slHeadW').addEventListener('input', e => { trapState.headW = parseInt(e.target.value); syncTrapUI(); });
+document.getElementById('slTailW').addEventListener('input', e => { trapState.tailW = parseInt(e.target.value); syncTrapUI(); });
+document.getElementById('btnTrapCenterSlots').addEventListener('click', () => { trapState.shiftX = 6.6; trapState.headW = 0; trapState.tailW = 2; syncTrapUI(); });
+document.getElementById('btnTrapGolden').addEventListener('click', () => { trapState.shiftX = 3.0; trapState.headW = 0; trapState.tailW = 0; syncTrapUI(); });
+syncTrapUI();
+
+// ===================== TAB 4: ENGINEER DEBUG QUIZ =====================
+const quizFeedbacks = [
+  { ok: '答對了！🎉 柴犬屁股與大尾巴讓重心退到轉軸後方太多，重力鉛垂線跨不過後腳軸心，所以就卡住不動（在胸前夾曬衣夾就是為了把重心拉回來）。', err: '再想想看喔！如果重心太靠前是會「往前仆街跌倒」，而不是「站在原地不動」喔。' },
+  { ok: '完全正確！🎉 往前仆街代表重心太靠前或太高、衝過前腳斜角支點，只要把重心稍微往後移或降低坡度就能救回來！', err: '不對喔！如果在前面加重或把斜坡調更陡，動物只會跌倒得更快喔！' },
+  { ok: '太神啦！🎉 因為兩個插銷孔本來就不對稱（前 -11.6mm、後 +24.8mm），視覺置中會讓重心落在 +6.6mm 的卡住區；所以新版公版直接固定前 37mm、後 43mm，徹底避開陷阱！', err: '再回「2. 重心陷阱實驗」拉拉看兩個插銷孔的中點橘色虛線喔！' }
+];
+const solved = [false, false, false];
+function updateQuizScore() {
+  const n = solved.filter(Boolean).length;
+  document.getElementById('quizScoreText').textContent = n === 3
+    ? '🏆 太棒了！全部通關 3 / 3 顆星 ⭐⭐⭐（滿分工程師！）'
+    : `目前得分：${n} / 3 顆星 ${'⭐'.repeat(n)}`;
+}
+document.querySelectorAll('.quiz-card').forEach(card => {
+  const qi = parseInt(card.dataset.q);
+  const fb = card.querySelector('.quiz-fb');
+  card.querySelectorAll('.quiz-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      const isOk = opt.dataset.ok === 'true';
+      opt.classList.add(isOk ? 'correct' : 'wrong');
+      fb.className = 'quiz-fb show ' + (isOk ? 'ok' : 'err');
+      fb.textContent = isOk ? quizFeedbacks[qi].ok : quizFeedbacks[qi].err;
+      solved[qi] = isOk;
+      updateQuizScore();
+    });
+  });
+});
+document.getElementById('btnRetryQuiz').addEventListener('click', () => {
+  for (let i = 0; i < 3; i++) solved[i] = false;
+  document.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+  document.querySelectorAll('.quiz-fb').forEach(f => { f.className = 'quiz-fb'; f.textContent = ''; });
+  updateQuizScore();
+});
+</script>
+</body>
+</html>
