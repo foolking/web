@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《hello scratch》五大角色積木優化互動教室</title>
+<style>
+  :root {
+    --bg: #fffaf0;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 18px;
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+
+    /* Scratch 3.0 Official Category Colors */
+    --sc-motion: #4C97FF;
+    --sc-motion-d: #3373CC;
+    --sc-looks: #9966FF;
+    --sc-looks-d: #774DCB;
+    --sc-sound: #CF63CF;
+    --sc-sound-d: #BD42BD;
+    --sc-event: #FFBF00;
+    --sc-event-d: #CC9900;
+    --sc-control: #FFAB19;
+    --sc-control-d: #CF8B17;
+    --sc-sensing: #5CB1D6;
+    --sc-sensing-d: #2E8EB8;
+    --sc-operator: #59C059;
+    --sc-operator-d: #389438;
+    --sc-var: #FF8C1A;
+    --sc-var-d: #DB6E00;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 52%, #4c97ff 100%);
+    color: #fff;
+    padding: 26px 20px 30px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 26px rgba(37, 99, 235, 0.22);
+  }
+  header::before, header::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.10);
+    pointer-events: none;
+  }
+  header::before { width: 320px; height: 320px; top: -140px; right: -60px; }
+  header::after  { width: 200px; height: 200px; bottom: -100px; left: -40px; }
+
+  .hero-wrap {
+    max-width: 1220px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .h-badge {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .h-badge.gold { background: #ffbf00; color: #1e293b; border-color: #f59e0b; }
+  header h1 {
+    margin: 0;
+    font-size: clamp(1.45rem, 3vw, 2.05rem);
+    font-weight: 900;
+    line-height: 1.22;
+  }
+  header p { margin: 6px 0 0; font-size: 0.94rem; opacity: 0.94; max-width: 660px; }
+
+  .hero-btns { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .h-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .h-btn:hover { background: #fff; color: #1e3a8a; border-color: #fff; transform: translateY(-1px); }
+  .h-btn.primary { background: #ffbf00; color: #0f172a; border-color: #f59e0b; }
+  .h-btn.primary:hover { background: #fde047; color: #0f172a; }
+
+  /* Nav Tabs */
+  .nav-shell {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255, 250, 240, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1.5px solid var(--border);
+    padding: 10px 16px;
+  }
+  .nav-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-bottom: 2px;
+  }
+  .tab-btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: #334155;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .tab-btn:hover { border-color: #93c5fd; color: #1d4ed8; }
+  .tab-btn.active {
+    background: #2563eb;
+    color: #fff;
+    border-color: #2563eb;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  }
+  .kbd-hint {
+    background: rgba(0, 0, 0, 0.08);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 0.72rem;
+    font-weight: 900;
+  }
+  .tab-btn.active .kbd-hint { background: rgba(255, 255, 255, 0.25); }
+
+  /* Main Workspace */
+  main {
+    max-width: 1220px;
+    margin: 20px auto 48px;
+    padding: 0 16px;
+  }
+  .panel { display: none; animation: fadeIn 0.22s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Unit Banner */
+  .unit-head {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .unit-head h2 { margin: 0; font-size: 1.25rem; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+  .unit-head p { margin: 4px 0 0; font-size: 0.9rem; color: var(--muted); }
+  .concept-pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  /* Two-Column Lab Layout */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 540px) 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-bar {
+    padding: 11px 16px;
+    border-bottom: 1.5px solid var(--border);
+    background: #f8fafc;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 900;
+    font-size: 0.9rem;
+  }
+  .card-pad { padding: 14px 16px; }
+
+  /* Scratch Stage Canvas */
+  .stage-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    overflow: hidden;
+    user-select: none;
+    touch-action: none;
+  }
+  .stage-box canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Scratch Variable Monitors */
+  .hud-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .sc-monitor {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e5f0ff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 3px 6px 3px 9px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #334155;
+  }
+  .sc-monitor span {
+    background: var(--sc-var);
+    color: #fff;
+    padding: 1px 8px;
+    border-radius: 5px;
+    font-family: Consolas, monospace;
+    font-weight: 900;
+    min-width: 34px;
+    text-align: center;
+  }
+  .sc-monitor.blue span { background: var(--sc-motion); }
+  .sc-monitor.purple span { background: var(--sc-looks); }
+  .sc-monitor.green span { background: var(--sc-operator); }
+
+  /* Controls */
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: center;
+  }
+  .btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: #1e293b;
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .btn.green { background: #16a34a; color: #fff; border-color: #15803d; }
+  .btn.green:hover { background: #15803d; }
+  .btn.red { background: #ef4444; color: #fff; border-color: #dc2626; }
+  .btn.red:hover { background: #dc2626; }
+  .btn.amber { background: #f59e0b; color: #fff; border-color: #d97706; }
+  .btn.amber:hover { background: #d97706; }
+
+  .dpad {
+    display: inline-grid;
+    grid-template-columns: repeat(3, 38px);
+    gap: 4px;
+    margin-top: 10px;
+  }
+  .dpad button {
+    height: 34px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    font-weight: 900;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .dpad button:active { background: #2563eb; color: #fff; }
+
+  /* Code / Block Comparison Switcher */
+  .seg-switch {
+    display: inline-flex;
+    background: #e2e8f0;
+    padding: 3px;
+    border-radius: 10px;
+    gap: 3px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: #475569;
+    font-family: inherit;
+  }
+  .seg-btn.active-bad { background: #fee2e2; color: #b91c1c; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .seg-btn.active-good { background: #dcfce7; color: #15803d; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  /* Authentic Scratch 3.0 Visual Blocks */
+  .sb-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    max-height: 490px;
+    overflow-y: auto;
+  }
+  .sb-stack { display: flex; flex-direction: column; align-items: flex-start; }
+  .sb {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 5px;
+    color: #fff;
+    font-size: 0.81rem;
+    font-weight: 800;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+    margin-bottom: -1px;
+    line-height: 1.3;
+  }
+  .sb.hat { border-radius: 16px 16px 5px 5px; padding-top: 8px; margin-top: 4px; }
+  .sb.motion   { background: var(--sc-motion); border-color: var(--sc-motion-d); }
+  .sb.looks    { background: var(--sc-looks); border-color: var(--sc-looks-d); }
+  .sb.sound    { background: var(--sc-sound); border-color: var(--sc-sound-d); }
+  .sb.event    { background: var(--sc-event); border-color: var(--sc-event-d); color: #1e293b; }
+  .sb.control  { background: var(--sc-control); border-color: var(--sc-control-d); }
+  .sb.sensing  { background: var(--sc-sensing); border-color: var(--sc-sensing-d); }
+  .sb.operator { background: var(--sc-operator); border-color: var(--sc-operator-d); }
+  .sb.var      { background: var(--sc-var); border-color: var(--sc-var-d); }
+
+  .sb-c {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: -1px;
+    width: 100%;
+    max-width: 520px;
+  }
+  .sb-c-head {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 5px 5px 5px 0;
+    background: var(--sc-control);
+    border: 1px solid var(--sc-control-d);
+    color: #fff;
+    font-size: 0.81rem;
+    font-weight: 800;
+  }
+  .sb-c-body {
+    border-left: 11px solid var(--sc-control);
+    padding: 4px 0 4px 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 18px;
+  }
+  .sb-c-foot {
+    width: 96px;
+    height: 12px;
+    background: var(--sc-control);
+    border: 1px solid var(--sc-control-d);
+    border-top: none;
+    border-radius: 0 4px 5px 5px;
+  }
+
+  .sb-oval {
+    background: #fff;
+    color: #1e293b;
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 0.77rem;
+    font-weight: 800;
+  }
+  .sb-hex {
+    background: var(--sc-operator);
+    color: #fff;
+    border: 1px solid var(--sc-operator-d);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+  .sb-hex.sens { background: var(--sc-sensing); border-color: var(--sc-sensing-d); }
+  .sb-var-pill {
+    background: var(--sc-var);
+    color: #fff;
+    border: 1px solid var(--sc-var-d);
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+  }
+  .sb-looks-pill {
+    background: var(--sc-looks);
+    color: #fff;
+    border: 1px solid var(--sc-looks-d);
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+  }
+
+  .diag-note {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  .diag-note.bad { background: #fef2f2; border: 1.2px solid #fecaca; color: #7f1d1d; }
+  .diag-note.good { background: #f0fdf4; border: 1.2px solid #bbf7d0; color: #14532d; }
+  .diag-note strong { font-weight: 900; }
+
+  /* Log console for Unit 4 & 5 */
+  .log-box {
+    margin-top: 10px;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-family: Consolas, "Microsoft JhengHei", monospace;
+    font-size: 0.78rem;
+    height: 108px;
+    overflow-y: auto;
+    line-height: 1.5;
+  }
+  .log-box .ok { color: #4ade80; }
+  .log-box .warn { color: #fbbf24; }
+  .log-box .err { color: #f87171; }
+  .log-box .info { color: #38bdf8; }
+
+  /* Thread Progress Bars for Unit 4 */
+  .thread-box {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .thread-card {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.79rem;
+    font-weight: 800;
+  }
+  .thread-card.running { border-color: #14b8a6; background: #f0fdfa; }
+  .bar-track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0d9488, #38bdf8); transition: width 0.08s linear; }
+
+  /* Infographic Viewer */
+  .info-frame {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .info-frame img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Quiz */
+  .quiz-list { display: flex; flex-direction: column; gap: 14px; }
+  .q-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .q-title { font-weight: 900; font-size: 0.98rem; margin-bottom: 10px; }
+  .q-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+  .q-opt {
+    text-align: left;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .q-opt:hover { border-color: #3b82f6; background: #eff6ff; }
+  .q-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .q-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  .q-exp { margin-top: 10px; padding: 9px 12px; border-radius: 9px; font-size: 0.84rem; display: none; }
+  .q-exp.show { display: block; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+
+  .score-bar {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--muted);
+    font-size: 0.84rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hero-wrap">
+    <div>
+      <div class="hero-badges">
+        <span class="h-badge gold">Scratch 3.0 互動除錯教室</span>
+        <span class="h-badge">專案 #1304930854・hello scratch</span>
+        <span class="h-badge">純前端離線可用・支援鍵盤 1~5</span>
+      </div>
+      <h1>🐱 《hello scratch》五大角色積木優化互動教室</h1>
+      <p>親手實測 5 個經典 Scratch 範例的「原版地雷 vs 優化神解」：防抖滑鼠跟隨、造型狀態機、資料驅動座標、雙軌平行旋渦、分身 _id 與廣播並等待！</p>
+    </div>
+    <div class="hero-btns">
+      <a class="h-btn primary" href="./hello_scratch_optimized.sb3" download>📦 下載優化版 .sb3</a>
+      <a class="h-btn" href="https://scratch.mit.edu/projects/1304930854/editor" target="_blank" rel="noopener">🧩 原版 Scratch 專案</a>
+      <a class="h-btn" href="https://docs.google.com/document/d/1x9jSJ0w9HGsdSw-09ymuKbXB8wYJryxUwxn1ccJEoMI/edit" target="_blank" rel="noopener">📄 Google 教學文件</a>
+      <a class="h-btn" href="./hello_scratch_infographic.png" download>🖼️ 下載資訊圖表</a>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-shell">
+  <div class="nav-inner" id="navTabs">
+    <button class="tab-btn active" data-tab="u1"><span class="kbd-hint">1</span> 基本移動與觸碰</button>
+    <button class="tab-btn" data-tab="u2"><span class="kbd-hint">2</span> 造型名稱當開關</button>
+    <button class="tab-btn" data-tab="u3"><span class="kbd-hint">3</span> 變數設為造型名稱</button>
+    <button class="tab-btn" data-tab="u4"><span class="kbd-hint">4</span> 旋渦吸入（平行）</button>
+    <button class="tab-btn" data-tab="u5"><span class="kbd-hint">5</span> 廣播應用（分身）</button>
+    <button class="tab-btn" data-tab="info">🖼️ 架構資訊圖表</button>
+    <button class="tab-btn" data-tab="quiz">🏆 5 題除錯闖關</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ==================== UNIT 1 ==================== -->
+  <section class="panel active" id="panel-u1">
+    <div class="unit-head">
+      <div>
+        <h2><span class="concept-pill" style="background:var(--sc-motion)">單元 1</span> 基本移動與觸碰偵測（Cat-a / Cat-b）</h2>
+        <p>把原版 11 堆散落未連接的積木整合成 4 模式切換系統，並親手實驗「為什麼距離 &gt; 5 走 10 步還會抖動」！</p>
+      </div>
+      <div class="ctrl-row" style="margin:0;">
+        <button class="btn active" data-u1mode="1">⬆️ 1. 方向鍵四向</button>
+        <button class="btn" data-u1mode="2">🏎️ 2. WASD 車控</button>
+        <button class="btn" data-u1mode="3">🖱️ 3. 滑鼠防抖實驗</button>
+        <button class="btn" data-u1mode="4">🚨 4. 紅線偵測</button>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <!-- Left: Interactive Stage -->
+      <div class="card">
+        <div class="card-bar">
+          <span>🎮 Scratch 480×360 互動舞台</span>
+          <button class="btn" id="u1Reset">🔄 歸位重置</button>
+        </div>
+        <div class="card-pad">
+          <div class="stage-box">
+            <canvas id="u1Canvas" width="480" height="360"></canvas>
+          </div>
+          <div class="hud-row">
+            <div class="sc-monitor blue">X 座標 <span id="u1X">0</span></div>
+            <div class="sc-monitor blue">Y 座標 <span id="u1Y">0</span></div>
+            <div class="sc-monitor blue">方向 <span id="u1Dir">90°</span></div>
+            <div class="sc-monitor purple">造型 <span id="u1Cos">Cat-a</span></div>
+            <div class="sc-monitor green">鼠標距離 <span id="u1Dist">0</span></div>
+          </div>
+
+          <!-- Mode-specific controls -->
+          <div id="u1Mode3Bar" class="ctrl-row" style="display:none; background:#eff6ff; padding:10px; border-radius:12px; border:1px solid #bfdbfe;">
+            <span style="font-size:0.8rem; font-weight:900; color:#1e3a8a; width:100%;">🧪 拖曳滑鼠到舞台上方，切換不同防抖條件觀察貓咪：</span>
+            <button class="btn" data-m3="0">❌ 無防抖 (距離&gt;0 走10)</button>
+            <button class="btn" data-m3="5">⚠️ 原版微抖 (距離&gt;5 走10)</button>
+            <button class="btn active" data-m3="10">✅ 優化防抖 (距離&gt;10 走8)</button>
+            <button class="btn" data-m3="ease">🌟 進階緩動 (距離/6)</button>
+          </div>
+
+          <div id="u1PadWrap" class="ctrl-row" style="justify-content:space-between;">
+            <div style="font-size:0.82rem; color:#475569; font-weight:700;" id="u1Hint">💡 使用鍵盤方向鍵（或右側按鈕）移動貓咪，觀察左右翻轉與走路造型！</div>
+            <div class="dpad" id="u1Dpad">
+              <div></div><button data-hold="up">▲</button><div></div>
+              <button data-hold="left">◀</button><button data-hold="down">▼</button><button data-hold="right">▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Visual Blocks Compare -->
+      <div class="card">
+        <div class="card-bar">
+          <span>🧱 程式積木優化對照</span>
+          <div class="seg-switch" data-cmp="u1">
+            <button class="seg-btn" data-side="bad">❌ 優化前問題</button>
+            <button class="seg-btn active-good" data-side="good">✅ 優化後標準</button>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="cmp-view" id="cmp-u1-bad" style="display:none;">
+            <div class="sb-area">
+              <div class="sb-stack">
+                <div class="sb event hat">當 🏴 綠旗被點擊（下方完全空接！）</div>
+              </div>
+              <div class="sb-stack">
+                <div class="sb-c">
+                  <div class="sb-c-head">重複無限次（孤立飄在外面）</div>
+                  <div class="sb-c-body">
+                    <div class="sb-c">
+                      <div class="sb-c-head">如果 <span class="sb-hex">到鼠標的距離 &gt; 5</span> 那麼</div>
+                      <div class="sb-c-body">
+                        <div class="sb motion">面朝 <span class="sb-oval">鼠標</span> 向</div>
+                        <div class="sb motion">移動 <span class="sb-oval">10</span> 點 ⚠️ 步長 10 &gt; 門檻 5！</div>
+                      </div>
+                      <div class="sb-c-foot"></div>
+                    </div>
+                  </div>
+                  <div class="sb-c-foot"></div>
+                </div>
+              </div>
+              <div class="sb-stack">
+                <div class="sb-c">
+                  <div class="sb-c-head">如果 <span class="sb-hex sens">碰到顏色 #ff0000 ?</span> 那麼（沒放進迴圈！）</div>
+                  <div class="sb-c-body">
+                    <div class="sb motion">定位到 x:<span class="sb-oval">-150</span> y:<span class="sb-oval">0</span></div>
+                  </div>
+                  <div class="sb-c-foot"></div>
+                </div>
+              </div>
+            </div>
+            <div class="diag-note bad">
+              <strong>❌ 原版 4 大問題：</strong><br>
+              1. 11 堆積木全都沒接事件帽子，點綠旗完全不會動。<br>
+              2. 滑鼠跟隨寫 <code>距離 &gt; 5</code> 卻 <code>移動 10 點</code>，距離 6px 時跨出 10px 會衝過頭造成來回微抖！<br>
+              3. 碰紅線 <code>#ff0000</code> 與碰邊緣積木被拆出迴圈外，永遠不會持續偵測。<br>
+              4. 沒設 <code>迴轉方式：左右翻轉</code>，也沒有善用 <code>Cat-a / Cat-b</code> 走路造型。
+            </div>
+          </div>
+
+          <div class="cmp-view" id="cmp-u1-good">
+            <div class="sb-area">
+              <div class="sb-stack">
+                <div class="sb event hat">當收到訊息 <span class="sb-oval">單元1_基本移動</span></div>
+                <div class="sb var">將 <span class="sb-oval">移動模式</span> 設為 <span class="sb-oval">1</span></div>
+                <div class="sb motion">迴轉方式設為 <span class="sb-oval">左右翻轉</span></div>
+                <div class="sb motion">面朝 <span class="sb-oval">90</span> 度</div>
+                <div class="sb motion">定位到 x:<span class="sb-oval">0</span> y:<span class="sb-oval">0</span></div>
+                <div class="sb looks">造型換成 <span class="sb-oval">Cat-a</span></div>
+                <div class="sb looks">顯示</div>
+                <div class="sb-c">
+                  <div class="sb-c-head">重複無限次</div>
+                  <div class="sb-c-body">
+                    <div class="sb-c">
+                      <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-var-pill">移動模式</span> = 3（滑鼠防抖）</span> 那麼</div>
+                      <div class="sb-c-body">
+                        <div class="sb-c">
+                          <div class="sb-c-head">如果 <span class="sb-hex">到鼠標的距離 &gt; 10</span> 那麼</div>
+                          <div class="sb-c-body">
+                            <div class="sb motion">面朝 <span class="sb-oval">鼠標</span> 向</div>
+                            <div class="sb motion">移動 <span class="sb-oval">8</span> 點 ✨ 門檻10 ≥ 步長8</div>
+                            <div class="sb looks">下一個造型</div>
+                          </div>
+                          <div class="sb-c-foot"></div>
+                        </div>
+                      </div>
+                      <div class="sb-c-foot"></div>
+                    </div>
+                    <div class="sb-c">
+                      <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-var-pill">移動模式</span> = 4（紅線偵測）</span> 那麼</div>
+                      <div class="sb-c-body">
+                        <div class="sb motion">移動 <span class="sb-oval">8</span> 點</div>
+                        <div class="sb-c">
+                          <div class="sb-c-head">如果 <span class="sb-hex">碰到紅色 #ff0000 或 碰到邊緣</span> 那麼</div>
+                          <div class="sb-c-body">
+                            <div class="sb sound">開始播放音效 <span class="sb-oval">Meow</span></div>
+                            <div class="sb motion">定位到 x:<span class="sb-oval">-150</span> y:<span class="sb-oval">0</span></div>
+                          </div>
+                          <div class="sb-c-foot"></div>
+                        </div>
+                      </div>
+                      <div class="sb-c-foot"></div>
+                    </div>
+                  </div>
+                  <div class="sb-c-foot"></div>
+                </div>
+              </div>
+            </div>
+            <div class="diag-note good">
+              <strong>✅ 優化亮點：</strong>按空白鍵就能在 4 種移動方式間無縫切換，並在模式 4 自動換上紅線背景 <code>backdrop1</code>；透過 <strong>防抖黃金不等式「門檻 ≥ 步長」</strong>，一秒讓學生看懂數學條件如何解決真實動畫抖動！
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== UNIT 2 ==================== -->
+  <section class="panel" id="panel-u2">
+    <div class="unit-head">
+      <div>
+        <h2><span class="concept-pill" style="background:var(--sc-looks)">單元 2</span> 造型名稱當開關（stop / play 狀態機）</h2>
+        <p>不用額外建立變數，直接以造型名稱充當開關！優化後將「點擊切換」與「旋轉主迴圈」職責分離，並清除殘留垃圾變數 _x。</p>
+      </div>
+      <div class="ctrl-row" style="margin:0;">
+        <button class="btn green" id="u2ToggleBtn">🍎 模擬點擊蘋果切換狀態</button>
+        <button class="btn" id="u2ResetBtn">🔄 重置為 stop (90°)</button>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <div class="card">
+        <div class="card-bar">
+          <span>🎮 直接點擊舞台上的蘋果試試看！</span>
+          <span id="u2Badge" class="concept-pill" style="background:#ef4444;">目前造型：stop ⏸</span>
+        </div>
+        <div class="card-pad">
+          <div class="stage-box" style="cursor:pointer;">
+            <canvas id="u2Canvas" width="480" height="360"></canvas>
+          </div>
+          <div class="hud-row">
+            <div class="sc-monitor purple">造型名稱 <span id="u2Cos">stop</span></div>
+            <div class="sc-monitor blue">方向角度 <span id="u2Angle">90°</span></div>
+            <div class="sc-monitor green">點擊次數 <span id="u2Clicks">0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-bar">
+          <span>🧱 程式積木優化對照</span>
+          <div class="seg-switch" data-cmp="u2">
+            <button class="seg-btn" data-side="bad">❌ 優化前問題</button>
+            <button class="seg-btn active-good" data-side="good">✅ 優化後標準</button>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="cmp-view" id="cmp-u2-bad" style="display:none;">
+            <div class="sb-area">
+              <div class="sb-stack">
+                <div class="sb event hat">當 🏴 綠旗被點擊（空接！）</div>
+              </div>
+              <div class="sb-stack">
+                <div class="sb motion">面朝 <span class="sb-oval">90</span> 度（斷開飄在下方）</div>
+                <div class="sb looks">造型換成 <span class="sb-oval">stop</span></div>
+              </div>
+              <div class="sb-stack">
+                <div class="sb event hat">當角色被點擊</div>
+                <div class="sb looks">下一個造型</div>
+                <div class="sb-c">
+                  <div class="sb-c-head">重複直到 <span class="sb-hex"><span class="sb-looks-pill">造型名稱</span> = stop</span></div>
+                  <div class="sb-c-body">
+                    <div class="sb motion">右轉 <span class="sb-oval">15</span> 度</div>
+                  </div>
+                  <div class="sb-c-foot"></div>
+                </div>
+              </div>
+            </div>
+            <div class="diag-note bad">
+              <strong>❌ 原版 3 大問題：</strong><br>
+              1. 初始化積木斷開未接上綠旗，重開時不會歸回 <code>stop</code> 與 90°。<br>
+              2. 角色內遺留無用變數 <code>_x = 150</code> 並顯示在舞台上干擾畫面。<br>
+              3. 把迴圈塞在「當角色被點擊」裡，連點容易觸發腳本重入，且未來擴充 3 種狀態會變混亂。
+            </div>
+          </div>
+
+          <div class="cmp-view" id="cmp-u2-good">
+            <div class="sb-area">
+              <div class="sb-stack">
+                <div class="sb event hat">當收到訊息 <span class="sb-oval">單元2_造型開關</span></div>
+                <div class="sb motion">定位到 x:<span class="sb-oval">0</span> y:<span class="sb-oval">0</span></div>
+                <div class="sb motion">面朝 <span class="sb-oval">90</span> 度</div>
+                <div class="sb looks">造型換成 <span class="sb-oval">stop</span></div>
+                <div class="sb looks">顯示</div>
+                <div class="sb-c">
+                  <div class="sb-c-head">重複無限次（職責 A：只管執行狀態）</div>
+                  <div class="sb-c-body">
+                    <div class="sb-c">
+                      <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-looks-pill">造型名稱</span> = play</span> 那麼</div>
+                      <div class="sb-c-body">
+                        <div class="sb motion">右轉 <span class="sb-oval">15</span> 度</div>
+                      </div>
+                      <div class="sb-c-foot"></div>
+                    </div>
+                  </div>
+                  <div class="sb-c-foot"></div>
+                </div>
+              </div>
+              <div class="sb-stack">
+                <div class="sb event hat">當角色被點擊（職責 B：只管切換開關）</div>
+                <div class="sb looks">下一個造型</div>
+                <div class="sb sound">開始播放音效 <span class="sb-oval">Chomp</span></div>
+              </div>
+            </div>
+            <div class="diag-note good">
+              <strong>✅ 優化亮點（單一職責＋狀態機）：</strong>點擊事件只負責「翻轉狀態」，主迴圈只負責「依狀態執行」。兩條腳本乾淨解耦，零重入風險，清楚示範軟體工程的 <strong>State Machine</strong> 觀念！
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== UNIT 3 ==================== -->
+  <section class="panel" id="panel-u3">
+    <div class="unit-head">
+      <div>
+        <h2><span class="concept-pill" style="background:var(--sc-var)">單元 3</span> 變數設為造型名稱（資料驅動座標）</h2>
+        <p>把造型命名成數字 <code>-150</code>、<code>0</code>、<code>150</code>，移除空轉無限迴圈，零個「如果」就能控制角色滑行到指定座標！</p>
+      </div>
+      <div class="ctrl-row" style="margin:0;">
+        <button class="btn amber" id="u3NextBtn">⚡ 切換下一個造型並滑行</button>
+        <button class="btn" id="u3CustomBtn">✨ 挑戰：新增造型「75」</button>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <div class="card">
+        <div class="card-bar">
+          <span>🎮 點擊舞台角色體驗「零 if 資料驅動移動」！</span>
+          <span class="sc-monitor" style="margin:0;">_x <span id="u3VarTop">-150</span></span>
+        </div>
+        <div class="card-pad">
+          <div class="stage-box" style="cursor:pointer;">
+            <canvas id="u3Canvas" width="480" height="360"></canvas>
+          </div>
+          <div class="hud-row">
+            <div class="sc-monitor purple">造型名稱 <span id="u3Cos">-150</span></div>
+            <div class="sc-monitor">變數 _x <span id="u3Var">-150</span></div>
+            <div class="sc-monitor blue">實際 X <span id="u3RealX">-150</span></div>
+            <div class="sc-monitor green">使用 if 數量 <span>0 個！</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-bar">
+          <span>🧱 程式積木優化對照</span>
+          <div class="seg-switch" data-cmp="u3">
+            <button class="seg-btn" data-side="bad">❌ 優化前問題</button>
+            <button class="seg-btn active-good" data-side="good">✅ 優化後標準</button>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="cmp-view" id="cmp-u3-bad" style="display:none;">
+            <div class="sb-area">
+              <div class="sb-stack"><div class="sb event hat">當 🏴 綠旗被點擊（斷開）</div></div>
+              <div class="sb-stack"><div class="sb looks">造型換成 <span class="sb-oval">-150</span>（斷開）</div></div>
+              <div class="sb-stack"><div class="sb event">廣播訊息 <span class="sb-oval">變數設為造型名稱</span>（斷開）</div></div>
+              <div class="sb-stack">
+                <div class="sb looks">下一個造型</div>
+                <div class="sb-c">
+                  <div class="sb-c-head">重複無限次 ⚠️ 每秒空轉 30 次！</div>
+                  <div class="sb-c-body">
+                    <div class="sb var">將 <span class="sb-oval">_x</span> 設為 <span class="sb-looks-pill">造型名稱</span></div>
+                    <div class="sb looks">說出 <span class="sb-var-pill">_x</span></div>
+                  </div>
+                  <div class="sb-c-foot"></div>
+                </div>
+              </div>
+            </div>
+            <div class="diag-note bad">
+              <strong>❌ 原版 3 大問題：</strong><br>
+              1. 5 堆積木全部斷開未連接，點綠旗毫無反應。<br>
+              2. 把寫入變數塞進 <code>重複無限次</code>，造成無意義的高頻輪詢空轉。<br>
+              3. 只說出數字卻沒有真正拿 <code>_x</code> 去移動位置，感受不到造型存數值的威力！
+            </div>
+          </div>
+
+          <div class="cmp-view" id="cmp-u3-good">
+            <div class="sb-area">
+              <div class="sb-stack">
+                <div class="sb event hat">當收到訊息 <span class="sb-oval">單元3_變數造型</span></div>
+                <div class="sb looks">造型換成 <span class="sb-oval">-150</span></div>
+                <div class="sb var">將 <span class="sb-oval">_x</span> 設為 <span class="sb-looks-pill">造型名稱</span></div>
+                <div class="sb motion">定位到 x:<span class="sb-var-pill">_x</span> y:<span class="sb-oval">0</span></div>
+                <div class="sb looks">顯示</div>
+              </div>
+              <div class="sb-stack">
+                <div class="sb event hat">當角色被點擊（純事件驅動，零無限迴圈！）</div>
+                <div class="sb looks">下一個造型</div>
+                <div class="sb var">將 <span class="sb-oval">_x</span> 設為 <span class="sb-looks-pill">造型名稱</span></div>
+                <div class="sb sound">開始播放音效 <span class="sb-oval">Chomp</span></div>
+                <div class="sb motion">在 <span class="sb-oval">0.4</span> 秒內滑行到 x:<span class="sb-var-pill">_x</span> y:<span class="sb-oval">0</span></div>
+                <div class="sb looks">說出 <span class="sb-hex">字串組合 "造型名稱 = " 和 <span class="sb-var-pill">_x</span></span></div>
+              </div>
+            </div>
+            <div class="diag-note good">
+              <strong>✅ 優化亮點（事件驅動＋資料驅動）：</strong>試著點擊上方「✨ 挑戰：新增造型 75」按鈕！完全不用新增任何 <code>如果</code> 判斷，角色就能直接讀出造型名稱 <code>75</code> 並精準飛到 X=75！
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== UNIT 4 ==================== -->
+  <section class="panel" id="panel-u4">
+    <div class="unit-head">
+      <div>
+        <h2><span class="concept-pill" style="background:#0d9488">單元 4</span> 旋渦吸入（廣播雙軌平行運算）</h2>
+        <p>理解為什麼「滑行 3 秒」會卡住後面積木，並用狀態旗標 <code>吸入中 (1→0)</code> 徹底消滅 <code>x 座標 = 0</code> 浮點數陷阱！</p>
+      </div>
+      <div class="ctrl-row" style="margin:0;">
+        <button class="btn red" id="u4RunBad">❌ 模擬原版 (浮點風險＋無清理)</button>
+        <button class="btn green" id="u4RunGood">✅ 播放優化版 (旗標同步＋旋渦特效)</button>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <div class="card">
+        <div class="card-bar">
+          <span>🌀 Neon Tunnel 霓虹旋渦舞台</span>
+          <span class="sc-monitor" style="margin:0;">吸入中 <span id="u4Flag">0</span></span>
+        </div>
+        <div class="card-pad">
+          <div class="stage-box">
+            <canvas id="u4Canvas" width="480" height="360"></canvas>
+          </div>
+          <div class="thread-box">
+            <div class="thread-card" id="u4T1">
+              <div>🧵 主軌：滑行 3 秒到 (0, 0)</div>
+              <div class="bar-track"><div class="bar-fill" id="u4Bar1"></div></div>
+            </div>
+            <div class="thread-card" id="u4T2">
+              <div>⚡ 副軌：縮小 + 右轉15° + 旋渦</div>
+              <div class="bar-track"><div class="bar-fill" id="u4Bar2"></div></div>
+            </div>
+          </div>
+          <div class="hud-row">
+            <div class="sc-monitor blue">座標 <span id="u4Pos">-163, 106</span></div>
+            <div class="sc-monitor purple">尺寸 <span id="u4Size">100%</span></div>
+            <div class="sc-monitor purple">旋渦特效 <span id="u4Whirl">0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-bar">
+          <span>🧱 程式積木優化對照</span>
+          <div class="seg-switch" data-cmp="u4">
+            <button class="seg-btn" data-side="bad">❌ 優化前問題</button>
+            <button class="seg-btn active-good" data-side="good">✅ 優化後標準</button>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="cmp-view" id="cmp-u4-bad" style="display:none;">
+            <div class="sb-area">
+              <div class="sb-stack"><div class="sb event hat">當 🏴 綠旗被點擊（空接！）</div></div>
+              <div class="sb-stack">
+                <div class="sb looks">顯示 → 尺寸設為 100 → 定位到 (-163, 106)</div>
+                <div class="sb looks">說出 <span class="sb-oval">救命啊!!!</span></div>
+                <div class="sb event">廣播訊息 <span class="sb-oval">旋渦</span></div>
+                <div class="sb motion">在 <span class="sb-oval">3</span> 秒內滑行到 x:<span class="sb-oval">0</span> y:<span class="sb-oval">0</span></div>
+              </div>
+              <div class="sb-stack">
+                <div class="sb event hat">當收到訊息 <span class="sb-oval">旋渦</span></div>
+                <div class="sb-c">
+                  <div class="sb-c-head">重複直到 <span class="sb-hex">x 座標 = 0</span> ⚠️ 浮點數陷阱！</div>
+                  <div class="sb-c-body">
+                    <div class="sb looks">尺寸改變 <span class="sb-oval">-1</span>（3秒90幀結束還剩10%）</div>
+                    <div class="sb motion">右轉 <span class="sb-oval">15</span> 度</div>
+                  </div>
+                  <div class="sb-c-foot"></div>
+                </div>
+                <div class="sb looks">隱藏（未清除方向與對話框！）</div>
+              </div>
+            </div>
+            <div class="diag-note bad">
+              <strong>❌ 原版 3 大問題：</strong><br>
+              1. 啟動積木未接綠旗，且未自動切換 <code>Neon Tunnel</code> 背景。<br>
+              2. <code>重複直到 x座標 = 0</code> 依賴浮點數剛好等於 0，目標座標一改就失效或提前結束。<br>
+              3. 重播時沒重設 <code>面朝 90 度</code>、沒清對話框，也未善用旋渦濾鏡。
+            </div>
+          </div>
+
+          <div class="cmp-view" id="cmp-u4-good">
+            <div class="sb-area">
+              <div class="sb-stack">
+                <div class="sb event hat">當收到訊息 <span class="sb-oval">單元4_旋渦吸入</span></div>
+                <div class="sb looks">清除所有圖像效果 → 面朝 90° → 尺寸 100%</div>
+                <div class="sb motion">定位到 x:<span class="sb-oval">-163</span> y:<span class="sb-oval">106</span> → 顯示</div>
+                <div class="sb var">將 <span class="sb-oval">吸入中</span> 設為 <span class="sb-oval">1</span></div>
+                <div class="sb looks">說出 <span class="sb-oval">救命啊!!!</span></div>
+                <div class="sb event">廣播訊息 <span class="sb-oval">旋渦特效</span>（非阻塞，雙軌同步！）</div>
+                <div class="sb motion">在 <span class="sb-oval">3</span> 秒內滑行到 x:<span class="sb-oval">0</span> y:<span class="sb-oval">0</span></div>
+                <div class="sb var">將 <span class="sb-oval">吸入中</span> 設為 <span class="sb-oval">0</span> ✨ 精準通知副軌結束</div>
+                <div class="sb looks">說出 <span class="sb-oval"></span> → 清除所有圖像效果 → 隱藏</div>
+              </div>
+              <div class="sb-stack">
+                <div class="sb event hat">當收到訊息 <span class="sb-oval">旋渦特效</span></div>
+                <div class="sb-c">
+                  <div class="sb-c-head">重複直到 <span class="sb-hex"><span class="sb-var-pill">吸入中</span> = 0</span></div>
+                  <div class="sb-c-body">
+                    <div class="sb looks">尺寸改變 <span class="sb-oval">-1.1</span></div>
+                    <div class="sb motion">右轉 <span class="sb-oval">15</span> 度</div>
+                    <div class="sb looks"><span class="sb-oval">旋渦</span> 效果增加 <span class="sb-oval">3</span></div>
+                  </div>
+                  <div class="sb-c-foot"></div>
+                </div>
+                <div class="sb looks">清除所有圖像效果</div>
+              </div>
+            </div>
+            <div class="diag-note good">
+              <strong>✅ 優化亮點（旗標同步）：</strong>主軌滑行結束的瞬間把 <code>吸入中</code> 設為 <code>0</code>，副軌不管改幾秒或改去哪個座標，都能 100% 精準同步收工！
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== UNIT 5 ==================== -->
+  <section class="panel" id="panel-u5">
+    <div class="unit-head">
+      <div>
+        <h2><span class="concept-pill" style="background:#e11d48">單元 5</span> 廣播應用（分身管理 _id ＋ 廣播並等待）</h2>
+        <p>原版暗藏 4 大經典地雷（雙鴨錯位、巢狀如果死鎖、本尊誤收廣播、6 個雜亂廣播），按下方按鈕直接重現 Bug vs 優化完美點名！</p>
+      </div>
+      <div class="ctrl-row" style="margin:0;">
+        <button class="btn red" id="u5RunBad">❌ 重現原版 Bug（錯位雙鴨＋沉默死鎖）</button>
+        <button class="btn green" id="u5RunGood">✅ 執行優化版（_id 隔離＋廣播並等待）</button>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <div class="card">
+        <div class="card-bar">
+          <span>🏫 動物點名互動教室</span>
+          <span class="sc-monitor" style="margin:0;">本尊 _id <span>0 (已隔離)</span></span>
+        </div>
+        <div class="card-pad">
+          <div class="stage-box">
+            <canvas id="u5Canvas" width="480" height="360"></canvas>
+          </div>
+          <div class="log-box" id="u5Log">
+            <div class="info">📢 點擊上方按鈕，即時觀察「廣播訊號」與各分身 _id 篩選過程！</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-bar">
+          <span>🧱 程式積木優化對照</span>
+          <div class="seg-switch" data-cmp="u5">
+            <button class="seg-btn" data-side="bad">❌ 優化前四大 Bug</button>
+            <button class="seg-btn active-good" data-side="good">✅ 優化後標準</button>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="cmp-view" id="cmp-u5-bad" style="display:none;">
+            <div class="sb-area">
+              <div class="sb-stack">
+                <div class="sb event hat">當 🏴 綠旗被點擊（Bug 1：順序顛倒！）</div>
+                <div class="sb looks">隱藏</div>
+                <div class="sb control">建立 自己 的分身 ⚠️ 此時還是上次殘留的鴨子！</div>
+                <div class="sb looks">造型換成 costume1 → 定位到 (0, 70)</div>
+                <div class="sb control">建立 自己 的分身</div>
+                <div class="sb looks">... 最後換成 Duck 卻沒再建立分身！</div>
+              </div>
+              <div class="sb-stack">
+                <div class="sb-c">
+                  <div class="sb-c-head">如果 <span class="sb-hex">造型編號 = 2</span> 那麼（Bug 2：巢狀死鎖！）</div>
+                  <div class="sb-c-body">
+                    <div class="sb looks">說出 <span class="sb-oval">Hello!</span> 2 秒</div>
+                    <div class="sb-c">
+                      <div class="sb-c-head">如果 <span class="sb-hex">造型編號 = 3</span> ⚠️ 永遠不可能成立！</div>
+                      <div class="sb-c-body">
+                        <div class="sb looks">說出 <span class="sb-oval">Hello!</span> 2 秒（蝴蝶永遠沉默）</div>
+                      </div>
+                      <div class="sb-c-foot"></div>
+                    </div>
+                  </div>
+                  <div class="sb-c-foot"></div>
+                </div>
+              </div>
+            </div>
+            <div class="diag-note bad">
+              <strong>❌ 原版 4 大地雷：</strong><br>
+              1. <strong>先建分身再換造型</strong>：第一隻變殘留鴨子，原本該在右下角的鴨子不見了！<br>
+              2. <strong>巢狀如果死鎖</strong>：把 <code>=3</code> 塞在 <code>=2</code> 肚子裡，蝴蝶與鴨子永遠不會回應。<br>
+              3. <strong>本尊未隔離</strong>：沒用上私有變數 <code>_id</code>，本尊也會偷接廣播。<br>
+              4. <strong>6 個雜亂廣播</strong>（蝙蝠/01/蝴蝶/02/鴨子/03）散落 15 堆，難以維護。
+            </div>
+          </div>
+
+          <div class="cmp-view" id="cmp-u5-good">
+            <div class="sb-area">
+              <div class="sb-stack">
+                <div class="sb event hat">當收到訊息 <span class="sb-oval">單元5_廣播點名</span>（僅本尊 _id=0 執行）</div>
+                <div class="sb var">將 _id 設為 1 → 換造型 costume1 → 定位(0,70) → 建立分身</div>
+                <div class="sb var">將 _id 設為 2 → 換造型 Bat-a → 定位(-130,-120) → 建立分身</div>
+                <div class="sb var">將 _id 設為 3 → 換造型 Butterfly → 定位(0,-120) → 建立分身</div>
+                <div class="sb var">將 _id 設為 4 → 換造型 Duck → 定位(130,-120) → 建立分身</div>
+                <div class="sb var">將 <span class="sb-oval">_id</span> 設為 <span class="sb-oval">0</span> ✨ 本尊歸零徹底隔離！</div>
+              </div>
+              <div class="sb-stack">
+                <div class="sb control hat">當分身產生 → 顯示</div>
+                <div class="sb-c">
+                  <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-var-pill">_id</span> = 1（老師貓咪）</span> 那麼</div>
+                  <div class="sb-c-body">
+                    <div class="sb looks">說出 <span class="sb-oval">各位同學，現在開始點名！</span> 1.8 秒</div>
+                    <div class="sb looks">說出 <span class="sb-oval">蝙蝠同學！</span> 1.2 秒</div>
+                    <div class="sb event">廣播訊息 <span class="sb-oval">點名_蝙蝠</span> 並等待 ✨ 自動等答完！</div>
+                    <div class="sb looks">說出 <span class="sb-oval">蝴蝶同學！</span> 1.2 秒</div>
+                    <div class="sb event">廣播訊息 <span class="sb-oval">點名_蝴蝶</span> 並等待</div>
+                    <div class="sb looks">說出 <span class="sb-oval">鴨子同學！</span> 1.2 秒</div>
+                    <div class="sb event">廣播訊息 <span class="sb-oval">點名_鴨子</span> 並等待</div>
+                    <div class="sb event">廣播訊息 <span class="sb-oval">全員齊呼</span> 並等待</div>
+                  </div>
+                  <div class="sb-c-foot"></div>
+                </div>
+              </div>
+              <div class="sb-stack">
+                <div class="sb event hat">當收到訊息 <span class="sb-oval">全員齊呼</span></div>
+                <div class="sb-c">
+                  <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-var-pill">_id</span> &gt; 1</span> 那麼（自動排除本尊 0 與老師 1！）</div>
+                  <div class="sb-c-body">
+                    <div class="sb looks">說出 <span class="sb-oval">Hello! 老師好！</span> 1.8 秒</div>
+                  </div>
+                  <div class="sb-c-foot"></div>
+                </div>
+              </div>
+            </div>
+            <div class="diag-note good">
+              <strong>✅ 優化亮點：</strong>牢記「<strong>先設 _id → 換造型 → 定位 → 建分身</strong>」四步口訣，再搭配神級積木 <strong><code>廣播訊息並等待</code></strong>，直接把 6 個雜亂廣播與手算秒數全部簡化成一眼看懂的清晰劇本！
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INFOGRAPHIC ==================== -->
+  <section class="panel" id="panel-info">
+    <div class="unit-head">
+      <div>
+        <h2>🖼️ 《hello scratch》五大角色優化藍圖資訊圖表</h2>
+        <p>一圖掌握舞台總控、5 個角色優化前後對照與 Scratch 程式設計五大黃金法則（本圖已同步嵌入 Google 教學文件中）。</p>
+      </div>
+      <div class="ctrl-row" style="margin:0;">
+        <a class="btn green" href="./hello_scratch_infographic.png" download>⬇️ 下載高解析 PNG</a>
+        <a class="btn" href="./hello_scratch_optimized.sb3" download>📦 下載優化版 .sb3</a>
+      </div>
+    </div>
+    <div class="info-frame">
+      <img src="./hello_scratch_infographic.png" alt="hello scratch 五大角色優化藍圖資訊圖表">
+    </div>
+  </section>
+
+  <!-- ==================== QUIZ ==================== -->
+  <section class="panel" id="panel-quiz">
+    <div class="score-bar">
+      <div>
+        <h2 style="margin:0;font-size:1.2rem;">🏆 程式醫生除錯闖關（共 5 題）</h2>
+        <p style="margin:4px 0 0;opacity:0.9;font-size:0.86rem;">答對全部 5 題，代表你已經完全掌握《hello scratch》五大核心優化心法！</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:1.3rem;font-weight:900;color:#fde047;">得分：<span id="qScore">0</span> / 5</div>
+        <button class="btn" id="qReset">🔄 重新測驗</button>
+      </div>
+    </div>
+    <div class="quiz-list" id="quizList"></div>
+  </section>
+
+</main>
+
+<footer>
+  《hello scratch》Scratch 3.0 程式積木優化互動教室・專為資訊課與創客教學打造・純前端離線可用
+</footer>
+
+<script>
+// ==================== TAB NAVIGATION & KEYBOARD 1~5 ====================
+const tabBtns = document.querySelectorAll('#navTabs .tab-btn');
+const panels = document.querySelectorAll('.panel');
+let activeTab = 'u1';
+
+function switchTab(id) {
+  activeTab = id;
+  tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+}
+tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+// Compare switchers
+document.querySelectorAll('.seg-switch').forEach(sw => {
+  const unit = sw.dataset.cmp;
+  sw.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const side = btn.dataset.side;
+      sw.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('active-bad', 'active-good'));
+      btn.classList.add(side === 'bad' ? 'active-bad' : 'active-good');
+      document.getElementById(`cmp-${unit}-bad`).style.display = side === 'bad' ? 'block' : 'none';
+      document.getElementById(`cmp-${unit}-good`).style.display = side === 'good' ? 'block' : 'none';
+    });
+  });
+});
+
+// Helper: Scratch coord (x: -240..240, y: -180..180) <-> Canvas (0..480, 0..360)
+const toCX = x => x + 240;
+const toCY = y => 180 - y;
+
+function drawXyGrid(ctx, highlightRedWall = false) {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 480, 360);
+  // Subtle grid
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let x = -200; x <= 200; x += 50) {
+    ctx.beginPath(); ctx.moveTo(toCX(x), 0); ctx.lineTo(toCX(x), 360); ctx.stroke();
+  }
+  for (let y = -150; y <= 150; y += 50) {
+    ctx.beginPath(); ctx.moveTo(0, toCY(y)); ctx.lineTo(480, toCY(y)); ctx.stroke();
+  }
+  // Main X & Y axes
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(0, 180); ctx.lineTo(480, 180); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(240, 0); ctx.lineTo(240, 360); ctx.stroke();
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 11px Consolas, sans-serif';
+  ctx.fillText('x=0, y=0', 245, 174);
+  ctx.fillText('x=-150', toCX(-150) - 20, 195);
+  ctx.fillText('x=150', toCX(150) - 18, 195);
+
+  if (highlightRedWall) {
+    ctx.fillStyle = '#ff0000';
+    ctx.fillRect(464, 0, 16, 360);
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px Microsoft JhengHei, sans-serif';
+    ctx.translate(475, 180);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('#ff0000 紅線偵測牆', 0, 0);
+    ctx.restore();
+  }
+}
+
+function drawSpeechBubble(ctx, cx, cy, text, bg = '#ffffff') {
+  if (!text) return;
+  ctx.save();
+  ctx.font = 'bold 13px Microsoft JhengHei, sans-serif';
+  const w = Math.max(66, ctx.measureText(text).width + 20);
+  const h = 30;
+  let bx = Math.min(Math.max(cx - w / 2, 8), 472 - w);
+  let by = Math.max(cy - 58, 8);
+  ctx.fillStyle = bg;
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, w, h, 10);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#0f172a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, bx + w / 2, by + h / 2);
+  ctx.restore();
+}
+
+function drawCatSprite(ctx, x, y, dirDeg, rotStyle, stepFrame, scale = 1) {
+  ctx.save();
+  ctx.translate(toCX(x), toCY(y));
+  if (rotStyle === 'left-right') {
+    if (dirDeg < 0) ctx.scale(-scale, scale);
+    else ctx.scale(scale, scale);
+  } else {
+    ctx.rotate(((dirDeg - 90) * Math.PI) / 180);
+    ctx.scale(scale, scale);
+  }
+  // Cute Scratch-style orange cat vector
+  // Tail
+  ctx.strokeStyle = '#ea580c';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-16, 10);
+  ctx.quadraticCurveTo(-30, stepFrame ? 2 : 12, -24, -6);
+  ctx.stroke();
+  // Legs (animated!)
+  ctx.strokeStyle = '#f97316';
+  ctx.lineWidth = 6;
+  const legA = stepFrame ? 7 : -5;
+  ctx.beginPath(); ctx.moveTo(-6, 14); ctx.lineTo(-6 + legA, 26); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(8, 14); ctx.lineTo(8 - legA, 26); ctx.stroke();
+  // Body
+  ctx.fillStyle = '#fb923c';
+  ctx.strokeStyle = '#9a3412';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.ellipse(0, 6, 16, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // Head
+  ctx.beginPath(); ctx.ellipse(5, -12, 16, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // Ears
+  ctx.beginPath(); ctx.moveTo(-6, -21); ctx.lineTo(-10, -32); ctx.lineTo(2, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(10, -24); ctx.lineTo(18, -32); ctx.lineTo(18, -19); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Face
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.ellipse(10, -8, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.arc(4, -14, 2.3, 0, Math.PI * 2); ctx.arc(13, -14, 2.3, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f43f5e';
+  ctx.beginPath(); ctx.arc(10, -10, 2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// ==================== UNIT 1 SIMULATOR ====================
+const u1Canvas = document.getElementById('u1Canvas');
+const u1Ctx = u1Canvas.getContext('2d');
+const u1 = {
+  mode: 1, m3: '10',
+  x: 0, y: 0, dir: 90, rotStyle: 'left-right',
+  step: 0, frameTick: 0, say: '', sayTimer: 0,
+  mouseX: 0, mouseY: 0, mouseIn: false,
+  keys: {}
+};
+
+function resetU1(mode = u1.mode) {
+  u1.mode = mode;
+  u1.say = ''; u1.sayTimer = 0;
+  if (mode === 1) { u1.x = 0; u1.y = 0; u1.dir = 90; u1.rotStyle = 'left-right'; }
+  if (mode === 2) { u1.x = 0; u1.y = 0; u1.dir = 90; u1.rotStyle = 'all around'; }
+  if (mode === 3) { u1.x = -120; u1.y = 0; u1.dir = 90; u1.rotStyle = 'all around'; }
+  if (mode === 4) { u1.x = -150; u1.y = 0; u1.dir = 90; u1.rotStyle = 'left-right'; }
+
+  document.querySelectorAll('[data-u1mode]').forEach(b => b.classList.toggle('active', Number(b.dataset.u1mode) === mode));
+  document.getElementById('u1Mode3Bar').style.display = mode === 3 ? 'flex' : 'none';
+  document.getElementById('u1Dpad').style.display = (mode === 1 || mode === 2) ? 'inline-grid' : 'none';
+  const hints = {
+    1: '💡 使用鍵盤方向鍵（或右側按鈕）四向移動，觀察左右翻轉與 Cat-a/Cat-b 走路切換！',
+    2: '🏎️ 使用 W / S 前進後退、A / D 左右轉 12°（或右側按鈕），體驗車控不設限旋轉！',
+    3: '🖱️ 把滑鼠移到舞台上停住！切換「無防抖 / 原版 >5 / 優化 >10」看貓咪會不會抽搐！',
+    4: '🚨 貓咪自動向右巡航，碰到右側 #ff0000 紅線就會立刻傳送回起點 (-150, 0)！'
+  };
+  document.getElementById('u1Hint').textContent = hints[mode];
+}
+
+document.querySelectorAll('[data-u1mode]').forEach(b => b.addEventListener('click', () => resetU1(Number(b.dataset.u1mode))));
+document.querySelectorAll('[data-m3]').forEach(b => b.addEventListener('click', () => {
+  u1.m3 = b.dataset.m3;
+  document.querySelectorAll('[data-m3]').forEach(x => x.classList.toggle('active', x === b));
+}));
+document.getElementById('u1Reset').addEventListener('click', () => resetU1(u1.mode));
+
+u1Canvas.addEventListener('pointermove', e => {
+  const r = u1Canvas.getBoundingClientRect();
+  u1.mouseX = ((e.clientX - r.left) / r.width) * 480 - 240;
+  u1.mouseY = 180 - ((e.clientY - r.top) / r.height) * 360;
+  u1.mouseIn = true;
+});
+u1Canvas.addEventListener('pointerleave', () => { u1.mouseIn = false; });
+
+// Holdable virtual D-pad
+document.querySelectorAll('#u1Dpad button').forEach(btn => {
+  const k = btn.dataset.hold;
+  const setK = v => { u1.keys['pad_' + k] = v; };
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); setK(true); });
+  btn.addEventListener('pointerup', () => setK(false));
+  btn.addEventListener('pointerleave', () => setK(false));
+});
+
+window.addEventListener('keydown', e => {
+  if (['1','2','3','4','5'].includes(e.key) && document.activeElement.tagName !== 'INPUT') {
+    switchTab('u' + e.key);
+    return;
+  }
+  if (activeTab === 'u1') {
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+    if (e.key === ' ') { resetU1((u1.mode % 4) + 1); return; }
+    u1.keys[e.key.toLowerCase()] = true;
+  }
+});
+window.addEventListener('keyup', e => { u1.keys[e.key.toLowerCase()] = false; });
+
+function stepU1() {
+  if (activeTab !== 'u1') return;
+  let moved = false;
+  if (u1.mode === 1) {
+    if (u1.keys['arrowup'] || u1.keys['pad_up']) { u1.y += 5; moved = true; }
+    if (u1.keys['arrowdown'] || u1.keys['pad_down']) { u1.y -= 5; moved = true; }
+    if (u1.keys['arrowright'] || u1.keys['pad_right']) { u1.dir = 90; u1.x += 5; moved = true; }
+    if (u1.keys['arrowleft'] || u1.keys['pad_left']) { u1.dir = -90; u1.x -= 5; moved = true; }
+    u1.x = Math.max(-215, Math.min(215, u1.x));
+    u1.y = Math.max(-150, Math.min(150, u1.y));
+  } else if (u1.mode === 2) {
+    if (u1.keys['w'] || u1.keys['pad_up']) {
+      const rad = ((90 - u1.dir) * Math.PI) / 180;
+      u1.x += Math.cos(rad) * 5; u1.y += Math.sin(rad) * 5; moved = true;
+    }
+    if (u1.keys['s'] || u1.keys['pad_down']) {
+      const rad = ((90 - u1.dir) * Math.PI) / 180;
+      u1.x -= Math.cos(rad) * 5; u1.y -= Math.sin(rad) * 5;
+    }
+    if (u1.keys['a'] || u1.keys['pad_left']) u1.dir -= 6;
+    if (u1.keys['d'] || u1.keys['pad_right']) u1.dir += 6;
+    if (u1.x > 215 || u1.x < -215) { u1.dir = -u1.dir; u1.x = Math.max(-215, Math.min(215, u1.x)); }
+    if (u1.y > 150 || u1.y < -150) { u1.dir = 180 - u1.dir; u1.y = Math.max(-150, Math.min(150, u1.y)); }
+  } else if (u1.mode === 3 && u1.mouseIn) {
+    const dx = u1.mouseX - u1.x, dy = u1.mouseY - u1.y;
+    const dist = Math.hypot(dx, dy);
+    const angleDeg = (Math.atan2(dx, dy) * 180) / Math.PI;
+    if (u1.m3 === '0') {
+      u1.dir = angleDeg;
+      u1.x += (dx / (dist || 1)) * 10;
+      u1.y += (dy / (dist || 1)) * 10;
+      moved = true;
+    } else if (u1.m3 === '5') {
+      if (dist > 5) {
+        u1.dir = angleDeg;
+        u1.x += (dx / dist) * 10; // Intentionally overshoots when 5 < dist < 10!
+        u1.y += (dy / dist) * 10;
+        moved = true;
+      }
+    } else if (u1.m3 === '10') {
+      if (dist > 10) {
+        u1.dir = angleDeg;
+        u1.x += (dx / dist) * 8;
+        u1.y += (dy / dist) * 8;
+        moved = true;
+      }
+    } else if (u1.m3 === 'ease') {
+      if (dist > 1.5) {
+        u1.dir = angleDeg;
+        u1.x += dx / 6;
+        u1.y += dy / 6;
+        moved = true;
+      }
+    }
+  } else if (u1.mode === 4) {
+    u1.x += 5;
+    moved = true;
+    if (u1.x >= 205) {
+      u1.x = -150; u1.y = 0;
+      u1.say = '碰到紅線 #ff0000！回起點';
+      u1.sayTimer = 45;
+    }
+  }
+
+  if (moved) {
+    u1.frameTick++;
+    if (u1.frameTick % 6 === 0) u1.step = 1 - u1.step;
+  }
+  if (u1.sayTimer > 0) { u1.sayTimer--; if (u1.sayTimer === 0) u1.say = ''; }
+
+  drawXyGrid(u1Ctx, u1.mode === 4);
+  if (u1.mode === 3 && u1.mouseIn) {
+    u1Ctx.save();
+    u1Ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+    u1Ctx.setLineDash([4, 4]);
+    u1Ctx.beginPath(); u1Ctx.moveTo(toCX(u1.x), toCY(u1.y)); u1Ctx.lineTo(toCX(u1.mouseX), toCY(u1.mouseY)); u1Ctx.stroke();
+    u1Ctx.fillStyle = '#2563eb';
+    u1Ctx.beginPath(); u1Ctx.arc(toCX(u1.mouseX), toCY(u1.mouseY), 5, 0, Math.PI * 2); ctxDot(u1Ctx);
+    u1Ctx.restore();
+  }
+  drawCatSprite(u1Ctx, u1.x, u1.y, u1.dir, u1.rotStyle, u1.step);
+  drawSpeechBubble(u1Ctx, toCX(u1.x), toCY(u1.y), u1.say);
+
+  document.getElementById('u1X').textContent = Math.round(u1.x);
+  document.getElementById('u1Y').textContent = Math.round(u1.y);
+  document.getElementById('u1Dir').textContent = Math.round(((u1.dir % 360) + 360) % 360) + '°';
+  document.getElementById('u1Cos').textContent = u1.step === 0 ? 'Cat-a' : 'Cat-b';
+  const d = u1.mouseIn ? Math.round(Math.hypot(u1.mouseX - u1.x, u1.mouseY - u1.y)) : 0;
+  document.getElementById('u1Dist').textContent = d;
+}
+function ctxDot(c) { c.fill(); }
+
+// ==================== UNIT 2 SIMULATOR ====================
+const u2Canvas = document.getElementById('u2Canvas');
+const u2Ctx = u2Canvas.getContext('2d');
+const u2 = { costume: 'stop', angle: 90, clicks: 0, say: '點我切換開關！', sayTimer: 90 };
+
+function toggleU2() {
+  u2.costume = u2.costume === 'stop' ? 'play' : 'stop';
+  u2.clicks++;
+  u2.say = u2.costume === 'stop' ? '狀態：stop（已暫停）' : '狀態：play（旋轉中）';
+  u2.sayTimer = 70;
+  updateU2UI();
+}
+function resetU2() {
+  u2.costume = 'stop'; u2.angle = 90; u2.say = '已重置為 stop (90°)'; u2.sayTimer = 60;
+  updateU2UI();
+}
+function updateU2UI() {
+  document.getElementById('u2Cos').textContent = u2.costume;
+  document.getElementById('u2Clicks').textContent = u2.clicks;
+  const badge = document.getElementById('u2Badge');
+  badge.textContent = u2.costume === 'play' ? '目前造型：play ▶' : '目前造型：stop ⏸';
+  badge.style.background = u2.costume === 'play' ? '#16a34a' : '#ef4444';
+}
+u2Canvas.addEventListener('click', toggleU2);
+document.getElementById('u2ToggleBtn').addEventListener('click', toggleU2);
+document.getElementById('u2ResetBtn').addEventListener('click', resetU2);
+
+function stepU2() {
+  if (activeTab !== 'u2') return;
+  if (u2.costume === 'play') u2.angle = (u2.angle + 6) % 360;
+  if (u2.sayTimer > 0) { u2.sayTimer--; if (u2.sayTimer === 0) u2.say = ''; }
+  drawXyGrid(u2Ctx, false);
+
+  u2Ctx.save();
+  u2Ctx.translate(240, 180);
+  u2Ctx.rotate(((u2.angle - 90) * Math.PI) / 180);
+  // Apple sprite
+  u2Ctx.fillStyle = u2.costume === 'play' ? '#ef4444' : '#94a3b8';
+  u2Ctx.strokeStyle = u2.costume === 'play' ? '#991b1b' : '#475569';
+  u2Ctx.lineWidth = 3;
+  u2Ctx.beginPath(); u2Ctx.arc(0, 6, 44, 0, Math.PI * 2); u2Ctx.fill(); u2Ctx.stroke();
+  // Stem & leaf
+  u2Ctx.strokeStyle = '#78350f'; u2Ctx.lineWidth = 5;
+  u2Ctx.beginPath(); u2Ctx.moveTo(0, -34); u2Ctx.quadraticCurveTo(4, -50, 10, -56); u2Ctx.stroke();
+  u2Ctx.fillStyle = '#22c55e';
+  u2Ctx.beginPath(); u2Ctx.ellipse(18, -46, 15, 8, -0.4, 0, Math.PI * 2); u2Ctx.fill();
+  // Label icon inside apple
+  u2Ctx.fillStyle = '#ffffff';
+  u2Ctx.font = 'bold 20px Consolas, sans-serif';
+  u2Ctx.textAlign = 'center';
+  u2Ctx.textBaseline = 'middle';
+  u2Ctx.fillText(u2.costume === 'play' ? '▶ PLAY' : '⏸ STOP', 0, 10);
+  u2Ctx.restore();
+
+  drawSpeechBubble(u2Ctx, 240, 130, u2.say);
+  document.getElementById('u2Angle').textContent = Math.round(u2.angle) + '°';
+}
+
+// ==================== UNIT 3 SIMULATOR ====================
+const u3Canvas = document.getElementById('u3Canvas');
+const u3Ctx = u3Canvas.getContext('2d');
+const u3 = {
+  costumes: ['-150', '0', '150'],
+  idx: 0,
+  x: -150,
+  targetX: -150
+};
+function triggerU3Next() {
+  u3.idx = (u3.idx + 1) % u3.costumes.length;
+  const name = u3.costumes[u3.idx];
+  u3.targetX = Number(name);
+  document.getElementById('u3Cos').textContent = name;
+  document.getElementById('u3Var').textContent = name;
+  document.getElementById('u3VarTop').textContent = name;
+}
+u3Canvas.addEventListener('click', triggerU3Next);
+document.getElementById('u3NextBtn').addEventListener('click', triggerU3Next);
+document.getElementById('u3CustomBtn').addEventListener('click', () => {
+  if (!u3.costumes.includes('75')) {
+    u3.costumes.push('75');
+    u3.idx = u3.costumes.length - 1;
+    u3.targetX = 75;
+    document.getElementById('u3Cos').textContent = '75';
+    document.getElementById('u3Var').textContent = '75';
+    document.getElementById('u3VarTop').textContent = '75';
+    document.getElementById('u3CustomBtn').textContent = '✅ 已加入造型「75」（零改碼生效！）';
+  } else {
+    triggerU3Next();
+  }
+});
+
+function stepU3() {
+  if (activeTab !== 'u3') return;
+  u3.x += (u3.targetX - u3.x) * 0.14;
+  if (Math.abs(u3.targetX - u3.x) < 0.4) u3.x = u3.targetX;
+  drawXyGrid(u3Ctx, false);
+
+  // Draw target markers on X-axis
+  u3.costumes.forEach(c => {
+    const cx = toCX(Number(c));
+    u3Ctx.fillStyle = Number(c) === u3.targetX ? '#ea580c' : '#94a3b8';
+    u3Ctx.beginPath(); u3Ctx.arc(cx, 180, 7, 0, Math.PI * 2); u3Ctx.fill();
+    u3Ctx.font = 'bold 12px Consolas, sans-serif';
+    u3Ctx.textAlign = 'center';
+    u3Ctx.fillText(`造型 "${c}"`, cx, 212);
+  });
+
+  // Sprite card at (u3.x, 0)
+  const cx = toCX(u3.x), cy = 152;
+  u3Ctx.save();
+  u3Ctx.fillStyle = '#ff8c1a';
+  u3Ctx.strokeStyle = '#9a3412';
+  u3Ctx.lineWidth = 2.5;
+  u3Ctx.beginPath(); u3Ctx.roundRect(cx - 44, cy - 30, 88, 56, 14); u3Ctx.fill(); u3Ctx.stroke();
+  u3Ctx.fillStyle = '#fff';
+  u3Ctx.font = 'bold 20px Consolas, sans-serif';
+  u3Ctx.textAlign = 'center';
+  u3Ctx.textBaseline = 'middle';
+  u3Ctx.fillText(u3.costumes[u3.idx], cx, cy - 2);
+  u3Ctx.restore();
+
+  drawSpeechBubble(u3Ctx, cx, cy - 10, `造型名稱 = ${u3.costumes[u3.idx]}`);
+  document.getElementById('u3RealX').textContent = Math.round(u3.x);
+}
+
+// ==================== UNIT 4 SIMULATOR ====================
+const u4Canvas = document.getElementById('u4Canvas');
+const u4Ctx = u4Canvas.getContext('2d');
+const u4 = {
+  running: false, mode: 'good', t: 0, dur: 180,
+  x: -163, y: 106, size: 100, angle: 90, whirl: 0,
+  visible: true, flag: 0, say: '按上方按鈕啟動旋渦！'
+};
+
+function startU4(mode) {
+  u4.mode = mode;
+  u4.running = true;
+  u4.t = 0;
+  u4.x = -163; u4.y = 106; u4.size = 100;
+  if (mode === 'good') { u4.angle = 90; u4.whirl = 0; }
+  // In bad mode, intentionally keep leftover angle if replayed!
+  u4.visible = true;
+  u4.flag = 1;
+  u4.say = '救命啊!!!';
+  document.getElementById('u4T1').classList.add('running');
+  document.getElementById('u4T2').classList.add('running');
+}
+document.getElementById('u4RunBad').addEventListener('click', () => startU4('bad'));
+document.getElementById('u4RunGood').addEventListener('click', () => startU4('good'));
+
+function stepU4() {
+  if (activeTab !== 'u4') return;
+  // Neon Tunnel background
+  const g = u4Ctx.createRadialGradient(240, 180, 12, 240, 180, 260);
+  g.addColorStop(0, '#0f172a');
+  g.addColorStop(0.35, '#1e1b4b');
+  g.addColorStop(0.7, '#312e81');
+  g.addColorStop(1, '#020617');
+  u4Ctx.fillStyle = g;
+  u4Ctx.fillRect(0, 0, 480, 360);
+
+  const pulse = (Date.now() * 0.03) % 30;
+  for (let r = 20; r < 270; r += 30) {
+    u4Ctx.strokeStyle = `rgba(56, 189, 248, ${0.55 - r / 520})`;
+    u4Ctx.lineWidth = 2;
+    u4Ctx.beginPath(); u4Ctx.arc(240, 180, Math.max(4, r - pulse), 0, Math.PI * 2); u4Ctx.stroke();
+  }
+
+  if (u4.running) {
+    u4.t++;
+    const p = Math.min(1, u4.t / u4.dur);
+    u4.x = -163 * (1 - p);
+    u4.y = 106 * (1 - p);
+    u4.angle += 10;
+    if (u4.mode === 'good') {
+      u4.size = Math.max(4, 100 - p * 96);
+      u4.whirl = Math.round(p * 270);
+    } else {
+      u4.size = Math.max(12, 100 - p * 86); // Bad mode never shrinks cleanly to 0
+      u4.whirl = 0;
+    }
+    document.getElementById('u4Bar1').style.width = (p * 100) + '%';
+    document.getElementById('u4Bar2').style.width = (p * 100) + '%';
+
+    if (p >= 1) {
+      u4.running = false;
+      u4.flag = 0;
+      document.getElementById('u4T1').classList.remove('running');
+      document.getElementById('u4T2').classList.remove('running');
+      if (u4.mode === 'good') {
+        u4.visible = false; u4.say = ''; u4.whirl = 0;
+      } else {
+        u4.visible = true; // Simulate leftover state/speech in bad mode
+        u4.say = '⚠️ 原版未歸正且尺寸殘留 12%！';
+      }
+    }
+  }
+
+  if (u4.visible) {
+    const cx = toCX(u4.x), cy = toCY(u4.y);
+    u4Ctx.save();
+    u4Ctx.translate(cx, cy);
+    u4Ctx.rotate(((u4.angle - 90 + u4.whirl * 0.4) * Math.PI) / 180);
+    const sc = u4.size / 100;
+    const twist = 1 + (u4.whirl / 450);
+    u4Ctx.scale(sc * twist, sc / twist);
+    // Cute bear sprite
+    u4Ctx.fillStyle = '#92400e';
+    u4Ctx.strokeStyle = '#fde68a';
+    u4Ctx.lineWidth = 2;
+    u4Ctx.beginPath(); u4Ctx.ellipse(0, 8, 22, 16, 0, 0, Math.PI * 2); u4Ctx.fill(); u4Ctx.stroke();
+    u4Ctx.beginPath(); u4Ctx.arc(16, -8, 13, 0, Math.PI * 2); u4Ctx.fill(); u4Ctx.stroke();
+    u4Ctx.beginPath(); u4Ctx.arc(10, -20, 5, 0, Math.PI * 2); u4Ctx.arc(22, -19, 5, 0, Math.PI * 2); u4Ctx.fill();
+    u4Ctx.fillStyle = '#fef3c7';
+    u4Ctx.beginPath(); u4Ctx.arc(22, -6, 5, 0, Math.PI * 2); u4Ctx.fill();
+    u4Ctx.fillStyle = '#0f172a';
+    u4Ctx.beginPath(); u4Ctx.arc(19, -10, 2, 0, Math.PI * 2); u4Ctx.fill();
+    u4Ctx.restore();
+    drawSpeechBubble(u4Ctx, cx, cy, u4.say, '#fef9c3');
+  } else {
+    u4Ctx.fillStyle = '#4ade80';
+    u4Ctx.font = 'bold 15px Microsoft JhengHei, sans-serif';
+    u4Ctx.textAlign = 'center';
+    u4Ctx.fillText('✅ 吸入完成！吸入中 = 0，特效與對話已徹底清除', 240, 185);
+  }
+
+  document.getElementById('u4Flag').textContent = u4.flag;
+  document.getElementById('u4Pos').textContent = `${Math.round(u4.x)}, ${Math.round(u4.y)}`;
+  document.getElementById('u4Size').textContent = Math.round(u4.size) + '%';
+  document.getElementById('u4Whirl').textContent = u4.whirl;
+}
+
+// ==================== UNIT 5 SIMULATOR ====================
+const u5Canvas = document.getElementById('u5Canvas');
+const u5Ctx = u5Canvas.getContext('2d');
+const u5LogEl = document.getElementById('u5Log');
+let u5Timers = [];
+let u5Clones = [];
+
+function logU5(msg, cls = 'info') {
+  const d = document.createElement('div');
+  d.className = cls;
+  d.textContent = msg;
+  u5LogEl.appendChild(d);
+  u5LogEl.scrollTop = u5LogEl.scrollHeight;
+}
+function clearU5() {
+  u5Timers.forEach(clearTimeout);
+  u5Timers = [];
+  u5Clones = [];
+  u5LogEl.innerHTML = '';
+}
+function afterU5(ms, fn) {
+  u5Timers.push(setTimeout(fn, ms));
+}
+
+function runU5Bad() {
+  clearU5();
+  logU5('⚠️ [原版 Bug 重現] 開始執行原專案 Script #1...', 'err');
+  afterU5(250, () => {
+    u5Clones.push({ id: '?', emoji: '🦆', label: '殘留鴨子(錯位!)', x: 130, y: -120, dy: 0, say: '' });
+    logU5('❌ Bug 1：先建分身再換造型 → 第一隻竟然變上次殘留的鴨子！', 'err');
+  });
+  afterU5(650, () => {
+    u5Clones.push({ id: '1', emoji: '🐱', label: '老師', x: 0, y: 70, dy: 0, say: '各位同學現在來點名！' });
+    u5Clones.push({ id: '2', emoji: '🦇', label: '蝙蝠', x: -130, y: -120, dy: 0, say: '' });
+    u5Clones.push({ id: '3', emoji: '🦋', label: '蝴蝶', x: 0, y: -120, dy: 0, say: '' });
+    logU5('❌ 最後換成鴨子後沒再建分身，原本的鴨子位置不見了！', 'err');
+  });
+  afterU5(1900, () => {
+    u5Clones[1].say = '蝙蝠同學！';
+    logU5('📡 廣播 [蝙蝠] → 造型=2 蝙蝠回應，但造型=3 被塞在 =2 裡面！', 'warn');
+  });
+  afterU5(2900, () => {
+    u5Clones[2].say = 'Hello!';
+    u5Clones[3].say = '...(巢狀如果死鎖，永遠沉默)';
+    logU5('❌ Bug 2：如果(造型=3) 被嵌套在 如果(造型=2) 裡面，蝴蝶永遠不會執行！', 'err');
+  });
+}
+
+function runU5Good() {
+  clearU5();
+  logU5('✅ [優化版] 本尊 (_id=0) 啟動：先設 _id → 換造型 → 定位 → 建分身', 'ok');
+  const specs = [
+    { id: 1, emoji: '🐱', label: '老師 (_id=1)', x: 0, y: 70 },
+    { id: 2, emoji: '🦇', label: '蝙蝠 (_id=2)', x: -130, y: -120 },
+    { id: 3, emoji: '🦋', label: '蝴蝶 (_id=3)', x: 0, y: -120 },
+    { id: 4, emoji: '🦆', label: '鴨子 (_id=4)', x: 130, y: -120 }
+  ];
+  specs.forEach((sp, i) => {
+    afterU5(220 * (i + 1), () => {
+      u5Clones.push({ ...sp, dy: 0, say: '' });
+      logU5(`🪪 生成分身 ${sp.label} @ (${sp.x}, ${sp.y})`, 'info');
+    });
+  });
+  afterU5(1100, () => {
+    logU5('🔒 本尊將 _id 歸零為 0，徹底隔離不誤接廣播！', 'ok');
+    u5Clones[0].say = '各位同學，現在開始點名！';
+  });
+  afterU5(2400, () => {
+    u5Clones[0].say = '蝙蝠同學！';
+    logU5('⏳ 老師執行：廣播訊息 [點名_蝙蝠] 並等待...', 'warn');
+  });
+  afterU5(3200, () => {
+    u5Clones[0].say = '';
+    u5Clones[1].dy = 22; u5Clones[1].say = '右！蝙蝠報到！';
+    logU5('✔ _id=2 符合條件！跳起報到（_id=0,1,3,4 自動略過）', 'ok');
+  });
+  afterU5(4500, () => {
+    u5Clones[1].dy = 0; u5Clones[1].say = '';
+    u5Clones[0].say = '蝴蝶同學！';
+    logU5('⏳ 老師執行：廣播訊息 [點名_蝴蝶] 並等待...', 'warn');
+  });
+  afterU5(5300, () => {
+    u5Clones[0].say = '';
+    u5Clones[2].dy = 22; u5Clones[2].say = '右！蝴蝶在這裡！';
+    logU5('✔ _id=3 符合條件！跳起報到', 'ok');
+  });
+  afterU5(6600, () => {
+    u5Clones[2].dy = 0; u5Clones[2].say = '';
+    u5Clones[0].say = '鴨子同學！';
+    logU5('⏳ 老師執行：廣播訊息 [點名_鴨子] 並等待...', 'warn');
+  });
+  afterU5(7400, () => {
+    u5Clones[0].say = '';
+    u5Clones[3].dy = 22; u5Clones[3].say = '呱！鴨子有來！';
+    logU5('✔ _id=4 符合條件！跳起報到', 'ok');
+  });
+  afterU5(8700, () => {
+    u5Clones[3].dy = 0; u5Clones[3].say = '';
+    u5Clones[0].say = '很好！大家一起打招呼！';
+    logU5('⏳ 老師執行：廣播訊息 [全員齊呼] 並等待（條件：_id > 1）', 'warn');
+  });
+  afterU5(9600, () => {
+    u5Clones[1].say = 'Hello! 老師好！';
+    u5Clones[2].say = 'Hello! 老師好！';
+    u5Clones[3].say = 'Hello! 老師好！';
+    logU5('🎉 _id=2,3,4 全員同步齊呼！點名完美完成！', 'ok');
+  });
+  afterU5(11200, () => {
+    u5Clones[1].say = ''; u5Clones[2].say = ''; u5Clones[3].say = '';
+    u5Clones[0].say = '全員到齊，開始上課！';
+  });
+}
+
+document.getElementById('u5RunBad').addEventListener('click', runU5Bad);
+document.getElementById('u5RunGood').addEventListener('click', runU5Good);
+
+function stepU5() {
+  if (activeTab !== 'u5') return;
+  drawXyGrid(u5Ctx, false);
+  // Classroom podium line
+  u5Ctx.strokeStyle = '#cbd5e1';
+  u5Ctx.setLineDash([6, 4]);
+  u5Ctx.beginPath(); u5Ctx.moveTo(30, 175); u5Ctx.lineTo(450, 175); u5Ctx.stroke();
+  u5Ctx.setLineDash([]);
+
+  if (u5Clones.length === 0) {
+    u5Ctx.fillStyle = '#64748b';
+    u5Ctx.font = 'bold 15px Microsoft JhengHei, sans-serif';
+    u5Ctx.textAlign = 'center';
+    u5Ctx.fillText('👆 點擊上方按鈕，對比「原版 Bug 重現」與「優化版同步點名」！', 240, 165);
+  }
+
+  u5Clones.forEach(c => {
+    const cx = toCX(c.x), cy = toCY(c.y + c.dy);
+    u5Ctx.save();
+    u5Ctx.fillStyle = c.id === 1 ? '#fef3c7' : '#eff6ff';
+    u5Ctx.strokeStyle = c.id === 1 ? '#f59e0b' : '#3b82f6';
+    u5Ctx.lineWidth = 2;
+    u5Ctx.beginPath(); u5Ctx.arc(cx, cy, 30, 0, Math.PI * 2); u5Ctx.fill(); u5Ctx.stroke();
+    u5Ctx.font = '32px sans-serif';
+    u5Ctx.textAlign = 'center';
+    u5Ctx.textBaseline = 'middle';
+    u5Ctx.fillText(c.emoji, cx, cy + 2);
+    u5Ctx.fillStyle = '#334155';
+    u5Ctx.font = 'bold 11.5px Microsoft JhengHei, sans-serif';
+    u5Ctx.fillText(c.label, cx, cy + 44);
+    u5Ctx.restore();
+    drawSpeechBubble(u5Ctx, cx, cy, c.say);
+  });
+}
+
+// ==================== 5-QUESTION DEBUGGING QUIZ ====================
+const QUIZ_DATA = [
+  {
+    q: '1. 【單元 1 滑鼠防抖】為什麼原版寫「如果 到鼠標的距離 > 5 則 移動 10 點」，貓咪靠近滑鼠時還是會微幅抖動？',
+    opts: [
+      'A. 因為滑鼠速度太快',
+      'B. 因為單步移動量 (10) 大於停步門檻 (5)，會跨過滑鼠來回震盪',
+      'C. 因為沒有使用「當綠旗被點擊」',
+      'D. 因為貓咪造型太大了'
+    ],
+    ans: 1,
+    exp: '解析：當距離剩下 6px（>5）時，往前跨出 10px 會衝過滑鼠變成對側 4px，形成微抖！遵守「停步門檻 ≥ 單次步長」（例如 >10 配移動 8 點）即可根治。'
+  },
+  {
+    q: '2. 【單元 2 狀態機】優化「造型名稱當開關」時，為什麼把「點擊切換造型」與「重複無限次檢查 play 才旋轉」拆成兩條腳本？',
+    opts: [
+      'A. 職責分離（狀態機），避免重複點擊重入錯亂且易於擴充狀態',
+      'B. 因為 Scratch 不能在點擊事件放迴圈',
+      'C. 這樣積木顏色比較好看',
+      'D. 為了讓變數 _x 跑得更快'
+    ],
+    ans: 0,
+    exp: '解析：點擊事件專心負責「改變狀態」，主迴圈專心負責「根據狀態行動」，這是軟體工程最標準的單一職責與狀態機架構！'
+  },
+  {
+    q: '3. 【單元 3 資料驅動】把三個造型命名為 -150、0、150 後，直接讓角色「滑行到 x:(造型名稱) y:0」，最大的好處是什麼？',
+    opts: [
+      'A. 電腦螢幕解析度會變高',
+      'B. 必須多寫三個「如果...那麼」積木',
+      'C. 零個「如果」就能定位，未來再新增造型也不用改程式碼',
+      'D. 可以讓角色隱形'
+    ],
+    ans: 2,
+    exp: '解析：這就是「資料驅動設計（Data-Driven）」的威力——把參數存在造型名稱裡，程式直接讀取執行，擴充新位置完全免改碼！'
+  },
+  {
+    q: '4. 【單元 4 平行運算】為什麼優化版用私有狀態旗標「吸入中 = 0」取代原版的「重複直到 x座標 = 0」？',
+    opts: [
+      'A. 因為 Scratch 沒有 x 座標積木',
+      'B. 避免滑行過程浮點數精準度誤差，確保主軌滑行結束瞬間副軌 100% 同步收尾',
+      'C. 因為旋渦背景不支援座標',
+      'D. 為了讓北極熊變大'
+    ],
+    ans: 1,
+    exp: '解析：滑行過程中的座標皆為小數，改由主軌滑行結束時主動把「吸入中」歸零，無論目標座標或秒數怎麼改都能精準同步結束！'
+  },
+  {
+    q: '5. 【單元 5 分身點名】在產生多隻不同身份的分身時，哪一個執行順序才是正確的「黃金口訣」？',
+    opts: [
+      'A. 先建立分身 → 再換造型 → 最後設定座標',
+      'B. 先設私有變數 _id → 換造型 → 定位 → 最後才建立分身（並將本尊 _id 歸零）',
+      'C. 把三個「如果 造型編號 = 2/3/4」一層一層疊進彼此裡面',
+      'D. 建立全域變數 _id 讓全部角色共用'
+    ],
+    ans: 1,
+    exp: '解析：分身會在「建立的那一瞬間」複製本尊當下的造型、位置與私有變數 _id！因此一定要先設定完畢再建立分身，最後把本尊 _id 設為 0 隔離廣播。'
+  }
+];
+
+let quizScore = 0;
+let answered = new Set();
+
+function renderQuiz() {
+  quizScore = 0;
+  answered.clear();
+  document.getElementById('qScore').textContent = '0';
+  const box = document.getElementById('quizList');
+  box.innerHTML = '';
+  QUIZ_DATA.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = `
+      <div class="q-title">${item.q}</div>
+      <div class="q-opts">
+        ${item.opts.map((o, oi) => `<button class="q-opt" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}
+      </div>
+      <div class="q-exp" id="qexp-${qi}">${item.exp}</div>
+    `;
+    box.appendChild(card);
+  });
+  box.querySelectorAll('.q-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const qi = Number(btn.dataset.qi), oi = Number(btn.dataset.oi);
+      if (answered.has(qi)) return;
+      answered.add(qi);
+      const item = QUIZ_DATA[qi];
+      const siblings = btn.parentElement.querySelectorAll('.q-opt');
+      siblings[item.ans].classList.add('correct');
+      if (oi === item.ans) {
+        quizScore++;
+        document.getElementById('qScore').textContent = quizScore;
+      } else {
+        btn.classList.add('wrong');
+      }
+      document.getElementById('qexp-' + qi).classList.add('show');
+    });
+  });
+}
+document.getElementById('qReset').addEventListener('click', renderQuiz);
+
+// ==================== MAIN ANIMATION LOOP ====================
+resetU1(1);
+renderQuiz();
+function loop() {
+  stepU1();
+  stepU2();
+  stepU3();
+  stepU4();
+  stepU5();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
