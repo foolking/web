@@ -576,6 +576,30 @@
     font-size: 0.84rem;
     border-top: 1px solid var(--border);
   }
+  .flow-sec {
+    margin-top: 18px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .flow-legend {
+    display: flex; flex-wrap: wrap; gap: 9px; align-items: center;
+    font-size: 0.76rem; font-weight: 800; color: #475569;
+  }
+  .fl-dot {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
+  }
+  .flow-canvas-wrap {
+    padding: 14px 16px 16px;
+    background: radial-gradient(circle at 12% 10%, rgba(37,99,235,0.05), transparent 40%), #f8fafc;
+    overflow-x: auto;
+  }
+  .flow-canvas-wrap svg {
+    width: 100%; min-width: 760px; height: auto; display: block; margin: 0 auto;
+  }
 </style>
 </head>
 <body>
@@ -2027,7 +2051,211 @@ function renderQuiz() {
 }
 document.getElementById('qReset').addEventListener('click', renderQuiz);
 
+// ==================== PURE-SVG FLOWCHARTS FOR ALL 5 UNITS ====================
+const HS_FLOWCHARTS = {
+  u1: {
+    leftTitle: '主控流程（啟動＋4 模式移動迴圈）',
+    rightTitle: '空白鍵事件（切換移動模式 1→2→3→4）',
+    linkLabel: '即時切換變數 ⇢', linkFrom: 2,
+    left: [
+      { type:'start', t:'當收到訊息 [單元1_基本移動]' },
+      { type:'proc', cat:'looks', t:'初始化：移動模式=1・左右翻轉・(0,0)・顯示' },
+      { type:'dec', t:'判斷目前「移動模式」(1 / 2 / 3 / 4)', s:'1:方向鍵四向｜2:WASD車控', yesLbl:'3 或 4' },
+      { type:'proc', cat:'motion', t:'模式3：若 鼠標距離 > 10 才移動 8 點', s:'門檻(10) ≥ 步長(8) 徹底消除抖動！' },
+      { type:'dec', t:'模式4：碰到紅線 #ff0000 或邊緣？', s:'是：播 Meow 並回起點 (-150, 0)', noLoop:'↺ 繼續巡航', yesLbl:'回起點', loopBack:2, loopTxt:'↺ 重複無限次' }
+    ],
+    right: [
+      { type:'start', t:'當按下 [空白鍵]' },
+      { type:'dec', t:'目前單元 = 1 ？', s:'避免在其他單元誤觸切換', yesLbl:'是' },
+      { type:'proc', cat:'var', t:'移動模式依序循環 1 → 2 → 3 → 4 → 1' },
+      { type:'proc', cat:'looks', t:'依模式自動切換背景與旋轉方式', s:'模式2/3:不設限｜模式4:切 backdrop1 紅線牆' },
+      { type:'end', t:'說出目前模式提示 1.5 秒' }
+    ]
+  },
+  u2: {
+    leftTitle: '職責 A：主迴圈監聽狀態並旋轉',
+    rightTitle: '職責 B：點擊事件翻轉開關狀態',
+    linkLabel: '改變造型名稱 ⇢', linkFrom: 2,
+    left: [
+      { type:'start', t:'當收到訊息 [單元2_造型開關]' },
+      { type:'proc', cat:'looks', t:'初始化：(0,0)・面朝90°・造型 stop・顯示' },
+      { type:'dec', t:'造型名稱 = "play" ？', s:'以角色本身造型名稱充當開關！', noLoop:'維持暫停', yesLbl:'是' },
+      { type:'proc', cat:'motion', t:'右轉 15 度（平滑持續旋轉）', loopBack:2, loopTxt:'↺ 重複無限次' }
+    ],
+    right: [
+      { type:'start', t:'當角色被點擊' },
+      { type:'proc', cat:'looks', t:'下一個造型（stop ⇄ play）' },
+      { type:'proc', cat:'var', t:'播放音效 Chomp 給予操作回饋' },
+      { type:'dec', t:'目前造型名稱 = "stop" ？', s:'是：說「已暫停」｜否：說「旋轉中」', yesLbl:'完成回饋' },
+      { type:'end', t:'事件結束（零迴圈重入風險！）' }
+    ]
+  },
+  u3: {
+    leftTitle: '啟動初始化（讀取首個造型數值）',
+    rightTitle: '點擊事件（事件驅動＋資料驅動移動）',
+    linkLabel: '點擊觸發切換 ⇢', linkFrom: 2,
+    left: [
+      { type:'start', t:'當收到訊息 [單元3_變數造型]' },
+      { type:'proc', cat:'looks', t:'面朝 90° → 造型換成 "-150"' },
+      { type:'proc', cat:'var', t:'將私有變數 _x 設為 [造型名稱]', s:'讀取數值 -150（不用重複無限次空轉！）' },
+      { type:'proc', cat:'motion', t:'直接定位到 x:(_x) y:0 → 顯示' },
+      { type:'end', t:'等待學生點擊角色切換' }
+    ],
+    right: [
+      { type:'start', t:'當角色被點擊' },
+      { type:'proc', cat:'looks', t:'下一個造型（-150 → 0 → 150）' },
+      { type:'proc', cat:'var', t:'將 _x 設為 [造型名稱] → 播 Chomp' },
+      { type:'proc', cat:'motion', t:'0.4 秒滑行到 x:(_x) y:0', s:'零個「如果」就能飛到任意造型座標！' },
+      { type:'end', t:'說出「造型名稱 = _x」' }
+    ]
+  },
+  u4: {
+    leftTitle: '主軌（3 秒阻塞滑行＋狀態旗標控制）',
+    rightTitle: '副軌（廣播平行運算：旋轉＋縮小＋旋渦）',
+    linkLabel: '非阻塞廣播 ⇢', linkFrom: 2,
+    left: [
+      { type:'start', t:'當收到訊息 [單元4_旋渦吸入]' },
+      { type:'proc', cat:'looks', t:'清特效・90°・100%・(-163,106)・顯示', s:'設狀態旗標 吸入中 = 1・說「救命啊!!!」' },
+      { type:'spawn', t:'廣播訊息 [旋渦特效]（不等待！）', s:'讓右側副軌與下方滑行同時平行運作' },
+      { type:'proc', cat:'motion', t:'在 3 秒內滑行到中心 x:0 y:0' },
+      { type:'proc', cat:'var', t:'將「吸入中」設為 0（精準通知副軌結束！）' },
+      { type:'end', t:'清除對話框與特效 → 隱藏' }
+    ],
+    right: [
+      { type:'start', t:'當收到訊息 [旋渦特效]' },
+      { type:'dec', t:'狀態旗標「吸入中」= 0 ？', s:'告別「x座標 = 0」浮點數精度陷阱！', noLoop:'↺ 繼續特效', yesLbl:'是（已抵達）' },
+      { type:'proc', cat:'looks', t:'每幀：尺寸 -1.1・右轉 15°・旋渦 +3' },
+      { type:'end', t:'清除所有圖像效果並結束副軌' }
+    ]
+  },
+  u5: {
+    leftTitle: '本尊（_id=0）生成 4 隻分身與隔離',
+    rightTitle: '分身演出（老師 _id=1 用「廣播並等待」點名）',
+    linkLabel: '黃金順序建分身 ⇢', linkFrom: 3,
+    left: [
+      { type:'start', t:'當收到訊息 [單元5_廣播點名]' },
+      { type:'dec', t:'私有變數 _id = 0（確認是本尊）？', yesLbl:'是' },
+      { type:'proc', cat:'var', t:'隱藏本尊 → 依序設 _id=1..4、換造型、定位' },
+      { type:'spawn', t:'每組設定完成後才「建立自己的分身」', s:'1老師(0,70)｜2蝙蝠｜3蝴蝶｜4鴨子' },
+      { type:'end', t:'將本尊 _id 歸零為 0（絕不誤接廣播！）' }
+    ],
+    right: [
+      { type:'start', t:'當分身產生 → 顯示' },
+      { type:'dec', t:'判斷分身身份 _id = 1（老師）？', s:'學生分身(2/3/4)靜候對應廣播訊息', yesLbl:'是老師' },
+      { type:'spawn', t:'依序廣播 [點名_蝙蝠/蝴蝶/鴨子] 並等待', s:'自動等各對應 _id 跳起答「右！」再點下一位' },
+      { type:'spawn', t:'廣播 [全員齊呼] 並等待', s:'條件 _id > 1：三隻動物同步喊 Hello! 老師好！' },
+      { type:'end', t:'老師說「全員到齊，開始上課！」' }
+    ]
+  }
+};
+
+function renderHSFlowchart(cfg) {
+  const STEP_Y = 82, TOP_Y = 54;
+  const rows = Math.max(cfg.left.length, cfg.right.length);
+  const svgH = TOP_Y + rows * STEP_Y + 26;
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const catStyle = {
+    motion: { fill:'#eff6ff', stroke:'#2563eb', text:'#1e3a8a' },
+    looks:  { fill:'#f5f3ff', stroke:'#7c3aed', text:'#4c1d95' },
+    var:    { fill:'#fff7ed', stroke:'#ea580c', text:'#7c2d12' }
+  };
+  let svg = `<svg viewBox="0 0 1120 ${svgH}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="hs-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#475569"/></marker>
+      <marker id="hs-purp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#9333ea"/></marker>
+      <marker id="hs-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#d97706"/></marker>
+    </defs>
+    <rect x="14" y="10" width="496" height="${svgH - 20}" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="14" y="10" width="496" height="34" rx="16" fill="#eff6ff"/><rect x="14" y="28" width="496" height="16" fill="#eff6ff"/>
+    <text x="262" y="32" text-anchor="middle" font-size="13.5" font-weight="900" fill="#1e3a8a">${esc(cfg.leftTitle)}</text>
+    <rect x="610" y="10" width="496" height="${svgH - 20}" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="610" y="10" width="496" height="34" rx="16" fill="#fdf4ff"/><rect x="610" y="28" width="496" height="16" fill="#fdf4ff"/>
+    <text x="858" y="32" text-anchor="middle" font-size="13.5" font-weight="900" fill="#6b21a8">${esc(cfg.rightTitle)}</text>`;
+
+  function drawLane(nodes, cx, isLeft) {
+    nodes.forEach((n, idx) => {
+      const cy = TOP_Y + idx * STEP_Y + 34, w = 368, h = 54, x = cx - w / 2, y = cy - h / 2;
+      if (idx < nodes.length - 1) {
+        const nextCy = TOP_Y + (idx + 1) * STEP_Y + 34;
+        const y1 = n.type === 'dec' ? cy + 31 : cy + h / 2;
+        const y2 = nodes[idx + 1].type === 'dec' ? nextCy - 33 : nextCy - h / 2 - 2;
+        svg += `<line x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2}" stroke="#475569" stroke-width="2" marker-end="url(#hs-dark)"/>`;
+        if (n.yesLbl) {
+          svg += `<rect x="${cx + 6}" y="${(y1 + y2) / 2 - 9}" width="${n.yesLbl.length * 12 + 12}" height="17" rx="5" fill="#dcfce7" stroke="#86efac"/>
+                  <text x="${cx + 12}" y="${(y1 + y2) / 2 + 3}" font-size="10.5" font-weight="900" fill="#15803d">${esc(n.yesLbl)}</text>`;
+        }
+      }
+      if (n.type === 'start') {
+        svg += `<rect x="${x + 26}" y="${y + 4}" width="${w - 52}" height="${h - 8}" rx="23" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+                <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="13" font-weight="900" fill="#92400e">${esc(n.t)}</text>`;
+      } else if (n.type === 'end') {
+        svg += `<rect x="${x + 40}" y="${y + 5}" width="${w - 80}" height="${h - 10}" rx="22" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#fff">${esc(n.t)}</text>`;
+      } else if (n.type === 'spawn') {
+        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.2"/>
+                <line x1="${x + 12}" y1="${y}" x2="${x + 12}" y2="${y + h}" stroke="#9333ea" stroke-width="1.6"/>
+                <line x1="${x + w - 12}" y1="${y}" x2="${x + w - 12}" y2="${y + h}" stroke="#9333ea" stroke-width="1.6"/>
+                <text x="${cx}" y="${n.s ? cy - 4 : cy + 4}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#581c87">${esc(n.t)}</text>
+                ${n.s ? `<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.6" font-weight="700" fill="#6b21a8">${esc(n.s)}</text>` : ''}`;
+      } else if (n.type === 'dec') {
+        const dx = 186, dy = 31;
+        svg += `<polygon points="${cx},${cy - dy} ${cx + dx},${cy} ${cx},${cy + dy} ${cx - dx},${cy}" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+                <text x="${cx}" y="${n.s ? cy - 3 : cy + 4}" text-anchor="middle" font-size="11.8" font-weight="900" fill="#92400e">${esc(n.t)}</text>
+                ${n.s ? `<text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b45309">${esc(n.s)}</text>` : ''}`;
+        if (n.noLoop) {
+          const lx = cx - dx;
+          svg += `<path d="M ${lx} ${cy} C ${lx - 38} ${cy}, ${lx - 38} ${cy - 32}, ${lx - 6} ${cy - 20}" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#hs-amb)"/>
+                  <rect x="${isLeft ? 20 : 616}" y="${cy - 38}" width="92" height="17" rx="5" fill="#fef3c7" stroke="#fcd34d"/>
+                  <text x="${(isLeft ? 20 : 616) + 46}" y="${cy - 26}" text-anchor="middle" font-size="10" font-weight="900" fill="#92400e">${esc(n.noLoop)}</text>`;
+        }
+      } else {
+        const st = catStyle[n.cat] || catStyle.motion;
+        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${st.fill}" stroke="${st.stroke}" stroke-width="2"/>
+                <text x="${cx}" y="${n.s ? cy - 4 : cy + 4}" text-anchor="middle" font-size="12.2" font-weight="900" fill="${st.text}">${esc(n.t)}</text>
+                ${n.s ? `<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.6" font-weight="700" fill="#475569">${esc(n.s)}</text>` : ''}`;
+      }
+      if (typeof n.loopBack === 'number') {
+        const targetCy = TOP_Y + n.loopBack * STEP_Y + 34, loopX = 34;
+        svg += `<path d="M ${x} ${cy} L ${loopX} ${cy} L ${loopX} ${targetCy} L ${x - 2} ${targetCy}" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#hs-amb)"/>
+                <rect x="20" y="${(cy + targetCy) / 2 - 10}" width="84" height="19" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+                <text x="62" y="${(cy + targetCy) / 2 + 3}" text-anchor="middle" font-size="10.2" font-weight="900" fill="#92400e">${esc(n.loopTxt || '↺ 重複無限次')}</text>`;
+      }
+    });
+  }
+  drawLane(cfg.left, 262, true);
+  drawLane(cfg.right, 858, false);
+  const fromCy = TOP_Y + cfg.linkFrom * STEP_Y + 34, toCy = TOP_Y + 34;
+  svg += `<path d="M 446 ${fromCy} C 555 ${fromCy}, 525 ${toCy}, 696 ${toCy}" fill="none" stroke="#9333ea" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#hs-purp)"/>
+          <rect x="512" y="${(fromCy + toCy) / 2 - 13}" width="96" height="24" rx="12" fill="#9333ea"/>
+          <text x="560" y="${(fromCy + toCy) / 2 + 3}" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${esc(cfg.linkLabel)}</text></svg>`;
+  return svg;
+}
+
+function mountAllFlowcharts() {
+  Object.entries(HS_FLOWCHARTS).forEach(([uid, cfg]) => {
+    const panel = document.getElementById('panel-' + uid);
+    if (!panel) return;
+    const sec = document.createElement('section');
+    sec.className = 'flow-sec';
+    sec.innerHTML = `
+      <div class="card-bar">
+        <span>🔀 角色程式流程圖（優化後標準架構）</span>
+        <div class="flow-legend">
+          <span class="fl-dot" style="background:#fef3c7;border-color:#f59e0b;color:#92400e;">🟡 事件起點</span>
+          <span class="fl-dot" style="background:#eff6ff;border-color:#3b82f6;color:#1e40af;">🟦 處理動作</span>
+          <span class="fl-dot" style="background:#fffbeb;border-color:#d97706;color:#92400e;">🔶 條件／迴圈判斷</span>
+          <span class="fl-dot" style="background:#f3e8ff;border-color:#9333ea;color:#6b21a8;">⇢ 跨軌觸發</span>
+          <span class="fl-dot" style="background:#1e293b;border-color:#0f172a;color:#fff;">⬛ 結束</span>
+        </div>
+      </div>
+      <div class="flow-canvas-wrap">${renderHSFlowchart(cfg)}</div>
+    `;
+    panel.appendChild(sec);
+  });
+}
+
 // ==================== MAIN ANIMATION LOOP ====================
+mountAllFlowcharts();
 resetU1(1);
 renderQuiz();
 function loop() {

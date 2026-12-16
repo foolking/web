@@ -196,6 +196,28 @@
   .sb-note.good { background: #f0fdf4; border: 1.2px solid #bbf7d0; color: #14532d; }
 
   /* Document Visual Gallery Section */
+  .flow-sec {
+    margin-top: 18px;
+    background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .flow-legend {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    font-size: 0.76rem; font-weight: 800; color: #475569;
+  }
+  .fl-dot {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
+  }
+  .flow-canvas-wrap {
+    padding: 14px 16px 16px;
+    background: radial-gradient(circle at 12% 10%, rgba(99,102,241,0.05), transparent 40%), #f8fafc;
+    overflow-x: auto;
+  }
+  .flow-canvas-wrap svg {
+    width: 100%; min-width: 760px; height: auto; display: block; margin: 0 auto;
+  }
+
   .gallery-sec {
     margin-top: 18px;
     background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius);
@@ -344,6 +366,21 @@
         </div>
       </div>
     </div>
+
+    <!-- Program Flowchart Section (Dual-Lane Master || Clone SVG) -->
+    <section class="flow-sec">
+      <div class="card-bar">
+        <span>🔀 角色程式流程圖（本尊主控 ∥ 分身生命週期）</span>
+        <div class="flow-legend">
+          <span class="fl-dot" style="background:#fef3c7;border-color:#f59e0b;color:#92400e;">🟡 事件起點</span>
+          <span class="fl-dot" style="background:#eff6ff;border-color:#3b82f6;color:#1e40af;">🟦 處理動作</span>
+          <span class="fl-dot" style="background:#fffbeb;border-color:#d97706;color:#92400e;">🔶 條件／迴圈判斷</span>
+          <span class="fl-dot" style="background:#f3e8ff;border-color:#9333ea;color:#6b21a8;">⇢ 建立分身觸發</span>
+          <span class="fl-dot" style="background:#1e293b;border-color:#0f172a;color:#fff;">⬛ 刪除分身</span>
+        </div>
+      </div>
+      <div class="flow-canvas-wrap" id="flowContainer"></div>
+    </section>
 
     <!-- Corresponding Google Doc Images Gallery -->
     <section class="gallery-sec">
@@ -741,8 +778,312 @@ function selectUnit(idx) {
 
   renderUnitControls(u);
   renderBlocks(u);
+  renderFlowchart(u.id);
   renderGallery(u);
   resetSim();
+}
+
+// ==================== PURE-SVG DUAL-LANE FLOWCHART ENGINE ====================
+const FLOWCHARTS = {
+  u1: {
+    leftTitle: '本尊主控軌（幕後發射器）',
+    rightTitle: '分身生命週期軌（漸顯→停留→漸隱）',
+    linkLabel: '建立分身 ⇢', linkFrom: 4,
+    left: [
+      { type:'start', t:'當收到訊息 [單元1_腳印]' },
+      { type:'proc', cat:'looks', t:'初始化：隱藏・清特效・尺寸 100%', s:'背景換成 backdrop1・定位到鼠標' },
+      { type:'dec', t:'與鼠標間距 > 30 ？', noLoop:'等待移動', yesLbl:'是' },
+      { type:'proc', cat:'motion', t:'面朝鼠標 → 定位到鼠標 → 換下一個造型' },
+      { type:'spawn', t:'建立 [自己] 的分身', loopBack:2, loopTxt:'↺ 重複無限次' }
+    ],
+    right: [
+      { type:'start', t:'當分身產生' },
+      { type:'proc', cat:'looks', t:'顯示並將「幻影」設為 100（全透明）' },
+      { type:'dec', t:'重複 10 次：幻影改變 -10', s:'從 100 → 0 平滑漸顯', yesLbl:'完成' },
+      { type:'proc', cat:'var', t:'等待 0.8 秒（保留完整清晰腳印）' },
+      { type:'dec', t:'重複 25 次：幻影改變 +4', s:'從 0 → 100 平滑漸隱', yesLbl:'完成' },
+      { type:'end', t:'刪除這個分身（釋放記憶體）' }
+    ]
+  },
+  u2: {
+    leftTitle: '本尊主控軌（先換裝定位→再生分身）',
+    rightTitle: '分身生命週期軌（依造型分流＋空氣阻力）',
+    linkLabel: '依序生成分身 ⇢', linkFrom: 4,
+    left: [
+      { type:'start', t:'當收到訊息 [單元2_泡泡]' },
+      { type:'proc', cat:'looks', t:'隱藏・迴轉設為不旋轉・尺寸 100%' },
+      { type:'proc', cat:'looks', t:'換 [back] 定位(0,0) → 建背景分身', s:'再換 [管子] → 建泡泡管分身' },
+      { type:'proc', cat:'motion', t:'換 [泡泡] → 面朝 隨機(60~120)°' },
+      { type:'spawn', t:'建立泡泡分身 → 等待 0.05 秒', s:'節流防爆 300 分身上限', loopBack:3, loopTxt:'↺ 重複無限次' }
+    ],
+    right: [
+      { type:'start', t:'當分身產生 → 顯示' },
+      { type:'dec', t:'判斷造型編號 (1管 / 2泡 / 3底)', s:'1:永久跟隨鼠標｜3:固定最底層', yesLbl:'造型2 泡泡' },
+      { type:'proc', cat:'var', t:'移到鼠標・尺寸隨機15~60・_speed 6~24' },
+      { type:'dec', t:'是否碰到舞台邊緣？', s:'否：移動 _speed、y+0.5、阻尼收斂至 3', noLoop:'↺ 持續飄浮', yesLbl:'是' },
+      { type:'end', t:'刪除這個分身' }
+    ]
+  },
+  u3: {
+    leftTitle: '本尊主控軌（遠→近 3D 景深生成）',
+    rightTitle: '分身生命週期軌（視差升空＋正弦搖擺）',
+    linkLabel: '保留景深尺寸 ⇢', linkFrom: 3,
+    left: [
+      { type:'start', t:'當收到訊息 [單元3_天燈]' },
+      { type:'proc', cat:'looks', t:'換 [背景]・尺寸100%・定位(0,0) → 建背景' },
+      { type:'proc', cat:'looks', t:'換 [天燈]・設定初始景深尺寸 = 20%' },
+      { type:'spawn', t:'隨機(x, y)・面朝0° → 建立分身', s:'本尊尺寸 +0.7%（漸大至 62%）' },
+      { type:'dec', t:'已生成滿 60 盞天燈？', noLoop:'↺ 繼續生成', yesLbl:'是' },
+      { type:'end', t:'本尊發射任務結束' }
+    ],
+    right: [
+      { type:'start', t:'當分身產生（天燈保留各自景深尺寸）' },
+      { type:'proc', cat:'var', t:'先隱藏 → 隨機等待 0.05~3.5 秒 → 顯示', s:'設 _dir = 隨機(-90~90) 錯開搖擺相位' },
+      { type:'dec', t:'y 座標 > 165（飛抵夜空頂端）？', s:'否：亮度0~16・移動(尺寸/26)・右轉sin(_dir)', noLoop:'↺ 搖擺升空', yesLbl:'是' },
+      { type:'proc', cat:'looks', t:'重複 10 次：幻影 +10（優雅淡出）' },
+      { type:'end', t:'刪除這個分身' }
+    ]
+  },
+  u4: {
+    leftTitle: '本尊主控軌（矩陣直排＋啟動遮罩）',
+    rightTitle: '分身生命週期軌（蓋章殘影＋大小視差）',
+    linkLabel: '發射數位流 ⇢', linkFrom: 3,
+    left: [
+      { type:'start', t:'當收到訊息 [單元4_駭客任務]' },
+      { type:'proc', cat:'pen', t:'隱藏・清筆跡 → 廣播 [mask]', s:'舞台半透明黑幕持續蓋章製造綠拖尾' },
+      { type:'proc', cat:'motion', t:'x = 隨機(-15..15)×16・y = 隨機(40..175)', s:'對齊矩陣格線＋造型隨機 1~2' },
+      { type:'spawn', t:'建立分身 → 等待 0.05 秒', loopBack:2, loopTxt:'↺ 重複無限次' }
+    ],
+    right: [
+      { type:'start', t:'當分身產生 → 顯示' },
+      { type:'proc', cat:'looks', t:'尺寸設為 隨機(45~95)%' },
+      { type:'dec', t:'y 座標 < -178（掉出底部）？', s:'否：隨機切0/1 → 蓋章 → y改變(尺寸×-0.18)', noLoop:'↺ 近快遠慢落下', yesLbl:'是' },
+      { type:'end', t:'刪除這個分身' }
+    ]
+  },
+  u5: {
+    leftTitle: '本尊主控軌（黑底初始化＋穩定發射）',
+    rightTitle: '分身生命週期軌（HSB 高彩畫筆瀑布）',
+    linkLabel: '生成畫筆流 ⇢', linkFrom: 2,
+    left: [
+      { type:'start', t:'當收到訊息 [單元5_七彩瀑布]' },
+      { type:'proc', cat:'pen', t:'背景 black・停筆・清筆跡・隱藏' },
+      { type:'spawn', t:'建立分身 → 等待 0.04 秒', s:'控制同時存活筆刷數不爆 300 上限', loopBack:2, loopTxt:'↺ 重複無限次' }
+    ],
+    right: [
+      { type:'start', t:'當分身產生' },
+      { type:'proc', cat:'pen', t:'筆寬 8~65・顏色 1~100・透明 30~80', s:'鎖定高彩區：飽和度 60~100・亮度 65~100' },
+      { type:'proc', cat:'motion', t:'定位到 (隨機-240..240, 177) → 下筆' },
+      { type:'dec', t:'重複 90 次：y 座標改變 -4', s:'向下流淌 360px 貫穿整個舞台', yesLbl:'畫完' },
+      { type:'proc', cat:'pen', t:'執行「停筆」避免殘留線條' },
+      { type:'end', t:'刪除這個分身' }
+    ]
+  },
+  u6: {
+    leftTitle: '本尊主控軌（西北天際定位＋流星節奏）',
+    rightTitle: '分身生命週期軌（獨立粗細亮度＋劃破夜空）',
+    linkLabel: '發射流星 ⇢', linkFrom: 3,
+    left: [
+      { type:'start', t:'當收到訊息 [單元6_流星]' },
+      { type:'proc', cat:'pen', t:'隱藏・停筆清畫布 → 廣播 [mask]', s:'啟動黑底半透明遮罩形成光尾' },
+      { type:'proc', cat:'motion', t:'定位左上天際 (-230..160, 80..175)', s:'面朝右下方 隨機(120~142)°' },
+      { type:'spawn', t:'建立分身 → 等待 隨機(0.1~0.3) 秒', loopBack:2, loopTxt:'↺ 重複無限次' }
+    ],
+    right: [
+      { type:'start', t:'當分身產生 → 顯示' },
+      { type:'proc', cat:'pen', t:'獨立設定：筆寬 1~5・透明 15~65', s:'私有 _speed = 隨機(10~18) 顆顆不同！' },
+      { type:'proc', cat:'pen', t:'筆色 #ffffff → 下筆開始繪製軌跡' },
+      { type:'dec', t:'是否碰到舞台邊緣？', s:'否：朝流星方向移動 _speed 點', noLoop:'↺ 劃破夜空', yesLbl:'是' },
+      { type:'end', t:'停筆 → 刪除這個分身' }
+    ]
+  },
+  u7: {
+    leftTitle: '本尊主控軌（天頂劈雷＋初始化層數）',
+    rightTitle: '分身生命週期軌（折線前進＋限深遞迴分岔）',
+    linkLabel: '劈下主閃電 ⇢', linkFrom: 3,
+    left: [
+      { type:'start', t:'當收到訊息 [單元7_閃電]' },
+      { type:'proc', cat:'pen', t:'隱藏・停筆清畫布 → 廣播 [mask]' },
+      { type:'proc', cat:'var', t:'定位天頂 (隨機-200..200, 175)', s:'設 _方向 = 180・_分支層 = 1' },
+      { type:'spawn', t:'建立主閃電分身 → 等 0.35~0.7 秒', loopBack:2, loopTxt:'↺ 重複無限次' }
+    ],
+    right: [
+      { type:'start', t:'當分身產生（繼承 _方向 與 _分支層）' },
+      { type:'proc', cat:'pen', t:'筆色 #e0f2fe・筆寬 = (4 - _分支層) → 下筆' },
+      { type:'proc', cat:'motion', t:'面朝 _方向 → 右轉隨機(-45~45)° → 走12點' },
+      { type:'dec', t:'隨機<6% 且 _分支層 < 3 ？', s:'是：_分支層+1 → 建立分支分身 → -1復原', yesLbl:'繼續檢查邊緣' },
+      { type:'dec', t:'是否碰到舞台邊緣？', noLoop:'↺ 繼續折線劈下', yesLbl:'是' },
+      { type:'end', t:'停筆 → 刪除這個分身' }
+    ]
+  },
+  u8: {
+    leftTitle: '本尊主控軌（水景遮罩＋2:1 雙造型派發）',
+    rightTitle: '分身生命週期軌（雨絲景深 ∥ 水面漣漪）',
+    linkLabel: '派發雨絲與漣漪 ⇢', linkFrom: 3,
+    left: [
+      { type:'start', t:'當收到訊息 [單元8_下雨]' },
+      { type:'proc', cat:'pen', t:'隱藏・清筆跡・速度=50 → 廣播 [mask2]', s:'舞台以 water 背景半透明疊加雨幕' },
+      { type:'proc', cat:'looks', t:'切 [造型1] 在頂部生成 2 滴雨絲分身' },
+      { type:'spawn', t:'切 [造型2] 在水面生成 1 個漣漪 → 等0.03s', loopBack:2, loopTxt:'↺ 重複無限次' }
+    ],
+    right: [
+      { type:'start', t:'當分身產生 → 判斷造型編號' },
+      { type:'dec', t:'造型 = 1（雨絲）還是 2（漣漪）？', s:'2 漣漪：擴散 (5-0.2y)×(速/50)＋幻影漸隱', yesLbl:'1 雨絲' },
+      { type:'proc', cat:'pen', t:'尺寸100~300 → 筆寬=尺寸/150・透明=5000/尺寸' },
+      { type:'dec', t:'雨絲 y < -165（落入水面）？', s:'否：y += 尺寸 × 速度 / -1000（近大快）', noLoop:'↺ 繼續落下', yesLbl:'是' },
+      { type:'end', t:'停筆 → 刪除這個分身' }
+    ]
+  },
+  u9: {
+    leftTitle: '本尊主控軌（黑夜背景＋穩幀造雪）',
+    rightTitle: '分身生命週期軌（正弦呼吸＋風吹慣性＋消散）',
+    linkLabel: '生成雪花分身 ⇢', linkFrom: 2,
+    left: [
+      { type:'start', t:'當收到訊息 [單元9_Snow]' },
+      { type:'proc', cat:'looks', t:'背景 black・清筆跡・隱藏本尊' },
+      { type:'spawn', t:'建立雪花分身 → 等待 0.06 秒', s:'維持約 120~180 顆流暢雪花不卡頓', loopBack:2, loopTxt:'↺ 重複無限次' }
+    ],
+    right: [
+      { type:'start', t:'當分身產生 → 隨機 _x、_id；_vx=0；_ghost=40' },
+      { type:'proc', cat:'looks', t:'呼吸尺寸 sin((_id+計時器)×50)×60+80', s:'_x += _vx；_vx *= 0.92；_ghost += |_vx|×0.45' },
+      { type:'proc', cat:'motion', t:'搖曳 x = sin((_id+計時器)×-100)×45 + _x', s:'自然下墜 y 改變 隨機(-5..-2)' },
+      { type:'dec', t:'按滑鼠或空白鍵？（排斥風場）', s:'是：面朝鼠標 → _vx += sin(dir)×-280/(距+8)', yesLbl:'檢查結束' },
+      { type:'dec', t:'y < -185 或 _ghost > 99 ？', noLoop:'↺ 下一幀繼續飄落', yesLbl:'是' },
+      { type:'end', t:'刪除這個分身（落地或吹散即回收）' }
+    ]
+  }
+};
+
+function escSvg(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderFlowchart(unitId) {
+  const cfg = FLOWCHARTS[unitId];
+  const box = document.getElementById('flowContainer');
+  if (!cfg || !box) return;
+
+  const STEP_Y = 82;
+  const TOP_Y = 54;
+  const rows = Math.max(cfg.left.length, cfg.right.length);
+  const svgH = TOP_Y + rows * STEP_Y + 26;
+
+  const catStyle = {
+    motion: { fill:'#eff6ff', stroke:'#2563eb', text:'#1e3a8a' },
+    looks:  { fill:'#f5f3ff', stroke:'#7c3aed', text:'#4c1d95' },
+    pen:    { fill:'#ecfdf5', stroke:'#059669', text:'#064e3b' },
+    var:    { fill:'#fff7ed', stroke:'#ea580c', text:'#7c2d12' }
+  };
+
+  let svg = `<svg viewBox="0 0 1120 ${svgH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="程式流程圖">
+    <defs>
+      <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+      </marker>
+      <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#9333ea"/>
+      </marker>
+      <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+      </marker>
+    </defs>
+    <!-- Swimlane Containers -->
+    <rect x="14" y="10" width="496" height="${svgH - 20}" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="14" y="10" width="496" height="34" rx="16" fill="#eef2ff"/>
+    <rect x="14" y="28" width="496" height="16" fill="#eef2ff"/>
+    <text x="262" y="32" text-anchor="middle" font-size="13.5" font-weight="900" fill="#312e81">${escSvg(cfg.leftTitle)}</text>
+
+    <rect x="610" y="10" width="496" height="${svgH - 20}" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="610" y="10" width="496" height="34" rx="16" fill="#fdf4ff"/>
+    <rect x="610" y="28" width="496" height="16" fill="#fdf4ff"/>
+    <text x="858" y="32" text-anchor="middle" font-size="13.5" font-weight="900" fill="#6b21a8">${escSvg(cfg.rightTitle)}</text>
+  `;
+
+  function drawLane(nodes, cx, laneRightX, isLeft) {
+    nodes.forEach((n, idx) => {
+      const cy = TOP_Y + idx * STEP_Y + 34;
+      const w = 368, h = 54;
+      const x = cx - w / 2, y = cy - h / 2;
+
+      // Connector to next node
+      if (idx < nodes.length - 1) {
+        const nextCy = TOP_Y + (idx + 1) * STEP_Y + 34;
+        const y1 = (n.type === 'dec') ? cy + 31 : cy + h / 2;
+        const y2 = (nodes[idx + 1].type === 'dec') ? nextCy - 33 : nextCy - h / 2 - 2;
+        svg += `<line x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2}" stroke="#475569" stroke-width="2" marker-end="url(#arr-dark)"/>`;
+        if (n.yesLbl) {
+          svg += `<rect x="${cx + 6}" y="${(y1 + y2) / 2 - 9}" width="${n.yesLbl.length * 12 + 12}" height="17" rx="5" fill="#dcfce7" stroke="#86efac"/>
+                  <text x="${cx + 12}" y="${(y1 + y2) / 2 + 3}" font-size="10.5" font-weight="900" fill="#15803d">${escSvg(n.yesLbl)}</text>`;
+        }
+      }
+
+      // Draw Node Shape
+      if (n.type === 'start') {
+        svg += `<rect x="${x + 26}" y="${y + 4}" width="${w - 52}" height="${h - 8}" rx="23" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+                <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="13" font-weight="900" fill="#92400e">${escSvg(n.t)}</text>`;
+      } else if (n.type === 'end') {
+        svg += `<rect x="${x + 44}" y="${y + 5}" width="${w - 88}" height="${h - 10}" rx="22" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#ffffff">${escSvg(n.t)}</text>`;
+      } else if (n.type === 'spawn') {
+        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.2"/>
+                <line x1="${x + 12}" y1="${y}" x2="${x + 12}" y2="${y + h}" stroke="#9333ea" stroke-width="1.6"/>
+                <line x1="${x + w - 12}" y1="${y}" x2="${x + w - 12}" y2="${y + h}" stroke="#9333ea" stroke-width="1.6"/>`;
+        if (n.s) {
+          svg += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#581c87">${escSvg(n.t)}</text>
+                  <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.8" font-weight="700" fill="#6b21a8">${escSvg(n.s)}</text>`;
+        } else {
+          svg += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="13" font-weight="900" fill="#581c87">${escSvg(n.t)}</text>`;
+        }
+      } else if (n.type === 'dec') {
+        const dx = 186, dy = 31;
+        svg += `<polygon points="${cx},${cy - dy} ${cx + dx},${cy} ${cx},${cy + dy} ${cx - dx},${cy}" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>`;
+        if (n.s) {
+          svg += `<text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="11.8" font-weight="900" fill="#92400e">${escSvg(n.t)}</text>
+                  <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b45309">${escSvg(n.s)}</text>`;
+        } else {
+          svg += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12.2" font-weight="900" fill="#92400e">${escSvg(n.t)}</text>`;
+        }
+        // Self/Loopback badge on left edge of diamond
+        if (n.noLoop) {
+          const lx = cx - dx;
+          svg += `<path d="M ${lx} ${cy} C ${lx - 38} ${cy}, ${lx - 38} ${cy - 32}, ${lx - 6} ${cy - 20}" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>
+                  <rect x="${isLeft ? 20 : 616}" y="${cy - 38}" width="92" height="17" rx="5" fill="#fef3c7" stroke="#fcd34d"/>
+                  <text x="${(isLeft ? 20 : 616) + 46}" y="${cy - 26}" text-anchor="middle" font-size="10" font-weight="900" fill="#92400e">${escSvg(n.noLoop)}</text>`;
+        }
+      } else {
+        const st = catStyle[n.cat] || catStyle.motion;
+        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${st.fill}" stroke="${st.stroke}" stroke-width="2"/>`;
+        if (n.s) {
+          svg += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="12.2" font-weight="900" fill="${st.text}">${escSvg(n.t)}</text>
+                  <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.6" font-weight="700" fill="#475569">${escSvg(n.s)}</text>`;
+        } else {
+          svg += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${st.text}">${escSvg(n.t)}</text>`;
+        }
+      }
+
+      // Loopback arrow for forever loops on left lane
+      if (typeof n.loopBack === 'number') {
+        const targetCy = TOP_Y + n.loopBack * STEP_Y + 34;
+        const loopX = 34;
+        svg += `<path d="M ${x} ${cy} L ${loopX} ${cy} L ${loopX} ${targetCy} L ${x - 2} ${targetCy}" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+                <rect x="20" y="${(cy + targetCy) / 2 - 10}" width="84" height="19" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+                <text x="62" y="${(cy + targetCy) / 2 + 3}" text-anchor="middle" font-size="10.2" font-weight="900" fill="#92400e">${escSvg(n.loopTxt || '↺ 重複無限次')}</text>`;
+      }
+    });
+  }
+
+  drawLane(cfg.left, 262, 510, true);
+  drawLane(cfg.right, 858, 1106, false);
+
+  // Cross-lane Spawn Trigger Arrow (Left spawn node -> Right start node)
+  const fromCy = TOP_Y + cfg.linkFrom * STEP_Y + 34;
+  const toCy = TOP_Y + 34;
+  svg += `<path d="M 446 ${fromCy} C 555 ${fromCy}, 525 ${toCy}, 696 ${toCy}" fill="none" stroke="#9333ea" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arr-purple)"/>
+          <rect x="514" y="${(fromCy + toCy) / 2 - 13}" width="92" height="24" rx="12" fill="#9333ea"/>
+          <text x="560" y="${(fromCy + toCy) / 2 + 3}" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">${escSvg(cfg.linkLabel)}</text>`;
+
+  svg += `</svg>`;
+  box.innerHTML = svg;
 }
 
 function renderUnitControls(u) {
