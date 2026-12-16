@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《clone》九大分身粒子特效優化互動教室</title>
+<style>
+  :root {
+    --bg: #fffaf0;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 18px;
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+
+    --sc-motion: #4C97FF;   --sc-motion-d: #3373CC;
+    --sc-looks: #9966FF;    --sc-looks-d: #774DCB;
+    --sc-pen: #0FBD8C;      --sc-pen-d: #0B8E69;
+    --sc-event: #FFBF00;    --sc-event-d: #CC9900;
+    --sc-control: #FFAB19;  --sc-control-d: #CF8B17;
+    --sc-sensing: #5CB1D6;  --sc-sensing-d: #2E8EB8;
+    --sc-operator: #59C059; --sc-operator-d: #389438;
+    --sc-var: #FF8C1A;      --sc-var-d: #DB6E00;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.6;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 48%, #4338ca 100%);
+    color: #fff;
+    padding: 24px 20px 28px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.25);
+  }
+  header::before, header::after {
+    content: ""; position: absolute; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08); pointer-events: none;
+  }
+  header::before { width: 320px; height: 320px; top: -150px; right: -50px; }
+  header::after  { width: 200px; height: 200px; bottom: -100px; left: -40px; }
+
+  .hero-wrap {
+    max-width: 1260px; margin: 0 auto; position: relative; z-index: 1;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+  .badge {
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+    padding: 3px 11px; border-radius: 999px; font-size: 0.77rem; font-weight: 800;
+  }
+  .badge.gold { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
+  header h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 2.0rem); font-weight: 900; line-height: 1.22; }
+  header p { margin: 6px 0 0; font-size: 0.92rem; opacity: 0.93; max-width: 680px; }
+
+  .hero-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .h-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px; font-size: 0.83rem; font-weight: 800;
+    text-decoration: none; cursor: pointer; font-family: inherit;
+    border: 1.5px solid rgba(255,255,255,0.42); background: rgba(255,255,255,0.14); color: #fff;
+    transition: all 0.15s ease;
+  }
+  .h-btn:hover { background: #fff; color: #1e1b4b; border-color: #fff; transform: translateY(-1px); }
+  .h-btn.primary { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
+  .h-btn.primary:hover { background: #fde047; }
+
+  /* Sticky Navigation */
+  .nav-shell {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255, 250, 240, 0.95); backdrop-filter: blur(8px);
+    border-bottom: 1.5px solid var(--border); padding: 9px 16px;
+  }
+  .nav-inner {
+    max-width: 1260px; margin: 0 auto;
+    display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px;
+  }
+  .tab-btn {
+    border: 1.5px solid var(--border); background: #fff; color: #334155;
+    padding: 7px 12px; border-radius: 999px; font-size: 0.83rem; font-weight: 800;
+    cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.15s ease; font-family: inherit;
+  }
+  .tab-btn:hover { border-color: #818cf8; color: #3730a3; }
+  .tab-btn.active { background: #4338ca; color: #fff; border-color: #4338ca; box-shadow: 0 4px 12px rgba(67,56,202,0.25); }
+  .kbd { background: rgba(0,0,0,0.08); padding: 1px 6px; border-radius: 5px; font-size: 0.72rem; font-weight: 900; }
+  .tab-btn.active .kbd { background: rgba(255,255,255,0.25); }
+
+  /* Main Container */
+  main { max-width: 1260px; margin: 18px auto 48px; padding: 0 16px; }
+
+  .unit-head {
+    background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 15px 18px; margin-bottom: 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .unit-head h2 { margin: 0; font-size: 1.22rem; font-weight: 900; display: flex; align-items: center; gap: 9px; }
+  .unit-head p { margin: 4px 0 0; font-size: 0.89rem; color: var(--muted); }
+  .pill { padding: 3px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 900; color: #fff; }
+
+  /* Lab Grid */
+  .lab-grid {
+    display: grid; grid-template-columns: minmax(320px, 530px) 1fr; gap: 16px; align-items: start;
+  }
+  @media (max-width: 960px) { .lab-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .card-bar {
+    padding: 10px 15px; border-bottom: 1.5px solid var(--border); background: #f8fafc;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    font-weight: 900; font-size: 0.89rem;
+  }
+  .card-pad { padding: 14px 15px; }
+
+  /* Scratch Stage */
+  .stage-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    border-radius: 12px; border: 2px solid #cbd5e1; overflow: hidden;
+    user-select: none; touch-action: none; background: #0b1120;
+  }
+  .stage-wrap canvas { width: 100%; height: 100%; display: block; }
+
+  .hud-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .mon {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #eef2ff; border: 1.4px solid #cbd5e1; border-radius: 7px;
+    padding: 2px 6px 2px 9px; font-size: 0.77rem; font-weight: 800; color: #334155;
+  }
+  .mon span {
+    background: var(--sc-var); color: #fff; padding: 1px 7px; border-radius: 5px;
+    font-family: Consolas, monospace; font-weight: 900; min-width: 30px; text-align: center;
+  }
+  .mon.blue span { background: var(--sc-motion); }
+  .mon.green span { background: var(--sc-pen); }
+
+  .ctrl-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; align-items: center;
+    background: #f8fafc; border: 1.2px solid #e2e8f0; border-radius: 12px; padding: 9px 11px;
+  }
+  .btn {
+    border: 1.5px solid var(--border); background: #fff; color: #1e293b;
+    padding: 6px 12px; border-radius: 9px; font-size: 0.8rem; font-weight: 800;
+    cursor: pointer; font-family: inherit; transition: all 0.14s ease;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .btn.active { background: #4338ca; color: #fff; border-color: #4338ca; }
+  .btn.green { background: #16a34a; color: #fff; border-color: #15803d; }
+  .btn.red { background: #ef4444; color: #fff; border-color: #dc2626; }
+  .slider-wrap { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 800; color: #334155; }
+  .slider-wrap input[type=range] { width: 110px; accent-color: #4338ca; }
+
+  /* Code compare switcher */
+  .seg { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 9px; gap: 3px; }
+  .seg button {
+    border: none; background: transparent; padding: 4px 11px; border-radius: 7px;
+    font-size: 0.79rem; font-weight: 800; cursor: pointer; color: #475569; font-family: inherit;
+  }
+  .seg button.ab { background: #fee2e2; color: #b91c1c; }
+  .seg button.ag { background: #dcfce7; color: #15803d; }
+
+  /* Scratch Visual Blocks */
+  .sb-area {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 11px; background: #f8fafc; border-radius: 12px; border: 1.4px solid #e2e8f0;
+    max-height: 410px; overflow-y: auto;
+  }
+  .sb-line {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px;
+    padding: 5px 10px; border-radius: 5px; color: #fff; font-size: 0.8rem; font-weight: 800;
+    border: 1px solid rgba(0,0,0,0.14); width: fit-content; max-width: 100%;
+  }
+  .sb-line.hat { border-radius: 14px 14px 5px 5px; margin-top: 4px; }
+  .sb-line.event   { background: var(--sc-event); border-color: var(--sc-event-d); color: #1e293b; }
+  .sb-line.motion  { background: var(--sc-motion); border-color: var(--sc-motion-d); }
+  .sb-line.looks   { background: var(--sc-looks); border-color: var(--sc-looks-d); }
+  .sb-line.pen     { background: var(--sc-pen); border-color: var(--sc-pen-d); }
+  .sb-line.control { background: var(--sc-control); border-color: var(--sc-control-d); }
+  .sb-line.var     { background: var(--sc-var); border-color: var(--sc-var-d); }
+  .sb-indent-1 { margin-left: 18px; }
+  .sb-indent-2 { margin-left: 36px; }
+  .sb-note {
+    margin-top: 10px; padding: 10px 12px; border-radius: 11px; font-size: 0.84rem; line-height: 1.55;
+  }
+  .sb-note.bad { background: #fef2f2; border: 1.2px solid #fecaca; color: #7f1d1d; }
+  .sb-note.good { background: #f0fdf4; border: 1.2px solid #bbf7d0; color: #14532d; }
+
+  /* Document Visual Gallery Section */
+  .gallery-sec {
+    margin-top: 18px;
+    background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .gallery-grid {
+    padding: 15px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .g-item {
+    border: 1.5px solid #e2e8f0; border-radius: 13px; overflow: hidden;
+    background: #f8fafc; cursor: zoom-in; transition: all 0.16s ease;
+    display: flex; flex-direction: column;
+  }
+  .g-item:hover { transform: translateY(-3px); border-color: #6366f1; box-shadow: 0 10px 22px rgba(67,56,202,0.14); }
+  .g-item img { width: 100%; height: 190px; object-fit: cover; display: block; background: #fff; }
+  .g-cap {
+    padding: 8px 11px; font-size: 0.8rem; font-weight: 800; color: #334155;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(4px);
+    display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 94vw; max-height: 82vh; border-radius: 12px; box-shadow: 0 18px 46px rgba(0,0,0,0.5); background: #fff; }
+  .lb-bar {
+    margin-top: 12px; display: flex; align-items: center; gap: 12px; color: #fff; font-weight: 800; font-size: 0.9rem;
+  }
+  .lb-btn {
+    background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+    padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 800; font-family: inherit;
+  }
+  .lb-btn:hover { background: #fff; color: #0f172a; }
+
+  /* Infographic & Quiz Views */
+  .info-card {
+    background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 18px; box-shadow: var(--shadow); text-align: center;
+  }
+  .info-card img { max-width: 100%; border-radius: 12px; border: 1px solid #e2e8f0; cursor: zoom-in; }
+
+  .score-bar {
+    background: linear-gradient(135deg, #0f172a, #312e81); color: #fff;
+    border-radius: 16px; padding: 15px 20px; margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .q-card {
+    background: #fff; border: 1.5px solid var(--border); border-radius: 15px;
+    padding: 15px 17px; margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .q-title { font-weight: 900; font-size: 0.95rem; margin-bottom: 9px; }
+  .q-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+  .q-opt {
+    text-align: left; border: 1.5px solid #cbd5e1; background: #f8fafc;
+    border-radius: 9px; padding: 9px 11px; font-size: 0.84rem; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .q-opt:hover { border-color: #4338ca; background: #eef2ff; }
+  .q-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .q-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  .q-exp { margin-top: 9px; padding: 8px 11px; border-radius: 8px; font-size: 0.83rem; display: none; }
+  .q-exp.show { display: block; background: #eef2ff; border: 1px solid #c7d2fe; color: #1e1b4b; }
+
+  footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hero-wrap">
+    <div>
+      <div class="badges">
+        <span class="badge gold">Scratch 3.0 分身粒子特效教室</span>
+        <span class="badge">專案 #1287312711・clone</span>
+        <span class="badge">9 大實戰模擬 ＋ 44 張文件角色資訊圖 ＋ 鍵盤 1~9</span>
+      </div>
+      <h1>✨《clone》九大分身粒子特效優化互動教室</h1>
+      <p>一次掌握腳印、泡泡、放天燈、駭客任務、七彩瀑布、流星、閃電、下雨與正弦風場雪花！每個角色皆附「即時舞台模擬・積木除錯對照・文件完整圖解投影片」！</p>
+    </div>
+    <div class="hero-btns">
+      <a class="h-btn primary" href="./clone_optimized.sb3" download>📦 下載優化版 .sb3</a>
+      <a class="h-btn" href="https://scratch.mit.edu/projects/1287312711/editor" target="_blank" rel="noopener">🧩 原版 Scratch</a>
+      <a class="h-btn" href="https://docs.google.com/document/d/1dXvB5qeGXMyQyuv_1jqGLk3x9yiKHHZHAxMK7wadlDw/edit" target="_blank" rel="noopener">📄 原始 Google 文件</a>
+      <a class="h-btn" href="./clone_infographic.png" download>🖼️ 下載總覽資訊圖表</a>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-shell">
+  <div class="nav-inner" id="navTabs"></div>
+</nav>
+
+<main>
+  <!-- Dynamic Unit Workspace (Units 1..9) -->
+  <section id="unitWorkspace">
+    <div class="unit-head">
+      <div>
+        <h2><span class="pill" id="uBadge">單元 1</span> <span id="uTitle"></span></h2>
+        <p id="uSub"></p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn red" id="btnModeBad">❌ 模擬原版問題</button>
+        <button class="btn green active" id="btnModeGood">✅ 執行優化版本</button>
+        <button class="btn" id="btnResetStage">🔄 重置舞台</button>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <!-- Left: Interactive Canvas -->
+      <div class="card">
+        <div class="card-bar">
+          <span id="stageLabel">🎮 Scratch 480×360 即時粒子舞台</span>
+          <span id="stageModeTag" class="pill" style="background:#16a34a;">優化模式</span>
+        </div>
+        <div class="card-pad">
+          <div class="stage-wrap">
+            <canvas id="stageCanvas" width="480" height="360"></canvas>
+          </div>
+          <div class="hud-row">
+            <div class="mon">目前分身數 <span id="hudClones">0</span></div>
+            <div class="mon blue" id="hudP1Wrap">參數 <span id="hudP1">-</span></div>
+            <div class="mon green" id="hudP2Wrap">核心公式 <span id="hudP2">-</span></div>
+          </div>
+          <div class="ctrl-bar" id="unitControls"></div>
+        </div>
+      </div>
+
+      <!-- Right: Scratch Blocks Before / After -->
+      <div class="card">
+        <div class="card-bar">
+          <span>🧱 程式積木優化前後對照</span>
+          <div class="seg" id="codeSeg">
+            <button data-side="bad">❌ 優化前問題</button>
+            <button data-side="good" class="ag">✅ 優化後標準</button>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="sb-area" id="sbContainer"></div>
+          <div class="sb-note good" id="sbDiag"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Corresponding Google Doc Images Gallery -->
+    <section class="gallery-sec">
+      <div class="card-bar">
+        <span>📚 教學文件對應角色資訊圖片（點擊任一張可全螢幕放大切換）</span>
+        <span id="galCount" style="font-size:0.8rem;color:#475569;"></span>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+  </section>
+
+  <!-- Overview Infographic Section -->
+  <section id="infoSection" style="display:none;">
+    <div class="unit-head">
+      <div>
+        <h2>🖼️ 《clone》九大分身粒子特效優化與數學物理總覽資訊圖表</h2>
+        <p>一張圖濃縮 9 個角色的原版地雷、優化關鍵、核心數學物理公式與「分身特效五大心法」！點擊圖片可放大檢視。</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a class="btn green" href="./clone_infographic.png" download>⬇️ 下載高解析 PNG</a>
+        <a class="btn" href="./clone_optimized.sb3" download>📦 下載優化版 .sb3</a>
+      </div>
+    </div>
+    <div class="info-card">
+      <img src="./clone_infographic.png" alt="clone 九大分身粒子特效總覽資訊圖表" id="overviewInfoImg">
+    </div>
+  </section>
+
+  <!-- Quiz Section -->
+  <section id="quizSection" style="display:none;">
+    <div class="score-bar">
+      <div>
+        <h2 style="margin:0;font-size:1.2rem;">🏆 分身特效除錯大師挑戰（6 題）</h2>
+        <p style="margin:4px 0 0;opacity:0.9;font-size:0.85rem;">涵蓋分身順序、300 上限節流、3D 景深、遞迴限深與正弦風場防除零！</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:1.25rem;font-weight:900;color:#fde047;">得分：<span id="qScore">0</span> / 6</div>
+        <button class="btn" id="qReset">🔄 重新測驗</button>
+      </div>
+    </div>
+    <div id="quizList"></div>
+  </section>
+</main>
+
+<!-- Fullscreen Lightbox -->
+<div class="lightbox" id="lightbox">
+  <img id="lbImg" src="" alt="預覽圖">
+  <div class="lb-bar">
+    <button class="lb-btn" id="lbPrev">◀ 上一張</button>
+    <span id="lbCap"></span>
+    <button class="lb-btn" id="lbNext">下一張 ▶</button>
+    <button class="lb-btn" id="lbClose">✕ 關閉 (Esc)</button>
+  </div>
+</div>
+
+<footer>
+  《clone》Scratch 3.0 九大分身粒子特效互動教室・收錄原始 Google 文件 44 張角色資訊圖＋總覽資訊圖表＋優化版 .sb3・純前端離線可用
+</footer>
+
+<script>
+// ==================== 9 UNITS DATA + GOOGLE DOC IMAGE MAPPING ====================
+const UNITS = [
+  {
+    id: 'u1', key: '1', name: '腳印', color: '#059669',
+    title: '腳印（活點地圖漸層殘影）',
+    sub: '在舞台上移動滑鼠！本尊保持距離門檻 > 30px 留下左右交替腳印，分身漸顯停留再漸隱自動刪除。',
+    hint: '🐾 移動滑鼠經過舞台即可留下漸層腳印！試著調整「距離門檻」觀察密集毛毛蟲 vs 輕功水上飄。',
+    p2: '距鼠標 > 門檻 → 漸顯10幀 → 漸隱25幀',
+    images: [
+      { src: 'images/u1_footprint_1.jpg', cap: '① 引起動機與任務拆解（活點地圖）' },
+      { src: 'images/u1_footprint_2.jpg', cap: '② 核心積木與實作步驟' },
+      { src: 'images/u1_footprint_3.jpg', cap: '③ 延伸挑戰與結業總結' },
+      { src: 'images/u1_footprint_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
+    ],
+    badBlocks: [
+      { cls:'event hat', txt:'當 🏴 綠旗被點擊（下方完全斷開！）' },
+      { cls:'looks', txt:'隱藏 → 背景換成 backdrop1（沒定位鼠標與清特效）' },
+      { cls:'control', txt:'重複 40 次 { 幻影 +2.5 }（退場過久，快畫容易累積分身）' }
+    ],
+    badDiag: '❌ 原版痛點：綠旗斷開無法直接啟動；開場未將本尊定位至鼠標且未清除圖像特效；淡出 40 幀偏久，快速揮動滑鼠時分身留存過多。',
+    goodBlocks: [
+      { cls:'event hat', txt:'當收到訊息 [單元1_腳印]' },
+      { cls:'looks', txt:'隱藏 → 清除所有圖像效果 → 尺寸 100% → 背景 backdrop1' },
+      { cls:'motion', txt:'定位到 [鼠標] 位置（避免首顆腳印從角落飛出）' },
+      { cls:'control', txt:'重複無限次' },
+      { cls:'control sb-indent-1', txt:'等待直到 <(與 鼠標 的間距) > 30>' },
+      { cls:'motion sb-indent-1', txt:'面朝 [鼠標] 向 → 定位到 [鼠標] 位置' },
+      { cls:'looks sb-indent-1', txt:'下一個造型 → 建立 [自己] 的分身' },
+      { cls:'control hat', txt:'當分身產生 → 顯示 → 幻影 100 → 漸顯10次(-10) → 等0.8s → 漸隱25次(+4) → 刪除分身' }
+    ],
+    goodDiag: '✅ 優化亮點：完整初始化並縮短退場時間至 25 幀，畫面乾淨俐落、兼顧流暢度與 300 分身上限保護！'
+  },
+  {
+    id: 'u2', key: '2', name: '泡泡', color: '#0284c7',
+    title: '泡泡（空氣阻力阻尼減速）',
+    sub: '滑鼠控制吹泡泡管！每顆泡泡隨機初速噴出後，透過阻尼公式 _speed += (3 - _speed) × 0.2 漸漸減速飄浮。',
+    hint: '💧 在舞台上移動滑鼠吹泡泡！切換「原版 vs 優化」感受無節流爆量與加入上升浮力的差異。',
+    p2: '_speed += (3 - _speed) × 0.2',
+    images: [
+      { src: 'images/u2_bubble_1.jpg', cap: '① 泡泡引起動機與架構拆解' },
+      { src: 'images/u2_bubble_2.jpg', cap: '② 核心積木與阻尼減速步驟' },
+      { src: 'images/u2_bubble_3.jpg', cap: '③ 參數實驗與延伸挑戰' },
+      { src: 'images/u2_bubble_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
+    ],
+    badBlocks: [
+      { cls:'control', txt:'建立分身 → 造型換成 管子 → 建立分身 → 造型換成 back ⚠️ 順序全錯位！' },
+      { cls:'control', txt:'重複無限次 { 建立分身 → 面朝 60~120 → 換成泡泡 } ⚠️ 首顆變背景且無節流！' },
+      { cls:'control sb-indent-1', txt:'泡泡分身外層多包了一層無意義的「重複無限次」才刪除分身' }
+    ],
+    badDiag: '❌ 原版 3 大 Bug：先建分身再換造型造成角色錯位；未加等待 0.05s 導致秒撞 300 分身上限；泡泡分身外層多餘的「重複無限次」混淆邏輯。',
+    goodBlocks: [
+      { cls:'event hat', txt:'當收到訊息 [單元2_泡泡] → 隱藏 → 迴轉方式設為 不旋轉' },
+      { cls:'looks', txt:'造型換成 [back] → 定位(0,0) → 建立分身（移到最底層）' },
+      { cls:'looks', txt:'造型換成 [管子] → 建立分身（移到最上層跟隨滑鼠）' },
+      { cls:'control', txt:'重複無限次' },
+      { cls:'looks sb-indent-1', txt:'造型換成 [泡泡] → 面朝 隨機(60~120) 度 → 建立分身' },
+      { cls:'control sb-indent-1', txt:'等待 (0.05) 秒 ✨ 穩幀不爆 300 分身！' },
+      { cls:'control hat', txt:'當分身產生(造型2) → 定位鼠標 → 尺寸隨機15~60 → _speed=隨機6~24' },
+      { cls:'motion sb-indent-1', txt:'重複直到 碰邊緣 { 移動 _speed；y 改變 +0.5 浮力；_speed += (3-_speed)*0.2 } → 刪除分身' }
+    ],
+    goodDiag: '✅ 優化亮點：嚴守「先換造型設方向→再建分身」，移除冗餘迴圈、加入 0.05s 節流與微幅上升浮力，泡泡飄動超自然！'
+  },
+  {
+    id: 'u3', key: '3', name: '放天燈', color: '#ea580c',
+    title: '放天燈（3D 景深視差與正弦微搖）',
+    sub: '修復原版把尺寸硬蓋回 40% 的 Bug！讓 60 盞天燈從 20% 漸大至 62%，遠小慢、近大快，搭配燭火閃爍與正弦輕搖緩緩升空。',
+    hint: '🏮 切換「原版固定 40%」vs「優化 3D 景深」，一眼看出尺寸與速度連動帶來的立體層次！',
+    p2: '右轉 sin(_dir)｜速 = 尺寸 / 26',
+    images: [
+      { src: 'images/u3_lantern_1.jpg', cap: '① 放天燈引起動機與任務拆解' },
+      { src: 'images/u3_lantern_2.jpg', cap: '② 核心積木與實作步驟' },
+      { src: 'images/u3_lantern_3.jpg', cap: '③ 延伸挑戰與總結' },
+      { src: 'images/u3_lantern_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
+    ],
+    badBlocks: [
+      { cls:'control', txt:'建立分身 → 換成背景 ⚠️ 順序顛倒！' },
+      { cls:'looks', txt:'重複 100 次 { 建立分身 → 換成天燈 → 尺寸改變 +0.4 } ⚠️ 沒歸零累到 320%！' },
+      { cls:'looks sb-indent-1', txt:'分身啟動又寫「尺寸設為 40%」把原本的景深漸變全抹消了！' }
+    ],
+    badDiag: '❌ 原版 3 大 Bug：分身順序錯位；本尊尺寸沒重設一路累加到 320%，分身卻又硬改回 40% 毀掉景深；亮度 0.1~4.5 幾乎看不出燭光閃爍。',
+    goodBlocks: [
+      { cls:'event hat', txt:'當收到訊息 [單元3_天燈] → 隱藏' },
+      { cls:'looks', txt:'造型換成 [背景] → 尺寸 100% → 定位(0,0) → 建立分身' },
+      { cls:'looks', txt:'造型換成 [天燈] → 尺寸設為 (20) %（建立遠→近景深起點！）' },
+      { cls:'control', txt:'重複 60 次 { 隨機x(-220..220), y(-150..-110) → 面朝0° → 建立分身 → 尺寸改變 +0.7 }' },
+      { cls:'control hat', txt:'當分身產生(天燈) → 隨機等待 0.05~3.5s → 顯示（保留各自尺寸！）' },
+      { cls:'motion sb-indent-1', txt:'重複直到 y>165 { 亮度隨機 0~16；移動 尺寸/26；右轉 sin(_dir)；_dir += 5 }' },
+      { cls:'looks sb-indent-1', txt:'重複 10 次 { 幻影 +10 } → 刪除分身 ✨ 優雅淡出夜空' }
+    ],
+    goodDiag: '✅ 優化亮點：保留每一盞天燈由小到大的真實 3D 景深，再以「尺寸/26」控制升空視差，頂端平滑淡出超療癒！'
+  },
+  {
+    id: 'u4', key: '4', name: '駭客任務', color: '#15803d',
+    title: '駭客任務（Matrix 數位雨＋遮罩殘影）',
+    sub: '舞台透過半透明黑幕不斷蓋章製造綠色拖尾！優化修正造型範圍 1~2、加入水平格線對齊與近大遠小墜落視差。',
+    hint: '💻 比較「原版亂散」vs「優化矩陣直排對齊」，體驗電影《駭客任務》經典數位雨！',
+    p2: 'x = 隨機(-15..15)×16｜dy = 尺寸×-0.18',
+    images: [
+      { src: 'images/u4_matrix_1.jpg', cap: '① 駭客任務數位雨引起動機' },
+      { src: 'images/u4_matrix_2.jpg', cap: '② 舞台遮罩與分身積木拆解' },
+      { src: 'images/u4_matrix_3.jpg', cap: '③ 參數微調與延伸挑戰' },
+      { src: 'images/u4_matrix_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
+    ],
+    badBlocks: [
+      { cls:'looks', txt:'造型換成 隨機(1 到 9) ⚠️ 角色其實只有 2 個造型！' },
+      { cls:'event', txt:'舞台收到 mask 後跑「隱藏 + 重複無限次蓋章」永不停止，切換單元會蓋黑其他特效！' },
+      { cls:'control', txt:'重複無限次無節流狂生分身 + 等待 0 秒拖累幀率' }
+    ],
+    badDiag: '❌ 原版 3 大問題：造型編號隨機 1~9 超出範圍；舞台 mask 遮罩沒有隨單元切換停止；數位字未對齊直排網格且無節流。',
+    goodBlocks: [
+      { cls:'event hat', txt:'當收到訊息 [單元4_駭客任務] → 隱藏 → 清筆跡 → 廣播 [mask]' },
+      { cls:'control', txt:'重複無限次' },
+      { cls:'motion sb-indent-1', txt:'定位到 x: (隨機 -15~15 × 16) y: 隨機(40~175) ✨ 矩陣直排對齊！' },
+      { cls:'looks sb-indent-1', txt:'造型換成 隨機(1~2) → 建立分身 → 等待 (0.05) 秒' },
+      { cls:'control hat', txt:'當分身產生 → 顯示 → 尺寸隨機 45~95%' },
+      { cls:'pen sb-indent-1', txt:'重複直到 y < -178 { 隨機換造型 1~2 → 蓋章 → y 改變 (尺寸 × -0.18) } → 刪除分身' }
+    ],
+    goodDiag: '✅ 優化亮點：直排網格對齊＋正確造型範圍＋舞台切換自動停止舊遮罩，畫面俐落宛如真電影特效！'
+  },
+  {
+    id: 'u5', key: '5', name: '七彩瀑布', color: '#9333ea',
+    title: '七彩融化瀑布（HSB 霓虹畫筆流體）',
+    sub: '多支畫筆分身同時從天而降，疊加半透明粗筆刷營造融化油畫質感！優化鎖定高彩明度區間並補齊停筆清理。',
+    hint: '🌈 比較「原版飽和/亮度隨機 1~100（偏灰暗）」vs「優化高彩霓虹色域（飽60~100 / 亮65~100）」！',
+    p2: '筆寬 8~65｜飽 60~100｜亮 65~100',
+    images: [
+      { src: 'images/u5_waterfall_1.jpg', cap: '① 七彩融化瀑布引起動機' },
+      { src: 'images/u5_waterfall_2.jpg', cap: '② HSB 畫筆屬性與分身步驟' },
+      { src: 'images/u5_waterfall_3.jpg', cap: '③ 藝術配色實驗與總結' },
+      { src: 'images/u5_waterfall_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
+    ],
+    badBlocks: [
+      { cls:'pen', txt:'飽和度 1~100、亮度 1~100 ⚠️ 常常隨機到接近 1 變成黑灰髒線！' },
+      { cls:'control', txt:'重複無限次無節流狂生分身，且分身結束前未呼叫「停筆」' }
+    ],
+    badDiag: '❌ 原版痛點：飽和度與亮度下限設 1 容易畫出混濁暗色；無節流容易爆 300 分身；落完 90 步直接刪分身漏掉停筆。',
+    goodBlocks: [
+      { cls:'event hat', txt:'當收到訊息 [單元5_七彩瀑布] → 背景 black → 停筆 → 清筆跡 → 隱藏' },
+      { cls:'control', txt:'重複無限次 { 建立分身 → 等待 (0.04) 秒 }' },
+      { cls:'control hat', txt:'當分身產生' },
+      { cls:'pen sb-indent-1', txt:'筆寬 隨機(8~65)｜顏色 隨機(1~100)｜透明度 隨機(30~80)' },
+      { cls:'pen sb-indent-1', txt:'飽和度 隨機(60~100)｜亮度 隨機(65~100) ✨ 鎖定高彩霓虹區！' },
+      { cls:'motion sb-indent-1', txt:'定位到 (隨機-240..240, 177) → 下筆 → 重複 90 次 { y 改變 -4 } → 停筆 → 刪除分身' }
+    ],
+    goodDiag: '✅ 優化亮點：只要把 HSB 的飽和度與亮度鎖在 60~100%，每一條畫筆瀑布都是繽紛夢幻的霓虹融化光瀑！'
+  },
+  {
+    id: 'u6', key: '6', name: '流星', color: '#4f46e5',
+    title: '流星雨（分身獨立參數＋夜空軌跡）',
+    sub: '修復原版把筆寬與透明度放在迴圈外導致「所有流星長一樣」的經典 Bug，改於分身內獨立設定粗細、亮度與速度！',
+    hint: '☄️ 切換「原版（全同粗細＋隨機出生秒撞邊）」vs「優化（獨立粗細速度＋左上天際劃過）」！',
+    p2: '起點(-230..160, 80..175)｜角 120~142°',
+    images: [
+      { src: 'images/u6_meteor_1.jpg', cap: '① 流星雨引起動機與設計拆解' },
+      { src: 'images/u6_meteor_2.jpg', cap: '② 畫筆拖尾與分身核心積木' },
+      { src: 'images/u6_meteor_3.jpg', cap: '③ 角度速度微調與延伸挑戰' },
+      { src: 'images/u6_meteor_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
+    ],
+    badBlocks: [
+      { cls:'pen', txt:'筆寬隨機 1~5、透明度隨機 20~80 放在「重複無限次」外面 ⚠️ 全場流星長一樣！' },
+      { cls:'motion', txt:'定位到 [隨機位置] ⚠️ 很多流星出生在右下角邊緣，閃 1 幀就死掉！' },
+      { cls:'control', txt:'無等待時間每幀生一顆，整個螢幕變白線網' }
+    ],
+    badDiag: '❌ 原版 3 大 Bug：隨機參數放錯位置導致失去變化性；隨機出生常瞬間碰邊緣；發射太密缺乏夜空流星雨的節奏美感。',
+    goodBlocks: [
+      { cls:'event hat', txt:'當收到訊息 [單元6_流星] → 隱藏 → 停筆清畫布 → 廣播 [mask]' },
+      { cls:'control', txt:'重複無限次' },
+      { cls:'motion sb-indent-1', txt:'定位到 x:隨機(-230~160) y:隨機(80~175) → 面朝 隨機(120~142)°' },
+      { cls:'control sb-indent-1', txt:'建立分身 → 等待 隨機(0.1~0.3) 秒 ✨ 自然流星雨節奏' },
+      { cls:'control hat', txt:'當分身產生 → 顯示 → 筆色 #ffffff' },
+      { cls:'pen sb-indent-1', txt:'筆寬 隨機(1~5)｜透明度 隨機(15~65)｜_speed 隨機(10~18) ✨ 顆顆獨一無二！' },
+      { cls:'motion sb-indent-1', txt:'下筆 → 重複直到 碰邊緣 { 移動 _speed 點 } → 停筆 → 刪除分身' }
+    ],
+    goodDiag: '✅ 優化亮點：把「隨機屬性」移進「當分身產生」裡，是 Scratch 粒子系統最關鍵的一課——讓每顆流星都有自己的亮度與速度！'
+  },
+  {
+    id: 'u7', key: '7', name: '閃電', color: '#0ea5e9',
+    title: '閃電（遞迴分岔＋分支層數防爆）',
+    sub: '示範「分身也能建立分身」的遞迴分岔演算法！新增私有變數 _分支層 限制最多 3 層且越分越細，徹底解決原版 2 秒撞爆 300 分身！',
+    hint: '⚡ 點擊舞台上方任意位置也能手動召喚落雷！對比原版無限遞迴卡頓 vs 優化限深清晰雷網。',
+    p2: '機率<6% 且 _分支層<3 → 分岔；筆寬 = 4 - 層',
+    images: [
+      { src: 'images/u7_lightning_1.jpg', cap: '① 閃電分岔引起動機與概念' },
+      { src: 'images/u7_lightning_2.jpg', cap: '② 遞迴分身與角度偏移步驟' },
+      { src: 'images/u7_lightning_3.jpg', cap: '③ 除錯挑戰與結業總結' },
+      { src: 'images/u7_lightning_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
+    ],
+    badBlocks: [
+      { cls:'control', txt:'重複無限次 { 定位到隨機位置 → 建立分身 } ⚠️ 每幀劈雷且從地底冒出！' },
+      { cls:'control sb-indent-1', txt:'如果 隨機(1..100) < 6 { 建立分身 } ⚠️ 沒有分支深度上限，2 秒爆 300 分身卡死！' }
+    ],
+    badDiag: '❌ 原版 3 大地雷：無節流＋無限遞迴造成指數級分身爆炸；起點隨機導致閃電從半空或地底誕生；主幹與細分支粗細相同缺乏真實感。',
+    goodBlocks: [
+      { cls:'event hat', txt:'當收到訊息 [單元7_閃電] → 隱藏 → 清筆跡 → 廣播 [mask]' },
+      { cls:'control', txt:'重複無限次 { 停筆 → 定位 (隨機-200..200, 175) → _方向=180 → _分支層=1 → 建分身 → 等 0.35~0.7s }' },
+      { cls:'control hat', txt:'當分身產生 → 筆色 #e0f2fe → 筆寬 (4 - _分支層) → 下筆' },
+      { cls:'motion sb-indent-1', txt:'重複直到 碰邊緣 { 面朝 _方向 → 右轉 隨機(-45..45)° → 移動 12 點 }' },
+      { cls:'control sb-indent-2', txt:'如果 <隨機(1..100) < 6 且 _分支層 < 3> 那麼 ✨ 防爆核心！' },
+      { cls:'var sb-indent-2', txt:'_方向 = 目前方向；_分支層 +1 → 建立分身 → _分支層 -1' }
+    ],
+    goodDiag: '✅ 優化亮點：利用「僅適用本角色」的 <code>_分支層</code> 同時做到「限制遞迴層數防爆」與「分支筆寬自動變細」，一舉兩得！'
+  },
+  {
+    id: 'u8', key: '8', name: '下雨', color: '#0f766e',
+    title: '下雨（景深雨絲＋水面透視漣漪）',
+    sub: '同一個角色用 2 種造型身兼「立體景深雨絲」與「水面擴散漣漪」，拉動下方速度滑桿即可從毛毛細雨切換成傾盆暴雨！',
+    hint: '🌧️ 拖動下方「雨勢速度」滑桿（10~100），觀察雨滴落速、密度與漣漪擴散速度同步聯動！',
+    p2: '雨速 = 尺寸×速度/-1000｜漣漪 = (5-0.2y)×(速/50)',
+    images: [
+      { src: 'images/u8_rain_1.jpg', cap: '① 下雨與水波漣漪引起動機' },
+      { src: 'images/u8_rain_2.jpg', cap: '② 景深雨絲與透視漣漪公式拆解' },
+      { src: 'images/u8_rain_3.jpg', cap: '③ 速度變數實驗與延伸挑戰' },
+      { src: 'images/u8_rain_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
+    ],
+    badBlocks: [
+      { cls:'control', txt:'重複無限次 { 呼叫生分身(速度/20) → 下一個造型 } ⚠️ 未先重置造型且結束未停筆' },
+      { cls:'pen', txt:'雨滴與漣漪強制 1:1 交替，缺乏比例微調且切單元後 mask2 殘影仍繼續蓋章' }
+    ],
+    badDiag: '❌ 原版問題：造型切換落後自訂函式一拍；雨滴分身刪除前沒停筆；舞台 mask2 切換單元時不會停止。',
+    goodBlocks: [
+      { cls:'event hat', txt:'當收到訊息 [單元8_下雨] → 隱藏 → 清筆跡 → 速度=50 → 廣播 [mask2]' },
+      { cls:'control', txt:'重複無限次 { 切造型1生 2 滴雨絲 → 切造型2生 1 個水面漣漪 → 等待 0.03s }' },
+      { cls:'pen hat', txt:'當分身產生(造型1 雨絲)：尺寸 100~300 → 筆寬=尺寸/150 → 透明=5000/尺寸' },
+      { cls:'motion sb-indent-1', txt:'下筆 → 重複直到 y<-165 { y += 尺寸×速度/-1000 } → 停筆 → 刪除分身' },
+      { cls:'looks hat', txt:'當分身產生(造型2 漣漪)：y 隨機(-25..-170) → 重複 20 次 { 尺寸 += (5-0.2y)×(速/50)；幻影 +4 }' }
+    ],
+    goodDiag: '✅ 優化亮點：明確拆清雨絲與漣漪比例（2:1）、補齊停筆清理，並以單一「速度」變數同步連動景深雨速與水面漣漪！'
+  },
+  {
+    id: 'u9', key: '9', name: 'Snow', color: '#334155',
+    title: 'Snow（正弦呼吸雪花＋滑鼠風場慣性）',
+    sub: '完整實裝 Google 文件中兩大進階秘技：風吹水平慣性 _vx（吹散後不再彈回原軌！）＋依吹散速度淡出 _ghost＋分母防除以零！',
+    hint: '❄️ 在舞台上「按住滑鼠左鍵（或空白鍵）」吹散雪花！切換「原版彈回軌道」vs「優化風吹慣性＋消散」手感差超多！',
+    p2: '_vx += sin(dir)×-280/(d+8)｜_vx *= 0.92',
+    images: [
+      { src: 'images/u9_snow_1.jpg',  cap: '① Snow 粒子特效視覺圖解 1' },
+      { src: 'images/u9_snow_2.jpg',  cap: '② Snow 粒子特效視覺圖解 2' },
+      { src: 'images/u9_snow_3.jpg',  cap: '③ Snow 粒子特效視覺圖解 3' },
+      { src: 'images/u9_snow_4.jpg',  cap: '④ 原版 Snow 完整積木圖' },
+      { src: 'images/u9_snow_5.jpg',  cap: '⑤ 正弦波呼吸縮放解析圖 1' },
+      { src: 'images/u9_snow_6.jpg',  cap: '⑥ 正弦波呼吸縮放解析圖 2' },
+      { src: 'images/u9_snow_7.jpg',  cap: '⑦ 正弦波左右搖曳解析圖 3' },
+      { src: 'images/u9_snow_8.jpg',  cap: '⑧ 正弦呼吸縮放積木公式特寫' },
+      { src: 'images/u9_snow_9.jpg',  cap: '⑨ 風吹慣性與消散解析圖 1' },
+      { src: 'images/u9_snow_10.jpg', cap: '⑩ 風吹慣性與消散解析圖 2' },
+      { src: 'images/u9_snow_11.jpg', cap: '⑪ 進階風場物理整合圖' },
+      { src: 'images/u9_snow_12.jpg', cap: '⑫ 左右搖曳正弦波積木公式特寫' }
+    ],
+    badBlocks: [
+      { cls:'looks', txt:'造型換成 [costume1] → 改尺寸 → 造型換成 [costume2] ⚠️ 角色根本沒有 costume1！' },
+      { cls:'motion', txt:'移動 (-100 / 與鼠標間距) × 3 ⚠️ 距離=0 會除以零飛出宇宙！且沒改 _x 下一幀彈回原軌！' },
+      { cls:'control', txt:'重複無限次無節流狂生雪花 + 閒置垃圾變數 _y, _fall' }
+    ],
+    badDiag: '❌ 原版 3 大問題：引用不存在的 costume1；吹散只改 x 沒更新 _x 造成雪花像橡皮筋彈回原位；與鼠標距離為 0 時除以零爆出異常位移！',
+    goodBlocks: [
+      { cls:'event hat', txt:'當收到訊息 [單元9_Snow] → 背景 black → 隱藏 → 重複無限次 { 建分身 → 等 0.06s }' },
+      { cls:'var hat', txt:'當分身產生 → _x=隨機(-260..260)；_id=隨機(-100..100)；_vx=0；_ghost=40' },
+      { cls:'control sb-indent-1', txt:'重複直到 <(y < -185) 或 (_ghost > 99)> ✨ 吹散透明立刻回收分身！' },
+      { cls:'looks sb-indent-2', txt:'尺寸設為 sin((_id + 計時器)×50)×60 + 80（平滑呼吸 20%~140%）' },
+      { cls:'var sb-indent-2', txt:'_x += _vx；_vx *= 0.92（空氣阻力）；_ghost += abs(_vx)×0.45 → 幻影=_ghost' },
+      { cls:'motion sb-indent-2', txt:'x 設為 sin((_id + 計時器)×-100)×45 + _x；y 改變 隨機(-5..-2)' },
+      { cls:'control sb-indent-2', txt:'如果 <按空白鍵 或 按滑鼠> { 面朝鼠標；_vx += sin(dir)×-280/(距+8)；y += cos(dir)×-280/(距+8) }' }
+    ],
+    goodDiag: '✅ 優化亮點：完美落地文件中「風吹慣性 _vx」與「依速度消散 _ghost」兩大進階設計，加上 (距離+8) 防除零保護，手感絲滑逼真！'
+  }
+];
+
+// ==================== STATE & NAVIGATION ====================
+let curUnitIdx = 0;
+let viewMode = 'unit'; // 'unit' | 'info' | 'quiz'
+let simQuality = 'good'; // 'good' | 'bad'
+let codeSide = 'good';
+
+// Interactive parameters per unit
+const params = {
+  u1Thresh: 30,
+  u8Speed: 50,
+  mouseX: 0, mouseY: 0, mouseIn: false, mouseDown: false, spaceDown: false
+};
+
+const canvas = document.getElementById('stageCanvas');
+const ctx = canvas.getContext('2d');
+const toCX = x => x + 240;
+const toCY = y => 180 - y;
+
+// Build navigation bar
+const navTabs = document.getElementById('navTabs');
+UNITS.forEach((u, i) => {
+  const b = document.createElement('button');
+  b.className = 'tab-btn' + (i === 0 ? ' active' : '');
+  b.dataset.nav = u.id;
+  b.innerHTML = `<span class="kbd">${u.key}</span> ${u.name}`;
+  b.addEventListener('click', () => selectUnit(i));
+  navTabs.appendChild(b);
+});
+const infoBtn = document.createElement('button');
+infoBtn.className = 'tab-btn'; infoBtn.dataset.nav = 'info';
+infoBtn.innerHTML = '🖼️ 總覽資訊圖表';
+infoBtn.addEventListener('click', () => selectSpecial('info'));
+navTabs.appendChild(infoBtn);
+
+const quizBtn = document.createElement('button');
+quizBtn.className = 'tab-btn'; quizBtn.dataset.nav = 'quiz';
+quizBtn.innerHTML = '🏆 6 題除錯闖關';
+quizBtn.addEventListener('click', () => selectSpecial('quiz'));
+navTabs.appendChild(quizBtn);
+
+function updateNavActive(id) {
+  navTabs.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === id));
+}
+
+function selectSpecial(mode) {
+  viewMode = mode;
+  updateNavActive(mode);
+  document.getElementById('unitWorkspace').style.display = 'none';
+  document.getElementById('infoSection').style.display = mode === 'info' ? 'block' : 'none';
+  document.getElementById('quizSection').style.display = mode === 'quiz' ? 'block' : 'none';
+}
+
+function selectUnit(idx) {
+  viewMode = 'unit';
+  curUnitIdx = idx;
+  const u = UNITS[idx];
+  updateNavActive(u.id);
+  document.getElementById('unitWorkspace').style.display = 'block';
+  document.getElementById('infoSection').style.display = 'none';
+  document.getElementById('quizSection').style.display = 'none';
+
+  const badge = document.getElementById('uBadge');
+  badge.textContent = `單元 ${u.key}`;
+  badge.style.background = u.color;
+  document.getElementById('uTitle').textContent = u.title;
+  document.getElementById('uSub').textContent = u.sub;
+  document.getElementById('hudP2').textContent = u.p2;
+
+  renderUnitControls(u);
+  renderBlocks(u);
+  renderGallery(u);
+  resetSim();
+}
+
+function renderUnitControls(u) {
+  const bar = document.getElementById('unitControls');
+  let extra = '';
+  if (u.id === 'u1') {
+    extra = `<label class="slider-wrap">距離門檻：<input type="range" min="10" max="80" value="${params.u1Thresh}" id="slU1"><strong id="slU1Val">${params.u1Thresh}px</strong></label>`;
+  } else if (u.id === 'u8') {
+    extra = `<label class="slider-wrap">雨勢速度：<input type="range" min="10" max="100" value="${params.u8Speed}" id="slU8"><strong id="slU8Val">${params.u8Speed}</strong></label>`;
+  }
+  bar.innerHTML = `<div style="font-size:0.81rem;font-weight:700;color:#334155;flex:1;min-width:220px;">${u.hint}</div>${extra}`;
+  const sl1 = document.getElementById('slU1');
+  if (sl1) sl1.addEventListener('input', e => { params.u1Thresh = Number(e.target.value); document.getElementById('slU1Val').textContent = params.u1Thresh + 'px'; });
+  const sl8 = document.getElementById('slU8');
+  if (sl8) sl8.addEventListener('input', e => { params.u8Speed = Number(e.target.value); document.getElementById('slU8Val').textContent = params.u8Speed; });
+}
+
+function renderBlocks(u) {
+  const list = codeSide === 'good' ? u.goodBlocks : u.badBlocks;
+  const cont = document.getElementById('sbContainer');
+  cont.innerHTML = list.map(b => `<div class="sb-line ${b.cls}">${b.txt}</div>`).join('');
+  const diag = document.getElementById('sbDiag');
+  diag.className = 'sb-note ' + codeSide;
+  diag.innerHTML = codeSide === 'good' ? u.goodDiag : u.badDiag;
+}
+
+// Gallery & Lightbox
+let lbList = [];
+let lbIdx = 0;
+
+function renderGallery(u) {
+  document.getElementById('galCount').textContent = `共 ${u.images.length} 張原文件教學圖片`;
+  const grid = document.getElementById('galleryGrid');
+  grid.innerHTML = '';
+  u.images.forEach((im, i) => {
+    const el = document.createElement('div');
+    el.className = 'g-item';
+    el.innerHTML = `<img src="${im.src}" loading="lazy" alt="${im.cap}"><div class="g-cap"><span>${im.cap}</span><span>🔍</span></div>`;
+    el.addEventListener('click', () => openLightbox(u.images, i));
+    grid.appendChild(el);
+  });
+}
+
+function openLightbox(list, index) {
+  lbList = list; lbIdx = index;
+  updateLightbox();
+  document.getElementById('lightbox').classList.add('open');
+}
+function updateLightbox() {
+  const item = lbList[lbIdx];
+  document.getElementById('lbImg').src = item.src;
+  document.getElementById('lbCap').textContent = `${item.cap} (${lbIdx + 1} / ${lbList.length})`;
+}
+document.getElementById('lbPrev').addEventListener('click', () => { lbIdx = (lbIdx - 1 + lbList.length) % lbList.length; updateLightbox(); });
+document.getElementById('lbNext').addEventListener('click', () => { lbIdx = (lbIdx + 1) % lbList.length; updateLightbox(); });
+document.getElementById('lbClose').addEventListener('click', () => document.getElementById('lightbox').classList.remove('open'));
+document.getElementById('lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') document.getElementById('lightbox').classList.remove('open'); });
+document.getElementById('overviewInfoImg').addEventListener('click', () => openLightbox([{ src: './clone_infographic.png', cap: '《clone》九大分身粒子特效總覽資訊圖表' }], 0));
+
+// Code toggle & quality toggle
+document.querySelectorAll('#codeSeg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    codeSide = btn.dataset.side;
+    document.querySelectorAll('#codeSeg button').forEach(x => x.classList.remove('ab', 'ag'));
+    btn.classList.add(codeSide === 'good' ? 'ag' : 'ab');
+    renderBlocks(UNITS[curUnitIdx]);
+  });
+});
+
+function setSimQuality(q) {
+  simQuality = q;
+  document.getElementById('btnModeBad').classList.toggle('active', q === 'bad');
+  document.getElementById('btnModeGood').classList.toggle('active', q === 'good');
+  const tag = document.getElementById('stageModeTag');
+  tag.textContent = q === 'good' ? '✅ 優化模式' : '❌ 原版問題重現';
+  tag.style.background = q === 'good' ? '#16a34a' : '#ef4444';
+  // Sync code tab too!
+  codeSide = q;
+  document.querySelectorAll('#codeSeg button').forEach(x => {
+    x.classList.remove('ab', 'ag');
+    if (x.dataset.side === q) x.classList.add(q === 'good' ? 'ag' : 'ab');
+  });
+  renderBlocks(UNITS[curUnitIdx]);
+  resetSim();
+}
+document.getElementById('btnModeBad').addEventListener('click', () => setSimQuality('bad'));
+document.getElementById('btnModeGood').addEventListener('click', () => setSimQuality('good'));
+document.getElementById('btnResetStage').addEventListener('click', resetSim);
+
+// Pointer & Keyboard Events
+canvas.addEventListener('pointermove', e => {
+  const r = canvas.getBoundingClientRect();
+  params.mouseX = ((e.clientX - r.left) / r.width) * 480 - 240;
+  params.mouseY = 180 - ((e.clientY - r.top) / r.height) * 360;
+  params.mouseIn = true;
+});
+canvas.addEventListener('pointerdown', e => {
+  params.mouseDown = true;
+  if (viewMode === 'unit' && UNITS[curUnitIdx].id === 'u7') {
+    spawnLightning(params.mouseX, 175, 180, 1);
+  }
+});
+window.addEventListener('pointerup', () => { params.mouseDown = false; });
+canvas.addEventListener('pointerleave', () => { params.mouseIn = false; });
+
+window.addEventListener('keydown', e => {
+  const lbOpen = document.getElementById('lightbox').classList.contains('open');
+  if (lbOpen) {
+    if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+    if (e.key === 'ArrowLeft') { lbIdx = (lbIdx - 1 + lbList.length) % lbList.length; updateLightbox(); }
+    if (e.key === 'ArrowRight') { lbIdx = (lbIdx + 1) % lbList.length; updateLightbox(); }
+    return;
+  }
+  if (e.key >= '1' && e.key <= '9' && document.activeElement.tagName !== 'INPUT') {
+    selectUnit(Number(e.key) - 1);
+  }
+  if (e.key === ' ') {
+    if (viewMode === 'unit' && UNITS[curUnitIdx].id === 'u9') e.preventDefault();
+    params.spaceDown = true;
+  }
+});
+window.addEventListener('keyup', e => { if (e.key === ' ') params.spaceDown = false; });
+
+// ==================== 9 LIVE PARTICLE SIMULATORS ====================
+let simItems = [];
+let simTick = 0;
+let lastFoot = { x: 0, y: 0, side: 0 };
+let badMeteorFixed = { w: 3, a: 0.7 };
+
+function resetSim() {
+  simItems = [];
+  simTick = 0;
+  lastFoot = { x: params.mouseX || 0, y: params.mouseY || 0, side: 0 };
+  badMeteorFixed = { w: 2.5, a: 0.75 };
+  const uid = UNITS[curUnitIdx].id;
+
+  // Clear canvas according to backdrop
+  if (uid === 'u1') {
+    ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, 480, 360);
+  } else if (uid === 'u2') {
+    ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, 480, 360);
+  } else if (uid === 'u3') {
+    drawLanternBg();
+    // Pre-spawn 45 sky lanterns!
+    for (let i = 0; i < 45; i++) {
+      const sz = simQuality === 'good' ? (20 + i * 0.9) : 40;
+      simItems.push({
+        x: (Math.random() * 440) - 220,
+        y: -155 + Math.random() * 40,
+        size: sz,
+        dir: (Math.random() * 180) - 90,
+        delay: Math.floor(Math.random() * 180),
+        ghost: 0
+      });
+    }
+  } else if (uid === 'u8') {
+    ctx.fillStyle = '#0f2942'; ctx.fillRect(0, 0, 480, 360);
+  } else {
+    ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, 480, 360);
+  }
+}
+
+function drawLanternBg() {
+  const g = ctx.createLinearGradient(0, 0, 0, 360);
+  g.addColorStop(0, '#090d24');
+  g.addColorStop(0.65, '#1e1b4b');
+  g.addColorStop(1, '#3b1f3b');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 480, 360);
+  // Subtle silhouette mountains
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.moveTo(0, 360); ctx.lineTo(0, 315); ctx.lineTo(110, 290); ctx.lineTo(240, 320); ctx.lineTo(370, 285); ctx.lineTo(480, 312); ctx.lineTo(480, 360); ctx.closePath(); ctx.fill();
+}
+
+function spawnLightning(x, y, dir, depth) {
+  if (simItems.length >= 260) return;
+  simItems.push({ x, y, dir, depth });
+}
+
+function stepSim() {
+  if (viewMode !== 'unit') return;
+  simTick++;
+  const uid = UNITS[curUnitIdx].id;
+  let p1Text = '-';
+
+  // -------- U1: 腳印 --------
+  if (uid === 'u1') {
+    ctx.fillStyle = '#fefce8';
+    ctx.fillRect(0, 0, 480, 360);
+    // Subtle map grid
+    ctx.strokeStyle = 'rgba(180, 83, 9, 0.1)'; ctx.lineWidth = 1;
+    for (let x = 0; x < 480; x += 30) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,360); ctx.stroke(); }
+    for (let y = 0; y < 360; y += 30) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(480,y); ctx.stroke(); }
+
+    const mx = params.mouseIn ? params.mouseX : Math.cos(simTick * 0.03) * 150;
+    const my = params.mouseIn ? params.mouseY : Math.sin(simTick * 0.05) * 90;
+    const dist = Math.hypot(mx - lastFoot.x, my - lastFoot.y);
+    p1Text = `門檻 ${params.u1Thresh}px`;
+
+    if (dist > params.u1Thresh && simItems.length < 240) {
+      const ang = Math.atan2(my - lastFoot.y, mx - lastFoot.x);
+      lastFoot.side = 1 - lastFoot.side;
+      simItems.push({
+        x: mx, y: my, ang, side: lastFoot.side,
+        phase: 0, ghost: 100, wait: 48,
+        fadeStep: simQuality === 'good' ? 4 : 2.2
+      });
+      lastFoot.x = mx; lastFoot.y = my;
+    }
+
+    for (let i = simItems.length - 1; i >= 0; i--) {
+      const f = simItems[i];
+      if (f.phase === 0) { f.ghost -= 10; if (f.ghost <= 0) { f.ghost = 0; f.phase = 1; } }
+      else if (f.phase === 1) { f.wait--; if (f.wait <= 0) f.phase = 2; }
+      else { f.ghost += f.fadeStep; if (f.ghost >= 100) { simItems.splice(i, 1); continue; } }
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - f.ghost / 100);
+      ctx.translate(toCX(f.x), toCY(f.y));
+      ctx.rotate(-f.ang + Math.PI / 2);
+      const ox = f.side === 0 ? -7 : 7;
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath(); ctx.ellipse(ox, 0, 6, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ox, 13, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // -------- U2: 泡泡 --------
+  else if (uid === 'u2') {
+    const g = ctx.createLinearGradient(0, 0, 0, 360);
+    g.addColorStop(0, '#bae6fd'); g.addColorStop(1, '#f0f9ff');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 480, 360);
+
+    const mx = params.mouseIn ? params.mouseX : -80 + Math.sin(simTick * 0.04) * 50;
+    const my = params.mouseIn ? params.mouseY : Math.cos(simTick * 0.03) * 40;
+    const rate = simQuality === 'good' ? 3 : 1;
+    p1Text = simQuality === 'good' ? '0.05s 節流＋浮力' : '無節流狂生！';
+
+    if (simTick % rate === 0 && simItems.length < 280) {
+      const ang = (60 + Math.random() * 60) * Math.PI / 180;
+      simItems.push({
+        x: mx + 22, y: my,
+        dir: ang,
+        speed: 6 + Math.random() * 18,
+        r: 7 + Math.random() * 20,
+        hue: Math.random() * 360
+      });
+    }
+
+    // Draw bubbles
+    for (let i = simItems.length - 1; i >= 0; i--) {
+      const b = simItems[i];
+      b.x += Math.sin(b.dir) * b.speed * 0.55;
+      b.y += Math.cos(b.dir) * b.speed * 0.55 + (simQuality === 'good' ? 0.45 : 0);
+      b.speed += (3 - b.speed) * 0.14;
+      if (b.x > 250 || b.x < -250 || b.y > 195 || b.y < -195) { simItems.splice(i, 1); continue; }
+
+      const cx = toCX(b.x), cy = toCY(b.y);
+      ctx.save();
+      ctx.fillStyle = `hsla(${b.hue}, 85%, 78%, 0.35)`;
+      ctx.strokeStyle = `hsla(${b.hue}, 90%, 58%, 0.85)`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath(); ctx.arc(cx - b.r * 0.32, cy - b.r * 0.32, b.r * 0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw bubble wand at mouse
+    const wx = toCX(mx), wy = toCY(my);
+    ctx.save();
+    ctx.strokeStyle = '#db2777'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(wx - 22, wy + 18); ctx.lineTo(wx + 8, wy); ctx.stroke();
+    ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(wx + 16, wy, 7, 13, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // -------- U3: 放天燈 --------
+  else if (uid === 'u3') {
+    drawLanternBg();
+    p1Text = simQuality === 'good' ? '3D 景深 20%~62%' : '固定 40% (無景深)';
+    for (let i = 0; i < simItems.length; i++) {
+      const l = simItems[i];
+      if (l.delay > 0) { l.delay--; continue; }
+      const spd = simQuality === 'good' ? (l.size / 36) : 1.1;
+      l.y += spd;
+      l.dir += 4;
+      l.x += Math.sin((l.dir * Math.PI) / 180) * 0.65;
+      if (l.y > 165) {
+        if (simQuality === 'good') {
+          l.ghost += 8;
+          if (l.ghost >= 100) { l.y = -155; l.x = (Math.random() * 440) - 220; l.ghost = 0; }
+        } else {
+          l.y = -155; l.x = (Math.random() * 440) - 220;
+        }
+      }
+      const cx = toCX(l.x), cy = toCY(l.y);
+      const sc = l.size / 100;
+      const flicker = simQuality === 'good' ? (0.86 + Math.random() * 0.14) : 0.96;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, (1 - l.ghost / 100) * flicker);
+      ctx.translate(cx, cy);
+      ctx.scale(sc, sc);
+      // Warm glow
+      const glow = ctx.createRadialGradient(0, 4, 4, 0, 4, 34);
+      glow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+      glow.addColorStop(0.5, 'rgba(249, 115, 22, 0.55)');
+      glow.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 4, 34, 0, Math.PI * 2); ctx.fill();
+      // Lantern body
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.moveTo(-14, -18); ctx.lineTo(14, -18); ctx.lineTo(10, 14); ctx.lineTo(-10, 14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(0, 11, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // -------- U4: 駭客任務 --------
+  else if (uid === 'u4') {
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.13)';
+    ctx.fillRect(0, 0, 480, 360);
+    const rate = simQuality === 'good' ? 2 : 1;
+    p1Text = simQuality === 'good' ? '矩陣直排對齊' : '亂散無對齊';
+    if (simTick % rate === 0 && simItems.length < 180) {
+      const gx = simQuality === 'good' ? (Math.floor(Math.random() * 31) - 15) * 16 : (Math.random() * 460 - 230);
+      simItems.push({ x: gx, y: 60 + Math.random() * 120, size: 45 + Math.random() * 50 });
+    }
+    for (let i = simItems.length - 1; i >= 0; i--) {
+      const m = simItems[i];
+      ctx.fillStyle = m.size > 75 ? '#86efac' : '#22c55e';
+      ctx.font = `bold ${Math.round(m.size * 0.22)}px Consolas, monospace`;
+      ctx.fillText(Math.random() < 0.5 ? '0' : '1', toCX(m.x), toCY(m.y));
+      m.y -= m.size * 0.14;
+      if (m.y < -180) simItems.splice(i, 1);
+    }
+  }
+
+  // -------- U5: 七彩融化瀑布 --------
+  else if (uid === 'u5') {
+    p1Text = simQuality === 'good' ? '高彩霓虹區 (S/B≥60)' : '全隨機 (含暗灰)';
+    if (simTick % 2 === 0 && simItems.length < 160) {
+      const h = Math.random() * 360;
+      const s = simQuality === 'good' ? (65 + Math.random() * 35) : (Math.random() * 100);
+      const l = simQuality === 'good' ? (50 + Math.random() * 20) : (10 + Math.random() * 75);
+      simItems.push({
+        x: Math.random() * 480 - 240, y: 180,
+        w: 8 + Math.random() * 52,
+        color: `hsla(${h}, ${s}%, ${l}%, ${0.22 + Math.random() * 0.45})`,
+        steps: 90
+      });
+    }
+    for (let i = simItems.length - 1; i >= 0; i--) {
+      const w = simItems[i];
+      ctx.strokeStyle = w.color; ctx.lineWidth = w.w; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(toCX(w.x), toCY(w.y));
+      w.y -= 4; w.steps--;
+      ctx.lineTo(toCX(w.x), toCY(w.y)); ctx.stroke();
+      if (w.steps <= 0) simItems.splice(i, 1);
+    }
+  }
+
+  // -------- U6: 流星 --------
+  else if (uid === 'u6') {
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.14)';
+    ctx.fillRect(0, 0, 480, 360);
+    p1Text = simQuality === 'good' ? '分身獨立粗細速度' : '全同粗細＋隨機出生';
+    const spawnProb = simQuality === 'good' ? 0.16 : 0.45;
+    if (Math.random() < spawnProb && simItems.length < 120) {
+      if (simQuality === 'good') {
+        simItems.push({
+          x: -230 + Math.random() * 380, y: 80 + Math.random() * 95,
+          dir: (120 + Math.random() * 22) * Math.PI / 180,
+          spd: 8 + Math.random() * 8,
+          w: 1.2 + Math.random() * 3.5,
+          a: 0.45 + Math.random() * 0.55
+        });
+      } else {
+        simItems.push({
+          x: -230 + Math.random() * 460, y: -170 + Math.random() * 340,
+          dir: 120 * Math.PI / 180, spd: 9,
+          w: badMeteorFixed.w, a: badMeteorFixed.a
+        });
+      }
+    }
+    for (let i = simItems.length - 1; i >= 0; i--) {
+      const m = simItems[i];
+      const ox = m.x, oy = m.y;
+      m.x += Math.sin(m.dir) * m.spd;
+      m.y += Math.cos(m.dir) * m.spd;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${m.a})`; ctx.lineWidth = m.w; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(toCX(ox), toCY(oy)); ctx.lineTo(toCX(m.x), toCY(m.y)); ctx.stroke();
+      if (m.x > 240 || m.x < -240 || m.y < -180 || m.y > 180) simItems.splice(i, 1);
+    }
+  }
+
+  // -------- U7: 閃電 --------
+  else if (uid === 'u7') {
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.14)';
+    ctx.fillRect(0, 0, 480, 360);
+    p1Text = simQuality === 'good' ? '天頂劈下＋限深<3' : '隨機亂劈＋易爆分身';
+    const interval = simQuality === 'good' ? 28 : 4;
+    if (simTick % interval === 0) {
+      const sx = -200 + Math.random() * 400;
+      const sy = simQuality === 'good' ? 175 : (-120 + Math.random() * 290);
+      spawnLightning(sx, sy, 180, 1);
+    }
+    for (let i = simItems.length - 1; i >= 0; i--) {
+      const lt = simItems[i];
+      const ox = lt.x, oy = lt.y;
+      const angDeg = lt.dir + (Math.random() * 90 - 45);
+      const rad = (angDeg * Math.PI) / 180;
+      lt.x += Math.sin(rad) * 12;
+      lt.y += Math.cos(rad) * 12;
+      ctx.strokeStyle = lt.depth === 1 ? '#e0f2fe' : '#38bdf8';
+      ctx.lineWidth = simQuality === 'good' ? Math.max(1, 4 - lt.depth) : 2;
+      ctx.beginPath(); ctx.moveTo(toCX(ox), toCY(oy)); ctx.lineTo(toCX(lt.x), toCY(lt.y)); ctx.stroke();
+
+      const canBranch = simQuality === 'good' ? (Math.random() < 0.06 && lt.depth < 3) : (Math.random() < 0.09);
+      if (canBranch) spawnLightning(lt.x, lt.y, angDeg, lt.depth + 1);
+      if (lt.x > 240 || lt.x < -240 || lt.y < -180 || lt.y > 180) simItems.splice(i, 1);
+    }
+  }
+
+  // -------- U8: 下雨 --------
+  else if (uid === 'u8') {
+    ctx.fillStyle = 'rgba(15, 41, 66, 0.32)';
+    ctx.fillRect(0, 0, 480, 360);
+    // Water horizon
+    ctx.fillStyle = 'rgba(12, 74, 110, 0.28)';
+    ctx.fillRect(0, 200, 480, 160);
+    const spd = params.u8Speed;
+    p1Text = `速度 = ${spd}`;
+    const drops = Math.max(1, Math.round(spd / 25));
+    for (let d = 0; d < drops; d++) {
+      if (simItems.length < 240) {
+        simItems.push({ type: 'drop', x: Math.random() * 480 - 240, y: 180, size: 100 + Math.random() * 200 });
+      }
+    }
+    if (simTick % 2 === 0 && simItems.length < 250) {
+      simItems.push({ type: 'rip', x: Math.random() * 460 - 230, y: -25 - Math.random() * 145, r: 4, alpha: 0.8 });
+    }
+    for (let i = simItems.length - 1; i >= 0; i--) {
+      const it = simItems[i];
+      if (it.type === 'drop') {
+        const oy = it.y;
+        it.y -= (it.size * spd) / 1000;
+        ctx.strokeStyle = `rgba(224, 242, 254, ${Math.min(0.95, it.size / 300)})`;
+        ctx.lineWidth = it.size / 150;
+        ctx.beginPath(); ctx.moveTo(toCX(it.x), toCY(oy)); ctx.lineTo(toCX(it.x), toCY(it.y)); ctx.stroke();
+        if (it.y < -165) simItems.splice(i, 1);
+      } else {
+        const grow = (5 - 0.14 * it.y) * (spd / 50) * 0.08;
+        it.r += grow; it.alpha -= 0.038;
+        if (it.alpha <= 0) { simItems.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(186, 230, 253, ${it.alpha})`; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(toCX(it.x), toCY(it.y), it.r, it.r * 0.32, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+  }
+
+  // -------- U9: Snow --------
+  else if (uid === 'u9') {
+    ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, 480, 360);
+    const windOn = params.mouseDown || params.spaceDown;
+    p1Text = windOn ? '🌬️ 風場排斥啟動中！' : '按住滑鼠/空白鍵吹散';
+    if (simTick % 2 === 0 && simItems.length < 200) {
+      simItems.push({
+        baseX: Math.random() * 520 - 260, y: 190,
+        id: Math.random() * 200 - 100,
+        vx: 0, ghost: 35, x: 0
+      });
+    }
+    const timer = simTick / 60;
+    for (let i = simItems.length - 1; i >= 0; i--) {
+      const s = simItems[i];
+      const rad1 = ((s.id + timer) * 50) * Math.PI / 180;
+      const rad2 = ((s.id + timer) * -100) * Math.PI / 180;
+      const r = Math.max(2, (Math.sin(rad1) * 4.5 + 6.5));
+
+      if (simQuality === 'good') {
+        s.baseX += s.vx;
+        s.vx *= 0.92;
+        s.ghost += Math.abs(s.vx) * 0.45;
+      }
+      s.x = Math.sin(rad2) * 42 + s.baseX;
+      s.y -= (1.3 + Math.random() * 1.4);
+
+      if (windOn && params.mouseIn) {
+        const dx = params.mouseX - s.x, dy = params.mouseY - s.y;
+        const dist = Math.hypot(dx, dy);
+        if (simQuality === 'good') {
+          const f = -260 / (dist + 8);
+          const ux = dx / (dist || 1), uy = dy / (dist || 1);
+          s.vx += ux * f * 0.25;
+          s.y += uy * f * 0.25;
+        } else {
+          // Bad mode: moves x only for 1 frame -> snaps back next frame!
+          const f = -240 / Math.max(2, dist);
+          s.x += (dx / (dist || 1)) * f;
+          s.y += (dy / (dist || 1)) * f * 0.3;
+        }
+      }
+
+      if (s.y < -190 || s.ghost > 99) { simItems.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - s.ghost / 100);
+      const cx = toCX(s.x), cy = toCY(s.y);
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.5, '#bae6fd');
+      g.addColorStop(1, 'rgba(186, 230, 253, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    if (windOn && params.mouseIn) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(toCX(params.mouseX), toCY(params.mouseY), 24 + (simTick % 16), 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  document.getElementById('hudClones').textContent = simItems.length;
+  document.getElementById('hudP1').textContent = p1Text;
+}
+
+// ==================== 6-QUESTION QUIZ ====================
+const QUIZ = [
+  {
+    q: '1. 【泡泡＆天燈】為什麼原版的第一顆泡泡會變背景、第一盞天燈會變夜空？',
+    opts: [
+      'A. 因為電腦跑太快',
+      'B. 因為先呼叫「建立分身」才「換造型與定位」，導致分身複製到上一個造型',
+      'C. 因為 Scratch 不支援背景分身',
+      'D. 因為沒有使用音效積木'
+    ],
+    ans: 1,
+    exp: '解析：建立分身的那一瞬間就會複製本尊當下的狀態！黃金順序一定是「先換造型、設方向/位置/私有變數 → 最後才建立分身」。'
+  },
+  {
+    q: '2. 【放天燈 3D 景深】原版天燈為何看不出「遠小近大」的 3D 景深層次？',
+    opts: [
+      'A. 因為分身啟動後又硬寫了「尺寸設為 40%」，把本尊漸變增加的尺寸全蓋掉了',
+      'B. 因為天燈不能超過 10 盞',
+      'C. 因為使用了 sin 函數',
+      'D. 因為沒有用畫筆積木'
+    ],
+    ans: 0,
+    exp: '解析：本尊從 20% 漸大至 62% 依序生成後，分身只要「保留繼承來的尺寸」並讓升空速度 = 尺寸 / 26，就能自然呈現遠小慢、近大快的 3D 視差！'
+  },
+  {
+    q: '3. 【流星雨】為什麼原版所有流星的筆寬與透明度都長得一模一樣？',
+    opts: [
+      'A. 因為畫筆顏色是白色的',
+      'B. 因為把「筆寬隨機 1~5」與「透明度隨機 20~80」放在重複無限次外面，只抽了一次',
+      'C. 因為流星飛太快了',
+      'D. 因為沒有用變數'
+    ],
+    ans: 1,
+    exp: '解析：每個分身要擁有不同外觀與速度，必須把隨機設定積木放進「當分身產生」裡面，每顆流星才會獨立抽籤！'
+  },
+  {
+    q: '4. 【閃電防爆】為什麼遞迴分岔閃電容易在 2 秒內卡死截斷？怎麼修最有效？',
+    opts: [
+      'A. 把筆寬改成 100',
+      'B. 因為無限分岔撞破 Scratch 300 分身上限；應加發射間隔並用私有變數 _分支層 < 3 限制深度',
+      'C. 把背景改成白色',
+      'D. 改成不用分身'
+    ],
+    ans: 1,
+    exp: '解析：分身生分身是指數爆炸！用「僅適用當前角色」的 _分支層 限制最多 3 層，同時讓筆寬 = 4 - _分支層，兼顧效能與美感！'
+  },
+  {
+    q: '5. 【Snow 風場慣性】原版雪花被滑鼠吹開後為什麼下一秒就「彈回原軌道」？',
+    opts: [
+      'A. 因為只用移動積木改了 x，沒有把推力更新到基準線 _x（或慣性速度 _vx）',
+      'B. 因為幻影效果設為 40',
+      'C. 因為雪花造型太大',
+      'D. 因為背景是黑色的'
+    ],
+    ans: 0,
+    exp: '解析：下一幀程式執行「x 設為 sin(...) + _x」時會直接把雪花拉回 _x！只要把風力加入 _vx 並讓 _x += _vx、_vx *= 0.92，就能自然飄散！'
+  },
+  {
+    q: '6. 【安全防除零】反比排斥力場寫成 -280 / (與鼠標間距 + 8) 比 -280 / 與鼠標間距 好在哪裡？',
+    opts: [
+      'A. 讓積木變長比較帥',
+      'B. 防止游標剛好重疊雪花（距離 = 0）時發生「除以零」變成無限大飛出畫面',
+      'C. 可以讓雪花變綠色',
+      'D. 可以突破 300 分身上限'
+    ],
+    ans: 1,
+    exp: '解析：在物理與遊戲程式設計中，反比公式分母加上軟化常數（如 +8）能徹底避免距離為 0 的除以零奇異點（Singularity）！'
+  }
+];
+
+let qScore = 0;
+let qDone = new Set();
+function renderQuiz() {
+  qScore = 0; qDone.clear();
+  document.getElementById('qScore').textContent = '0';
+  const box = document.getElementById('quizList');
+  box.innerHTML = '';
+  QUIZ.forEach((item, qi) => {
+    const c = document.createElement('div');
+    c.className = 'q-card';
+    c.innerHTML = `<div class="q-title">${item.q}</div><div class="q-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}</div><div class="q-exp" id="qe-${qi}">${item.exp}</div>`;
+    box.appendChild(c);
+  });
+  box.querySelectorAll('.q-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const qi = Number(btn.dataset.qi), oi = Number(btn.dataset.oi);
+      if (qDone.has(qi)) return;
+      qDone.add(qi);
+      const item = QUIZ[qi];
+      const sib = btn.parentElement.querySelectorAll('.q-opt');
+      sib[item.ans].classList.add('correct');
+      if (oi === item.ans) { qScore++; document.getElementById('qScore').textContent = qScore; }
+      else btn.classList.add('wrong');
+      document.getElementById('qe-' + qi).classList.add('show');
+    });
+  });
+}
+document.getElementById('qReset').addEventListener('click', renderQuiz);
+
+// Boot
+selectUnit(0);
+renderQuiz();
+function mainLoop() {
+  stepSim();
+  requestAnimationFrame(mainLoop);
+}
+requestAnimationFrame(mainLoop);
+</script>
+</body>
+</html>
