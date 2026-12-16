@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🫧 國小生 Scratch 泡泡排序法互動教室（含資訊圖表與優化 .sb3）</title>
+<meta name="description" content="綜合分析 6 支國內外 Scratch 氣泡排序教學影片！專為國小生打造的泡泡排序互動實驗室、三杯水交換動畫、Scratch 雙優化積木對照、新手 3 大地雷除錯、整理資訊圖表與優化版 .sb3 免費下載。">
+<style>
+  :root {
+    --bg: #fffaf0;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 18px;
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+
+    /* Scratch 3.0 Official Category Colors */
+    --sc-motion: #4C97FF;
+    --sc-motion-d: #3373CC;
+    --sc-looks: #9966FF;
+    --sc-looks-d: #774DCB;
+    --sc-event: #FFBF00;
+    --sc-event-d: #CC9900;
+    --sc-control: #FFAB19;
+    --sc-control-d: #CF8B17;
+    --sc-sensing: #5CB1D6;
+    --sc-sensing-d: #2E8EB8;
+    --sc-operator: #59C059;
+    --sc-operator-d: #389438;
+    --sc-var: #FF8C1A;
+    --sc-var-d: #DB6E00;
+    --sc-list: #FF661A;
+    --sc-list-d: #D94D00;
+    --sc-custom: #FF6680;
+    --sc-custom-d: #E64D6B;
+    --sc-pen: #0FBD8C;
+    --sc-pen-d: #0B8E69;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0369a1 0%, #0284c7 45%, #38bdf8 100%);
+    color: #fff;
+    padding: 24px 20px 30px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 26px rgba(2, 132, 199, 0.22);
+  }
+  header::before, header::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+  }
+  header::before { width: 320px; height: 320px; top: -140px; right: -60px; }
+  header::after  { width: 190px; height: 190px; bottom: -90px; left: -35px; }
+
+  .hero-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+  .h-badge {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.77rem;
+    font-weight: 800;
+  }
+  .h-badge.gold { background: #facc15; color: #0f172a; border-color: #eab308; }
+  header h1 {
+    margin: 0;
+    font-size: clamp(1.42rem, 3.1vw, 2.05rem);
+    font-weight: 900;
+    line-height: 1.24;
+  }
+  header p { margin: 7px 0 0; font-size: 0.94rem; opacity: 0.95; max-width: 680px; }
+
+  .hero-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .h-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .h-btn:hover { background: #fff; color: #0369a1; border-color: #fff; transform: translateY(-1px); }
+  .h-btn.primary { background: #facc15; color: #0f172a; border-color: #eab308; }
+  .h-btn.primary:hover { background: #fde047; color: #0f172a; }
+
+  /* Sticky Navigation Tabs */
+  .nav-shell {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255, 250, 240, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1.5px solid var(--border);
+    padding: 10px 14px;
+  }
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .nav-tab {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .nav-tab:hover { border-color: #38bdf8; background: #f0f9ff; }
+  .nav-tab.active {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #fff;
+    border-color: #1d4ed8;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+  }
+
+  /* Main Layout */
+  main {
+    max-width: 1200px;
+    margin: 22px auto 52px;
+    padding: 0 16px;
+  }
+  .tab-panel { display: none; animation: fadeIn 0.22s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 1.24rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+  }
+  .card h3 {
+    margin: 14px 0 8px;
+    font-size: 1.03rem;
+    font-weight: 900;
+    color: #0369a1;
+  }
+  .sub-note {
+    margin: 0 0 14px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  /* Buttons & Pills */
+  .btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+    text-decoration: none;
+  }
+  .btn:hover:not(:disabled) { border-color: #38bdf8; background: #f0f9ff; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.blue { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+  .btn.blue:hover:not(:disabled) { background: #1d4ed8; }
+  .btn.green { background: #16a34a; border-color: #15803d; color: #fff; }
+  .btn.green:hover:not(:disabled) { background: #15803d; }
+  .btn.orange { background: #f97316; border-color: #ea580c; color: #fff; }
+  .btn.orange:hover:not(:disabled) { background: #ea580c; }
+  .btn.red { background: #ef4444; border-color: #dc2626; color: #fff; }
+  .btn.red:hover:not(:disabled) { background: #dc2626; }
+  .btn.purple { background: #7c3aed; border-color: #6d28d9; color: #fff; }
+  .btn.purple:hover:not(:disabled) { background: #6d28d9; }
+
+  .seg-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 14px;
+    gap: 4px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: #334155;
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-size: 0.83rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .seg-btn.active {
+    background: #fff;
+    color: #0369a1;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Lab Stage Grid */
+  .lab-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .preset-label { font-size: 0.82rem; font-weight: 800; color: var(--muted); }
+  .custom-input {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.84rem;
+    font-family: ui-monospace, Consolas, monospace;
+    width: 195px;
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.75fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+  @media (max-width: 900px) {
+    .stage-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Scratch Visualizer Stage */
+  .scratch-stage {
+    background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 65%, #fffbeb 100%);
+    border: 2.5px solid #38bdf8;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 390px;
+    position: relative;
+  }
+  .stage-topbar {
+    background: linear-gradient(90deg, #0284c7, #2563eb);
+    color: #fff;
+    padding: 9px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .lg-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .bars-arena {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(6px, 1.5vw, 14px);
+    padding: 26px 18px 18px;
+    min-height: 255px;
+    position: relative;
+  }
+  .bar-col {
+    flex: 1;
+    max-width: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    position: relative;
+    transition: transform 0.2s ease;
+  }
+  .bar-pointer {
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+    min-height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .bar-pointer.cmp { background: #ffedd5; color: #c2410c; border: 1px solid #fb923c; }
+  .bar-pointer.swp { background: #fee2e2; color: #b91c1c; border: 1px solid #f87171; animation: pop 0.26s ease; }
+  .bar-pointer.lck { background: #dcfce7; color: #15803d; border: 1px solid #4ade80; }
+  @keyframes pop { 0% { transform: scale(0.85); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+  .bar-rect {
+    width: 100%;
+    border-radius: 12px 12px 6px 6px;
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    box-shadow: 0 6px 14px rgba(2, 132, 199, 0.22);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 7px;
+    color: #fff;
+    font-weight: 900;
+    font-size: clamp(0.82rem, 1.8vw, 1.02rem);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: height 0.22s ease, background 0.18s ease, transform 0.22s ease;
+    position: relative;
+  }
+  .bar-rect.comparing {
+    background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.3), 0 8px 18px rgba(234, 88, 12, 0.35);
+    transform: translateY(-5px);
+  }
+  .bar-rect.swapping {
+    background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%);
+    box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.35), 0 10px 20px rgba(225, 29, 72, 0.38);
+    transform: translateY(-9px) scale(1.04);
+  }
+  .bar-rect.locked {
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    box-shadow: 0 6px 14px rgba(22, 163, 74, 0.26);
+  }
+  .bar-idx {
+    margin-top: 6px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #475569;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 1px 6px;
+  }
+
+  .narration-bar {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 11px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+  }
+  .nar-badge {
+    background: #facc15;
+    color: #0f172a;
+    font-size: 0.75rem;
+    font-weight: 900;
+    padding: 2px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  /* Scratch Monitors Panel */
+  .monitor-panel {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .monitor-title {
+    font-size: 0.86rem;
+    font-weight: 900;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sc-mon {
+    background: #e2e8f0;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+  .sc-mon-val {
+    background: var(--sc-var);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 6px;
+    min-width: 44px;
+    text-align: center;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.86rem;
+  }
+  .sc-mon-val.flag-on { background: #16a34a; }
+  .sc-mon-val.flag-off { background: #64748b; }
+  .sc-list-box {
+    background: #e2e8f0;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    overflow: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .sc-list-head {
+    background: #f1f5f9;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 900;
+    padding: 4px;
+    border-bottom: 1px solid #cbd5e1;
+  }
+  .sc-list-items {
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+    max-height: 170px;
+    overflow-y: auto;
+  }
+  .sc-list-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .sc-list-row span:first-child { color: #64748b; width: 18px; text-align: right; }
+  .sc-list-cell {
+    flex: 1;
+    background: var(--sc-list);
+    color: #fff;
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-family: ui-monospace, Consolas, monospace;
+    transition: background 0.15s;
+  }
+  .sc-list-cell.hi { background: #e11d48; box-shadow: 0 0 0 2px #fda4af; }
+  .sc-list-cell.done { background: #16a34a; }
+
+  /* Benchmark Comparison Box */
+  .pk-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (max-width: 720px) { .pk-grid { grid-template-columns: 1fr; } }
+  .pk-card {
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    background: #f8fafc;
+  }
+  .pk-card.best { background: #f0fdf4; border-color: #4ade80; }
+  .pk-card h4 { margin: 0 0 4px; font-size: 0.92rem; font-weight: 900; }
+  .pk-num { font-size: 1.55rem; font-weight: 900; color: #0369a1; }
+  .pk-card.best .pk-num { color: #15803d; }
+  .pk-bar-bg { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 7px 0 4px; }
+  .pk-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+  /* 3 Cups Swap Simulator */
+  .cups-stage {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    padding: 22px 14px;
+    background: linear-gradient(180deg, #f8fafc, #eff6ff);
+    border: 2px dashed #93c5fd;
+    border-radius: 18px;
+    margin: 14px 0;
+  }
+  @media (max-width: 680px) { .cups-stage { grid-template-columns: 1fr; } }
+  .cup-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .cup-glass {
+    width: 120px;
+    height: 135px;
+    border: 4px solid #475569;
+    border-top: none;
+    border-radius: 0 0 24px 24px;
+    background: rgba(255, 255, 255, 0.78);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    box-shadow: inset 0 -6px 14px rgba(15, 23, 42, 0.08);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .cup-glass.active-cup { transform: scale(1.06); border-color: #f97316; box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.25); }
+  .cup-liquid {
+    width: 100%;
+    transition: height 0.4s ease, background 0.35s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 900;
+    font-size: 1.55rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  }
+  .cup-label { font-weight: 900; font-size: 0.92rem; }
+  .cup-sub { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+
+  /* Scratch 3.0 Realistic CSS Blocks */
+  .sb-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    overflow-x: auto;
+    padding: 6px 2px;
+  }
+  .sb {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    color: #fff;
+    padding: 6px 11px;
+    border-radius: 6px;
+    border-bottom: 2.5px solid rgba(0, 0, 0, 0.22);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    line-height: 1.3;
+  }
+  .sb.hat { border-radius: 18px 18px 6px 6px; padding-top: 9px; }
+  .sb.event { background: var(--sc-event); border-color: var(--sc-event-d); color: #1e293b; }
+  .sb.control { background: var(--sc-control); border-color: var(--sc-control-d); }
+  .sb.var { background: var(--sc-var); border-color: var(--sc-var-d); }
+  .sb.list { background: var(--sc-list); border-color: var(--sc-list-d); }
+  .sb.custom { background: var(--sc-custom); border-color: var(--sc-custom-d); }
+  .sb.pen { background: var(--sc-pen); border-color: var(--sc-pen-d); }
+  .sb.motion { background: var(--sc-motion); border-color: var(--sc-motion-d); }
+  .sb.looks { background: var(--sc-looks); border-color: var(--sc-looks-d); }
+  .sb.hl { outline: 3px solid #facc15; transform: translateX(4px); }
+
+  .sb-val {
+    background: #fff;
+    color: #0f172a;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+  }
+  .sb-rep {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    border: 1px solid rgba(0, 0, 0, 0.16);
+  }
+  .sb-rep.var { background: var(--sc-var); color: #fff; }
+  .sb-rep.list { background: var(--sc-list); color: #fff; }
+  .sb-rep.op { background: var(--sc-operator); color: #fff; }
+  .sb-rep.arg { background: #ff4d6d; color: #fff; }
+  .sb-bool {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--sc-operator);
+    color: #fff;
+    padding: 2px 10px;
+    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+    font-size: 0.76rem;
+  }
+  .sb-cwrap {
+    border-left: 10px solid var(--sc-control);
+    padding-left: 8px;
+    margin: 2px 0 2px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .sb-cmt {
+    background: #fef9c3;
+    color: #713f12;
+    border: 1px solid #facc15;
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Bug Cards */
+  .bug-card {
+    border: 2px solid #fecaca;
+    background: #fff5f5;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .bug-card.fixed { border-color: #86efac; background: #f0fdf4; }
+  .bug-demo-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .bug-cell {
+    min-width: 58px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    text-align: center;
+    font-weight: 900;
+    font-size: 0.92rem;
+    transition: all 0.2s;
+  }
+  .bug-cell small { display: block; font-size: 0.68rem; color: #64748b; font-weight: 700; }
+  .bug-cell.err { border-color: #ef4444; background: #fee2e2; color: #b91c1c; }
+  .bug-cell.ok { border-color: #22c55e; background: #dcfce7; color: #15803d; }
+
+  /* Infographic Showcase */
+  .info-img-frame {
+    border: 2px solid #bae6fd;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+    cursor: zoom-in;
+    box-shadow: 0 10px 26px rgba(2, 132, 199, 0.12);
+    transition: transform 0.2s ease;
+  }
+  .info-img-frame:hover { transform: scale(1.008); }
+  .info-img-frame img { width: 100%; display: block; height: auto; }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.88);
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+
+  /* Video Cards */
+  .vid-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 820px) { .vid-grid { grid-template-columns: 1fr; } }
+  .vid-card {
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .vid-card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1); border-color: #38bdf8; }
+  .vid-thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #0f172a;
+    overflow: hidden;
+  }
+  .vid-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vid-dur {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(15, 23, 42, 0.86);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .vid-num {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: #0284c7;
+    color: #fff;
+    font-size: 0.76rem;
+    font-weight: 900;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .vid-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .vid-body h4 { margin: 0; font-size: 0.98rem; font-weight: 900; line-height: 1.35; }
+  .vid-meta { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+  .vid-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .vtag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+  }
+  .vtag.green { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+  .vtag.amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
+  /* Quiz */
+  .quiz-q {
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 17px;
+    margin-bottom: 12px;
+    background: #f8fafc;
+  }
+  .quiz-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 640px) { .quiz-opts { grid-template-columns: 1fr; } }
+  .q-opt {
+    text-align: left;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s;
+  }
+  .q-opt:hover:not(:disabled) { border-color: #38bdf8; background: #f0f9ff; }
+  .q-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .q-opt.wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+  .q-fb { margin-top: 8px; font-size: 0.84rem; font-weight: 800; display: none; }
+
+  /* Comparison Table */
+  table.cmp-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-top: 8px;
+  }
+  table.cmp-tbl th, table.cmp-tbl td {
+    border: 1px solid var(--border);
+    padding: 9px 11px;
+    text-align: left;
+  }
+  table.cmp-tbl th { background: #eff6ff; color: #1e3a8a; font-weight: 900; }
+  table.cmp-tbl tr:nth-child(even) td { background: #f8fafc; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    padding: 14px 16px 32px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hero-wrap">
+    <div>
+      <div class="hero-badges">
+        <span class="h-badge gold">🫧 國小生演算法 × Scratch 3.0</span>
+        <span class="h-badge">🎬 整合 6 支國內外教學影片精華</span>
+        <span class="h-badge">⚡ 尾端縮減 ＋ 提前收工雙優化</span>
+      </div>
+      <h1>🫧 國小生 Scratch 泡泡排序法互動教室</h1>
+      <p>從「相鄰比大小、三杯水交換」到 Scratch 雙重優化積木與新手 3 大地雷除錯，附高解析資訊圖表與優化版 <code>.sb3</code> 專案檔！</p>
+    </div>
+    <div class="hero-btns">
+      <a class="h-btn" href="../../index.html">🏠 回教材首頁</a>
+      <a class="h-btn primary" href="./bubble_sort_optimized.sb3" download>⬇️ 下載優化版 .sb3</a>
+      <button class="h-btn" onclick="switchTab('infographic')">📊 整理資訊圖表</button>
+      <button class="h-btn" onclick="switchTab('videos')">🎬 6 支參考影片</button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-shell" aria-label="教學單元導覽">
+  <div class="nav-inner">
+    <button class="nav-tab active" data-tab="lab">🎮 互動泡泡實驗室</button>
+    <button class="nav-tab" data-tab="cups">🧪 三杯水交換模擬</button>
+    <button class="nav-tab" data-tab="blocks">🧱 Scratch 積木對照</button>
+    <button class="nav-tab" data-tab="bugs">⚠️ 新手 3 大地雷</button>
+    <button class="nav-tab" data-tab="infographic">📊 整理後資訊圖表</button>
+    <button class="nav-tab" data-tab="videos">🎬 6 支影片分析＋測驗</button>
+  </div>
+</nav>
+
+<main>
+  <!-- ==================== TAB 1: 互動泡泡實驗室 ==================== -->
+  <section id="tab-lab" class="tab-panel active">
+    <div class="card">
+      <h2>🎮 Scratch 泡泡排序互動舞台（邊玩邊看變數怎麼動！）</h2>
+      <p class="sub-note">切換三種演算法版本，用「單步執行」跟著老師一步步數，或按「⚡ 三版效能 PK」看看優化版能省下多少次比較！</p>
+
+      <div class="lab-controls">
+        <div class="seg-group" id="modeGroup">
+          <button class="seg-btn" data-mode="basic">🐢 基礎版（無優化）</button>
+          <button class="seg-btn" data-mode="shrink">⚡ 優化① 尾端縮減</button>
+          <button class="seg-btn active" data-mode="dual">🚀 雙優化黃金版（縮減＋早停）</button>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button class="btn blue" id="btnPlay">▶ 自動播放</button>
+          <button class="btn orange" id="btnStep">⏭ 單步教學</button>
+          <button class="btn" id="btnReset">🔄 還原題目</button>
+          <button class="btn green" id="btnSound">🔊 音效：開</button>
+          <label style="font-size:0.82rem;font-weight:800;display:inline-flex;align-items:center;gap:6px;">
+            速度
+            <input type="range" id="speedSlider" min="40" max="850" value="320" style="width:95px;accent-color:#0284c7;">
+          </label>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span class="preset-label">📚 教學題組：</span>
+        <button class="btn" onclick="loadPreset('random')">🎲 隨機 1~10</button>
+        <button class="btn" onclick="loadPreset('ethan')">🎬 影片2 [5,1,4,2,8]</button>
+        <button class="btn" onclick="loadPreset('board')">🎬 影片3 [7,5,8,10,1]</button>
+        <button class="btn" onclick="loadPreset('nearly')">✨ 幾乎排好（秒見早停威力）</button>
+        <button class="btn" onclick="loadPreset('reverse')">😱 最壞反序 10→1</button>
+        <input class="custom-input" id="customNums" placeholder="自訂如: 9,2,7,4,1,6" value="">
+        <button class="btn purple" onclick="loadCustom()">套用自訂</button>
+      </div>
+
+      <div class="stage-grid">
+        <!-- 左：互動長條舞台 -->
+        <div class="scratch-stage">
+          <div class="stage-topbar">
+            <span id="stageModeLabel">🚀 模式：雙優化黃金版（尾端縮減 ＋ 提前收工）</span>
+            <div class="legend-row">
+              <span><i class="lg-dot" style="background:#38bdf8;"></i>未排序</span>
+              <span><i class="lg-dot" style="background:#f97316;"></i>正在比大小</span>
+              <span><i class="lg-dot" style="background:#f43f5e;"></i>正在交換</span>
+              <span><i class="lg-dot" style="background:#22c55e;"></i>已冒泡鎖定</span>
+            </div>
+          </div>
+          <div class="bars-arena" id="barsArena"></div>
+          <div class="narration-bar">
+            <span class="nar-badge" id="narRound">準備就緒</span>
+            <span id="narText">點「▶ 自動播放」或「⏭ 單步教學」，觀察橘色長條兩兩比大小，大的泡泡會一路浮到最右邊變綠色鎖定！</span>
+          </div>
+        </div>
+
+        <!-- 右：Scratch 變數與清單監看器 -->
+        <div class="monitor-panel">
+          <div class="monitor-title">
+            <span>🧡 Scratch 即時變數監看器</span>
+            <span style="font-size:0.74rem;color:#64748b;" id="stepProgress">步驟 0 / 0</span>
+          </div>
+          <div class="sc-mon"><span>目前位置 (i)</span><span class="sc-mon-val" id="mPos">-</span></div>
+          <div class="sc-mon"><span>未排好數量</span><span class="sc-mon-val" id="mUnsort">10</span></div>
+          <div class="sc-mon"><span>本輪有交換嗎</span><span class="sc-mon-val flag-off" id="mFlag">0 (否)</span></div>
+          <div class="sc-mon"><span>暫存杯 (Temp)</span><span class="sc-mon-val" id="mTemp">-</span></div>
+          <div class="sc-mon"><span>比較次數</span><span class="sc-mon-val" id="mComp">0</span></div>
+          <div class="sc-mon"><span>交換次數</span><span class="sc-mon-val" id="mSwaps">0</span></div>
+
+          <div class="sc-list-box">
+            <div class="sc-list-head">📋 數字清單（長度：<span id="mLen">10</span>）</div>
+            <div class="sc-list-items" id="mList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三版即時 PK 效能比較 -->
+      <div style="margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--border);">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <strong style="font-size:1rem;">🏆 同題組「三種版本」比較次數即時 PK</strong>
+            <div style="font-size:0.82rem;color:var(--muted);">同一組題目直接比較，讓學生一眼看懂為什麼我們要加「尾端縮減」與「提前收工」！</div>
+          </div>
+          <button class="btn blue" onclick="runBenchmarkPK()">⚡ 立即重新計算三版 PK</button>
+        </div>
+        <div class="pk-grid" id="pkGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 三杯水交換模擬 ==================== -->
+  <section id="tab-cups" class="tab-panel">
+    <div class="card">
+      <h2>🧪 為什麼需要「暫存杯」？三杯水交換互動實驗</h2>
+      <p class="sub-note">國小生第一次寫交換積木，最常直接把第 1 格改成第 2 格，結果原本的數字就永遠不見了！親手按步驟倒倒看：</p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+        <button class="btn green" id="btnCupNext" onclick="cupStepNext()">💧 下一步：執行三杯水交換</button>
+        <button class="btn red" onclick="cupBadDemo()">💥 看看「不用暫存杯」的慘劇</button>
+        <button class="btn" onclick="cupReset()">🔄 重置三杯水</button>
+      </div>
+
+      <div class="cups-stage">
+        <div class="cup-wrap">
+          <div class="cup-glass" id="cupA"><div class="cup-liquid" id="liqA" style="height:78%;background:linear-gradient(180deg,#38bdf8,#0284c7);">50</div></div>
+          <div class="cup-label">清單第 1 項（位置 A）</div>
+          <div class="cup-sub">原本裝藍莓汁 50</div>
+        </div>
+        <div class="cup-wrap">
+          <div class="cup-glass" id="cupT"><div class="cup-liquid" id="liqT" style="height:0%;background:#94a3b8;"></div></div>
+          <div class="cup-label">🥤 暫存杯（變數 Temp）</div>
+          <div class="cup-sub">空杯子，用來先借放！</div>
+        </div>
+        <div class="cup-wrap">
+          <div class="cup-glass" id="cupB"><div class="cup-liquid" id="liqB" style="height:52%;background:linear-gradient(180deg,#fb923c,#ea580c);">12</div></div>
+          <div class="cup-label">清單第 2 項（位置 B）</div>
+          <div class="cup-sub">原本裝柳橙汁 12</div>
+        </div>
+      </div>
+
+      <div class="narration-bar" style="border-radius:12px;margin-bottom:14px;">
+        <span class="nar-badge" id="cupBadge">步驟 0 / 3</span>
+        <span id="cupNar">目標：把「第 1 項 (50)」和「第 2 項 (12)」交換！點上方綠色按鈕開始第一步，或按紅色按鈕看不用暫存杯會怎樣！</span>
+      </div>
+
+      <h3>🧱 對應的 Scratch 粉紅自訂積木（執行時會同步發亮！）</h3>
+      <div class="sb-stack">
+        <div class="sb custom hat">定義 交換兩項 <span class="sb-rep arg">位置A</span> 和 <span class="sb-rep arg">位置B</span></div>
+        <div class="sb var" id="cupBlk1">變數 <span class="sb-val">暫存杯 ▾</span> 設為 <span class="sb-rep list">清單 數字清單 的第 <span class="sb-rep arg">位置A</span> 項</span> <span class="sb-cmt">① 把 50 倒進暫存杯</span></div>
+        <div class="sb list" id="cupBlk2">替換第 <span class="sb-rep arg">位置A</span> 項於 <span class="sb-val">數字清單 ▾</span> 為 <span class="sb-rep list">清單 數字清單 的第 <span class="sb-rep arg">位置B</span> 項</span> <span class="sb-cmt">② 把 12 倒進第 1 格</span></div>
+        <div class="sb list" id="cupBlk3">替換第 <span class="sb-rep arg">位置B</span> 項於 <span class="sb-val">數字清單 ▾</span> 為 <span class="sb-rep var">暫存杯</span> <span class="sb-cmt">③ 把暫存杯的 50 倒回第 2 格</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: Scratch 積木對照 ==================== -->
+  <section id="tab-blocks" class="tab-panel">
+    <div class="card">
+      <h2>🧱 Scratch 3.0 積木完全對照（基礎版 vs 雙優化黃金版）</h2>
+      <p class="sub-note">這套積木已完整製作於 <a href="./bubble_sort_optimized.sb3" download style="font-weight:900;color:#0284c7;">bubble_sort_optimized.sb3</a>，可直接用 Scratch 3.0 開啟執行！按下 <b>空白鍵</b>看慢速教學、<b>F 鍵</b>看極速版、<b>R 鍵</b>重新洗牌。</p>
+
+      <div class="two-col">
+        <!-- 左：一般常見基礎寫法 -->
+        <div style="border:1.5px solid #cbd5e1;border-radius:16px;padding:15px;background:#f8fafc;">
+          <h3 style="margin-top:0;color:#475569;">🐢 傳統基礎版（固定跑完所有趟）</h3>
+          <p style="font-size:0.83rem;color:#64748b;margin:0 0 10px;">缺點：10 個數字固定做 90 次比較，即使早就排好了，還是繼續重頭比到尾！</p>
+          <div class="sb-stack">
+            <div class="sb custom hat">定義 基礎泡泡排序</div>
+            <div class="sb control">重複 <span class="sb-rep list">清單 數字清單 的長度</span> 次</div>
+            <div class="sb-cwrap">
+              <div class="sb var">變數 <span class="sb-val">目前位置 ▾</span> 設為 <span class="sb-val">1</span></div>
+              <div class="sb control">重複 <span class="sb-rep op"><span class="sb-rep list">清單長度</span> - <span class="sb-val">1</span></span> 次 <span class="sb-cmt">每次都比到最尾端</span></div>
+              <div class="sb-cwrap">
+                <div class="sb control">如果 <span class="sb-bool"><span class="sb-rep list">第 目前位置 項</span> &gt; <span class="sb-rep list">第 目前位置+1 項</span></span> 那麼</div>
+                <div class="sb-cwrap">
+                  <div class="sb custom">交換兩項 <span class="sb-rep var">目前位置</span> 和 <span class="sb-rep op"><span class="sb-rep var">目前位置</span> + 1</span></div>
+                </div>
+                <div class="sb var">變數 <span class="sb-val">目前位置 ▾</span> 改變 <span class="sb-val">1</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：雙優化黃金版 -->
+        <div style="border:2px solid #22c55e;border-radius:16px;padding:15px;background:#f0fdf4;">
+          <h3 style="margin-top:0;color:#15803d;">🚀 雙優化黃金版（本專案 .sb3 採用！）</h3>
+          <p style="font-size:0.83rem;color:#166534;margin:0 0 10px;">優點：尾端每輪少比 1 次（省一半）＋ 整輪沒交換就立刻收工！勾選「執行完畢再更新畫面」還能一瞬間排完！</p>
+          <div class="sb-stack">
+            <div class="sb custom hat">定義 泡泡排序_雙優化版 <span class="sb-cmt">⚡ 可勾選：執行完畢再更新畫面</span></div>
+            <div class="sb var">變數 <span class="sb-val">未排好數量 ▾</span> 設為 <span class="sb-rep list">清單 數字清單 的長度</span></div>
+            <div class="sb var">變數 <span class="sb-val">本輪有交換嗎 ▾</span> 設為 <span class="sb-val">1</span></div>
+            <div class="sb control">重複直到 <span class="sb-bool"><span class="sb-bool"><span class="sb-rep var">本輪有交換嗎</span> = 0</span> 或 <span class="sb-bool"><span class="sb-rep var">未排好數量</span> &lt; 2</span></span></div>
+            <div class="sb-cwrap">
+              <div class="sb var">變數 <span class="sb-val">本輪有交換嗎 ▾</span> 設為 <span class="sb-val">0</span> <span class="sb-cmt">★ 優化② 每輪先歸零</span></div>
+              <div class="sb var">變數 <span class="sb-val">目前位置 ▾</span> 設為 <span class="sb-val">1</span></div>
+              <div class="sb control">重複 <span class="sb-rep op"><span class="sb-rep var">未排好數量</span> - <span class="sb-val">1</span></span> 次 <span class="sb-cmt">★ 優化① 縮減範圍又不越界</span></div>
+              <div class="sb-cwrap">
+                <div class="sb control">如果 <span class="sb-bool"><span class="sb-rep list">第 目前位置 項</span> &gt; <span class="sb-rep list">第 目前位置+1 項</span></span> 那麼</div>
+                <div class="sb-cwrap">
+                  <div class="sb custom">交換兩項 <span class="sb-rep var">目前位置</span> 和 <span class="sb-rep op"><span class="sb-rep var">目前位置</span> + 1</span></div>
+                  <div class="sb var">變數 <span class="sb-val">本輪有交換嗎 ▾</span> 設為 <span class="sb-val">1</span></div>
+                </div>
+                <div class="sb var">變數 <span class="sb-val">目前位置 ▾</span> 改變 <span class="sb-val">1</span></div>
+              </div>
+              <div class="sb var">變數 <span class="sb-val">未排好數量 ▾</span> 改變 <span class="sb-val">-1</span> <span class="sb-cmt">★ 最大數已歸位！</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 擴充視野：資料變多時誰最快？（影片 5 STEM MC 實測精華） -->
+    <div class="card">
+      <h2>📈 延伸小知識：當資料有 3,000 筆時，泡泡排序夠快嗎？</h2>
+      <p class="sub-note">參考影片 5（STEM MC）在 Scratch 中的實測數據：泡泡排序結構最簡單、最適合國小生學會演算法思維，但因為時間複雜度是 O(n²)，資料量暴增時需要像「合併排序 (Merge Sort)」這樣更進階的演算法！</p>
+      <svg viewBox="0 0 860 220" style="width:100%;height:auto;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;">
+        <text x="24" y="30" font-size="15" font-weight="900" fill="#0f172a">Scratch 3.0 排序 3,000 筆隨機數字耗時對比（勾選「執行完畢再更新畫面」）</text>
+        <!-- Bar 1 -->
+        <text x="24" y="76" font-size="13" font-weight="800" fill="#334155">🫧 泡泡排序 Bubble Sort（O(n²)）</text>
+        <rect x="275" y="58" width="510" height="28" rx="8" fill="#fb923c"/>
+        <text x="795" y="77" font-size="13" font-weight="900" fill="#c2410c">約 29 秒</text>
+        <!-- Bar 2 -->
+        <text x="24" y="128" font-size="13" font-weight="800" fill="#334155">🚀 雙優化泡泡（接近已排好資料）</text>
+        <rect x="275" y="110" width="48" height="28" rx="8" fill="#38bdf8"/>
+        <text x="334" y="129" font-size="13" font-weight="900" fill="#0369a1">約 0.1 秒（早停神救援！）</text>
+        <!-- Bar 3 -->
+        <text x="24" y="180" font-size="13" font-weight="800" fill="#334155">⚡ 合併排序 Merge Sort（O(n log n)）</text>
+        <rect x="275" y="162" width="18" height="28" rx="8" fill="#22c55e"/>
+        <text x="304" y="181" font-size="13" font-weight="900" fill="#15803d">約 0.3 秒（進階分治法！）</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 新手 3 大地雷 ==================== -->
+  <section id="tab-bugs" class="tab-panel">
+    <div class="card">
+      <h2>⚠️ 新手寫 Scratch 泡泡排序必避 3 大地雷（互動重現！）</h2>
+      <p class="sub-note">綜合影片 2（Ethan 實況踩雷）與國小資訊課最常見錯誤，點按鈕親眼見證 Bug 現場，再一鍵切換正確解法！</p>
+
+      <!-- 地雷 1 -->
+      <div class="bug-card" id="bugCard1">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <h3 style="margin:0;color:#b91c1c;">💣 地雷 1：越界比到「第 n+1 項空白」，整張清單被清空！</h3>
+          <div style="display:flex;gap:8px;">
+            <button class="btn red" onclick="demoBug1(true)">💥 重現越界災難</button>
+            <button class="btn green" onclick="demoBug1(false)">✅ 改用「未排好數量 - 1」</button>
+          </div>
+        </div>
+        <p style="font-size:0.86rem;margin:8px 0;">清單只有 5 個數字，如果內層重複 <b>5 次</b>，走到第 5 項時會去比「不存在的第 6 項（空白 <code>""</code>）」。在 Scratch 裡 <code>任何正數 &gt; 空白</code> 是「成立」的，結果會把空白一路往前換，最後整張清單全變空白！</p>
+        <div class="bug-demo-strip" id="bug1Strip"></div>
+        <div style="font-size:0.84rem;font-weight:800;" id="bug1Msg">👆 點「💥 重現越界災難」看看第 6 項空白怎麼把數字吃掉！</div>
+      </div>
+
+      <!-- 地雷 2 -->
+      <div class="bug-card" id="bugCard2">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <h3 style="margin:0;color:#b91c1c;">💣 地雷 2：把「清單內容值」誤當「位置編號」傳進交換積木！</h3>
+          <div style="display:flex;gap:8px;">
+            <button class="btn red" onclick="demoBug2(true)">💥 傳入錯誤數值 (50, 12)</button>
+            <button class="btn green" onclick="demoBug2(false)">✅ 傳入正確位置 (1, 2)</button>
+          </div>
+        </div>
+        <p style="font-size:0.86rem;margin:8px 0;">想交換第 1 格（裡面裝 50）和第 2 格（裡面裝 12），應該呼叫 <code>交換兩項 (目前位置) (目前位置 + 1)</code>，而不是 <code>交換兩項 (清單第 i 項) (清單第 i+1 項)</code>！不然 Scratch 會去找不存在的第 50 格和第 12 格！</p>
+        <div class="bug-demo-strip" id="bug2Strip"></div>
+        <div style="font-size:0.84rem;font-weight:800;" id="bug2Msg">👆 點按鈕比較「傳值」和「傳位置編號」的差別！</div>
+      </div>
+
+      <!-- 地雷 3 -->
+      <div class="bug-card" id="bugCard3">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <h3 style="margin:0;color:#b91c1c;">💣 地雷 3：外層用「重複無限次」忘記停止，程式永遠跑不完！</h3>
+          <div style="display:flex;gap:8px;">
+            <button class="btn red" onclick="demoBug3(true)">💥 沒有停止條件</button>
+            <button class="btn green" onclick="demoBug3(false)">✅ 加上「本輪有交換嗎 = 0」</button>
+          </div>
+        </div>
+        <p style="font-size:0.86rem;margin:8px 0;">很多同學用 <code>重複無限次</code> 包住排序，結果排好後 Scratch 綠旗依然亮著、計時器停不下來、電腦一直空轉！</p>
+        <div style="padding:10px 14px;border-radius:10px;background:#fff;border:1.5px solid #cbd5e1;font-size:0.86rem;font-weight:800;" id="bug3Msg">
+          👆 點上方按鈕對照外層迴圈是否會自動結束！
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: 整理後資訊圖表 ==================== -->
+  <section id="tab-infographic" class="tab-panel">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">📊 整理後資訊圖表：國小生 Scratch 泡泡排序法完全攻略</h2>
+          <p class="sub-note" style="margin:4px 0 0;">點擊圖片可全螢幕放大投影教學，亦可免費下載 PNG / JPG 高解析海報檔！</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a class="btn blue" href="./bubble_sort_infographic.png" download>⬇️ 下載高畫質 PNG</a>
+          <a class="btn" href="./bubble_sort_infographic.jpg" download>⬇️ 下載輕量 JPG</a>
+          <button class="btn orange" onclick="openLightbox()">🔍 全螢幕放大</button>
+        </div>
+      </div>
+
+      <div class="info-img-frame" onclick="openLightbox()" title="點擊全螢幕放大檢視">
+        <img src="./bubble_sort_infographic.jpg" alt="國小生 Scratch 泡泡排序法完全攻略資訊圖表" id="mainInfoImg">
+      </div>
+    </div>
+
+    <!-- 整理後的結構化 SVG 演算法流程圖 + 三階段比較表 -->
+    <div class="card">
+      <h2>🗺️ 泡泡排序法演算法決策流程圖（向量清晰版，適合列印學習單）</h2>
+      <svg viewBox="0 0 920 300" style="width:100%;height:auto;background:#ffffff;border:1.5px solid #bae6fd;border-radius:16px;">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+          </marker>
+          <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+          </marker>
+        </defs>
+        <!-- Step 1 -->
+        <rect x="20" y="34" width="150" height="66" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="95" y="62" text-anchor="middle" font-size="13" font-weight="900" fill="#0369a1">① 開始新一輪</text>
+        <text x="95" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">本輪有交換嗎 = 0</text>
+        <line x1="170" y1="67" x2="210" y2="67" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr)"/>
+        <!-- Step 2 -->
+        <rect x="215" y="34" width="175" height="66" rx="14" fill="#fff7ed" stroke="#f97316" stroke-width="2.5"/>
+        <text x="302" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#c2410c">② 相鄰兩兩比較</text>
+        <text x="302" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">第 i 項 &gt; 第 i+1 項嗎？</text>
+        <line x1="390" y1="67" x2="438" y2="67" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr)"/>
+        <text x="414" y="58" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">是！</text>
+        <!-- Step 3 -->
+        <rect x="444" y="28" width="195" height="78" rx="14" fill="#fef2f2" stroke="#ef4444" stroke-width="2.5"/>
+        <text x="541" y="54" text-anchor="middle" font-size="13" font-weight="900" fill="#b91c1c">③ 三杯水交換兩項</text>
+        <text x="541" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">用「暫存杯」互換位置</text>
+        <text x="541" y="93" text-anchor="middle" font-size="11" font-weight="800" fill="#15803d">本輪有交換嗎 = 1</text>
+        <line x1="639" y1="67" x2="682" y2="67" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr)"/>
+        <!-- Step 4 -->
+        <rect x="688" y="34" width="208" height="66" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+        <text x="792" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#6d28d9">④ 走完「未排好數量-1」</text>
+        <text x="792" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">最大數冒泡鎖定，數量減 1</text>
+
+        <!-- Bypass arrow for "否" -->
+        <path d="M 302 100 L 302 132 L 755 132 L 755 104" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+        <text x="520" y="125" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">否（順序已對，不交換直接看下一組）</text>
+
+        <!-- Check Early Stop -->
+        <line x1="792" y1="100" x2="792" y2="178" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr)"/>
+        <rect x="646" y="184" width="250" height="74" rx="14" fill="#fefce8" stroke="#eab308" stroke-width="2.5"/>
+        <text x="771" y="212" text-anchor="middle" font-size="13" font-weight="900" fill="#a16207">⑤ 檢查提早收工條件</text>
+        <text x="771" y="233" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">本輪有交換嗎 = 0 或 未排好 &lt; 2？</text>
+
+        <!-- Done box -->
+        <line x1="646" y1="221" x2="515" y2="221" stroke="#16a34a" stroke-width="3" marker-end="url(#arrG)"/>
+        <text x="582" y="211" text-anchor="middle" font-size="12" font-weight="900" fill="#15803d">是！提前收工</text>
+        <rect x="295" y="188" width="214" height="66" rx="33" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+        <text x="402" y="217" text-anchor="middle" font-size="14" font-weight="900" fill="#15803d">🎉 全部排序完成！</text>
+        <text x="402" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">所有長條由小到大變綠鎖定</text>
+
+        <!-- Loop back -->
+        <path d="M 771 258 L 771 282 L 95 282 L 95 104" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr)"/>
+        <text x="195" y="274" text-anchor="middle" font-size="11" font-weight="900" fill="#0369a1">否 → 回到 ① 進行下一輪</text>
+      </svg>
+
+      <h3>📋 國小生泡泡排序 3 階段版本比較總表（以 10 個數字為例）</h3>
+      <table class="cmp-tbl">
+        <thead>
+          <tr>
+            <th>演算法版本</th>
+            <th>內層比較次數</th>
+            <th>最多比較次數 (10 數)</th>
+            <th>幾乎排好時比較次數</th>
+            <th>適合學習階段</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>🐢 基礎雙迴圈版</b></td>
+            <td>固定 <code>長度 - 1</code></td>
+            <td>90 次</td>
+            <td>90 次（不會提早停）</td>
+            <td>初學理解「兩兩比較」</td>
+          </tr>
+          <tr>
+            <td><b>⚡ 優化 ① 尾端縮減版</b></td>
+            <td>遞減 <code>未排好數量 - 1</code></td>
+            <td><b>45 次（省 50%！）</b></td>
+            <td>45 次</td>
+            <td>理解「最大數已鎖定」</td>
+          </tr>
+          <tr>
+            <td><b>🚀 雙優化黃金版（.sb3 採用）</b></td>
+            <td>遞減 ＋ <code>本輪有交換嗎 = 0</code> 早停</td>
+            <td><b>45 次</b></td>
+            <td><b>最少僅 9 次！</b></td>
+            <td>完整演算法思維與實戰優化</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 6: 6 支參考影片分析＋闖關測驗 ==================== -->
+  <section id="tab-videos" class="tab-panel">
+    <div class="card">
+      <h2>🎬 六支參考 YouTube 影片深度分析與參考網址</h2>
+      <p class="sub-note">本互動教室與優化版 <code>.sb3</code> 整合了以下 6 支國內外 Scratch 氣泡排序影片的教學精華，歡迎老師與同學點擊原影片深入觀看：</p>
+
+      <div class="vid-grid">
+        <!-- 影片 1 -->
+        <article class="vid-card">
+          <div class="vid-thumb">
+            <img src="https://i.ytimg.com/vi/iVrd58UiU8U/hqdefault.jpg" alt="氣泡排序 教程" loading="lazy">
+            <span class="vid-num">參考影片 #1</span>
+            <span class="vid-dur">03:01</span>
+          </div>
+          <div class="vid-body">
+            <h4>氣泡排序 教程</h4>
+            <div class="vid-meta">作者：Scratch手搓作坊 | 魔方（中文）</div>
+            <div class="vid-tags">
+              <span class="vtag">3D 階梯柱狀視覺</span>
+              <span class="vtag green">尾端縮減 n-1</span>
+              <span class="vtag amber">自訂積木</span>
+            </div>
+            <p style="font-size:0.84rem;color:#334155;margin:4px 0;">節奏明快！用柱狀階梯比喻「數到的數字和下一個比大小」，並直接示範每輪把未排序數量 <code>n 改變 -1</code> 的縮減優化。本教材吸收其概念，並將變數改為國小生一看就懂的中文命名。</p>
+            <a class="btn blue" style="margin-top:auto;justify-content:center;" href="https://youtu.be/iVrd58UiU8U?si=AdIt7q6uVGFVyMHv" target="_blank" rel="noopener">▶️ 前往觀看原影片</a>
+          </div>
+        </article>
+
+        <!-- 影片 2 -->
+        <article class="vid-card">
+          <div class="vid-thumb">
+            <img src="https://i.ytimg.com/vi/-TzGXkyRTak/hqdefault.jpg" alt="How to make Bubble Sort in Scratch!" loading="lazy">
+            <span class="vid-num">參考影片 #2</span>
+            <span class="vid-dur">42:37</span>
+          </div>
+          <div class="vid-body">
+            <h4>How to make Bubble Sort in Scratch!</h4>
+            <div class="vid-meta">作者：How to Do Stuff with Ethan（英文）</div>
+            <div class="vid-tags">
+              <span class="vtag">[5,1,4,2,8] 推演</span>
+              <span class="vtag green">不重複洗牌</span>
+              <span class="vtag amber">實戰 3 大地雷</span>
+            </div>
+            <p style="font-size:0.84rem;color:#334155;margin:4px 0;">超詳細從零實作！手把手推演維基百科經典 5 數，實作獨立 <code>swap</code> 函式與不重複洗牌；更珍貴的是完整記錄了「越界比到空白清空清單」與「把值當索引」等新手真實除錯過程！</p>
+            <a class="btn blue" style="margin-top:auto;justify-content:center;" href="https://youtu.be/-TzGXkyRTak?si=Wti9gqCUOxy6eN5o" target="_blank" rel="noopener">▶️ 前往觀看原影片</a>
+          </div>
+        </article>
+
+        <!-- 影片 3 -->
+        <article class="vid-card">
+          <div class="vid-thumb">
+            <img src="https://i.ytimg.com/vi/9C5VlNw5swg/hqdefault.jpg" alt="scratch實作氣泡排序法" loading="lazy">
+            <span class="vid-num">參考影片 #3</span>
+            <span class="vid-dur">15:39</span>
+          </div>
+          <div class="vid-body">
+            <h4>scratch實作氣泡排序法（小學生的算法課）</h4>
+            <div class="vid-meta">作者：002呂天齡（中文教學）</div>
+            <div class="vid-tags">
+              <span class="vtag">國小生專屬節奏</span>
+              <span class="vtag green">白板手算 [7,5,8,10,1]</span>
+              <span class="vtag amber">封裝交換函式</span>
+            </div>
+            <p style="font-size:0.84rem;color:#334155;margin:4px 0;">最貼近國小課堂！先用白板手寫 5 個數字逐步演示泡泡往上浮的過程，再帶學生建立粉紅色自訂積木 <code>交換(a)(b)</code> 與三杯水暫存變數，建立紮實的程式結構感。</p>
+            <a class="btn blue" style="margin-top:auto;justify-content:center;" href="https://youtu.be/9C5VlNw5swg?si=BXOpnLM0vI06JRi5" target="_blank" rel="noopener">▶️ 前往觀看原影片</a>
+          </div>
+        </article>
+
+        <!-- 影片 4 -->
+        <article class="vid-card">
+          <div class="vid-thumb">
+            <img src="https://i.ytimg.com/vi/VJ376RBb7OA/hqdefault.jpg" alt="Bubble Sort In Scratch - Computer Science" loading="lazy">
+            <span class="vid-num">參考影片 #4</span>
+            <span class="vid-dur">06:06</span>
+          </div>
+          <div class="vid-body">
+            <h4>Bubble Sort In Scratch - Computer Science</h4>
+            <div class="vid-meta">作者：Richard Wells（英文）</div>
+            <div class="vid-tags">
+              <span class="vtag">Google 搜尋動機</span>
+              <span class="vtag green">swaps=0 提前收工</span>
+              <span class="vtag amber">慢速延遲觀察</span>
+            </div>
+            <p style="font-size:0.84rem;color:#334155;margin:4px 0;">用「Google 為什麼能一秒找到資料？因為先排序！」引發學習動機，透過 <code>swaps</code> 計數器搭配 <code>重複直到 (swaps = 0)</code> 實現早停優化，並加上微小延遲方便觀察交換過程。</p>
+            <a class="btn blue" style="margin-top:auto;justify-content:center;" href="https://youtu.be/VJ376RBb7OA?si=cmfmI2wgiTiP1Xcp" target="_blank" rel="noopener">▶️ 前往觀看原影片</a>
+          </div>
+        </article>
+
+        <!-- 影片 5 -->
+        <article class="vid-card">
+          <div class="vid-thumb">
+            <img src="https://i.ytimg.com/vi/sfSkQ7ptl70/hqdefault.jpg" alt="How to sort a list in Scratch! [2.5 ways]" loading="lazy">
+            <span class="vid-num">參考影片 #5</span>
+            <span class="vid-dur">12:30</span>
+          </div>
+          <div class="vid-body">
+            <h4>How to sort a list in Scratch! [2.5 ways]</h4>
+            <div class="vid-meta">作者：STEM MC（英文）</div>
+            <div class="vid-tags">
+              <span class="vtag">基礎 vs 改良氣泡</span>
+              <span class="vtag green">不更新畫面極速</span>
+              <span class="vtag amber">O(n²) vs Merge Sort</span>
+            </div>
+            <p style="font-size:0.84rem;color:#334155;margin:4px 0;">循序漸進展示基礎氣泡排序、加上 <code>madeSwap</code> 的改良氣泡排序，並以 3,000 筆資料實測效能，點出「執行完畢再更新畫面」關鍵勾選與進階合併排序的威力。</p>
+            <a class="btn blue" style="margin-top:auto;justify-content:center;" href="https://youtu.be/sfSkQ7ptl70?si=xivFUobDi4JTPxLT" target="_blank" rel="noopener">▶️ 前往觀看原影片</a>
+          </div>
+        </article>
+
+        <!-- 影片 6 -->
+        <article class="vid-card">
+          <div class="vid-thumb">
+            <img src="https://i.ytimg.com/vi/8QM_biLCF5g/hqdefault.jpg" alt="Simple Bubble Sort in Scratch" loading="lazy">
+            <span class="vid-num">參考影片 #6</span>
+            <span class="vid-dur">06:23</span>
+          </div>
+          <div class="vid-body">
+            <h4>Simple Bubble Sort in Scratch</h4>
+            <div class="vid-meta">作者：Jan（英文）</div>
+            <div class="vid-tags">
+              <span class="vtag">精簡課堂示範</span>
+              <span class="vtag green">Changed=0 外層</span>
+              <span class="vtag amber">A/B Value 直覺讀取</span>
+            </div>
+            <p style="font-size:0.84rem;color:#334155;margin:4px 0;">最俐落的精簡版本！利用 <code>A Value</code> 與 <code>B Value</code> 讀取相鄰兩項後比較交換，外層以 <code>重複直到 (Changed = 0)</code> 乾淨收尾，非常適合作為課堂快速範本參考。</p>
+            <a class="btn blue" style="margin-top:auto;justify-content:center;" href="https://youtu.be/8QM_biLCF5g?si=jZNcTX7UZ9HXUmdl" target="_blank" rel="noopener">▶️ 前往觀看原影片</a>
+          </div>
+        </article>
+      </div>
+
+      <div style="margin-top:16px;padding:12px 16px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;font-size:0.86rem;">
+        📖 <b>延伸閱讀官方資源：</b>
+        <a href="https://en.scratch-wiki.info/wiki/Sorting_Values" target="_blank" rel="noopener" style="color:#0369a1;font-weight:800;">Scratch Wiki — Sorting Values（官方排序演算法整理）</a>
+        ｜
+        <a href="./bubble_sort_教學講義.md" download style="color:#0369a1;font-weight:800;">📄 下載本課完整教學講義 (.md)</a>
+      </div>
+    </div>
+
+    <!-- 5 題國小生闖關測驗 -->
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <h2 style="margin:0;">🏆 泡泡排序法 5 題小大師闖關測驗</h2>
+        <span style="font-size:0.95rem;font-weight:900;color:#0369a1;" id="quizScore">目前得分：0 / 5</span>
+      </div>
+      <p class="sub-note">測試看看你有沒有真正懂泡泡排序和 Scratch 除錯秘訣！</p>
+      <div id="quizBox"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  🫧 國小生 Scratch 泡泡排序法互動教室 ｜ 支援電腦・平板・手機離線操作 ｜ fo01king 教學小站（nkes_angel）
+</footer>
+
+<!-- 全螢幕燈箱 -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img src="./bubble_sort_infographic.png" alt="國小生 Scratch 泡泡排序法完全攻略資訊圖表放大圖">
+</div>
+
+<script>
+// ==================== 頁籤切換 ====================
+function switchTab(name) {
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+function openLightbox() { document.getElementById('lightbox').classList.add('open'); }
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+// ==================== Web Audio API 清脆泡泡音效 ====================
+let soundEnabled = true;
+let audioCtx = null;
+function playTone(freq, dur = 0.09, type = 'sine', vol = 0.09) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+function playCelebration() {
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'triangle', 0.11), i * 85));
+}
+document.getElementById('btnSound').addEventListener('click', function() {
+  soundEnabled = !soundEnabled;
+  this.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  this.classList.toggle('green', soundEnabled);
+});
+
+// ==================== 核心泡泡排序步驟錄製器（支援三模式） ====================
+function generateBubbleSteps(initialArr, mode) {
+  const arr = initialArr.slice();
+  const n = arr.length;
+  const steps = [];
+  let comps = 0, swaps = 0;
+
+  // 初始狀態
+  steps.push({
+    arr: arr.slice(), cmpA: -1, cmpB: -1, swapped: false,
+    unsort: n, pos: '-', flag: 0, temp: '-', comps: 0, swaps: 0, round: 0, done: false,
+    msg: `題目準備完成（共 ${n} 個數字）！按「▶ 自動播放」或「⏭ 單步教學」開始！`
+  });
+
+  let unsort = n;
+  let round = 0;
+  const maxRounds = (mode === 'basic') ? n : (n - 1);
+
+  for (let r = 1; r <= maxRounds; r++) {
+    round = r;
+    let flag = 0;
+    const limit = (mode === 'basic') ? (n - 1) : (unsort - 1);
+    if (limit <= 0) break;
+
+    for (let i = 0; i < limit; i++) {
+      comps++;
+      const a = arr[i], b = arr[i + 1];
+      const needSwap = a > b;
+      steps.push({
+        arr: arr.slice(), cmpA: i, cmpB: i + 1, swapped: false,
+        unsort, pos: i + 1, flag, temp: '-', comps, swaps, round, done: false,
+        msg: `第 ${round} 輪：比較第 ${i + 1} 格 (${a}) 與第 ${i + 2} 格 (${b}) → ` +
+             (needSwap ? `${a} > ${b}，前面太大，需要交換！` : `${a} ≤ ${b}，順序正確，不用交換。`)
+      });
+
+      if (needSwap) {
+        const temp = arr[i];
+        arr[i] = arr[i + 1];
+        arr[i + 1] = temp;
+        swaps++;
+        flag = 1;
+        steps.push({
+          arr: arr.slice(), cmpA: i, cmpB: i + 1, swapped: true,
+          unsort, pos: i + 1, flag, temp, comps, swaps, round, done: false,
+          msg: `💧 三杯水交換！暫存杯先裝 ${temp}，把第 ${i + 1} 格 (${a}) 和第 ${i + 2} 格 (${b}) 互換位置！本輪有交換嗎 = 1。`
+        });
+      }
+    }
+
+    if (mode !== 'basic') {
+      unsort--;
+      steps.push({
+        arr: arr.slice(), cmpA: -1, cmpB: -1, swapped: false,
+        unsort, pos: '-', flag, temp: '-', comps, swaps, round, done: false,
+        msg: `✅ 第 ${round} 輪結束！最大泡泡 ${arr[unsort]} 已歸位鎖定在最右邊（未排好數量減為 ${unsort}）！`
+      });
+    } else {
+      steps.push({
+        arr: arr.slice(), cmpA: -1, cmpB: -1, swapped: false,
+        unsort: n, pos: '-', flag, temp: '-', comps, swaps, round, done: false,
+        msg: `🐢 基礎版第 ${round} 輪跑完（未開啟尾端縮減與早停，將繼續重頭再比一次）。`
+      });
+    }
+
+    if (mode === 'dual' && flag === 0) {
+      steps.push({
+        arr: arr.slice(), cmpA: -1, cmpB: -1, swapped: false,
+        unsort: 0, pos: '-', flag: 0, temp: '-', comps, swaps, round, done: true,
+        msg: `🚀 提前收工！第 ${round} 輪完全沒有交換（本輪有交換嗎 = 0），全部都已排好！總計 ${comps} 次比較、${swaps} 次交換！`
+      });
+      return steps;
+    }
+  }
+
+  steps.push({
+    arr: arr.slice(), cmpA: -1, cmpB: -1, swapped: false,
+    unsort: 0, pos: '-', flag: 0, temp: '-', comps, swaps, round, done: true,
+    msg: `🎉 排序完成！全部由小到大排好啦！總共比較 ${comps} 次、交換 ${swaps} 次！`
+  });
+  return steps;
+}
+
+// ==================== 實驗室互動狀態管理 ====================
+let baseArray = [7, 3, 9, 1, 5, 10, 2, 8, 4, 6];
+let currentMode = 'dual';
+let steps = [];
+let stepIdx = 0;
+let playTimer = null;
+
+const MODE_LABELS = {
+  basic: '🐢 模式：基礎版（無優化，固定跑完）',
+  shrink: '⚡ 模式：優化 ① 尾端縮減版（每輪少比 1 次）',
+  dual: '🚀 模式：雙優化黃金版（尾端縮減 ＋ 提前收工）'
+};
+
+function rebuildLab() {
+  stopPlay();
+  steps = generateBubbleSteps(baseArray, currentMode);
+  stepIdx = 0;
+  document.getElementById('stageModeLabel').textContent = MODE_LABELS[currentMode];
+  renderLabStep(steps[0], false);
+  runBenchmarkPK();
+}
+
+function renderLabStep(st, withSound = true) {
+  const arena = document.getElementById('barsArena');
+  const maxVal = Math.max(...st.arr, 1);
+  arena.innerHTML = '';
+
+  st.arr.forEach((v, idx) => {
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+
+    const isLocked = st.done || (currentMode !== 'basic' && idx >= st.unsort);
+    const isCmp = (idx === st.cmpA || idx === st.cmpB);
+
+    const ptr = document.createElement('div');
+    ptr.className = 'bar-pointer';
+    if (isCmp && st.swapped) { ptr.className += ' swp'; ptr.textContent = '⇄ 互換'; }
+    else if (isCmp) { ptr.className += ' cmp'; ptr.textContent = idx === st.cmpA ? '比較 A' : '比較 B'; }
+    else if (isLocked) { ptr.className += ' lck'; ptr.textContent = '🔒 鎖定'; }
+
+    const rect = document.createElement('div');
+    rect.className = 'bar-rect';
+    if (isCmp && st.swapped) rect.classList.add('swapping');
+    else if (isCmp) rect.classList.add('comparing');
+    else if (isLocked) rect.classList.add('locked');
+
+    const hPct = Math.max(18, Math.round((v / maxVal) * 190));
+    rect.style.height = hPct + 'px';
+    rect.textContent = v;
+
+    const idxTag = document.createElement('div');
+    idxTag.className = 'bar-idx';
+    idxTag.textContent = '#' + (idx + 1);
+
+    col.appendChild(ptr);
+    col.appendChild(rect);
+    col.appendChild(idxTag);
+    arena.appendChild(col);
+  });
+
+  // 更新旁白與監看器
+  document.getElementById('narRound').textContent = st.done ? '🎉 完成' : (st.round === 0 ? '準備中' : `第 ${st.round} 輪`);
+  document.getElementById('narText').textContent = st.msg;
+  document.getElementById('stepProgress').textContent = `步驟 ${stepIdx} / ${steps.length - 1}`;
+  document.getElementById('mPos').textContent = st.pos;
+  document.getElementById('mUnsort').textContent = st.unsort;
+  const fEl = document.getElementById('mFlag');
+  fEl.textContent = st.flag ? '1 (有交換)' : '0 (沒交換)';
+  fEl.className = 'sc-mon-val ' + (st.flag ? 'flag-on' : 'flag-off');
+  document.getElementById('mTemp').textContent = st.temp;
+  document.getElementById('mComp').textContent = st.comps;
+  document.getElementById('mSwaps').textContent = st.swaps;
+  document.getElementById('mLen').textContent = st.arr.length;
+
+  const listBox = document.getElementById('mList');
+  listBox.innerHTML = '';
+  st.arr.forEach((v, idx) => {
+    const row = document.createElement('div');
+    row.className = 'sc-list-row';
+    const isLocked = st.done || (currentMode !== 'basic' && idx >= st.unsort);
+    const isCmp = (idx === st.cmpA || idx === st.cmpB);
+    row.innerHTML = `<span>${idx + 1}</span><div class="sc-list-cell ${isCmp ? 'hi' : (isLocked ? 'done' : '')}">${v}</div>`;
+    listBox.appendChild(row);
+  });
+
+  if (withSound) {
+    if (st.done) playCelebration();
+    else if (st.swapped) { playTone(380 + st.arr[st.cmpA] * 35, 0.08, 'triangle', 0.1); setTimeout(() => playTone(520 + st.arr[st.cmpB] * 35, 0.09, 'triangle', 0.1), 55); }
+    else if (st.cmpA >= 0) playTone(260 + st.arr[st.cmpA] * 30, 0.06, 'sine', 0.07);
+  }
+}
+
+function stepForward() {
+  if (stepIdx < steps.length - 1) {
+    stepIdx++;
+    renderLabStep(steps[stepIdx], true);
+  } else {
+    stopPlay();
+  }
+}
+
+function stopPlay() {
+  if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+  document.getElementById('btnPlay').textContent = '▶ 自動播放';
+}
+
+function togglePlay() {
+  if (playTimer) {
+    stopPlay();
+    return;
+  }
+  if (stepIdx >= steps.length - 1) {
+    stepIdx = 0;
+    renderLabStep(steps[0], false);
+  }
+  document.getElementById('btnPlay').textContent = '⏸ 暫停播放';
+  const getDelay = () => 890 - parseInt(document.getElementById('speedSlider').value, 10);
+  const tick = () => {
+    if (stepIdx < steps.length - 1) {
+      stepForward();
+      playTimer = setTimeout(tick, getDelay());
+    } else {
+      stopPlay();
+    }
+  };
+  playTimer = setTimeout(tick, 80);
+}
+
+document.getElementById('btnPlay').addEventListener('click', togglePlay);
+document.getElementById('btnStep').addEventListener('click', () => { stopPlay(); stepForward(); });
+document.getElementById('btnReset').addEventListener('click', rebuildLab);
+
+document.querySelectorAll('#modeGroup .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#modeGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    currentMode = btn.dataset.mode;
+    rebuildLab();
+  });
+});
+
+function loadPreset(type) {
+  if (type === 'random') {
+    const a = [1,2,3,4,5,6,7,8,9,10];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    baseArray = a;
+  } else if (type === 'ethan') baseArray = [5, 1, 4, 2, 8];
+  else if (type === 'board') baseArray = [7, 5, 8, 10, 1];
+  else if (type === 'nearly') baseArray = [1, 2, 3, 4, 6, 5, 7, 8, 9, 10];
+  else if (type === 'reverse') baseArray = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+  rebuildLab();
+}
+
+function loadCustom() {
+  const raw = document.getElementById('customNums').value.trim();
+  const parsed = raw.split(/[,，\s]+/).map(Number).filter(x => Number.isFinite(x) && x > 0);
+  if (parsed.length < 3 || parsed.length > 14) {
+    alert('請輸入 3 到 14 個正數字，並用逗號隔開，例如：9, 2, 7, 4, 1, 6');
+    return;
+  }
+  baseArray = parsed;
+  rebuildLab();
+}
+
+function runBenchmarkPK() {
+  const sBasic  = generateBubbleSteps(baseArray, 'basic');
+  const sShrink = generateBubbleSteps(baseArray, 'shrink');
+  const sDual   = generateBubbleSteps(baseArray, 'dual');
+  const rB = sBasic[sBasic.length - 1];
+  const rS = sShrink[sShrink.length - 1];
+  const rD = sDual[sDual.length - 1];
+  const maxC = Math.max(rB.comps, 1);
+  const savePct = Math.round(((rB.comps - rD.comps) / maxC) * 100);
+
+  const items = [
+    { title: '🐢 基礎版（無優化）', comps: rB.comps, swaps: rB.swaps, color: '#94a3b8', best: false, note: '固定跑完所有趟，不會提早停' },
+    { title: '⚡ 優化① 尾端縮減', comps: rS.comps, swaps: rS.swaps, color: '#0ea5e9', best: false, note: '每輪少比 1 次，省去尾端重算' },
+    { title: '🚀 雙優化黃金版', comps: rD.comps, swaps: rD.swaps, color: '#22c55e', best: true, note: `比基礎版省下 ${savePct}% 比較次數！` }
+  ];
+  const grid = document.getElementById('pkGrid');
+  grid.innerHTML = items.map(it => `
+    <div class="pk-card ${it.best ? 'best' : ''}">
+      <h4>${it.title}</h4>
+      <div class="pk-num">${it.comps} <span style="font-size:0.82rem;font-weight:700;color:#64748b;">次比較 / ${it.swaps} 次交換</span></div>
+      <div class="pk-bar-bg"><div class="pk-bar-fill" style="width:${Math.max(8, Math.round((it.comps / maxC) * 100))}%;background:${it.color};"></div></div>
+      <div style="font-size:0.78rem;font-weight:700;color:#475569;">${it.note}</div>
+    </div>
+  `).join('');
+}
+
+// ==================== TAB 2: 三杯水交換模擬 ====================
+let cupState = 0;
+function setCupLiquid(id, val, color, height) {
+  const el = document.getElementById(id);
+  el.textContent = val;
+  el.style.background = color;
+  el.style.height = height;
+}
+function clearCupHighlights() {
+  ['cupA','cupT','cupB'].forEach(id => document.getElementById(id).classList.remove('active-cup'));
+  ['cupBlk1','cupBlk2','cupBlk3'].forEach(id => document.getElementById(id).classList.remove('hl'));
+}
+function cupReset() {
+  cupState = 0;
+  clearCupHighlights();
+  setCupLiquid('liqA', '50', 'linear-gradient(180deg,#38bdf8,#0284c7)', '78%');
+  setCupLiquid('liqT', '', '#94a3b8', '0%');
+  setCupLiquid('liqB', '12', 'linear-gradient(180deg,#fb923c,#ea580c)', '52%');
+  document.getElementById('cupBadge').textContent = '步驟 0 / 3';
+  document.getElementById('cupNar').textContent = '目標：把「第 1 項 (50)」和「第 2 項 (12)」交換！點上方綠色按鈕開始第一步，或按紅色按鈕看不用暫存杯會怎樣！';
+  document.getElementById('btnCupNext').textContent = '💧 下一步：執行第 1 步（倒進暫存杯）';
+}
+function cupStepNext() {
+  clearCupHighlights();
+  cupState++;
+  if (cupState === 1) {
+    setCupLiquid('liqT', '50', 'linear-gradient(180deg,#38bdf8,#0284c7)', '78%');
+    document.getElementById('cupA').classList.add('active-cup');
+    document.getElementById('cupT').classList.add('active-cup');
+    document.getElementById('cupBlk1').classList.add('hl');
+    document.getElementById('cupBadge').textContent = '步驟 1 / 3';
+    document.getElementById('cupNar').textContent = '① 先把位置 A 的 50 備份倒進「暫存杯」！現在不怕 50 被覆蓋掉了！';
+    document.getElementById('btnCupNext').textContent = '💧 下一步：執行第 2 步（B 放進 A）';
+    playTone(440, 0.1);
+  } else if (cupState === 2) {
+    setCupLiquid('liqA', '12', 'linear-gradient(180deg,#fb923c,#ea580c)', '52%');
+    document.getElementById('cupA').classList.add('active-cup');
+    document.getElementById('cupB').classList.add('active-cup');
+    document.getElementById('cupBlk2').classList.add('hl');
+    document.getElementById('cupBadge').textContent = '步驟 2 / 3';
+    document.getElementById('cupNar').textContent = '② 把位置 B 的 12 寫入位置 A！（雖然兩杯暫時都是 12，但 50 還安全躺在暫存杯裡！）';
+    document.getElementById('btnCupNext').textContent = '💧 下一步：執行第 3 步（暫存杯倒回 B）';
+    playTone(554, 0.1);
+  } else if (cupState === 3) {
+    setCupLiquid('liqB', '50', 'linear-gradient(180deg,#38bdf8,#0284c7)', '78%');
+    setCupLiquid('liqT', '50', 'rgba(56,189,248,0.4)', '30%');
+    document.getElementById('cupB').classList.add('active-cup');
+    document.getElementById('cupT').classList.add('active-cup');
+    document.getElementById('cupBlk3').classList.add('hl');
+    document.getElementById('cupBadge').textContent = '🎉 交換完成！';
+    document.getElementById('cupNar').textContent = '③ 把暫存杯裡的 50 放回位置 B！完美交換成功：位置 A = 12、位置 B = 50！';
+    document.getElementById('btnCupNext').textContent = '🔄 再演練一次三杯水交換';
+    playCelebration();
+  } else {
+    cupReset();
+  }
+}
+function cupBadDemo() {
+  clearCupHighlights();
+  cupState = 3;
+  setCupLiquid('liqA', '12', 'linear-gradient(180deg,#fb923c,#ea580c)', '52%');
+  setCupLiquid('liqB', '12', 'linear-gradient(180deg,#fb923c,#ea580c)', '52%');
+  setCupLiquid('liqT', '沒用到', '#ef4444', '25%');
+  document.getElementById('cupA').classList.add('active-cup');
+  document.getElementById('cupB').classList.add('active-cup');
+  document.getElementById('cupBadge').textContent = '💥 覆蓋災難！';
+  document.getElementById('cupNar').textContent = '糟了！沒有先倒進暫存杯，直接「替換第1項為第2項」再「替換第2項為第1項」→ 原本的 50 永遠不見了，兩格都變成 12！';
+  document.getElementById('btnCupNext').textContent = '🔄 重置並改用正確三杯水法';
+  playTone(180, 0.22, 'sawtooth', 0.08);
+}
+
+// ==================== TAB 4: 新手 3 大地雷互動重現 ====================
+function demoBug1(isErr) {
+  const card = document.getElementById('bugCard1');
+  const strip = document.getElementById('bug1Strip');
+  const msg = document.getElementById('bug1Msg');
+  card.classList.toggle('fixed', !isErr);
+  if (isErr) {
+    const arr = [
+      { i: 1, v: '"" (空白)', c: 'err' }, { i: 2, v: '"" (空白)', c: 'err' },
+      { i: 3, v: '"" (空白)', c: 'err' }, { i: 4, v: '"" (空白)', c: 'err' },
+      { i: 5, v: '"" (空白)', c: 'err' }, { i: '6 (越界!)', v: '不存在=""', c: 'err' }
+    ];
+    strip.innerHTML = arr.map(x => `<div class="bug-cell ${x.c}"><small>第 ${x.i} 項</small>${x.v}</div>`).join('');
+    msg.innerHTML = '💥 <b>災難現場：</b>重複 5 次比到第 5 項與第 6 項（空白），空白比所有正數還小，幾輪過後整張清單全部變成空白！';
+    playTone(170, 0.2, 'sawtooth', 0.08);
+  } else {
+    const arr = [
+      { i: 1, v: '1', c: 'ok' }, { i: 2, v: '2', c: 'ok' },
+      { i: 3, v: '4', c: 'ok' }, { i: 4, v: '5', c: 'ok' }, { i: 5, v: '8', c: 'ok' }
+    ];
+    strip.innerHTML = arr.map(x => `<div class="bug-cell ${x.c}"><small>第 ${x.i} 項</small>${x.v}</div>`).join('');
+    msg.innerHTML = '✅ <b>完美修復：</b>內層只重複 <code>未排好數量 - 1</code> 次，最多比到第 4 項和第 5 項，絕對不會越界碰觸空白！';
+    playTone(620, 0.12, 'triangle', 0.09);
+  }
+}
+
+function demoBug2(isErr) {
+  const card = document.getElementById('bugCard2');
+  const strip = document.getElementById('bug2Strip');
+  const msg = document.getElementById('bug2Msg');
+  card.classList.toggle('fixed', !isErr);
+  if (isErr) {
+    strip.innerHTML = `
+      <div class="bug-cell"><small>第 1 項</small>50</div>
+      <div class="bug-cell"><small>第 2 項</small>12</div>
+      <div class="bug-cell err"><small>誤叫交換(50, 12)</small>找不到第 50 格！</div>
+    `;
+    msg.innerHTML = '💥 <b>錯誤呼叫：</b><code>交換兩項 (清單第 i 項) (清單第 i+1 項)</code> → 程式以為你要交換「第 50 格」跟「第 12 格」，結果根本沒換到！';
+    playTone(170, 0.2, 'sawtooth', 0.08);
+  } else {
+    strip.innerHTML = `
+      <div class="bug-cell ok"><small>第 1 項</small>12</div>
+      <div class="bug-cell ok"><small>第 2 項</small>50</div>
+      <div class="bug-cell ok"><small>正確呼叫(1, 2)</small>精準互換！</div>
+    `;
+    msg.innerHTML = '✅ <b>正確呼叫：</b>傳入的是「位置編號」<code>交換兩項 (目前位置) (目前位置 + 1)</code>，才找得到對應的格子！';
+    playTone(620, 0.12, 'triangle', 0.09);
+  }
+}
+
+function demoBug3(isErr) {
+  const card = document.getElementById('bugCard3');
+  const msg = document.getElementById('bug3Msg');
+  card.classList.toggle('fixed', !isErr);
+  if (isErr) {
+    msg.innerHTML = '💥 <b>永遠停不下來：</b><code>重複無限次</code> 就算數字早就排好 [1,2,3,4,5]，程式還是每秒空轉 30 次，計時器停不下來、也無法說「排好啦！」';
+    playTone(170, 0.2, 'sawtooth', 0.08);
+  } else {
+    msg.innerHTML = '✅ <b>優雅收工：</b>改用 <code>重複直到 (本輪有交換嗎 = 0) 或 (未排好數量 &lt; 2)</code>，排好瞬間自動結束並顯示耗時與比較次數！';
+    playTone(620, 0.12, 'triangle', 0.09);
+  }
+}
+demoBug1(true);
+demoBug2(true);
+
+// ==================== TAB 6: 5 題闖關測驗 ====================
+const QUIZ = [
+  {
+    q: '1. 泡泡排序法由小到大排序時，每「完整跑完第一輪」後，哪一個數字一定會到達最右邊的位置？',
+    opts: ['A. 最小的數字', 'B. 最大的數字', 'C. 中間的數字', 'D. 隨機一個數字'],
+    ans: 1,
+    exp: '因為每一步都把比較大的數字往右邊換，所以走完第一輪後，最大的數字一定會一路「冒泡」到最右邊並鎖定！'
+  },
+  {
+    q: '2. 在 Scratch 裡交換清單中兩個數字，為什麼要多準備一個「暫存杯 (Temp)」變數？',
+    opts: ['A. 為了讓積木看起來比較長', 'B. Scratch 規定每個程式都要有暫存杯', 'C. 避免直接覆蓋造成其中一個數字永久消失', 'D. 為了把數字全部清空'],
+    ans: 2,
+    exp: '就像交換兩杯果汁需要第三個空杯子一樣，先把第一項放進暫存杯，才不會在替換時把原本的數字蓋掉！'
+  },
+  {
+    q: '3. 清單裡共有 10 個數字，內層迴圈如果寫成「重複 10 次」來比較第 i 項和第 i+1 項，會發生什麼地雷？',
+    opts: ['A. 越界去比不存在的第 11 項（空白），導致清單被空白吃光', 'B. 排序速度快 10 倍', 'C. 會自動新增第 11 個數字', 'D. 完全不會有問題'],
+    ans: 0,
+    exp: '10 個數字最多只能兩兩比較 9 組（1-2, 2-3 ... 9-10），所以內層必須重複「未排好數量 - 1」次！'
+  },
+  {
+    q: '4. 「雙重優化版」裡，如果跑完一整輪發現「本輪有交換嗎 = 0」，代表什麼意思？',
+    opts: ['A. 程式當機了', 'B. 還需要再跑 10 輪', 'C. 全部數字都已經由小到大排好了，可以立刻提前收工！', 'D. 清單裡面沒有數字'],
+    ans: 2,
+    exp: '整輪從頭到尾都沒有任何相鄰數字需要交換，表示每一組都符合左 ≤ 右，已經完全排好囉！'
+  },
+  {
+    q: '5. 如果想讓 Scratch 自訂積木「泡泡排序」不要一格一格慢慢畫，而是瞬間排完，應該勾選哪個選項？',
+    opts: ['A. 隱藏角色', 'B. 執行完畢再更新畫面（Run without screen refresh）', 'C. 把音量調成 0', 'D. 使用重複無限次'],
+    ans: 1,
+    exp: '勾選自訂積木的「執行完畢再更新畫面」，Scratch 就不會在迴圈每一步停下來等畫面重繪，運算速度暴增！'
+  }
+];
+
+let qCorrectCount = 0;
+function renderQuiz() {
+  const box = document.getElementById('quizBox');
+  box.innerHTML = QUIZ.map((item, qi) => `
+    <div class="quiz-q" id="qq-${qi}">
+      <div style="font-weight:900;font-size:0.94rem;">${item.q}</div>
+      <div class="quiz-opts">
+        ${item.opts.map((op, oi) => `<button class="q-opt" onclick="answerQuiz(${qi}, ${oi}, this)">${op}</button>`).join('')}
+      </div>
+      <div class="q-fb" id="qfb-${qi}"></div>
+    </div>
+  `).join('');
+}
+function answerQuiz(qi, oi, btn) {
+  const wrap = document.getElementById('qq-' + qi);
+  if (wrap.dataset.answered) return;
+  wrap.dataset.answered = '1';
+  const item = QUIZ[qi];
+  const btns = wrap.querySelectorAll('.q-opt');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.ans) b.classList.add('correct');
+    else if (i === oi) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('qfb-' + qi);
+  fb.style.display = 'block';
+  if (oi === item.ans) {
+    qCorrectCount++;
+    fb.style.color = '#15803d';
+    fb.textContent = '✅ 答對囉！' + item.exp;
+    playTone(660, 0.12, 'triangle', 0.1);
+  } else {
+    fb.style.color = '#b91c1c';
+    fb.textContent = '❌ 差一點點！正解解析：' + item.exp;
+    playTone(220, 0.16, 'sawtooth', 0.08);
+  }
+  const scoreEl = document.getElementById('quizScore');
+  scoreEl.textContent = qCorrectCount === QUIZ.length
+    ? `🏆 滿分 ${qCorrectCount} / ${QUIZ.length}！恭喜獲得「泡泡排序小大師」稱號！`
+    : `目前得分：${qCorrectCount} / ${QUIZ.length}`;
+  if (qCorrectCount === QUIZ.length) playCelebration();
+}
+
+// 初始化啟動
+rebuildLab();
+renderQuiz();
+</script>
+</body>
+</html>
