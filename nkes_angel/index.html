@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>nkes_angel Scratch 與動畫互動教室｜fo01king</title>
+<style>
+  :root {
+    --bg: #fdfaff;
+    --dot: rgba(147, 51, 234, 0.08);
+    --card: #ffffff;
+    --ink: #1e1b4b;
+    --muted: #64748b;
+    --primary: #7c3aed;
+    --primary-dark: #6d28d9;
+    --primary-soft: #f5f3ff;
+    --pink: #ec4899;
+    --pink-soft: #fdf2f8;
+    --orange: #f97316;
+    --orange-dark: #ea580c;
+    --orange-soft: #fff7ed;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --border: #e9d5ff;
+    --radius: 20px;
+    --shadow: 0 10px 28px rgba(109, 40, 217, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Hero Header */
+  header {
+    background: linear-gradient(135deg, #5b21b6 0%, #9333ea 48%, #ec4899 100%);
+    color: #fff;
+    padding: 36px 22px 48px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(147, 51, 234, 0.26);
+  }
+  header::before, header::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+  }
+  header::before { width: 340px; height: 340px; top: -130px; right: -60px; }
+  header::after  { width: 210px; height: 210px; bottom: -95px; left: -45px; }
+
+  .hero-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .hero-text { max-width: 680px; }
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    padding: 4px 13px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    backdrop-filter: blur(4px);
+  }
+  header h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3.4vw, 2.25rem);
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    line-height: 1.25;
+  }
+  header p {
+    margin: 10px 0 0;
+    font-size: 0.96rem;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .stat-chip {
+    background: rgba(59, 7, 100, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fae8ff;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+  }
+  .nav-btn {
+    text-decoration: none;
+    border: 1.5px solid rgba(255, 255, 255, 0.48);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+  }
+  .nav-btn:hover {
+    background: #fff;
+    color: var(--primary-dark);
+    border-color: #fff;
+    transform: translateY(-1px);
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1100px;
+    width: 100%;
+    margin: -24px auto 48px;
+    padding: 0 18px;
+    position: relative;
+    z-index: 2;
+    flex: 1;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 13px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fpill {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .fpill:hover { border-color: #c084fc; background: var(--primary-soft); color: var(--primary-dark); }
+  .fpill.active { background: var(--primary); border-color: var(--primary-dark); color: #fff; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25); }
+
+  .search-wrap {
+    position: relative;
+    min-width: 220px;
+    flex: 0 1 270px;
+  }
+  .search-wrap span {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.9rem;
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px 7px 34px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    color: var(--ink);
+    background: #faf5ff;
+    outline: none;
+    transition: all 0.15s ease;
+  }
+  .search-input:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+  }
+
+  /* Cards Grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  @media (max-width: 780px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .search-wrap { flex: 1 1 100%; }
+  }
+
+  .app-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .app-card:hover {
+    transform: translateY(-4px);
+    border-color: #c084fc;
+    box-shadow: 0 16px 36px rgba(124, 58, 237, 0.16);
+  }
+
+  .card-banner {
+    padding: 20px 22px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    border-bottom: 1px solid #f3e8ff;
+  }
+  .card-banner.purple { background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); }
+  .card-banner.blue   { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
+  .card-banner.orange { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); }
+  .card-banner.pink   { background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%); }
+
+  .card-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+    flex-shrink: 0;
+  }
+  .card-head-text h2 {
+    margin: 0;
+    font-size: 1.14rem;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.32;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88);
+    color: #c2410c;
+    border: 1px solid rgba(249, 115, 22, 0.25);
+  }
+  .tag.purple { color: #6d28d9; border-color: rgba(124, 58, 237, 0.25); }
+  .tag.blue   { color: #1d4ed8; border-color: rgba(37, 99, 235, 0.25); }
+  .tag.green  { color: #15803d; border-color: rgba(22, 163, 74, 0.25); }
+  .tag.pink   { color: #be185d; border-color: rgba(236, 72, 153, 0.25); }
+
+  .card-body {
+    padding: 18px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 12px;
+  }
+  .card-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #334155;
+  }
+  .feat-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.84rem;
+    color: #475569;
+  }
+  .feat-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+  }
+  .feat-list li::before {
+    content: "✦";
+    color: var(--primary);
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .card-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px dashed #e9d5ff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .file-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .launch-btn {
+    text-decoration: none;
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 5px 14px rgba(124, 58, 237, 0.28);
+    transition: all 0.15s ease;
+  }
+  .launch-btn:hover {
+    background: linear-gradient(135deg, #6d28d9, #5b21b6);
+    transform: translateY(-1px);
+  }
+  .launch-btn.blue {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    box-shadow: 0 5px 14px rgba(37, 99, 235, 0.26);
+  }
+  .launch-btn.blue:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  }
+  .launch-btn.orange {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    box-shadow: 0 5px 14px rgba(249, 115, 22, 0.26);
+  }
+  .launch-btn.orange:hover {
+    background: linear-gradient(135deg, #ea580c, #c2410c);
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    background: #fff;
+    border: 1.5px dashed #d8b4fe;
+    border-radius: 18px;
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 800;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding: 18px 16px 28px;
+  }
+  footer a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  footer a:hover { text-decoration: underline; }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: #1e1b4b;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    box-shadow: 0 10px 24px rgba(30, 27, 75, 0.32);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-pill">👼 NKES Angel・Scratch 程式魔法 × 角色動畫 × 分鏡特效</div>
+      <h1>✨ nkes_angel 互動教學教室</h1>
+      <p>精選 Scratch 3.0 經典除錯優化、演算法視覺化、九大分身粒子特效與角色互動動畫生成器，附資訊圖表與優化 .sb3 下載！</p>
+      <div class="hero-stats">
+        <span class="stat-chip" id="statCount">📦 共 0 項互動教材</span>
+        <span class="stat-chip">🐱 附 Scratch .sb3 與圖解</span>
+        <span class="stat-chip">✨ 純前端離線・0 Token</span>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <a class="nav-btn" href="../index.html">🏠 返回總站</a>
+      <a class="nav-btn" href="../nkes_maker/index.html">🛠️ nkes_maker</a>
+      <button class="nav-btn" id="btnCopyUrl" type="button">🔗 分享本頁</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div class="filter-pills" id="filterBar">
+      <button class="fpill active" data-group="all">📚 全部教材</button>
+      <button class="fpill" data-group="scratch">🐱 Scratch 積木與演算法</button>
+      <button class="fpill" data-group="effects">✨ 分身粒子特效</button>
+      <button class="fpill" data-group="animation">🎬 角色動畫分鏡</button>
+    </div>
+    <div class="search-wrap">
+      <span>🔎</span>
+      <input class="search-input" id="searchInput" type="search" placeholder="搜尋教材名稱或關鍵字…" aria-label="搜尋教材">
+    </div>
+  </div>
+
+  <section class="cards-grid" id="cardsGrid"></section>
+</main>
+
+<footer>
+  nkes_angel 互動教學教室 ｜ <a href="../index.html">fo01king教學小站</a> ｜ foolkingno1@gmail.com
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== nkes_angel 教材清單（新增網頁可自動補卡至此） ====================
+const APPS = [
+  {
+    id: 'clone-magic',
+    group: 'effects',
+    theme: 'purple',
+    btnTheme: '',
+    icon: '✨',
+    title: '《clone》九大分身粒子特效優化互動教室',
+    href: './clone-magic/index.html',
+    fileLabel: 'clone-magic/index.html',
+    tags: [
+      { text: 'Scratch 分身特效', cls: 'purple' },
+      { text: '9 特效＋44 圖＋.sb3', cls: 'green' },
+      { text: '除錯闖關', cls: 'pink' }
+    ],
+    desc: 'Scratch 專案 #1287312711 全面重構！即時實測腳印、泡泡、放天燈、駭客任務、七彩瀑布、流星、閃電、下雨與正弦風場 Snow，內含 1 張總覽資訊圖表、原文件 44 張角色圖解與優化版 .sb3。',
+    features: [
+      '九大分身特效 480×360 即時互動舞台（支援鍵盤 1~9 與原版/優化對比）',
+      '完整收錄 Google 教學文件 44 張對應角色資訊圖（支援全螢幕燈箱檢視）',
+      '內附九大特效總覽資訊圖表、6 題除錯闖關與優化版 clone_optimized.sb3 下載'
+    ]
+  },
+  {
+    id: 'bubble-sort-scratch',
+    group: 'scratch',
+    theme: 'blue',
+    btnTheme: 'blue',
+    icon: '🫧',
+    title: '國小生 Scratch 泡泡排序法互動教室（含資訊圖表＋優化 .sb3）',
+    href: './bubble-sort-scratch/index.html',
+    fileLabel: 'bubble-sort-scratch/index.html',
+    tags: [
+      { text: 'Scratch 3.0', cls: 'blue' },
+      { text: '雙優化＋.sb3＋圖表', cls: 'green' },
+      { text: '演算法視覺化', cls: 'purple' }
+    ],
+    desc: '綜合分析 6 支國內外 Scratch 氣泡排序影片精華！內建三模式互動泡泡舞台、三杯水交換動畫、雙優化積木對照、新手 3 大地雷除錯、高解析資訊圖表與優化版 .sb3 下載。',
+    features: [
+      '即時互動泡泡舞台：基礎版 / 尾端縮減 / 雙優化黃金版三版同題 PK（附清脆泡泡音效）',
+      '三杯水交換動畫模擬 ＋ 新手 3 大地雷（越界空白、傳值誤當索引、忘記停止）互動重現',
+      '附高解析繁體中文資訊圖表、6 支參考影片完整分析、5 題闖關測驗與優化版 .sb3 下載'
+    ]
+  },
+  {
+    id: 'hello-scratch',
+    group: 'scratch',
+    theme: 'blue',
+    btnTheme: 'blue',
+    icon: '🐱',
+    title: '《hello scratch》五大角色積木優化互動教室',
+    href: './hello-scratch/index.html',
+    fileLabel: 'hello-scratch/index.html',
+    tags: [
+      { text: 'Scratch 3.0', cls: 'blue' },
+      { text: '5 單元模擬＋.sb3', cls: 'green' },
+      { text: '原版 vs 優化', cls: 'purple' }
+    ],
+    desc: 'Scratch 專案 #1304930854 全面除錯重構！互動實測滑鼠防抖、造型狀態機、資料驅動座標、雙軌平行旋渦與分身 _id 同步點名，附優化版 .sb3 與資訊圖表下載。',
+    features: [
+      '五大單元即時 480×360 Scratch 互動舞台（支援鍵盤 1~5 快速切換）',
+      '原版 Bug 重現 vs 優化標準積木一鍵視覺對照',
+      '內含高解析教學資訊圖表檢視、5 題除錯闖關測驗與優化版 .sb3 下載'
+    ]
+  },
+  {
+    id: 'anim-studio',
+    group: 'animation',
+    theme: 'orange',
+    btnTheme: 'orange',
+    icon: '🎬',
+    title: '角色動畫互動網頁生成器（含閃身步 10 招）',
+    href: './anim-studio.html',
+    fileLabel: 'anim-studio.html',
+    tags: [
+      { text: '角色動畫', cls: '' },
+      { text: '0 Token 純離線', cls: 'green' },
+      { text: '4 表情 × 14 動作', cls: 'pink' }
+    ],
+    desc: '自由上傳 PNG / SVG 頭像或 Scratch .sprite3 角色檔，即時組合表情、基礎動作、爆紅「閃身步 10 招」與三大分鏡，並一鍵打包匯出專屬教學網頁！',
+    features: [
+      '內建 正常 / 大笑 / 哭哭 / 生氣 4 種動態表情與特效',
+      '收錄 走路 / 跌倒 / 跳起來 / 轉圈 ＋ 影片《閃身步完整版 10 招》',
+      '中景 / 近景 / 特寫三大分鏡自動跟拍與同步三連拍對照',
+      '一鍵生成並下載獨立 HTML 成品網頁與 6 格分解圖 PNG'
+    ]
+  }
+];
+
+let activeGroup = 'all';
+let searchKeyword = '';
+
+document.getElementById('statCount').textContent = `📦 共 ${APPS.length} 項互動教材`;
+
+function renderCards() {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+
+  const kw = searchKeyword.trim().toLowerCase();
+  const list = APPS.filter(app => {
+    const matchGroup = activeGroup === 'all' || (app.group || 'scratch') === activeGroup;
+    if (!matchGroup) return false;
+    if (!kw) return true;
+    const hay = [
+      app.title,
+      app.desc,
+      app.fileLabel,
+      ...(app.tags || []).map(t => t.text),
+      ...(app.features || [])
+    ].join(' ').toLowerCase();
+    return hay.includes(kw);
+  });
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state">🔍 找不到符合「${searchKeyword || activeGroup}」的教材，試試切換分類或清除關鍵字！</div>`;
+    return;
+  }
+
+  list.forEach(app => {
+    const card = document.createElement('article');
+    card.className = 'app-card';
+    card.innerHTML = `
+      <div class="card-banner ${app.theme || 'purple'}">
+        <div class="card-icon">${app.icon || '✨'}</div>
+        <div class="card-head-text">
+          <h2>${app.title}</h2>
+          <div class="tag-row">
+            ${(app.tags || []).map(t => `<span class="tag ${t.cls || ''}">${t.text}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-desc">${app.desc}</p>
+        <ul class="feat-list">
+          ${(app.features || []).map(f => `<li>${f}</li>`).join('')}
+        </ul>
+        <div class="card-footer">
+          <span class="file-hint">${app.fileLabel}</span>
+          <a class="launch-btn ${app.btnTheme || ''}" href="${app.href}">🚀 進入互動教室 →</a>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+document.querySelectorAll('#filterBar .fpill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#filterBar .fpill').forEach(b => b.classList.toggle('active', b === btn));
+    activeGroup = btn.dataset.group;
+    renderCards();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchKeyword = e.target.value;
+  renderCards();
+});
+
+document.getElementById('btnCopyUrl').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    showToast('✅ 已複製 nkes_angel 入口網址！可直接分享給同學');
+  } catch {
+    showToast('🔗 請直接複製瀏覽器上方網址列分享');
+  }
+});
+
+renderCards();
+</script>
+</body>
+</html>

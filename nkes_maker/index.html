@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>nkes_maker 創客與資訊教學小站｜fo01king</title>
+<style>
+  :root {
+    --bg: #f4f8fc;
+    --grid: rgba(37, 99, 235, 0.06);
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --teal: #0d9488;
+    --teal-soft: #f0fdfa;
+    --orange: #f97316;
+    --orange-dark: #ea580c;
+    --orange-soft: #fff7ed;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --border: #dbe6f2;
+    --radius: 20px;
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Hero Header */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 54%, #0d9488 100%);
+    color: #fff;
+    padding: 36px 22px 48px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(29, 78, 216, 0.24);
+  }
+  header::before, header::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.09);
+    pointer-events: none;
+  }
+  header::before { width: 340px; height: 340px; top: -140px; right: -70px; }
+  header::after  { width: 220px; height: 220px; bottom: -100px; left: -50px; }
+
+  .hero-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .hero-text { max-width: 680px; }
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    padding: 4px 13px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    backdrop-filter: blur(4px);
+  }
+  header h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3.4vw, 2.25rem);
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    line-height: 1.25;
+  }
+  header p {
+    margin: 10px 0 0;
+    font-size: 0.96rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .stat-chip {
+    background: rgba(15, 23, 42, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #e0f2fe;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+  }
+  .nav-btn {
+    text-decoration: none;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+  }
+  .nav-btn:hover {
+    background: #fff;
+    color: var(--primary-dark);
+    border-color: #fff;
+    transform: translateY(-1px);
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1100px;
+    width: 100%;
+    margin: -24px auto 48px;
+    padding: 0 18px;
+    position: relative;
+    z-index: 2;
+    flex: 1;
+  }
+
+  /* Filter & Search Bar */
+  .toolbar {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 13px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fpill {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .fpill:hover { border-color: #60a5fa; background: var(--primary-soft); color: var(--primary-dark); }
+  .fpill.active { background: var(--primary); border-color: var(--primary-dark); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+
+  .search-wrap {
+    position: relative;
+    min-width: 220px;
+    flex: 0 1 270px;
+  }
+  .search-wrap span {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.9rem;
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px 7px 34px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    color: var(--ink);
+    background: #f8fafc;
+    outline: none;
+    transition: all 0.15s ease;
+  }
+  .search-input:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  /* Cards Grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  @media (max-width: 780px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .search-wrap { flex: 1 1 100%; }
+  }
+
+  .app-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .app-card:hover {
+    transform: translateY(-4px);
+    border-color: #60a5fa;
+    box-shadow: 0 16px 34px rgba(37, 99, 235, 0.14);
+  }
+
+  .card-banner {
+    padding: 20px 22px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    border-bottom: 1px solid #eef2f7;
+  }
+  .card-banner.blue   { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
+  .card-banner.orange { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); }
+  .card-banner.purple { background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); }
+  .card-banner.teal   { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); }
+
+  .card-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+    flex-shrink: 0;
+  }
+  .card-head-text h2 {
+    margin: 0;
+    font-size: 1.14rem;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.32;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88);
+    color: #c2410c;
+    border: 1px solid rgba(249, 115, 22, 0.25);
+  }
+  .tag.blue   { color: #1d4ed8; border-color: rgba(37, 99, 235, 0.25); }
+  .tag.purple { color: #6d28d9; border-color: rgba(124, 58, 237, 0.25); }
+  .tag.green  { color: #15803d; border-color: rgba(22, 163, 74, 0.25); }
+  .tag.teal   { color: #0f766e; border-color: rgba(13, 148, 136, 0.25); }
+
+  .card-body {
+    padding: 18px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 12px;
+  }
+  .card-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #334155;
+  }
+  .feat-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.84rem;
+    color: #475569;
+  }
+  .feat-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+  }
+  .feat-list li::before {
+    content: "✦";
+    color: var(--primary);
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .card-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px dashed #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .file-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .launch-btn {
+    text-decoration: none;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 5px 14px rgba(37, 99, 235, 0.26);
+    transition: all 0.15s ease;
+  }
+  .launch-btn:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    transform: translateY(-1px);
+  }
+  .launch-btn.orange {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    box-shadow: 0 5px 14px rgba(249, 115, 22, 0.26);
+  }
+  .launch-btn.orange:hover {
+    background: linear-gradient(135deg, #ea580c, #c2410c);
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    background: #fff;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 18px;
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 800;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding: 18px 16px 28px;
+  }
+  footer a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  footer a:hover { text-decoration: underline; }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-pill">🛠️ NKES Maker・創客物理 × 數學幾何 × 資訊素養</div>
+      <h1>⚙️ nkes_maker 創客互動教室</h1>
+      <p>收錄創客重心物理實驗室、雷切公版互動教學、幾何視覺化工具與課堂資訊練習，免安裝開啟即用！</p>
+      <div class="hero-stats">
+        <span class="stat-chip" id="statCount">📦 共 0 項互動教材</span>
+        <span class="stat-chip">📱 支援電腦・平板・手機</span>
+        <span class="stat-chip">✨ 純前端離線可用</span>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <a class="nav-btn" href="../index.html">🏠 返回總站</a>
+      <a class="nav-btn" href="../nkes_angel/index.html">👼 nkes_angel</a>
+      <button class="nav-btn" id="btnCopyUrl" type="button">🔗 分享本頁</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div class="filter-pills" id="filterBar">
+      <button class="fpill active" data-group="all">📚 全部教材</button>
+      <button class="fpill" data-group="maker">⚙️ 創客物理</button>
+      <button class="fpill" data-group="math">📐 數學幾何</button>
+      <button class="fpill" data-group="practice">💻 資訊練習</button>
+      <button class="fpill" data-group="tools">📋 學習與看板</button>
+    </div>
+    <div class="search-wrap">
+      <span>🔎</span>
+      <input class="search-input" id="searchInput" type="search" placeholder="搜尋教材名稱或關鍵字…" aria-label="搜尋教材">
+    </div>
+  </div>
+
+  <section class="cards-grid" id="cardsGrid"></section>
+</main>
+
+<footer>
+  nkes_maker 創客互動教室 ｜ <a href="../index.html">fo01king教學小站</a> ｜ foolkingno1@gmail.com
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== nkes_maker 教材清單（新增網頁可自動補卡至此） ====================
+const APPS = [
+  {
+    id: 'gravity-toys',
+    group: 'maker',
+    theme: 'orange',
+    btnTheme: 'orange',
+    icon: '⚖️',
+    title: '腋下很痛！重心玩具物理互動實驗室',
+    href: './Gravity-toys/index.html',
+    fileLabel: 'Gravity-toys/index.html',
+    tags: [
+      { text: '創客物理', cls: '' },
+      { text: '1:1 SVG 匯出', cls: 'green' },
+      { text: '60×50 背板規格', cls: 'blue' }
+    ],
+    desc: '100×100mm 重心擺盪玩具必成功教學版！親手探索統一 60×50 背板規格、黃金可行區地圖、挖洞調重心與 5 款公版設計。',
+    features: [
+      '物理互動實驗室：即時調整挖洞位置與重心分布模擬擺盪',
+      '圓規畫法與 60×50 背板規格表，附 5 款 1:1 SVG 樣板匯出',
+      '工程師 Debug 挑戰：透過實作排錯掌握重心與支點原理'
+    ]
+  },
+  {
+    id: 'downhill-animals',
+    group: 'maker',
+    theme: 'teal',
+    btnTheme: '',
+    icon: '🐾',
+    title: '下坡動物重心互動教室（免電池走路的物理秘密）',
+    href: './downhill-animals/index.html',
+    fileLabel: 'downhill-animals/index.html',
+    tags: [
+      { text: '創客物理', cls: 'teal' },
+      { text: '重心模擬', cls: 'green' },
+      { text: '5 款造型公版', cls: 'blue' }
+    ],
+    desc: '不用電池就會走路的物理秘密！親手調整重心、斜坡角度與曬衣夾配重，看懂「黃金公版」下坡動物為什麼這麼穩。',
+    features: [
+      '斜坡走路模擬與重心陷阱實驗，直觀觀察重心位移變化',
+      '四步走路分解動畫＋工程師除錯闖關，搭配 5 款造型公版'
+    ]
+  },
+  {
+    id: 'polygon-lab',
+    group: 'math',
+    theme: 'purple',
+    btnTheme: '',
+    icon: '📐',
+    title: '正多邊形外角互動教學實驗室',
+    href: './多邊形外角實驗室.html',
+    fileLabel: '多邊形外角實驗室.html',
+    tags: [
+      { text: '數學幾何', cls: 'purple' },
+      { text: 'Scratch 觀念', cls: 'blue' }
+    ],
+    desc: '透過動態旋轉與角度拆解，直觀理解正多邊形外角和恆為 360° 的幾何原理。',
+    features: [
+      '搭配 Scratch 畫正多邊形積木觀念教學',
+      '手機與電腦皆可即時操作觀察'
+    ]
+  },
+  {
+    id: 'ai-coach',
+    group: 'tools',
+    theme: 'blue',
+    btnTheme: '',
+    icon: '📊',
+    title: 'AI 智能讀書計畫儀表板',
+    href: './ai_coach.html',
+    fileLabel: 'ai_coach.html',
+    tags: [
+      { text: '學習規劃', cls: 'green' },
+      { text: '儀表板工具', cls: 'blue' }
+    ],
+    desc: '協助整理課業進度與自主學習排程的互動儀表板工具。',
+    features: [
+      '視覺化檢視讀書計畫與學習完成度'
+    ]
+  },
+  {
+    id: 'login-practice',
+    group: 'practice',
+    theme: 'orange',
+    btnTheme: 'orange',
+    icon: '🔐',
+    title: '帳號密碼登入練習',
+    href: './login.html',
+    fileLabel: 'login.html',
+    tags: [
+      { text: '資訊課練習', cls: 'green' },
+      { text: '帳密輸入', cls: '' }
+    ],
+    desc: '資訊課帳密輸入與登入流程操作練習網頁。',
+    features: [
+      '協助學生熟悉帳號密碼輸入格式與登入步驟'
+    ]
+  },
+  {
+    id: 'account-typing',
+    group: 'practice',
+    theme: 'orange',
+    btnTheme: 'orange',
+    icon: '⌨️',
+    title: '輸入帳號練習',
+    href: './輸入帳號練習.html',
+    fileLabel: '輸入帳號練習.html',
+    tags: [
+      { text: '打字基礎', cls: 'green' },
+      { text: '資訊暖身', cls: '' }
+    ],
+    desc: '練習輸入校園帳號與英數符號的互動教學頁面。',
+    features: [
+      '適合低中年級資訊課暖身與英數鍵位練習'
+    ]
+  },
+  {
+    id: 'class-log',
+    group: 'tools',
+    theme: 'purple',
+    btnTheme: '',
+    icon: '📝',
+    title: '上課紀錄（自動刷新檢視）',
+    href: './上課紀錄.html',
+    fileLabel: '上課紀錄.html',
+    tags: [
+      { text: '課堂看板', cls: 'purple' },
+      { text: '自動更新', cls: 'blue' }
+    ],
+    desc: '課堂 Notion 上課紀錄的自動刷新顯示包裝頁。',
+    features: [
+      '方便教室大螢幕即時呈現課程進度'
+    ]
+  }
+];
+
+let activeGroup = 'all';
+let searchKeyword = '';
+
+document.getElementById('statCount').textContent = `📦 共 ${APPS.length} 項互動教材`;
+
+function renderCards() {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+
+  const kw = searchKeyword.trim().toLowerCase();
+  const list = APPS.filter(app => {
+    const matchGroup = activeGroup === 'all' || (app.group || 'maker') === activeGroup;
+    if (!matchGroup) return false;
+    if (!kw) return true;
+    const hay = [
+      app.title,
+      app.desc,
+      app.fileLabel,
+      ...(app.tags || []).map(t => t.text),
+      ...(app.features || [])
+    ].join(' ').toLowerCase();
+    return hay.includes(kw);
+  });
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state">🔍 找不到符合「${searchKeyword || activeGroup}」的教材，試試切換分類或清除關鍵字！</div>`;
+    return;
+  }
+
+  list.forEach(app => {
+    const card = document.createElement('article');
+    card.className = 'app-card';
+    card.innerHTML = `
+      <div class="card-banner ${app.theme || 'blue'}">
+        <div class="card-icon">${app.icon || '🛠️'}</div>
+        <div class="card-head-text">
+          <h2>${app.title}</h2>
+          <div class="tag-row">
+            ${(app.tags || []).map(t => `<span class="tag ${t.cls || ''}">${t.text}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-desc">${app.desc}</p>
+        <ul class="feat-list">
+          ${(app.features || []).map(f => `<li>${f}</li>`).join('')}
+        </ul>
+        <div class="card-footer">
+          <span class="file-hint">${app.fileLabel}</span>
+          <a class="launch-btn ${app.btnTheme || ''}" href="${app.href}">🚀 進入互動教室 →</a>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+document.querySelectorAll('#filterBar .fpill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#filterBar .fpill').forEach(b => b.classList.toggle('active', b === btn));
+    activeGroup = btn.dataset.group;
+    renderCards();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchKeyword = e.target.value;
+  renderCards();
+});
+
+document.getElementById('btnCopyUrl').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    showToast('✅ 已複製 nkes_maker 入口網址！可直接分享給同學');
+  } catch {
+    showToast('🔗 請直接複製瀏覽器上方網址列分享');
+  }
+});
+
+renderCards();
+</script>
+</body>
+</html>
