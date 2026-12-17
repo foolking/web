@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs><linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e40af"/></linearGradient></defs>
+  <rect width="800" height="450" rx="20" fill="url(#gA)"/>
+  <rect x="20" y="18" width="760" height="58" rx="14" fill="#38bdf8" fill-opacity="0.28" stroke="#7dd3fc" stroke-width="2"/>
+  <text x="40" y="54" font-family="Microsoft JhengHei, sans-serif" font-size="22" font-weight="bold" fill="#ffffff">🟦 第一階角色圖卡：移動・隨機速度・限時收集（Game 2～Game 4）</text>
+
+  <!-- G2 -->
+  <rect x="24" y="94" width="240" height="332" rx="16" fill="#ffffff"/>
+  <rect x="24" y="94" width="240" height="46" rx="16" fill="#dbeafe"/>
+  <text x="144" y="123" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="bold" fill="#1e3a8a">G2 移動射擊 (#588946597)</text>
+  <polygon points="168,178 122,158 132,178 122,198" fill="#0284c7" stroke="#0f172a" stroke-width="2"/>
+  <text x="40" y="232" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold" fill="#0f172a">✦ 核心新積木：</text>
+  <text x="40" y="254" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" fill="#334155">• 方向鍵 / WASD 控制 x, y 座標</text>
+  <text x="40" y="274" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" fill="#334155">• 敵機迴圈內「持續面向玩家」</text>
+  <rect x="36" y="294" width="216" height="118" rx="10" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="46" y="316" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="bold" fill="#b91c1c">🐛 原版地雷 → ✅ 優化</text>
+  <text x="46" y="338" font-family="Microsoft JhengHei, sans-serif" font-size="12" fill="#7f1d1d">沒鎖邊界可跑出螢幕、左怪 42%。</text>
+  <text x="46" y="362" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="bold" fill="#15803d">優化：邊界限位＋公平 25%＋</text>
+  <text x="46" y="382" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="bold" fill="#15803d">雙向等待 0 秒防穿彈！</text>
+
+  <!-- G3 -->
+  <rect x="280" y="94" width="240" height="332" rx="16" fill="#ffffff"/>
+  <rect x="280" y="94" width="240" height="46" rx="16" fill="#ede9fe"/>
+  <text x="400" y="123" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="bold" fill="#5b21b6">G3 滑鼠閃避 (#588948017)</text>
+  <rect x="378" y="158" width="44" height="44" rx="8" fill="#7c3aed"/>
+  <text x="296" y="232" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold" fill="#0f172a">✦ 核心新積木：</text>
+  <text x="296" y="254" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" fill="#334155">• 玩家永遠「定位到滑鼠游標」</text>
+  <text x="296" y="274" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" fill="#334155">• 敵人私有變數 Speed=隨機 4~8</text>
+  <rect x="292" y="294" width="216" height="118" rx="10" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="302" y="316" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="bold" fill="#b91c1c">🐛 原版地雷 → ✅ 優化</text>
+  <text x="302" y="338" font-family="Microsoft JhengHei, sans-serif" font-size="12" fill="#7f1d1d">滑鼠停在邊緣一開局就被秒殺！</text>
+  <text x="302" y="362" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="bold" fill="#15803d">優化：開局 1 秒護盾＋公平四邊</text>
+  <text x="302" y="382" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="bold" fill="#15803d">＋直線衝鋒離場自動刪除！</text>
+
+  <!-- G4 -->
+  <rect x="536" y="94" width="240" height="332" rx="16" fill="#ffffff"/>
+  <rect x="536" y="94" width="240" height="46" rx="16" fill="#fef9c3"/>
+  <text x="656" y="123" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="bold" fill="#a16207">G4 限時金幣 (#588949368)</text>
+  <circle cx="656" cy="180" r="22" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+  <text x="656" y="187" text-anchor="middle" font-size="18" font-weight="bold" fill="#854d0e">$</text>
+  <text x="552" y="232" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="bold" fill="#0f172a">✦ 核心新積木：</text>
+  <text x="552" y="254" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" fill="#334155">• 倒數計時器：Timer=30 每秒 -1</text>
+  <text x="552" y="274" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" fill="#334155">• 碰到金幣 Coins+1 並刪分身</text>
+  <rect x="548" y="294" width="216" height="118" rx="10" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="558" y="316" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" font-weight="bold" fill="#b91c1c">🐛 原版地雷 → ✅ 優化</text>
+  <text x="558" y="338" font-family="Microsoft JhengHei, sans-serif" font-size="12" fill="#7f1d1d">金幣沒上限越積越多、直生臉上。</text>
+  <text x="558" y="362" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="bold" fill="#15803d">優化：場上上限 12 枚＋距離</text>
+  <text x="558" y="382" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="bold" fill="#15803d">玩家安全生幣＋連擊音效！</text>
+</svg>

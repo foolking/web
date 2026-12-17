@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Scratch 10 大經典街機遊戲互動教室（Game 1～Game 10 十頁籤完全攻略）</title>
+<meta name="description" content="完整解析 Fuelvin《Making 10 Scratch Games in 8 Minutes》（Studio #30681613）全部 10 款遊戲！分為 Game 1～Game 10 十個獨立頁籤，每關皆含 480×360 原版 vs 優化實戰舞台、專屬 Scratch 3.0 積木對照、雙軌標準 SVG 流程圖、對應角色圖卡、總覽資訊海報、隨堂除錯題與十合一優化 .sb3 下載！">
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    --radius: 18px; --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+    --sc-motion: #4C97FF; --sc-motion-d: #3373CC;
+    --sc-looks: #9966FF;  --sc-looks-d: #774DCB;
+    --sc-event: #FFBF00;  --sc-event-d: #CC9900;
+    --sc-control: #FFAB19;--sc-control-d: #CF8B17;
+    --sc-sensing: #5CB1D6;--sc-sensing-d: #2E8EB8;
+    --sc-operator: #59C059;--sc-operator-d: #389438;
+    --sc-var: #FF8C1A;    --sc-var-d: #DB6E00;
+    --sc-custom: #FF6680; --sc-custom-d: #E64D6B;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.65;
+  }
+
+  /* Hero */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #3730a3 48%, #0284c7 100%);
+    color: #fff; padding: 22px 20px 28px; position: relative; overflow: hidden;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+  }
+  header::before, header::after {
+    content: ""; position: absolute; border-radius: 50%;
+    background: rgba(56, 189, 248, 0.13); pointer-events: none;
+  }
+  header::before { width: 340px; height: 340px; top: -150px; right: -50px; }
+  header::after  { width: 200px; height: 200px; bottom: -100px; left: -35px; }
+  .hero-wrap {
+    max-width: 1240px; margin: 0 auto; position: relative; z-index: 1;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 7px; }
+  .h-badge {
+    background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.34);
+    padding: 3px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+  }
+  .h-badge.gold { background: #facc15; color: #0f172a; border-color: #eab308; }
+  header h1 { margin: 0; font-size: clamp(1.36rem, 2.9vw, 1.98rem); font-weight: 900; line-height: 1.24; }
+  header p { margin: 6px 0 0; font-size: 0.91rem; opacity: 0.94; max-width: 700px; }
+  .hero-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .h-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+    font-size: 0.83rem; font-weight: 800; text-decoration: none; cursor: pointer;
+    border: 1.5px solid rgba(255, 255, 255, 0.45); background: rgba(255, 255, 255, 0.14);
+    color: #fff; transition: all 0.15s; font-family: inherit;
+  }
+  .h-btn:hover { background: #fff; color: #0f172a; border-color: #fff; transform: translateY(-1px); }
+  .h-btn.primary { background: #facc15; color: #0f172a; border-color: #eab308; }
+
+  /* Sticky 10-Game Tab Bar */
+  .tabs-shell {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(248, 250, 252, 0.97); backdrop-filter: blur(10px);
+    border-bottom: 2px solid #cbd5e1; padding: 10px 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .tabs-inner {
+    max-width: 1240px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
+  }
+  @media (max-width: 900px) { .tabs-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .nav-tab {
+    border: 1.5px solid #cbd5e1; background: #fff; color: #1e293b;
+    padding: 7px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 800;
+    cursor: pointer; font-family: inherit; transition: all 0.15s;
+    display: flex; align-items: center; gap: 7px; text-align: left;
+  }
+  .nav-tab:hover { border-color: #6366f1; background: #eef2ff; }
+  .nav-tab.active {
+    background: linear-gradient(135deg, #4338ca, #0284c7); color: #fff;
+    border-color: #312e81; box-shadow: 0 4px 12px rgba(67, 56, 202, 0.3);
+  }
+  .t-badge {
+    min-width: 28px; height: 24px; border-radius: 7px; background: #e0e7ff; color: #3730a3;
+    font-size: 0.75rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .nav-tab.active .t-badge { background: #facc15; color: #0f172a; }
+  .t-star { margin-left: auto; font-size: 0.78rem; }
+
+  /* XP Progress Strip */
+  .xp-shell { max-width: 1240px; margin: 14px auto 0; padding: 0 16px; }
+  .xp-bar {
+    background: linear-gradient(90deg, #eff6ff, #f5f3ff); border: 1.5px solid #c7d2fe;
+    border-radius: 14px; padding: 9px 16px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 10px; font-size: 0.84rem; font-weight: 800;
+  }
+  .xp-track { width: 170px; height: 10px; background: #dbeafe; border-radius: 999px; overflow: hidden; }
+  .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4f46e5, #16a34a); transition: width 0.35s; }
+
+  /* Main Container */
+  main { max-width: 1240px; margin: 16px auto 52px; padding: 0 16px; }
+  .card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 1.18rem; font-weight: 900; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .card h3 { margin: 14px 0 8px; font-size: 1rem; font-weight: 900; color: #3730a3; }
+  .sub-note { margin: 0 0 12px; font-size: 0.88rem; color: var(--muted); }
+
+  /* Buttons */
+  .btn {
+    border: 1.5px solid var(--border); background: #fff; color: var(--ink);
+    padding: 7px 14px; border-radius: 12px; font-size: 0.84rem; font-weight: 800;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.14s; text-decoration: none;
+  }
+  .btn:hover:not(:disabled) { border-color: #6366f1; background: #eef2ff; transform: translateY(-1px); }
+  .btn.blue { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+  .btn.green { background: #16a34a; border-color: #15803d; color: #fff; }
+  .btn.orange { background: #f97316; border-color: #ea580c; color: #fff; }
+  .btn.purple { background: #7c3aed; border-color: #6d28d9; color: #fff; }
+
+  .seg-group { display: inline-flex; flex-wrap: wrap; background: #e2e8f0; padding: 4px; border-radius: 13px; gap: 4px; }
+  .seg-btn { border: none; background: transparent; color: #334155; padding: 7px 13px; border-radius: 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .seg-btn.active.orig { background: #fee2e2; color: #b91c1c; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .seg-btn.active.opt  { background: #dcfce7; color: #15803d; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+  /* Stage Layout */
+  .stage-grid { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(290px, 0.88fr); gap: 18px; align-items: start; }
+  @media (max-width: 940px) { .stage-grid { grid-template-columns: 1fr; } }
+  .canvas-frame {
+    background: #020617; border: 3px solid #4f46e5; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 12px 28px rgba(79, 70, 229, 0.2);
+  }
+  .canvas-topbar {
+    background: #0f172a; color: #e2e8f0; padding: 8px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 0.82rem; font-weight: 800; border-bottom: 1px solid #1e293b;
+  }
+  #gameCanvas { display: block; width: 100%; aspect-ratio: 4 / 3; cursor: crosshair; touch-action: none; }
+  .stage-hint {
+    background: #0f172a; color: #94a3b8; padding: 8px 14px; font-size: 0.79rem; font-weight: 700;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; border-top: 1px solid #1e293b;
+  }
+  .touch-pad { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 9px; }
+  .tp-btn { border: 1.5px solid #cbd5e1; background: #fff; border-radius: 10px; padding: 6px 13px; font-size: 0.82rem; font-weight: 900; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .tp-btn:active { background: #dbeafe; border-color: #2563eb; }
+
+  .side-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .sc-mon { background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 9px; padding: 5px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; font-weight: 800; }
+  .sc-val { background: var(--sc-var); color: #fff; padding: 2px 10px; border-radius: 6px; min-width: 48px; text-align: center; font-family: ui-monospace, Consolas, monospace; }
+  .diff-card { border-radius: 12px; padding: 10px 12px; font-size: 0.82rem; line-height: 1.5; }
+  .diff-card.bad  { background: #fef2f2; border: 1.5px solid #fca5a5; color: #7f1d1d; }
+  .diff-card.good { background: #f0fdf4; border: 1.5px solid #86efac; color: #14532d; }
+
+  /* Two-Column Scratch Blocks */
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+  .blk-box { border-radius: 14px; padding: 14px 16px; }
+  .blk-box.bad  { border: 1.5px solid #fca5a5; background: #fff5f5; }
+  .blk-box.good { border: 2px solid #22c55e; background: #f0fdf4; }
+  .sb-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 0.8rem; font-weight: 800; overflow-x: auto; padding: 6px 2px; }
+  .sb { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; color: #fff; padding: 5px 10px; border-radius: 6px; border-bottom: 2.5px solid rgba(0,0,0,0.22); line-height: 1.3; }
+  .sb.hat { border-radius: 16px 16px 6px 6px; padding-top: 8px; }
+  .sb.event { background: var(--sc-event); border-color: var(--sc-event-d); color: #1e293b; }
+  .sb.control { background: var(--sc-control); border-color: var(--sc-control-d); }
+  .sb.motion { background: var(--sc-motion); border-color: var(--sc-motion-d); }
+  .sb.looks { background: var(--sc-looks); border-color: var(--sc-looks-d); }
+  .sb.var { background: var(--sc-var); border-color: var(--sc-var-d); }
+  .sb.custom { background: var(--sc-custom); border-color: var(--sc-custom-d); }
+  .sb-cwrap { border-left: 9px solid var(--sc-control); padding-left: 8px; margin: 2px 0 2px 6px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+  .sb-cmt { background: #fef9c3; color: #713f12; border: 1px solid #facc15; border-radius: 7px; padding: 1px 7px; font-size: 0.72rem; font-weight: 700; margin-left: 5px; }
+
+  /* Flowchart */
+  .flow-wrap { background: #fff; border: 1.5px solid #c7d2fe; border-radius: 16px; padding: 12px; overflow-x: auto; }
+  .flow-wrap svg { width: 100%; min-width: 700px; height: auto; display: block; }
+
+  /* Gallery & Posters */
+  .gal-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 780px) { .gal-row { grid-template-columns: 1fr; } }
+  .gal-card { border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; cursor: zoom-in; transition: transform 0.16s, box-shadow 0.16s; }
+  .gal-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(15,23,42,0.12); border-color: #6366f1; }
+  .gal-card img { width: 100%; display: block; height: auto; }
+  .gal-cap { padding: 8px 12px; font-size: 0.82rem; font-weight: 800; color: #334155; background: #f8fafc; border-top: 1px solid var(--border); }
+
+  /* Quiz Box */
+  .quiz-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  @media (max-width: 640px) { .quiz-opts { grid-template-columns: 1fr; } }
+  .q-opt { text-align: left; border: 1.5px solid #cbd5e1; background: #fff; border-radius: 10px; padding: 9px 12px; font-size: 0.84rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .q-opt:hover:not(:disabled) { border-color: #6366f1; background: #eef2ff; }
+  .q-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .q-opt.wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+  .q-fb { margin-top: 9px; font-size: 0.84rem; font-weight: 800; display: none; }
+
+  /* Footer Refs */
+  .ref-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 820px) { .ref-grid { grid-template-columns: 1fr; } }
+  .ref-item { border: 1.5px solid var(--border); border-radius: 14px; padding: 13px 15px; background: #f8fafc; display: flex; flex-direction: column; gap: 6px; }
+  .ref-item h4 { margin: 0; font-size: 0.92rem; font-weight: 900; }
+  .ref-item p { margin: 0; font-size: 0.81rem; color: #475569; }
+
+  /* Lightbox */
+  .lightbox { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; gap: 12px; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 94vw; max-height: 82vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.55); }
+  .lb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; color: #fff; font-weight: 800; font-size: 0.88rem; }
+  .lb-btn { border: 1.5px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.14); color: #fff; padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 800; font-family: inherit; }
+  .lb-btn:hover { background: #fff; color: #0f172a; }
+
+  footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 14px 16px 32px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hero-wrap">
+    <div>
+      <div class="hero-badges">
+        <span class="h-badge gold">🎮 10 Scratch Games in 8 Minutes — 全 10 關十頁籤完全攻略</span>
+        <span class="h-badge">🧩 Studio #30681613 全系列健檢優化</span>
+        <span class="h-badge">⚡ 10 款實戰街機 × 10 組雙軌流程圖 × 十合一 .sb3</span>
+      </div>
+      <h1>🎮 Scratch 10 大經典街機遊戲互動教室（Game 1～Game 10）</h1>
+      <p>點擊下方 <b>Game 1 ～ Game 10 十個專屬頁籤</b>（或按鍵盤 <code>1</code>～<code>9</code>、<code>0</code>），逐關體驗實戰遊戲、原版 Bug 對照、Scratch 積木、雙軌 SVG 流程圖、對應角色圖卡與隨堂除錯挑戰！</p>
+    </div>
+    <div class="hero-btns">
+      <a class="h-btn" href="../index.html">👼 回 nkes_angel</a>
+      <a class="h-btn primary" href="./scratch_10_games_optimized.sb3" download>⬇️ 下載十合一 .sb3</a>
+      <button class="h-btn" onclick="openLightbox(0)">📊 檢視全部資訊圖表</button>
+      <a class="h-btn" href="https://scratch.mit.edu/studios/30681613/" target="_blank" rel="noopener">🐱 原版 Studio</a>
+    </div>
+  </div>
+</header>
+
+<!-- 10 個獨立遊戲頁籤列（Game 1 ~ Game 10） -->
+<nav class="tabs-shell" aria-label="Game 1 至 Game 10 遊戲頁籤">
+  <div class="tabs-inner" id="tenTabs"></div>
+</nav>
+
+<!-- 10 關挑戰進度條 -->
+<div class="xp-shell">
+  <div class="xp-bar">
+    <span>🏆 十關除錯大師挑戰進度：<b id="xpCount" style="color:#4338ca;">0 / 10 關通關</b>（在每個頁籤答對隨堂除錯題即點亮 ⭐！）</span>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+      <span id="xpPct" style="color:#15803d;">0%</span>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- ==================== 1. 本關實戰互動舞台 ==================== -->
+  <section class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+      <h2 id="gHeadline" style="margin:0;">🚀 Game 1：簡易射擊（Simple Shooter）</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn" onclick="stepTab(-1)">⬅️ 上一關</button>
+        <button class="btn blue" onclick="stepTab(1)">下一關 ➡️</button>
+      </div>
+    </div>
+    <p class="sub-note" id="gDesc"></p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div class="seg-group">
+        <button class="seg-btn orig" id="btnOrig" onclick="setMode('orig')">🐛 原版地雷模式</button>
+        <button class="seg-btn opt active" id="btnOpt" onclick="setMode('opt')">🚀 黃金優化模式</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button class="btn green" onclick="startCurrentGame()">🚩 綠旗開始 / 重玩</button>
+        <button class="btn blue" id="btnSnd" onclick="toggleSound()">🔊 音效：開</button>
+        <a class="btn orange" id="lnkScratch" href="#" target="_blank" rel="noopener">🐱 原版 Scratch 專案</a>
+        <a class="btn purple" id="lnkYt" href="#" target="_blank" rel="noopener">▶️ 原影片時間軸</a>
+      </div>
+    </div>
+
+    <div class="stage-grid">
+      <div>
+        <div class="canvas-frame">
+          <div class="canvas-topbar">
+            <span id="canvasTitle">🎮 Game 1 互動舞台</span>
+            <span id="canvasStatus" style="color:#facc15;">按「🚩 綠旗開始」或點擊畫面開玩</span>
+          </div>
+          <canvas id="gameCanvas" width="480" height="360"></canvas>
+          <div class="stage-hint">
+            <span id="ctrlHint">🖱️ 滑鼠瞄準・按左鍵或空白鍵開火</span>
+            <span id="modeHint" style="color:#4ade80;">🚀 黃金優化模式</span>
+          </div>
+        </div>
+        <div class="touch-pad">
+          <button class="tp-btn" onmousedown="vKey('ArrowLeft',true)" onmouseup="vKey('ArrowLeft',false)" onmouseleave="vKey('ArrowLeft',false)" ontouchstart="event.preventDefault();vKey('ArrowLeft',true)" ontouchend="vKey('ArrowLeft',false)">⬅️ 左</button>
+          <button class="tp-btn" onmousedown="vKey('ArrowUp',true)" onmouseup="vKey('ArrowUp',false)" onmouseleave="vKey('ArrowUp',false)" ontouchstart="event.preventDefault();vKey('ArrowUp',true)" ontouchend="vKey('ArrowUp',false)">⬆️ 上</button>
+          <button class="tp-btn" onmousedown="vKey('ArrowDown',true)" onmouseup="vKey('ArrowDown',false)" onmouseleave="vKey('ArrowDown',false)" ontouchstart="event.preventDefault();vKey('ArrowDown',true)" ontouchend="vKey('ArrowDown',false)">⬇️ 下</button>
+          <button class="tp-btn" onmousedown="vKey('ArrowRight',true)" onmouseup="vKey('ArrowRight',false)" onmouseleave="vKey('ArrowRight',false)" ontouchstart="event.preventDefault();vKey('ArrowRight',true)" ontouchend="vKey('ArrowRight',false)">➡️ 右</button>
+          <button class="tp-btn" style="background:#fef08a;border-color:#eab308;" onmousedown="vSpace(true)" onmouseup="vSpace(false)" ontouchstart="event.preventDefault();vSpace(true)" ontouchend="vSpace(false)">⚡ 空白鍵（跳躍 / 開火）</button>
+        </div>
+      </div>
+
+      <div class="side-box">
+        <div style="font-weight:900;font-size:0.87rem;color:#312e81;">🧡 本關 Scratch 即時變數監看器</div>
+        <div class="sc-mon"><span id="lblScore">分數 (Score)</span><span class="sc-val" id="mScore">0</span></div>
+        <div class="sc-mon"><span id="lblTimer">存活 / 倒數</span><span class="sc-val" id="mTimer" style="background:#2563eb;">0.0s</span></div>
+        <div class="sc-mon"><span>生命值 (HP)</span><span class="sc-val" id="mHp" style="background:#e11d48;">❤️❤️❤️</span></div>
+        <div class="sc-mon"><span>y速度 (yVel)</span><span class="sc-val" id="mYvel" style="background:#7c3aed;">0.0</span></div>
+        <div class="sc-mon"><span>場上分身數</span><span class="sc-val" id="mClones" style="background:#0f766e;">0 / 300</span></div>
+        <div class="diff-card bad" id="boxBad"></div>
+        <div class="diff-card good" id="boxGood"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 本關專屬 Scratch 積木前後對照 ==================== -->
+  <section class="card">
+    <h2 id="blkHeadline">🧱 本關關鍵 Scratch 3.0 積木對照（原版地雷 vs 黃金優化）</h2>
+    <p class="sub-note" id="blkSub">比較本關原版專案與優化版的關鍵積木寫法，並可下載十合一 <a href="./scratch_10_games_optimized.sb3" download style="color:#4338ca;font-weight:900;">scratch_10_games_optimized.sb3</a> 實際開啟修改！</p>
+    <div class="two-col">
+      <div class="blk-box bad">
+        <strong style="color:#b91c1c;">❌ 原版積木寫法（容易踩到的地雷）</strong>
+        <div class="sb-stack" id="blkOrig"></div>
+      </div>
+      <div class="blk-box good">
+        <strong style="color:#15803d;">✅ 黃金優化積木（國小生必學標準寫法）</strong>
+        <div class="sb-stack" id="blkOpt"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 本關專屬雙軌標準 SVG 程式流程圖 ==================== -->
+  <section class="card">
+    <h2 id="flowHeadline">🗺️ 本關雙軌標準 SVG 程式流程圖（本尊主控軌 ∥ 分身／事件平行軌）</h2>
+    <p class="sub-note">標準符號：🟡 膠囊＝開始/結束、🟦 矩形＝處理動作、🟨 菱形＝條件判斷、🔄 回跳線＝迴圈控制。</p>
+    <div class="flow-wrap" id="flowCanvas"></div>
+  </section>
+
+  <!-- ==================== 4. 本關對應角色圖卡 ＋ 高解析總覽資訊海報 ==================== -->
+  <section class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+      <h2 style="margin:0;">📊 本關對應角色教學圖卡 ＋ 高解析整理資訊海報</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <a class="btn blue" href="./images/infographic_g1.png" download>⬇️ G1 攻略海報 PNG</a>
+        <a class="btn purple" href="./images/infographic_g2_10.png" download>⬇️ G2~10 攻略海報 PNG</a>
+        <button class="btn orange" onclick="openLightbox(0)">🔍 全螢幕燈箱（8 張圖庫）</button>
+      </div>
+    </div>
+    <p class="sub-note">點擊任一張圖片開啟全螢幕燈箱，可使用鍵盤 <code>←</code> / <code>→</code> 切換全部 8 張角色圖卡與總覽海報，按 <code>Esc</code> 關閉！</p>
+    <div class="gal-row" id="tabGallery"></div>
+  </section>
+
+  <!-- ==================== 5. 本關隨堂除錯挑戰題 ==================== -->
+  <section class="card">
+    <h2 id="quizHeadline">🏆 本關隨堂除錯挑戰題（答對即點亮本頁籤 ⭐ 勳章！）</h2>
+    <div id="tabQuizBox"></div>
+  </section>
+
+  <!-- ==================== 6. 相關參考網頁與延伸資源 ==================== -->
+  <section class="card">
+    <h2>🔗 相關參考網頁與全系列延伸資源</h2>
+    <div class="ref-grid">
+      <div class="ref-item">
+        <h4>🎬 原教學影片：10 Scratch Games in 8 Minutes</h4>
+        <p>Fuelvin 親手在 8 分鐘內依序打造 Game 1～Game 10 的原影片，可搭配本頁各頁籤的時間軸按鈕精準對照。</p>
+        <a class="btn blue" style="margin-top:auto;align-self:flex-start;" href="https://www.youtube.com/watch?v=V_6i1-diUY0" target="_blank" rel="noopener">▶️ 前往 YouTube 原影片</a>
+      </div>
+      <div class="ref-item">
+        <h4>🐱 Scratch 官方 Studio #30681613</h4>
+        <p>收錄原作者 warfame_test 發布的全部 10 款原版 Scratch 專案（#588943427 ～ #588956818），可檢視原始積木。</p>
+        <a class="btn orange" style="margin-top:auto;align-self:flex-start;" href="https://scratch.mit.edu/studios/30681613/" target="_blank" rel="noopener">📚 探索官方 10 款 Studio</a>
+      </div>
+      <div class="ref-item">
+        <h4>📖 Scratch Wiki 官方技術指南</h4>
+        <p>延伸閱讀 Scratch 分身管理（Cloning）、重力物理（Simulating Gravity）與無閃爍自訂積木最佳實務。</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+          <a class="btn green" href="https://en.scratch-wiki.info/wiki/Cloning" target="_blank" rel="noopener">📘 分身指南</a>
+          <a class="btn purple" href="https://en.scratch-wiki.info/wiki/Simulating_Gravity" target="_blank" rel="noopener">📘 重力物理</a>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:0.84rem;">
+      <span><b>🏫 站內關聯教室：</b></span>
+      <a class="btn" href="../index.html">👼 nkes_angel 首頁</a>
+      <a class="btn" href="../bubble-sort-scratch/index.html">🫧 泡泡排序法教室</a>
+      <a class="btn" href="../clone-magic/index.html">✨ 九大分身粒子特效</a>
+      <a class="btn" href="../nested-loop/index.html">🔁 巢狀迴圈教室</a>
+      <a class="btn blue" href="./scratch_10_games_optimized.sb3" download>⬇️ 下載十合一 .sb3</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  🎮 Scratch 10 大經典街機遊戲互動教室（Game 1～Game 10 十頁籤全攻略）｜ 純前端離線・0 Token ｜ fo01king 教學小站（nkes_angel）
+</footer>
+
+<!-- 全螢幕燈箱（收錄全部 8 張角色圖卡與高解析總覽海報） -->
+<div class="lightbox" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+  <img id="lbImg" src="" alt="教學圖表放大檢視">
+  <div class="lb-bar">
+    <button class="lb-btn" onclick="stepLb(-1)">⬅️ 上一張 (←)</button>
+    <span id="lbCap">1 / 8</span>
+    <button class="lb-btn" onclick="stepLb(1)">下一張 (→) ➡️</button>
+    <button class="lb-btn" onclick="closeLightbox()">✖ 關閉 (Esc)</button>
+  </div>
+</div>
+
+<script>
+// ==================== 10 款遊戲完整教學資料庫（Game 1 ~ Game 10） ====================
+const GAMES = [
+  {
+    id: 1, key: '1', icon: '🚀', name: '簡易射擊', en: 'Simple Shooter', scratchId: '588943427', ytSec: 11,
+    desc: '第 1 關（射擊遊戲起點）：學習三大角色分工（太空船、雷射子彈、外星敵機）、本尊隱藏分身顯示、以及必學的「公平隨機 25%」與「等待 0 秒防穿彈」！',
+    ctrl: '🖱️ 滑鼠移動瞄準 ｜ 按左鍵或空白鍵連發雷射',
+    bad: '🐛 原版地雷 (#588943427)：連續 3 次隨機取數導致左邊怪物高達 42.2%（右邊的 3 倍）、子彈沒加「等待 0 秒」偶發打穿沒算死、沒計分且一碰即死！',
+    good: '✅ 黃金優化：只擲 1 次存私有變數「出生邊」(各 25%)、雙向加「等待 0 秒」100% 命中、3 顆心無敵閃爍、計分與波次加速！',
+    origBlocks: [
+      { t:'control', tx:'如果〈隨機取數 1~4 = 1〉那麼 上邊', c:'25%' },
+      { t:'control', tx:'否則 如果〈隨機取數 1~4 = 2〉那麼 下邊', c:'重擲！只剩 18.8%' },
+      { t:'control', tx:'否則 如果〈隨機取數 1~4 = 3〉那麼 右邊', c:'只剩 14.1%' },
+      { t:'control', tx:'否則 左邊', c:'💥 高達 42.2%！' },
+      { t:'control', tx:'[子彈] 碰到敵人後直接「刪除此分身」', c:'💥 來不及讓敵人偵測！' }
+    ],
+    optBlocks: [
+      { t:'var', tx:'變數 [出生邊] 設為 (隨機取數 1 到 4)', c:'★ 私有變數只擲 1 次！' },
+      { t:'control', tx:'依 [出生邊] = 1 / 2 / 3 / 4 分別定位四邊', c:'精準 25% × 4' },
+      { t:'motion', tx:'[子彈] 移到太空船 → 面向滑鼠 → 前進 22 點再顯示' },
+      { t:'control', tx:'[子彈] 碰撞後先「等待 0 秒」再「刪除此分身」', c:'★ 讓出 1 幀防穿彈！' }
+    ],
+    flow: {
+      tL: '主控軌：太空船（雙軌瞄準 ∥ 連發開火）', tR: '分身軌：子彈（等 0 秒）∥ 敵機（公平四邊）',
+      l1: '綠旗：歸零 (0,0)、生命=3', l2: '永遠面向滑鼠 ＋ 按左鍵每 0.18s 生子彈', l3: '收到玩家受傷？', l4: '扣血閃爍無敵 / 歸零結束',
+      r1: '當子彈/敵機分身產生', r2: '敵機：出生邊=隨機1~4 (各25%) 鎖定太空船', r3: '子彈碰敵機 或 碰邊緣？', r4: '雙方等 0 秒 → 加分火花 → 刪分身'
+    },
+    cards: [
+      { lb: 2, src: './images/card_g1_player.svg', cap: '🛸 G1 角色圖卡：太空船雙軌瞄準與 3 顆心保護' },
+      { lb: 3, src: './images/card_g1_bullet.svg', cap: '⚡ G1 角色圖卡：雷射子彈本尊隱藏與等 0 秒神技' },
+      { lb: 4, src: './images/card_g1_enemy.svg',  cap: '👾 G1 角色圖卡：外星敵機 25% 公平出怪' },
+      { lb: 0, src: './images/infographic_g1.jpg', cap: '📊 G1 簡易射擊完全攻略高解析海報' }
+    ],
+    quiz: {
+      q: '【G1 除錯題】原版敵機在三個「如果」各擲一次隨機 1~4，為什麼左邊怪物會特別多（42.2%）？',
+      opts: ['A. 因為每次沒抽中又重擲，最後「否則」機率變 (3/4)³ = 42.2%', 'B. 因為 Scratch 喜歡左邊', 'C. 因為子彈都往右飛', 'D. 因為螢幕比較寬'],
+      ans: 0, exp: '先存進私有變數「出生邊 = 隨機 1~4」只擲一次骰子，四邊才會完全公平各 25%！'
+    }
+  },
+  {
+    id: 2, key: '2', icon: '🛸', name: '移動射擊', en: 'Moving Shooter', scratchId: '588946597', ytSec: 115,
+    desc: '第 2 關（進階射擊）：在 G1 基礎上加入「方向鍵／WASD 四向自由移動」，並讓敵機在迴圈內持續轉向追蹤移動中的玩家！',
+    ctrl: '⌨️ 方向鍵 / WASD 四向移動 ｜ 🖱️ 滑鼠瞄準左鍵開火',
+    bad: '🐛 原版地雷 (#588946597)：承襲 G1 左邊 42.2% 暴怪，且角色沒設邊界限制可跑出畫面躲藏，敵機未設擊破計分！',
+    good: '✅ 黃金優化：四向移動加上舞台邊界限制、敵機公平 25% 持續追蹤、雙向等 0 秒防穿彈＋3 顆心！',
+    origBlocks: [
+      { t:'control', tx:'如果〈向右鍵按下？〉那麼 x 座標改變 5', c:'💥 沒限制邊界可走出螢幕！' },
+      { t:'motion',  tx:'[敵機] 迴圈內：面向太空船 → 移動 2 點' },
+      { t:'control', tx:'[敵機] 碰到太空船直接「停止全部」', c:'毫無預警直接卡死' }
+    ],
+    optBlocks: [
+      { t:'control', tx:'方向鍵移動 ＋ 限制 x∈[-222,222]、y∈[-162,162]', c:'★ 邊界防呆！' },
+      { t:'var',     tx:'[敵機] 出生邊 = 隨機 1~4（四邊公平各 25%）' },
+      { t:'motion',  tx:'[敵機] 迴圈內持續面向太空船並依波次提速' },
+      { t:'event',   tx:'中彈等 0 秒廣播加分；撞船廣播受傷扣 1 顆心' }
+    ],
+    flow: {
+      tL: '主控軌：四向鍵盤移動 ＋ 滑鼠瞄準開火', tR: '分身軌：持續追蹤敵機 ∥ 雷射子彈',
+      l1: '綠旗：定位 (0,0)、生命=3', l2: '讀取方向鍵改 x,y(鎖邊界) ＋ 瞄準射擊', l3: '被敵機撞到？', l4: '無敵閃爍扣心 / 歸零結束',
+      r1: '敵機分身公平四邊出生', r2: '每幀重新「面向主角」並前進追蹤', r3: '碰到子彈 或 碰到主角？', r4: '等 0 秒加分 / 扣血 → 刪分身'
+    },
+    cards: [
+      { lb: 5, src: './images/pack_a_g2_g4.svg',    cap: '🟦 第一階圖卡（G2 移動射擊・G3 滑鼠閃避・G4 限時金幣）' },
+      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+    ],
+    quiz: {
+      q: '【G2 除錯題】從 G1 定點射擊升級成 G2 移動射擊時，敵機的「面向太空船」積木必須移到哪裡才會持續追著玩家跑？',
+      opts: ['A. 放在「重複直到」迴圈裡面每幀重新面向', 'B. 刪掉不用放', 'C. 只在綠旗點一次', 'D. 放到子彈裡'],
+      ans: 0, exp: '因為玩家會移動！只有把「面向太空船」放進移動迴圈裡面，敵機才會隨時修正方向追蹤玩家！'
+    }
+  },
+  {
+    id: 3, key: '3', icon: '🖱️', name: '滑鼠閃避', en: 'Mouse Dodger', scratchId: '588948017', ytSec: 139,
+    desc: '第 3 關（極速反應）：移除子彈改用滑鼠直接操控方塊，並學習用「僅適用當前角色」私有變數 `Speed` 讓每隻衝鋒敵機擁有 4~8 的獨立隨機速度！',
+    ctrl: '🖱️ 移動滑鼠（或手指滑動）閃避高速直線衝鋒的三角敵機！',
+    bad: '🐛 原版地雷 (#588948017)：四邊出怪依然左邊 42.2%，且開局沒有 1 秒保護盾，滑鼠剛好在邊緣一點綠旗就秒殺！',
+    good: '✅ 黃金優化：開局 1 秒無敵保護罩、公平四邊出怪、私有 Speed(4~8) 直線衝鋒、離場安全回收並加分！',
+    origBlocks: [
+      { t:'motion',  tx:'[主角] 重複無限次：定位到滑鼠游標', c:'💥 一點綠旗沒有緩衝！' },
+      { t:'var',     tx:'[敵機] 私有變數 Speed 設為 (隨機 4 到 8)', c:'👍 這個設計很棒！' },
+      { t:'control', tx:'重複直到〈碰到邊緣？〉移動 Speed 點', c:'💥 剛出生在邊緣易立刻被誤刪！' }
+    ],
+    optBlocks: [
+      { t:'var',     tx:'[主角] 開局設無敵護盾 = 1 秒（不怕開場秒殺）', c:'★ 新手友善！' },
+      { t:'var',     tx:'[敵機] 出生邊=隨機1~4、私有 Speed=隨機 4~8' },
+      { t:'motion',  tx:'先朝主角移動 25 點進場，再重複直到碰邊緣離場', c:'★ 不誤刪分身！' },
+      { t:'control', tx:'成功閃避出界：分數 +5 → 刪除此分身' }
+    ],
+    flow: {
+      tL: '主控軌：滑鼠即時跟隨 ＋ 開局 1 秒護盾', tR: '分身軌：獨立隨機速度 Speed 直線衝鋒',
+      l1: '綠旗：啟動 1 秒無敵保護罩', l2: '每幀將方塊定位到滑鼠游標座標', l3: '護盾結束且撞到敵機？', l4: '扣血閃爍 / 遊戲結束結算',
+      r1: '分身產生：設私有 Speed (4~8)', r2: '公平四邊出生 → 鎖定當前玩家方向一次', r3: '高速直線飛行直到離開舞台？', r4: '閃避成功加 5 分 → 刪分身'
+    },
+    cards: [
+      { lb: 5, src: './images/pack_a_g2_g4.svg',    cap: '🟦 第一階圖卡（G2～G4 重點與私有 Speed 解析）' },
+      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+    ],
+    quiz: {
+      q: '【G3 除錯題】敵機的隨機速度變數「Speed（4~8）」為什麼一定要設為「僅適用當前角色」？',
+      opts: ['A. 這樣每個分身才會擁有各自獨立的速度，不會互相蓋掉！', 'B. 為了讓分數變負數', 'C. 讓所有敵機都停在原地', 'D. Scratch 不支援全域變數'],
+      ans: 0, exp: '私有變數（For this sprite only）在每次建立分身時都會獨立複製一份，就能同時出現快慢不同的敵機！'
+    }
+  },
+  {
+    id: 4, key: '4', icon: '🪙', name: '限時撿金幣', en: 'Coin Collector', scratchId: '588949368', ytSec: 186,
+    desc: '第 4 關（收集與倒數計時）：學會製作標準「30 秒倒數計時器（Timer）」與隨機生成金幣分身，挑戰在時間歸零前衝出最高收集紀錄！',
+    ctrl: '⌨️ 方向鍵 / WASD 快速奔跑，在 30 秒內搶收最多金幣！',
+    bad: '🐛 原版地雷 (#588949368)：沒有金幣場上數量上限（越積越多像爆米花），而且金幣會直接生在玩家身上瞬間白撿！',
+    good: '✅ 黃金優化：限制場上最多 12 枚金幣、保證離玩家安全距離外生幣、30 秒倒數結算與清脆金幣音效！',
+    origBlocks: [
+      { t:'control', tx:'重複無限次：等待 0.5 秒 → 建立金幣分身', c:'💥 沒有場上數量上限！' },
+      { t:'motion',  tx:'[金幣] 定位到 隨機 x(-220~220), y(-160~160)', c:'💥 可能直接生在玩家臉上！' },
+      { t:'control', tx:'[計時] 重複直到 Timer < 1：等 1 秒、Timer 減 1' }
+    ],
+    optBlocks: [
+      { t:'control', tx:'如果〈場上金幣數 < 12〉才建立新金幣分身', c:'★ 畫面清爽不卡頓' },
+      { t:'motion',  tx:'重複直到〈與主角距離 > 85〉定位到隨機座標', c:'★ 絕不生在臉上！' },
+      { t:'control', tx:'碰到主角 → 金幣數 +1、播清脆金幣音 → 刪分身' },
+      { t:'control', tx:'Timer 倒數到 0 → 顯示總收集數並停止遊戲' }
+    ],
+    flow: {
+      tL: '主控軌：鍵盤四向奔跑 ＋ 30 秒倒數計時', tR: '分身軌：安全距離生成閃亮金幣（上限 12）',
+      l1: '綠旗：金幣=0、倒數=30 秒', l2: '方向鍵奔跑 ∥ 平行軌每秒倒數 -1', l3: '倒數秒數 ≤ 0？', l4: '響起哨音並結算總金幣數！',
+      r1: '每隔 0.55 秒檢查場上 < 12 枚', r2: '隨機找距離玩家 > 85 的位置顯示金幣', r3: '被主角碰到了嗎？', r4: '金幣 +1、播音效 → 刪分身'
+    },
+    cards: [
+      { lb: 5, src: './images/pack_a_g2_g4.svg',    cap: '🟦 第一階圖卡（G4 30 秒金幣倒數與上限保護）' },
+      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+    ],
+    quiz: {
+      q: '【G4 除錯題】為了避免金幣「直接出生在玩家身上白白撿到」，生成金幣座標時應該加上哪個條件檢查？',
+      opts: ['A. 重複重新隨機直到「與主角距離 > 85」再顯示', 'B. 把主角藏起來', 'C. 把金幣縮小到看不見', 'D. 不要用隨機座標'],
+      ans: 0, exp: '用距離判斷確保新金幣誕生在玩家一段距離之外，玩家才需要真的跑過去撿，遊戲更好玩！'
+    }
+  },
+  {
+    id: 5, key: '5', icon: '👾', name: '敵人追擊', en: 'Enemy Dodger', scratchId: '588951257', ytSec: 238,
+    desc: '第 5 關（預警追蹤生存）：將 G4 的金幣反轉成「出生後先等待 1 秒再開始追擊的敵人」，搭配「存活秒數」挑戰極限風箏走位！',
+    ctrl: '⌨️ 方向鍵 / WASD 走位風箏紅點敵人，撐越久分數越高！',
+    bad: '🐛 原版地雷 (#588951257)：怪物隨機生在玩家頭上時「連 1 秒都還沒動就直接秒殺」，而且分身從頭到尾沒刪除越生越多！',
+    good: '✅ 黃金優化：遠離玩家安全距離生成＋半透明虛線預警 1 秒期間「完全無傷害」＋3 顆心無敵閃爍保護！',
+    origBlocks: [
+      { t:'motion',  tx:'[敵人] 隨機座標顯示 → 等待 1 秒 → 開始追蹤', c:'💥 若剛好生在玩家身上瞬間死！' },
+      { t:'control', tx:'重複無限次：面向玩家、移動 2 點、碰玩家就停止', c:'💥 沒有任何刪分身機制！' }
+    ],
+    optBlocks: [
+      { t:'motion',  tx:'隨機挑離玩家距離 > 110 的安全點出生', c:'★ 絕不壓臉出生！' },
+      { t:'looks',   tx:'幻影特效設為 55（半透明預警）等待 1 秒不判碰撞', c:'★ 公平預警！' },
+      { t:'looks',   tx:'清除特效 → 正式啟用追蹤與碰撞判定' },
+      { t:'event',   tx:'撞到玩家廣播受傷扣 1 心並「刪除此分身」' }
+    ],
+    flow: {
+      tL: '主控軌：四向走位風箏 ＋ 存活秒數計分', tR: '分身軌：安全點半透明預警 1 秒 → 啟動追蹤',
+      l1: '綠旗：存活時間=0、生命=3', l2: '方向鍵靈活走位 ＋ 每 0.1 秒累加存活分', l3: '被啟動後的敵人追上？', l4: '無敵閃爍扣心 / 歸零結算',
+      r1: '每 1.65 秒於距離 > 110 處生分身', r2: '半透明虛線預警 1 秒（期間無傷害！）', r3: '預警結束後持續追蹤，撞到玩家？', r4: '廣播玩家受傷 → 刪分身'
+    },
+    cards: [
+      { lb: 6, src: './images/pack_b_g5_g7.svg',    cap: '🟧 第二階圖卡（G5 預警追擊・G6 高空墜牆・G7 方塊飛鳥）' },
+      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+    ],
+    quiz: {
+      q: '【G5 除錯題】敵人剛出生在畫面隨機位置時，如何讓玩家看得見即將出現怪物又不會被莫名秒殺？',
+      opts: ['A. 遠離玩家出生＋先設半透明預警 1 秒且期間不判碰撞', 'B. 把怪物變透明到結束', 'C. 讓玩家不能移動', 'D. 每次只生 1 隻怪物'],
+      ans: 0, exp: '遊戲設計中稱作「Telegraphing（預告提示）」：先用半透明顯示 1 秒且無傷害，再正式啟動追蹤最公平！'
+    }
+  },
+  {
+    id: 6, key: '6', icon: '🧱', name: '高空墜牆', en: 'Wall Dodger', scratchId: '588952050', ytSec: 271,
+    desc: '第 6 關（縱向捲動障礙）：從頂端 `y = 180` 隨機水平位置生成長條牆壁往下墜落，學習用 `重複直到 y 座標 < -175` 安全回收出界分身！',
+    ctrl: '⌨️ 方向鍵 / WASD 左右閃躲並鑽過高空墜牆的縫隙！',
+    bad: '🐛 原版地雷 (#588952050)：墜牆速度固定從不加快、沒有過牆得分，而且玩家能跑到最頂端貼邊界偷吃步！',
+    good: '✅ 黃金優化：隨存活時間平滑加速、限制玩家安全活動高度、每安全躲過一堵牆加 10 分並回收分身！',
+    origBlocks: [
+      { t:'motion',  tx:'[牆壁] 定位到 x:隨機(-240~240) y:180' },
+      { t:'control', tx:'重複直到〈y 座標 < -175〉：y 座標改變 -5', c:'速度永遠固定' },
+      { t:'control', tx:'[主角] 可自由上下左右移動', c:'💥 貼到最上面 y=180 容易卡 Bug' }
+    ],
+    optBlocks: [
+      { t:'var',     tx:'墜落速度 = 3.2 + (存活秒數 × 0.1)（動態提速！）', c:'★ 越玩越刺激' },
+      { t:'control', tx:'限制主角活動區於中下半部，杜絕貼頂偷吃步' },
+      { t:'control', tx:'重複直到〈y < -175〉往下墜並偵測碰撞' },
+      { t:'event',   tx:'安全通過底部 → 分數 +10 → 刪除此分身' }
+    ],
+    flow: {
+      tL: '主控軌：活動區走位閃避 ＋ 漸進節奏', tR: '分身軌：頂端隨機寬度落牆 ∥ 底部回收加分',
+      l1: '綠旗：定位下方活動區、生命=3', l2: '方向鍵左右穿梭（限制不貼頂作弊）', l3: '被墜落的長條牆砸中？', l4: '無敵閃爍扣心 / 歸零結束',
+      r1: '定時於頂端隨機 x 產生長條牆', r2: '每幀 y 座標依動態速度往下掉', r3: '掉出底部 (y < -175) 了嗎？', r4: '閃避成功加 10 分 → 刪分身'
+    },
+    cards: [
+      { lb: 6, src: './images/pack_b_g5_g7.svg',    cap: '🟧 第二階圖卡（G6 高空落牆與 y 座標回收）' },
+      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+    ],
+    quiz: {
+      q: '【G6 除錯題】高空墜牆掉到畫面最下方（y < -175）之後，為什麼一定要執行「刪除此分身」？',
+      opts: ['A. 釋放 Scratch 300 個分身上限，避免玩久了牆壁生不出來！', 'B. 讓牆壁飛回上面', 'C. 讓分數變 0', 'D. 為了隱藏背景'],
+      ans: 0, exp: 'Scratch 最多同時存在 300 個分身，出界障礙一定要刪除回收，遊戲才能無限玩下去！'
+    }
+  },
+  {
+    id: 7, key: '7', icon: '🐦', name: '方塊飛鳥', en: 'Flappy Box', scratchId: '588953105', ytSec: 295,
+    desc: '第 7 關（經典重力物理！）：把牆壁改成左右橫移水管，並用 `y速度 (yVel)` 每幀減去重力常數，搭配「等待放開防連跳」寫出超經典 Flappy Bird！',
+    ctrl: '⚡ 按空白鍵或點擊畫面振翅向上！穿越綠色水管空隙，別撞管也別墜地！',
+    bad: '🐛 原版地雷 (#588953105)：只檢查掉出底部卻「沒擋天花板」，猛按空白鍵衝到最上方就能從水管頂端偷渡作弊！',
+    good: '✅ 黃金優化：加上天花板高度上限防偷渡、雙管缺口真實穿越加 1 分、絲滑拋物線重力與清脆振翅音！',
+    origBlocks: [
+      { t:'var',     tx:'每幀：yVel 改變 -0.8 → y 座標改變 yVel' },
+      { t:'control', tx:'如果〈y 座標 < -175〉停止全部', c:'💥 忘了擋天花板 y > 165！' },
+      { t:'control', tx:'如果〈空白鍵按下〉設 yVel = 10 → 等待直到放開' }
+    ],
+    optBlocks: [
+      { t:'var',     tx:'每幀重力：yVel 改變 -0.8 → y 座標改變 yVel' },
+      { t:'control', tx:'如果〈y 座標 > 165〉設 y=165、yVel=0', c:'★ 天花板防作弊！' },
+      { t:'control', tx:'平行軌：空白鍵按下設 yVel = 8 → 等待放開防飛天' },
+      { t:'event',   tx:'當水管 x 座標通過主角 x → 過管分數 +1！' }
+    ],
+    flow: {
+      tL: '主控軌：重力加速度 yVel ∥ 平行振翅防連按', tR: '分身軌：右側隨機缺口雙水管橫移計分',
+      l1: '綠旗：定位 (-120,0)、yVel=0', l2: '每幀 yVel-=0.8 改 y（擋天花板 y≤165）', l3: '撞水管 或 墜地 (y<-170)？', l4: '立刻結束並顯示穿越水管數',
+      r1: '每 1.55 秒右側生成上下雙水管', r2: '每幀 x 座標向左移動 -3.2', r3: '水管越過主角 x 座標？', r4: '過管 +1 分 → 出左界刪分身'
+    },
+    cards: [
+      { lb: 6, src: './images/pack_b_g5_g7.svg',    cap: '🟧 第二階圖卡（G7 重力 yVel 與防作弊解析）' },
+      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+    ],
+    quiz: {
+      q: '【G7 除錯題】在 Flappy Box 中，按下空白鍵設好向上速度後，為什麼要加「等待直到〈不成立 空白鍵被按下？〉」？',
+      opts: ['A. 防止玩家一直按住空白鍵不放就變火箭一路飛上天！', 'B. 讓小鳥往下掉更快', 'C. 讓水管停止移動', 'D. 為了多扣分數'],
+      ans: 0, exp: '加上「等待放開」後，每按一下只會拍一次翅膀，才會有 Flappy Bird 一拍一落的經典節奏！'
+    }
+  },
+  {
+    id: 8, key: '8', icon: '🏃', name: '無盡跑酷', en: 'Endless Runner', scratchId: '582166841', ytSec: 355,
+    desc: '第 8 關（必殺自訂積木神技！）：新增「地板」角色，學習 Scratch 平台遊戲靈魂——粉紅自訂積木 `detect ground（貼地修正）` 務必勾選「執行完畢再更新畫面」！',
+    ctrl: '⚡ 按空白鍵或「⬆️ 上鍵」或點擊畫面起跳，跨過奔馳而來的跑酷障礙牆！',
+    bad: '🐛 原版地雷 (#582166841)：障礙間距完全隨機偶爾出現跳不過去的無解連牆，且如果漏勾「執行完畢再更新畫面」會陷進地板超卡頓！',
+    good: '✅ 黃金優化：粉紅積木單幀瞬間貼地不卡腳、設定合理最小出牆間距杜絕死局、越牆加 10 分並隨時間提速！',
+    origBlocks: [
+      { t:'custom',  tx:'定義 detect ground（若漏勾不更新畫面...）', c:'💥 角色會慢慢浮出地板！' },
+      { t:'control', tx:'[牆壁] 等待 隨機(0.4~1.4) 秒生牆', c:'💥 0.4 秒連兩牆跳不過去！' }
+    ],
+    optBlocks: [
+      { t:'custom',  tx:'定義 貼地修正（⚡ 勾選：執行完畢再更新畫面！）', c:'★ 1 幀完成不抖動！' },
+      { t:'control', tx:'重複直到〈不成立 碰到地板？〉y 座標 +1、yVel = 0' },
+      { t:'control', tx:'只有〈碰到地板 且 按空白鍵〉才起跳 yVel = 12.5', c:'★ 禁止空中連跳！' },
+      { t:'control', tx:'出牆間隔設安全下限 0.85 秒 → 絕無死局！' }
+    ],
+    flow: {
+      tL: '主控軌＋子程序：重力起跳 ∥ 貼地修正(不更新畫面)', tR: '分身軌：右側地面隨機高度跑酷牆',
+      l1: '綠旗：落地站穩、yVel=0', l2: '重力 yVel-=0.9 → 呼叫⚡子程序「貼地修正」', l3: '站地板 且 按空白鍵？', l4: '起跳 yVel=12.5 / 撞牆扣心',
+      r1: '安全間距 (≥0.85s) 右側生成牆壁', r2: '貼著地板高速向左奔馳', r3: '撞到主角 或 越過左邊界？', r4: '撞到扣心 / 越過加 10 分刪分身'
+    },
+    cards: [
+      { lb: 7, src: './images/pack_c_g8_g10.svg',   cap: '🟪 第三階圖卡（G8 不更新畫面貼地修正神技）' },
+      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+    ],
+    quiz: {
+      q: '【G8 除錯題】無盡跑酷的粉紅自訂積木「貼地修正」為什麼一定要勾選「執行完畢再更新畫面（Run without screen refresh）」？',
+      opts: ['A. 讓角色陷進地板時能在單一畫面幀內瞬間推回地表，肉眼零抖動！', 'B. 把地板變成黑色', 'C. 讓角色可以二段跳', 'D. 讓牆壁變透明'],
+      ans: 0, exp: '若沒勾選，迴圈每把 y 加 1 都會等 1/30 秒重繪，看起來就會像陷入流沙一樣慢慢浮上來！'
+    }
+  },
+  {
+    id: 9, key: '9', icon: '🔺', name: '尖刺閃避', en: 'Spike Dodger', scratchId: '588954241', ytSec: 409,
+    desc: '第 9 關（高頻反應走位）：把主角留在地板上改為「左右高速奔跑」，每 0.25～0.45 秒從天而降大量尖刺，訓練極速預判與邊界防呆觀念！',
+    ctrl: '⌨️ 左右鍵 / A・D 鍵在地板左右奔跑，看清頂端紅點預告躲避天降尖刺！',
+    bad: '🐛 原版地雷 (#588954241)：左右移動完全沒鎖螢幕邊界，只要一直按左鍵走出畫面外就能 100% 免疫所有天降尖刺作弊！',
+    good: '✅ 黃金優化：嚴格鎖定左右活動邊界 x∈[-220,220] 防作弊、新增頂端紅點落點預告 0.35 秒、每躲過一刺加 5 分！',
+    origBlocks: [
+      { t:'control', tx:'如果〈向右鍵按下〉x 座標改變 7（沒設上限）', c:'💥 可走出畫面外作弊！' },
+      { t:'motion',  tx:'[尖刺] 頂端隨機 x 直接高速往下掉', c:'無預警容易被瞬間砸頭' }
+    ],
+    optBlocks: [
+      { t:'control', tx:'左右奔跑並限制 x 座標介於 -220 到 220', c:'★ 徹底封殺出界作弊！' },
+      { t:'looks',   tx:'[尖刺] 頂端先顯示紅點預告 0.35 秒再高速墜落', c:'★ 預判手感大升級！' },
+      { t:'control', tx:'重複直到〈碰到地板 或 碰到主角〉往下掉' },
+      { t:'event',   tx:'尖刺安全落地 → 分數 +5 → 刪除此分身' }
+    ],
+    flow: {
+      tL: '主控軌：地板左右奔跑（鎖定邊界防作弊）', tR: '分身軌：高頻頂端紅點預告 → 尖刺高速墜落',
+      l1: '綠旗：站穩地板、生命=3', l2: '左右鍵高速跑動（限制 x∈[-220,220]）', l3: '被天降尖刺砸中？', l4: '無敵閃爍扣心 / 歸零結算',
+      r1: '每 0.28~0.46 秒頂端隨機 x 產生', r2: '亮起紅點預告 0.35 秒 → 高速垂直墜落', r3: '砸中玩家 還是 安全插進地板？', r4: '扣血 / 躲過加 5 分 → 刪分身'
+    },
+    cards: [
+      { lb: 7, src: './images/pack_c_g8_g10.svg',   cap: '🟪 第三階圖卡（G9 鎖定邊界與落點紅點預告）' },
+      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+    ],
+    quiz: {
+      q: '【G9 除錯題】在《尖刺閃避》原版中，如果不限制玩家的左右 x 座標範圍，會出現什麼嚴重作弊漏洞？',
+      opts: ['A. 玩家走出左右螢幕外，天降尖刺永遠砸不到！', 'B. 尖刺會往上飛', 'C. 地板會消失', 'D. 會自動加 1000 分'],
+      ans: 0, exp: '動作遊戲一定要為玩家加上邊界限位（如 x∈[-220, 220]），才能防止跑出畫面外躲藏！'
+    }
+  },
+  {
+    id: 10, key: '0', icon: '👑', name: '牆刺終極挑戰', en: 'Wall/Spike Dodger', scratchId: '588956818', ytSec: 450,
+    desc: '第 10 關（終極集大成 BOSS 關！）：把 G8「跳躍＋貼地修正」與 G9「左右走位＋天降尖刺」合體，還把飛牆升級成「左右雙向隨機襲來」！',
+    ctrl: '⌨️ 左右鍵走位躲尖刺 ＋ ⚡ 空白鍵 / 上鍵跳過左右雙向襲來的飛牆！',
+    bad: '🐛 原版地雷 (#588956818)：雙向飛牆與天降尖刺同時壓境且一碰即死零容錯，國小生玩 5 秒就陣亡挫折感極高！',
+    good: '✅ 黃金優化：結合 3 顆心無敵閃爍容錯、頂端尖刺紅點預告、協調雙障礙節奏，成為最熱血的畢業大挑戰！',
+    origBlocks: [
+      { t:'control', tx:'[飛牆] 隨機從左(-240)或右(240)飛出 ＋ [尖刺] 高頻落下' },
+      { t:'control', tx:'碰到任一障礙直接「停止全部」', c:'💥 雙重夾殺零容錯太難了！' }
+    ],
+    optBlocks: [
+      { t:'custom',  tx:'[主角] 左右移動(鎖邊界) ＋ 空白鍵起跳 ＋ ⚡貼地修正' },
+      { t:'control', tx:'[飛牆軌] 雙向隨機低空橫掃（逼玩家抓準時機起跳）' },
+      { t:'control', tx:'[尖刺軌] 紅點預告 0.35 秒後墜落（逼玩家左右走位）' },
+      { t:'event',   tx:'撞到障礙啟動 3 顆心無敵保護，躲過持續累加總分！' }
+    ],
+    flow: {
+      tL: '主控軌：左右走位 ＋ 重力跳躍 ＋ 貼地修正', tR: '雙障礙平行軌：雙向飛牆 ∥ 紅點預告天降尖刺',
+      l1: '綠旗：站穩地板、3 顆心滿血', l2: '左右鍵(鎖邊界) ＋ 空白鍵跳躍 ＋ 貼地修正', l3: '被飛牆或尖刺擊中？', l4: '無敵閃爍扣 1 心 / 0 心結算',
+      r1: '兩條生成軌平行運作（協調節奏）', r2: '飛牆從左右兩側掃過 ∥ 尖刺紅點預告墜落', r3: '安全閃過 還是 擊中主角？', r4: '閃過加分 / 擊中扣心 → 刪分身'
+    },
+    cards: [
+      { lb: 7, src: './images/pack_c_g8_g10.svg',   cap: '🟪 第三階圖卡（G10 牆刺終極合體架構）' },
+      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+    ],
+    quiz: {
+      q: '【G10 終極題】Game 10《牆刺終極挑戰》之所以這麼好玩，主要是融合了前面哪兩關的機制再加上雙向飛牆？',
+      opts: ['A. G8（重力跳躍＋貼地修正）與 G9（地板左右移動＋天降尖刺）', 'B. G1 與 G4', 'C. G3 與 G6', 'D. 只有單純計時'],
+      ans: 0, exp: '優秀的遊戲常透過「組合舊機制」誕生新玩法：橫向跳牆（G8）＋縱向躲刺（G9）瞬間創造雙重空間走位樂趣！'
+    }
+  }
+];
+
+// 全螢幕燈箱 8 張完整圖庫
+const ALL_LB = [
+  { src: './images/infographic_g1.png',    cap: '1 / 8｜📊 Game 1 簡易射擊完全攻略高解析海報' },
+  { src: './images/infographic_g2_10.png', cap: '2 / 8｜📊 Game 2～Game 10 九大街機總覽高解析海報' },
+  { src: './images/card_g1_player.svg',    cap: '3 / 8｜🛸 G1 角色圖卡：太空船雙軌瞄準與 3 顆心無敵' },
+  { src: './images/card_g1_bullet.svg',    cap: '4 / 8｜⚡ G1 角色圖卡：雷射子彈本尊隱藏與等 0 秒神技' },
+  { src: './images/card_g1_enemy.svg',     cap: '5 / 8｜👾 G1 角色圖卡：外星敵機公平四邊 25% 出怪' },
+  { src: './images/pack_a_g2_g4.svg',      cap: '6 / 8｜🟦 第一階圖卡（G2 移動射擊・G3 滑鼠閃避・G4 限時金幣）' },
+  { src: './images/pack_b_g5_g7.svg',      cap: '7 / 8｜🟧 第二階圖卡（G5 敵人追擊・G6 高空墜牆・G7 方塊飛鳥）' },
+  { src: './images/pack_c_g8_g10.svg',     cap: '8 / 8｜🟪 第三階圖卡（G8 無盡跑酷・G9 尖刺閃避・G10 牆刺終極）' }
+];
+let lbIdx = 0;
+function openLightbox(i) { lbIdx = i; updLb(); document.getElementById('lightbox').classList.add('open'); }
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+function stepLb(d) { lbIdx = (lbIdx + d + ALL_LB.length) % ALL_LB.length; updLb(); }
+function updLb() { document.getElementById('lbImg').src = ALL_LB[lbIdx].src; document.getElementById('lbCap').textContent = ALL_LB[lbIdx].cap; }
+
+// ==================== 音效與 XP 通關管理 ====================
+let soundOn = true, audioCtx = null;
+function playTone(f, dur = 0.08, type = 'triangle', vol = 0.08) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, audioCtx.currentTime);
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  const b = document.getElementById('btnSnd');
+  b.textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關';
+  b.classList.toggle('blue', soundOn);
+}
+
+const solvedQuiz = {};
+function updateXP() {
+  const n = Object.keys(solvedQuiz).length;
+  document.getElementById('xpCount').textContent = n === 10 ? '🏆 10 / 10 全制霸畢業！' : `${n} / 10 關通關`;
+  document.getElementById('xpFill').style.width = (n * 10) + '%';
+  document.getElementById('xpPct').textContent = (n * 10) + '%';
+  GAMES.forEach(g => {
+    const s = document.getElementById('star-' + g.id);
+    if (s) s.textContent = solvedQuiz[g.id] ? '⭐' : '';
+  });
+}
+
+// ==================== 動態產生雙軌標準 SVG 流程圖 ====================
+function buildDualFlowSvg(f) {
+  return `
+  <svg viewBox="0 0 920 345">
+    <defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5"/></marker></defs>
+    <rect x="16" y="10" width="434" height="324" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-dasharray="5 4"/>
+    <text x="233" y="34" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a">${f.tL}</text>
+    <rect x="468" y="10" width="436" height="324" rx="14" fill="#fefce8" stroke="#facc15" stroke-dasharray="5 4"/>
+    <text x="686" y="34" text-anchor="middle" font-size="13" font-weight="900" fill="#a16207">${f.tR}</text>
+
+    <!-- Left Track -->
+    <rect x="98" y="50" width="270" height="34" rx="17" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+    <text x="233" y="72" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">${f.l1}</text>
+    <line x1="233" y1="84" x2="233" y2="108" stroke="#4f46e5" stroke-width="2" marker-end="url(#fa)"/>
+    <rect x="53" y="112" width="360" height="48" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="233" y="141" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">${f.l2}</text>
+    <line x1="233" y1="160" x2="233" y2="188" stroke="#4f46e5" stroke-width="2" marker-end="url(#fa)"/>
+    <polygon points="233,192 365,228 233,264 101,228" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+    <text x="233" y="232" text-anchor="middle" font-size="11.5" font-weight="900" fill="#713f12">${f.l3}</text>
+    <path d="M 101 228 L 36 228 L 36 136 L 49 136" fill="none" stroke="#4f46e5" stroke-width="2" marker-end="url(#fa)"/>
+    <text x="68" y="220" font-size="10.5" font-weight="800" fill="#4f46e5">否(循環)</text>
+    <line x1="233" y1="264" x2="233" y2="286" stroke="#16a34a" stroke-width="2" marker-end="url(#fa)"/>
+    <text x="245" y="279" font-size="10.5" font-weight="800" fill="#15803d">是</text>
+    <rect x="88" y="290" width="290" height="32" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="233" y="311" text-anchor="middle" font-size="11.5" font-weight="900" fill="#15803d">${f.l4}</text>
+
+    <!-- Right Track -->
+    <rect x="551" y="50" width="270" height="34" rx="17" fill="#ffab19" stroke="#cf8b17" stroke-width="2"/>
+    <text x="686" y="72" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">${f.r1}</text>
+    <line x1="686" y1="84" x2="686" y2="108" stroke="#4f46e5" stroke-width="2" marker-end="url(#fa)"/>
+    <rect x="506" y="112" width="360" height="48" rx="10" fill="#ffedd5" stroke="#f97316" stroke-width="2"/>
+    <text x="686" y="141" text-anchor="middle" font-size="12" font-weight="800" fill="#9a3412">${f.r2}</text>
+    <line x1="686" y1="160" x2="686" y2="188" stroke="#4f46e5" stroke-width="2" marker-end="url(#fa)"/>
+    <polygon points="686,192 818,228 686,264 554,228" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+    <text x="686" y="232" text-anchor="middle" font-size="11.5" font-weight="900" fill="#713f12">${f.r3}</text>
+    <path d="M 554 228 L 488 228 L 488 136 L 502 136" fill="none" stroke="#4f46e5" stroke-width="2" marker-end="url(#fa)"/>
+    <text x="520" y="220" font-size="10.5" font-weight="800" fill="#4f46e5">否(循環)</text>
+    <line x1="686" y1="264" x2="686" y2="286" stroke="#16a34a" stroke-width="2" marker-end="url(#fa)"/>
+    <text x="698" y="279" font-size="10.5" font-weight="800" fill="#15803d">是</text>
+    <rect x="516" y="290" width="340" height="32" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="686" y="311" text-anchor="middle" font-size="11.5" font-weight="900" fill="#15803d">${f.r4}</text>
+  </svg>`;
+}
+
+// ==================== 渲染 10 個頁籤與頁籤切換 ====================
+let curGame = 1;
+let mode = 'opt';
+
+function initTabs() {
+  document.getElementById('tenTabs').innerHTML = GAMES.map(g => `
+    <button class="nav-tab" id="tabbtn-${g.id}" onclick="selectTab(${g.id})">
+      <span class="t-badge">G${g.id}</span>
+      <span>${g.icon} ${g.name}</span>
+      <span class="t-star" id="star-${g.id}"></span>
+    </button>
+  `).join('');
+}
+
+function stepTab(delta) {
+  let next = curGame + delta;
+  if (next < 1) next = 10;
+  if (next > 10) next = 1;
+  selectTab(next);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderBlocksList(arr) {
+  return arr.map(b => `<div class="sb ${b.t}">${b.tx}${b.c ? `<span class="sb-cmt">${b.c}</span>` : ''}</div>`).join('');
+}
+
+function selectTab(id) {
+  curGame = id;
+  const g = GAMES[id - 1];
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.id === 'tabbtn-' + id));
+
+  document.getElementById('gHeadline').textContent = `${g.icon} Game ${g.id}：${g.name}（${g.en}）`;
+  document.getElementById('gDesc').textContent = g.desc;
+  document.getElementById('canvasTitle').textContent = `${g.icon} Game ${g.id}：${g.name} 互動舞台`;
+  document.getElementById('ctrlHint').textContent = g.ctrl;
+  document.getElementById('boxBad').textContent = g.bad;
+  document.getElementById('boxGood').textContent = g.good;
+  document.getElementById('lnkScratch').href = `https://scratch.mit.edu/projects/${g.scratchId}/`;
+  document.getElementById('lnkYt').href = `https://www.youtube.com/watch?v=V_6i1-diUY0&t=${g.ytSec}s`;
+
+  // 積木對照
+  document.getElementById('blkHeadline').textContent = `🧱 Game ${g.id}《${g.name}》關鍵 Scratch 3.0 積木對照`;
+  document.getElementById('blkOrig').innerHTML = renderBlocksList(g.origBlocks);
+  document.getElementById('blkOpt').innerHTML  = renderBlocksList(g.optBlocks);
+
+  // 雙軌流程圖
+  document.getElementById('flowHeadline').textContent = `🗺️ Game ${g.id}《${g.name}》雙軌標準 SVG 程式流程圖`;
+  document.getElementById('flowCanvas').innerHTML = buildDualFlowSvg(g.flow);
+
+  // 對應角色圖卡與總覽海報
+  document.getElementById('tabGallery').innerHTML = g.cards.map(c => `
+    <div class="gal-card" onclick="openLightbox(${c.lb})">
+      <img src="${c.src}" alt="${c.cap}">
+      <div class="gal-cap">${c.cap}</div>
+    </div>
+  `).join('');
+
+  // 本關隨堂除錯題
+  const done = !!solvedQuiz[g.id];
+  document.getElementById('quizHeadline').textContent = done
+    ? `🏆 Game ${g.id} 隨堂除錯題（✅ 本關已通關點亮 ⭐！）`
+    : `🏆 Game ${g.id} 隨堂除錯挑戰題（答對即點亮 G${g.id} 頁籤 ⭐ 勳章！）`;
+  document.getElementById('tabQuizBox').innerHTML = `
+    <div style="font-weight:900;font-size:0.95rem;">${g.quiz.q}</div>
+    <div class="quiz-opts">
+      ${g.quiz.opts.map((o, oi) => `<button class="q-opt ${done && oi === g.quiz.ans ? 'correct' : ''}" ${done ? 'disabled' : ''} onclick="answerTabQuiz(${g.id}, ${oi}, this)">${o}</button>`).join('')}
+    </div>
+    <div class="q-fb" id="tqfb" style="${done ? 'display:block;color:#15803d;' : ''}">${done ? '✅ 已通關！' + g.quiz.exp : ''}</div>
+  `;
+
+  startCurrentGame();
+}
+
+function answerTabQuiz(gid, oi, btn) {
+  const g = GAMES[gid - 1];
+  const box = document.getElementById('tabQuizBox');
+  const fb = document.getElementById('tqfb');
+  box.querySelectorAll('.q-opt').forEach((b, i) => {
+    b.disabled = true;
+    if (i === g.quiz.ans) b.classList.add('correct');
+    else if (i === oi) b.classList.add('wrong');
+  });
+  fb.style.display = 'block';
+  if (oi === g.quiz.ans) {
+    solvedQuiz[gid] = true;
+    fb.style.color = '#15803d';
+    fb.textContent = '✅ 答對囉！成功點亮本關 ⭐ 勳章！' + g.quiz.exp;
+    playTone(740, 0.12);
+    updateXP();
+    document.getElementById('quizHeadline').textContent = `🏆 Game ${g.id} 隨堂除錯題（✅ 本關已通關點亮 ⭐！）`;
+  } else {
+    fb.style.color = '#b91c1c';
+    fb.textContent = '❌ 差一點點！解析：' + g.quiz.exp + '（可切換頁籤回來再挑戰！）';
+    playTone(210, 0.16, 'sawtooth');
+  }
+}
+
+// ==================== 十合一 480×360 實戰街機遊戲引擎（G1 ~ G10 全支援！） ====================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = 480, H = 360, GND_Y = 312;
+
+let running = false, gameOver = false;
+let keys = {}, mouse = { x: 350, y: 180, down: false }, jumpLock = false;
+let pl = { x: 240, y: 180, vy: 0, onGround: false };
+let score = 0, timer = 0, hp = 3, invuln = 0;
+let spawnCd = 0, spawnCd2 = 0, fireCd = 0;
+let bullets = [], hazards = [], coins = [], sparks = [];
+const stars = Array.from({ length: 36 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 0.9 + Math.random() * 1.4 }));
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btnOrig').classList.toggle('active', m === 'orig');
+  document.getElementById('btnOpt').classList.toggle('active', m === 'opt');
+  const mh = document.getElementById('modeHint');
+  mh.textContent = (m === 'orig') ? '🐛 原版地雷模式啟用中' : '🚀 黃金優化模式啟用中';
+  mh.style.color = (m === 'orig') ? '#fb7185' : '#4ade80';
+  startCurrentGame();
+}
+
+function startCurrentGame() {
+  running = true; gameOver = false;
+  score = 0; timer = (curGame === 4) ? 30 : 0;
+  hp = (mode === 'orig' || curGame === 4 || curGame === 7) ? 1 : 3;
+  invuln = (curGame === 3 && mode === 'opt') ? 1.1 : 0;
+  bullets = []; hazards = []; coins = []; sparks = [];
+  spawnCd = 0.45; spawnCd2 = 0.9; fireCd = 0;
+  pl = {
+    x: (curGame === 7 || curGame === 8) ? 105 : 240,
+    y: (curGame >= 8) ? (GND_Y - 16) : (curGame === 6 ? 275 : 180),
+    vy: 0, onGround: (curGame >= 8)
+  };
+  document.getElementById('canvasStatus').textContent = '🟢 遊戲進行中！';
+  updateMonitors();
+}
+
+function damagePlayer() {
+  if (invuln > 0) return;
+  if (mode === 'orig' || curGame === 7) {
+    hp = 0; gameOver = true; running = false;
+    playTone(150, 0.2, 'sawtooth', 0.1);
+    document.getElementById('canvasStatus').textContent = '💥 碰撞結束！按綠旗重玩';
+  } else {
+    hp--; invuln = 0.9;
+    playTone(180, 0.15, 'sawtooth', 0.1);
+    if (hp <= 0) {
+      gameOver = true; running = false;
+      document.getElementById('canvasStatus').textContent = '🏁 挑戰結束！按綠旗再挑戰';
+    }
+  }
+}
+
+function pickEdge() {
+  if (mode === 'orig') {
+    if (Math.floor(Math.random()*4)+1 === 1) return 1;
+    if (Math.floor(Math.random()*4)+1 === 2) return 2;
+    if (Math.floor(Math.random()*4)+1 === 3) return 3;
+    return 4;
+  }
+  return Math.floor(Math.random()*4)+1;
+}
+function spawnEdgePos(e) {
+  if (e === 1) return { x: Math.random()*W, y: 8 };
+  if (e === 2) return { x: Math.random()*W, y: H-8 };
+  if (e === 3) return { x: W-8, y: Math.random()*H };
+  return { x: 8, y: Math.random()*H };
+}
+
+function doJump() {
+  if (!running) { startCurrentGame(); return; }
+  if (curGame === 7) { pl.vy = -7.6; playTone(560, 0.07); }
+  else if ((curGame === 8 || curGame === 10) && pl.onGround) { pl.vy = -12.4; pl.onGround = false; playTone(520, 0.08); }
+}
+function vKey(c, s) { keys[c] = s; if (s && !running) startCurrentGame(); }
+function vSpace(s) { keys['Space'] = s; if (s) { if (!running) startCurrentGame(); else if (curGame === 7 || curGame === 8 || curGame === 10) doJump(); } }
+
+function tick(dt) {
+  if (!running || gameOver) return;
+  if (invuln > 0) invuln = Math.max(0, invuln - dt);
+  if (curGame === 4) {
+    timer = Math.max(0, timer - dt);
+    if (timer <= 0) {
+      running = false; gameOver = true; playTone(784, 0.2);
+      document.getElementById('canvasStatus').textContent = `⏰ 時間到！共撿到 ${score} 枚金幣！`;
+      updateMonitors(); return;
+    }
+  } else { timer += dt; }
+
+  const mvSpd = 210 * dt;
+  const L = keys['ArrowLeft'] || keys['KeyA'], R = keys['ArrowRight'] || keys['KeyD'];
+  const U = keys['ArrowUp']   || keys['KeyW'], D = keys['ArrowDown']  || keys['KeyS'];
+
+  if (curGame === 1) {
+    pl.x = 240; pl.y = 180;
+  } else if (curGame === 2 || curGame === 4 || curGame === 5 || curGame === 6) {
+    if (L) pl.x -= mvSpd; if (R) pl.x += mvSpd; if (U) pl.y -= mvSpd; if (D) pl.y += mvSpd;
+    if (mode === 'opt') {
+      const minY = (curGame === 6) ? 140 : 18;
+      pl.x = Math.max(18, Math.min(W - 18, pl.x));
+      pl.y = Math.max(minY, Math.min(H - 18, pl.y));
+    }
+  } else if (curGame === 3) {
+    pl.x = Math.max(14, Math.min(W - 14, mouse.x));
+    pl.y = Math.max(14, Math.min(H - 14, mouse.y));
+  } else if (curGame === 7) {
+    pl.vy += 26 * dt; pl.y += pl.vy * (dt * 60);
+    if (mode === 'opt' && pl.y < 16) { pl.y = 16; pl.vy = 0; }
+    if (pl.y > H - 14) damagePlayer();
+  } else if (curGame >= 8) {
+    if (curGame === 9 || curGame === 10) {
+      if (L) pl.x -= 235 * dt; if (R) pl.x += 235 * dt;
+      if (mode === 'opt') pl.x = Math.max(20, Math.min(W - 20, pl.x));
+    }
+    pl.vy += 38 * dt; pl.y += pl.vy * (dt * 60);
+    if (pl.y >= GND_Y - 16) { pl.y = GND_Y - 16; pl.vy = 0; pl.onGround = true; }
+  }
+
+  // G1 & G2 開火
+  if (curGame === 1 || curGame === 2) {
+    fireCd -= dt;
+    if ((mouse.down || keys['Space']) && fireCd <= 0) {
+      const ang = Math.atan2(mouse.y - pl.y, mouse.x - pl.x);
+      const off = (mode === 'orig') ? 0 : 18;
+      bullets.push({ x: pl.x + Math.cos(ang)*off, y: pl.y + Math.sin(ang)*off, vx: Math.cos(ang)*11, vy: Math.sin(ang)*11, ang });
+      fireCd = 0.18;
+      if (mode === 'opt') playTone(880, 0.05);
+    }
+  }
+
+  // 生成器
+  spawnCd -= dt;
+  if ((curGame === 1 || curGame === 2) && spawnCd <= 0) {
+    const p = spawnEdgePos(pickEdge());
+    const ang = Math.atan2(pl.y - p.y, pl.x - p.x);
+    const spd = 1.65 + Math.min(1.6, score / 250);
+    hazards.push({ type: curGame === 1 ? 'straight' : 'chase', x: p.x, y: p.y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, r: 13, spd });
+    spawnCd = Math.max(0.42, 0.85 - score / 600);
+  } else if (curGame === 3 && spawnCd <= 0) {
+    const p = spawnEdgePos(pickEdge());
+    const ang = Math.atan2(pl.y - p.y, pl.x - p.x);
+    const spd = 3.2 + Math.random() * 3.4;
+    hazards.push({ type: 'dart', x: p.x, y: p.y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, r: 12, ang });
+    spawnCd = 0.36;
+  } else if (curGame === 4 && spawnCd <= 0) {
+    if (mode === 'orig' || coins.length < 12) {
+      let cx, cy, tr = 0;
+      do { cx = 26 + Math.random()*(W - 52); cy = 26 + Math.random()*(H - 52); tr++; }
+      while (mode === 'opt' && Math.hypot(cx - pl.x, cy - pl.y) < 85 && tr < 10);
+      coins.push({ x: cx, y: cy, r: 12 });
+    }
+    spawnCd = 0.55;
+  } else if (curGame === 5 && spawnCd <= 0) {
+    let ex, ey, tr = 0;
+    do { ex = 24 + Math.random()*(W - 48); ey = 24 + Math.random()*(H - 48); tr++; }
+    while (mode === 'opt' && Math.hypot(ex - pl.x, ey - pl.y) < 110 && tr < 10);
+    hazards.push({ type: 'warnChase', x: ex, y: ey, r: 13, warn: 1.0, spd: 1.85 });
+    spawnCd = 1.65;
+  } else if (curGame === 6 && spawnCd <= 0) {
+    const w = 110 + Math.random() * 90;
+    hazards.push({ type: 'dropWall', x: Math.random()*(W - w), y: -22, w, h: 18, vy: (mode === 'orig') ? 3.4 : (3.2 + Math.min(3.0, timer * 0.1)) });
+    spawnCd = Math.max(0.55, 1.05 - timer * 0.015);
+  } else if (curGame === 7 && spawnCd <= 0) {
+    hazards.push({ type: 'pipe', x: W + 20, w: 38, gapY: 85 + Math.random()*175, gapH: 104, vx: -3.2, passed: false });
+    spawnCd = 1.55;
+  } else if (curGame === 8 && spawnCd <= 0) {
+    const h = 28 + Math.random() * 24;
+    hazards.push({ type: 'runWall', x: W + 16, y: GND_Y - h, w: 24, h, vx: -(4.6 + Math.min(2.6, timer * 0.08)) });
+    spawnCd = (mode === 'orig') ? (0.45 + Math.random()*1.0) : (0.85 + Math.random()*0.55);
+  } else if (curGame === 9 && spawnCd <= 0) {
+    hazards.push({ type: 'spike', x: 20 + Math.random()*(W - 40), y: -14, r: 12, vy: 4.5 + Math.min(2.6, timer * 0.08), warn: (mode === 'opt' ? 0.35 : 0) });
+    spawnCd = 0.28 + Math.random() * 0.18;
+  } else if (curGame === 10) {
+    if (spawnCd <= 0) {
+      const fr = Math.random() < 0.5;
+      hazards.push({ type: 'runWall', x: fr ? W + 14 : -34, y: GND_Y - 34, w: 26, h: 34, vx: fr ? -4.1 : 4.1 });
+      spawnCd = 1.45 + Math.random() * 0.55;
+    }
+    spawnCd2 -= dt;
+    if (spawnCd2 <= 0) {
+      hazards.push({ type: 'spike', x: 24 + Math.random()*(W - 48), y: -14, r: 12, vy: 4.2, warn: (mode === 'opt' ? 0.35 : 0) });
+      spawnCd2 = 0.65 + Math.random() * 0.4;
+    }
+  }
+
+  // 更新子彈
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i]; b.x += b.vx; b.y += b.vy;
+    if (b.x < -10 || b.x > W+10 || b.y < -10 || b.y > H+10) { bullets.splice(i, 1); continue; }
+    for (let j = hazards.length - 1; j >= 0; j--) {
+      const h = hazards[j];
+      if (Math.hypot(b.x - h.x, b.y - h.y) < h.r + 7) {
+        bullets.splice(i, 1);
+        if (mode === 'orig' && Math.random() < 0.22) {
+          sparks.push({ x: h.x, y: h.y, t: 0.35, txt: '穿彈Bug!' });
+        } else {
+          hazards.splice(j, 1);
+          if (mode === 'opt') { score += 10; sparks.push({ x: h.x, y: h.y, t: 0.22, txt: '+10' }); playTone(250, 0.08, 'sawtooth'); }
+        }
+        break;
+      }
+    }
+  }
+
+  // 更新金幣
+  for (let i = coins.length - 1; i >= 0; i--) {
+    if (Math.hypot(pl.x - coins[i].x, pl.y - coins[i].y) < 24) { coins.splice(i, 1); score++; playTone(920, 0.08, 'sine'); }
+  }
+
+  // 更新敵人與障礙
+  for (let i = hazards.length - 1; i >= 0; i--) {
+    const h = hazards[i];
+    if (h.type === 'straight') {
+      h.x += h.vx; h.y += h.vy;
+      if (Math.hypot(pl.x - h.x, pl.y - h.y) < h.r + 15) { hazards.splice(i, 1); damagePlayer(); }
+    } else if (h.type === 'chase') {
+      const a = Math.atan2(pl.y - h.y, pl.x - h.x);
+      h.x += Math.cos(a)*h.spd; h.y += Math.sin(a)*h.spd;
+      if (Math.hypot(pl.x - h.x, pl.y - h.y) < h.r + 14) { hazards.splice(i, 1); damagePlayer(); }
+    } else if (h.type === 'dart') {
+      h.x += h.vx; h.y += h.vy;
+      if (Math.hypot(pl.x - h.x, pl.y - h.y) < h.r + 12) { hazards.splice(i, 1); damagePlayer(); continue; }
+      if (h.x < -25 || h.x > W+25 || h.y < -25 || h.y > H+25) { hazards.splice(i, 1); score += 5; }
+    } else if (h.type === 'warnChase') {
+      if (h.warn > 0) {
+        h.warn -= dt;
+        if (mode === 'orig' && Math.hypot(pl.x - h.x, pl.y - h.y) < h.r + 14) damagePlayer();
+      } else {
+        const a = Math.atan2(pl.y - h.y, pl.x - h.x);
+        h.x += Math.cos(a)*h.spd; h.y += Math.sin(a)*h.spd;
+        if (Math.hypot(pl.x - h.x, pl.y - h.y) < h.r + 13) { hazards.splice(i, 1); damagePlayer(); }
+      }
+      score = Math.floor(timer * 10);
+    } else if (h.type === 'dropWall') {
+      h.y += h.vy;
+      if (pl.x + 12 > h.x && pl.x - 12 < h.x + h.w && pl.y + 12 > h.y && pl.y - 12 < h.y + h.h) { hazards.splice(i, 1); damagePlayer(); continue; }
+      if (h.y > H + 10) { hazards.splice(i, 1); score += 10; }
+    } else if (h.type === 'pipe') {
+      h.x += h.vx;
+      const topH = h.gapY - h.gapH/2, botY = h.gapY + h.gapH/2;
+      if (pl.x + 12 > h.x && pl.x - 12 < h.x + h.w && (pl.y - 12 < topH || pl.y + 12 > botY)) { damagePlayer(); continue; }
+      if (!h.passed && h.x + h.w < pl.x) { h.passed = true; score++; playTone(760, 0.08); }
+      if (h.x + h.w < -10) hazards.splice(i, 1);
+    } else if (h.type === 'runWall') {
+      h.x += h.vx;
+      if (pl.x + 12 > h.x && pl.x - 12 < h.x + h.w && pl.y + 14 > h.y && pl.y - 14 < h.y + h.h) { hazards.splice(i, 1); damagePlayer(); continue; }
+      if (h.x < -45 || h.x > W + 45) { hazards.splice(i, 1); score += 10; }
+    } else if (h.type === 'spike') {
+      if (h.warn > 0) { h.warn -= dt; continue; }
+      h.y += h.vy;
+      if (Math.hypot(pl.x - h.x, pl.y - h.y) < h.r + 12) { hazards.splice(i, 1); damagePlayer(); continue; }
+      if (h.y >= GND_Y - 6) { hazards.splice(i, 1); score += 5; }
+    }
+  }
+  for (let s = sparks.length - 1; s >= 0; s--) { sparks[s].t -= dt; if (sparks[s].t <= 0) sparks.splice(s, 1); }
+  updateMonitors();
+}
+
+function updateMonitors() {
+  document.getElementById('lblScore').textContent = (curGame === 4) ? '金幣數 (Coins)' : (curGame === 7 ? '過管數 (Score)' : '分數 (Score)');
+  document.getElementById('lblTimer').textContent = (curGame === 4) ? '剩餘倒數 (Timer)' : '存活時間';
+  document.getElementById('mScore').textContent = (mode === 'orig' && (curGame === 1 || curGame === 2)) ? '原版無計分' : score;
+  document.getElementById('mTimer').textContent = timer.toFixed(1) + 's';
+  document.getElementById('mHp').textContent = (curGame === 4) ? '⏱️ 限時模式' : (mode === 'orig' || curGame === 7 ? (hp > 0 ? '💀 一碰即死' : '💔 0') : ('❤️'.repeat(Math.max(0, hp)) || '💔 0'));
+  document.getElementById('mYvel').textContent = (-pl.vy).toFixed(1);
+  document.getElementById('mClones').textContent = `${bullets.length + hazards.length + coins.length} / 300`;
+}
+
+function draw() {
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, curGame === 3 ? '#f8fafc' : '#0f172a');
+  bg.addColorStop(1, curGame === 3 ? '#e2e8f0' : '#1e293b');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  if (curGame !== 3) {
+    ctx.fillStyle = 'rgba(224,242,254,0.55)';
+    stars.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill(); });
+  }
+  if (curGame >= 8) {
+    ctx.fillStyle = '#334155'; ctx.fillRect(0, GND_Y, W, H - GND_Y);
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(0, GND_Y, W, 6);
+  }
+  coins.forEach(c => {
+    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#854d0e'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('$', c.x, c.y + 4.5);
+  });
+  bullets.forEach(b => {
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang);
+    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.roundRect(-8, -3, 16, 6, 3); ctx.fill();
+    ctx.restore();
+  });
+  hazards.forEach(h => {
+    if (h.type === 'straight' || h.type === 'chase') {
+      ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(h.x-12, h.y-12, 24, 24, 6); ctx.fill(); ctx.stroke();
+    } else if (h.type === 'dart') {
+      ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.ang);
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-10, -9); ctx.lineTo(-10, 9); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else if (h.type === 'warnChase') {
+      ctx.save(); ctx.globalAlpha = h.warn > 0 ? 0.42 : 1;
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI*2); ctx.fill();
+      if (h.warn > 0) { ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5; ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]); }
+      ctx.restore();
+    } else if (h.type === 'dropWall' || h.type === 'runWall') {
+      ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#fed7aa'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(h.x, h.y, h.w, h.h, 5); ctx.fill(); ctx.stroke();
+    } else if (h.type === 'pipe') {
+      const topH = h.gapY - h.gapH/2, botY = h.gapY + h.gapH/2;
+      ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = 2;
+      ctx.fillRect(h.x, 0, h.w, topH); ctx.strokeRect(h.x, 0, h.w, topH);
+      ctx.fillRect(h.x, botY, h.w, H - botY); ctx.strokeRect(h.x, botY, h.w, H - botY);
+    } else if (h.type === 'spike') {
+      if (h.warn > 0) { ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(h.x, 12, 6, 0, Math.PI*2); ctx.fill(); }
+      else { ctx.fillStyle = '#e11d48'; ctx.strokeStyle = '#fecdd3'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(h.x, h.y+13); ctx.lineTo(h.x-11, h.y-11); ctx.lineTo(h.x+11, h.y-11); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    }
+  });
+  sparks.forEach(sp => {
+    ctx.fillStyle = sp.txt === '+10' ? '#4ade80' : '#fb7185';
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(sp.txt, sp.x, sp.y - 10);
+  });
+
+  // 畫主角
+  ctx.save(); ctx.translate(pl.x, pl.y);
+  const flash = invuln > 0 && Math.floor(invuln * 16) % 2 === 0;
+  if (invuln > 0) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.arc(0,0,22,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); }
+  if (curGame === 1 || curGame === 2) {
+    ctx.rotate(Math.atan2(mouse.y - pl.y, mouse.x - pl.x));
+    ctx.fillStyle = flash ? '#f43f5e' : '#38bdf8';
+    ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(-14, -14); ctx.lineTo(-8, 0); ctx.lineTo(-14, 14); ctx.closePath(); ctx.fill();
+  } else {
+    ctx.fillStyle = flash ? '#f43f5e' : (curGame === 3 ? '#7c3aed' : '#38bdf8');
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-14, -14, 28, 28, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-4.5, -2, 2.3, 0, Math.PI*2); ctx.arc(4.5, -2, 2.3, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+
+  if (!running) {
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.72)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = gameOver ? '#fb7185' : '#38bdf8';
+    ctx.font = '900 26px Microsoft JhengHei, sans-serif'; ctx.textAlign = 'center';
+    const g = GAMES[curGame - 1];
+    ctx.fillText(gameOver ? (curGame === 4 ? `⏰ 共收集 ${score} 枚金幣！` : `GAME OVER｜得分 ${score}`) : `Game ${g.id}：${g.name}`, W/2, H/2 - 16);
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px Microsoft JhengHei, sans-serif';
+    ctx.fillText('點擊此畫面或按「🚩 綠旗開始」立刻挑戰！', W/2, H/2 + 18);
+  }
+}
+
+function getPos(e) {
+  const r = canvas.getBoundingClientRect();
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const cy = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: (cx - r.left) * (W / r.width), y: (cy - r.top) * (H / r.height) };
+}
+canvas.addEventListener('mousemove', e => { const p = getPos(e); mouse.x = p.x; mouse.y = p.y; });
+canvas.addEventListener('mousedown', e => {
+  const p = getPos(e); mouse.x = p.x; mouse.y = p.y; mouse.down = true;
+  if (!running) startCurrentGame();
+  else if (curGame === 7 || curGame === 8 || curGame === 10) doJump();
+});
+window.addEventListener('mouseup', () => { mouse.down = false; });
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault(); const p = getPos(e); mouse.x = p.x; mouse.y = p.y; mouse.down = true;
+  if (!running) startCurrentGame();
+  else if (curGame === 7 || curGame === 8 || curGame === 10) doJump();
+}, { passive: false });
+canvas.addEventListener('touchmove', e => { e.preventDefault(); const p = getPos(e); mouse.x = p.x; mouse.y = p.y; }, { passive: false });
+canvas.addEventListener('touchend', () => { mouse.down = false; });
+
+window.addEventListener('keydown', e => {
+  if (document.getElementById('lightbox').classList.contains('open')) {
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') stepLb(-1);
+    else if (e.key === 'ArrowRight') stepLb(1);
+    return;
+  }
+  if (e.key >= '1' && e.key <= '9') { selectTab(parseInt(e.key, 10)); return; }
+  if (e.key === '0') { selectTab(10); return; }
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  keys[e.code] = true;
+  if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') && !jumpLock) {
+    if (curGame === 7 || curGame === 8 || curGame === 10) { doJump(); jumpLock = true; }
+  }
+});
+window.addEventListener('keyup', e => {
+  keys[e.code] = false;
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') jumpLock = false;
+});
+
+let lastT = performance.now();
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastT) / 1000);
+  lastT = ts;
+  tick(dt); draw();
+  requestAnimationFrame(loop);
+}
+
+initTabs();
+selectTab(1);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
