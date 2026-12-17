@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>視覺特效・紙吹雪與濾鏡 9 合 1 遊戲實驗室｜nkes_angel</title>
+<style>
+  :root {
+    --bg: #f5f3ff; --card: #ffffff; --ink: #1e1b4b; --muted: #64748b;
+    --primary: #6d28d9; --primary-dark: #4c1d95; --primary-soft: #f5f3ff;
+    --border: #e2e8f0; --radius: 18px; --shadow: 0 8px 24px rgba(30,27,75,0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin:0; padding:0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(rgba(109,40,217,0.07) 1.5px, transparent 1.5px);
+    background-size: 22px 22px; color: var(--ink); line-height: 1.6;
+  }
+  a { color: inherit; }
+
+  .hero {
+    background: linear-gradient(125deg, #0f172a 0%, #4c1d95 45%, #db2777 100%);
+    color: #fff; padding: 26px 20px 30px; box-shadow: 0 10px 28px rgba(15,23,42,0.28);
+  }
+  .hero-in { max-width: 1260px; margin: 0 auto; }
+  .pill { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.34); padding:4px 13px; border-radius:999px; font-size:0.82rem; font-weight:800; margin-bottom:8px; }
+  .hero h1 { margin:0; font-size:clamp(1.45rem, 3vw, 2.08rem); font-weight:900; line-height:1.24; }
+  .hero p { margin:7px 0 0; font-size:0.93rem; color:#e0e7ff; max-width:880px; }
+  .res-bar { display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; }
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:9px 15px; border-radius:12px; font-size:0.86rem; font-weight:800; text-decoration:none; cursor:pointer; border:1.5px solid transparent; transition:all .16s; font-family:inherit; }
+  .btn-gold { background:#facc15; color:#1e1b4b; box-shadow:0 4px 12px rgba(250,204,21,0.35); }
+  .btn-gold:hover { background:#fde047; transform:translateY(-1px); }
+  .btn-glass { background:rgba(255,255,255,0.15); color:#fff; border-color:rgba(255,255,255,0.34); }
+  .btn-glass:hover { background:rgba(255,255,255,0.26); transform:translateY(-1px); }
+
+  .container { max-width: 1260px; margin: 0 auto; padding: 20px 18px 48px; display:flex; flex-direction:column; gap:20px; }
+
+  /* HUD */
+  .hud { background:var(--card); border:2px solid #ddd6fe; border-radius:var(--radius); padding:14px 18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px; }
+  .hud-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .hud-title { font-weight:900; font-size:1rem; color:var(--primary-dark); display:flex; align-items:center; gap:8px; }
+  .sec-tag { font-size:0.76rem; font-weight:800; padding:3px 10px; border-radius:999px; background:var(--primary-soft); color:var(--primary-dark); border:1px solid #ddd6fe; }
+  .xp-wrap { flex:1; min-width:220px; max-width:420px; display:flex; align-items:center; gap:10px; }
+  .xp-bar { flex:1; height:13px; background:#ede9fe; border-radius:999px; overflow:hidden; border:1px solid #c4b5fd; }
+  .xp-fill { height:100%; width:0%; background:linear-gradient(90deg,#6d28d9,#db2777,#f59e0b); transition:width .35s ease; }
+  .xp-txt { font-size:0.84rem; font-weight:900; color:var(--primary-dark); white-space:nowrap; }
+  .missions { display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:7px; }
+  .m-item { background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:10px; padding:6px 9px; font-size:0.78rem; font-weight:700; color:#475569; display:flex; align-items:center; gap:6px; transition:all .2s; }
+  .m-item.done { background:#f0fdf4; border-color:#86efac; color:#166534; }
+  .m-dot { width:18px; height:18px; border-radius:50%; background:#cbd5e1; color:#fff; font-size:0.7rem; font-weight:900; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .m-item.done .m-dot { background:#16a34a; }
+
+  .sec { background:var(--card); border:1.5px solid var(--border); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
+  .sec-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  .sec-title { margin:0; font-size:1.2rem; font-weight:900; color:var(--ink); display:flex; align-items:center; gap:8px; }
+
+  /* Simulator Grid */
+  .sim-grid { display:grid; grid-template-columns:504px 1fr; gap:18px; align-items:start; }
+  @media (max-width: 1050px) { .sim-grid { grid-template-columns:1fr; } }
+  .stage-shell { background:#0f172a; border-radius:16px; padding:10px; box-shadow:0 10px 26px rgba(15,23,42,0.22); display:flex; flex-direction:column; gap:8px; }
+  .stage-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+  .s-btn { border:none; border-radius:9px; padding:6px 10px; font-size:0.78rem; font-weight:800; cursor:pointer; font-family:inherit; transition:all .15s; }
+  .s-act { background:#f59e0b; color:#1e1b4b; }
+  .s-act:hover { background:#fbbf24; }
+  .s-stop { background:#ef4444; color:#fff; }
+  .s-stop:hover { background:#dc2626; }
+  .s-mode-bad { background:#fef2f2; color:#b91c1c; border:1.5px solid #fca5a5; }
+  .s-mode-bad.active { background:#dc2626; color:#fff; border-color:#dc2626; }
+  .s-mode-ok { background:#f0fdf4; color:#15803d; border:1.5px solid #86efac; }
+  .s-mode-ok.active { background:#16a34a; color:#fff; border-color:#16a34a; }
+
+  canvas#vfxCanvas { width:100%; max-width:480px; aspect-ratio:4/3; display:block; margin:0 auto; border-radius:10px; background:#0f172a; cursor:pointer; touch-action:none; }
+  .stage-hint { font-size:0.77rem; color:#cbd5e1; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:0 4px; }
+  .stage-hint b { color:#fde047; }
+
+  .ctrl-panel { display:flex; flex-direction:column; gap:11px; }
+  .ctrl-box { background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:13px; padding:11px 13px; }
+  .ctrl-box h4 { margin:0 0 8px; font-size:0.88rem; font-weight:900; color:#334155; display:flex; justify-content:space-between; align-items:center; }
+
+  .lvl-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+  .lvl-btn {
+    padding:7px 6px; border-radius:10px; border:1.5px solid #cbd5e1; background:#fff;
+    font-size:0.78rem; font-weight:800; color:#1e293b; cursor:pointer; font-family:inherit;
+    display:flex; align-items:center; gap:5px; transition:all .14s; text-align:left;
+  }
+  .lvl-btn:hover { border-color:var(--primary); background:var(--primary-soft); }
+  .lvl-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); box-shadow:0 4px 10px rgba(109,40,217,0.26); }
+  .kb { display:inline-flex; width:19px; height:19px; border-radius:5px; background:rgba(15,23,42,0.1); font-size:0.72rem; font-weight:900; align-items:center; justify-content:center; flex-shrink:0; }
+  .lvl-btn.active .kb { background:rgba(255,255,255,0.26); color:#fff; }
+
+  .meter-row { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .m-card { background:#fff; border:1.5px solid #e2e8f0; border-radius:10px; padding:7px 9px; text-align:center; }
+  .m-card .val { font-size:1.08rem; font-weight:900; color:var(--primary); line-height:1.15; }
+  .m-card .val.danger { color:#dc2626; }
+  .m-card .lbl { font-size:0.72rem; font-weight:800; color:#64748b; }
+
+  .slider-row { display:flex; flex-direction:column; gap:7px; }
+  .sl-item { display:flex; align-items:center; gap:10px; font-size:0.81rem; font-weight:800; color:#334155; }
+  .sl-item input[type=range] { flex:1; accent-color:var(--primary); }
+  .sl-val { min-width:52px; text-align:right; color:var(--primary-dark); font-family:Consolas, monospace; }
+
+  .diag-banner { border-radius:11px; padding:10px 12px; font-size:0.82rem; font-weight:700; line-height:1.48; }
+  .diag-banner.bad { background:#fef2f2; border:1.8px solid #fca5a5; color:#991b1b; }
+  .diag-banner.ok  { background:#f0fdf4; border:1.8px solid #86efac; color:#166534; }
+
+  /* Tabs & Scratch Blocks */
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .tab { padding:7px 11px; border-radius:10px; border:1.5px solid #cbd5e1; background:#fff; font-size:0.8rem; font-weight:800; cursor:pointer; font-family:inherit; color:#334155; transition:all .14s; }
+  .tab:hover { border-color:var(--primary); color:var(--primary); }
+  .tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+
+  .blk-wrap { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+  @media (max-width: 860px) { .blk-wrap { grid-template-columns:1fr; } }
+  .blk-col { border-radius:14px; padding:14px; border:2px solid #e2e8f0; background:#f8fafc; }
+  .blk-col.bad { border-color:#fecaca; background:#fff5f5; }
+  .blk-col.good { border-color:#bbf7d0; background:#f2fdf5; }
+  .blk-col-hd { font-weight:900; font-size:0.94rem; margin-bottom:10px; }
+  .blk-col.bad .blk-col-hd { color:#dc2626; } .blk-col.good .blk-col-hd { color:#16a34a; }
+  .blk-note { margin-top:10px; font-size:0.82rem; font-weight:700; line-height:1.5; padding:8px 10px; border-radius:9px; background:rgba(255,255,255,0.88); }
+
+  .sb-stack { display:flex; flex-direction:column; gap:3px; font-size:0.81rem; font-weight:800; }
+  .sb { display:inline-flex; align-items:center; flex-wrap:wrap; gap:5px; padding:5px 10px; border-radius:6px; color:#fff; width:fit-content; max-width:100%; box-shadow:inset 0 -2px 0 rgba(0,0,0,0.18); }
+  .sb.hat { border-radius:16px 16px 6px 6px; padding-top:7px; }
+  .sb-ev { background:#FFBF00; color:#3b2800; } .sb-ct { background:#FFAB19; color:#3b2400; }
+  .sb-mo { background:#4C97FF; } .sb-lk { background:#9966FF; } .sb-my { background:#FF6680; }
+  .sb-va { background:#FF8C1A; } .sb-pn { background:#0FBD8C; }
+  .sb-arg { background:#fff; color:#1e293b; padding:1px 7px; border-radius:999px; font-size:0.76rem; font-weight:800; }
+  .sb-bug { outline:2.5px dashed #dc2626; outline-offset:2px; }
+  .sb-fix { outline:2.5px solid #16a34a; outline-offset:2px; }
+
+  .fc-wrap { width:100%; overflow-x:auto; background:#fafafe; border:1.5px solid #e2e8f0; border-radius:14px; padding:10px; }
+  .fc-wrap svg { display:block; margin:0 auto; min-width:760px; max-width:100%; height:auto; }
+
+  /* Infographic & 9-Card Gallery */
+  .info-card { border-radius:14px; overflow:hidden; border:2px solid #ddd6fe; background:#fff; cursor:zoom-in; transition:transform .18s; }
+  .info-card:hover { transform:translateY(-2px); box-shadow:0 12px 26px rgba(109,40,217,0.16); }
+  .info-card img { width:100%; display:block; }
+  .gallery { display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:13px; margin-top:14px; }
+  .g-card { background:#fff; border:1.8px solid #e2e8f0; border-radius:14px; overflow:hidden; cursor:zoom-in; transition:all .18s; display:flex; flex-direction:column; }
+  .g-card:hover { transform:translateY(-3px); border-color:var(--primary); box-shadow:0 10px 22px rgba(109,40,217,0.14); }
+  .g-card.highlight { border-color:var(--primary); box-shadow:0 0 0 3px rgba(109,40,217,0.22); }
+  .g-card img { width:100%; aspect-ratio:1200/680; object-fit:cover; display:block; background:#f1f5f9; }
+  .g-cap { padding:9px 12px; font-size:0.83rem; }
+  .g-cap b { display:block; color:var(--ink); font-size:0.89rem; margin-bottom:2px; }
+  .g-cap span { color:var(--muted); font-size:0.76rem; font-weight:700; }
+
+  /* Quiz & Refs */
+  .quiz-list { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:13px; }
+  .q-card { background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:13px 15px; display:flex; flex-direction:column; gap:8px; }
+  .q-card h4 { margin:0; font-size:0.9rem; color:var(--ink); line-height:1.45; }
+  .q-opts { display:flex; flex-direction:column; gap:6px; }
+  .q-opt { text-align:left; padding:7px 10px; border-radius:9px; border:1.5px solid #cbd5e1; background:#fff; font-size:0.82rem; font-weight:700; cursor:pointer; font-family:inherit; transition:all .14s; }
+  .q-opt:hover:not(:disabled) { border-color:var(--primary); background:var(--primary-soft); }
+  .q-opt.correct { background:#dcfce7; border-color:#16a34a; color:#14532d; }
+  .q-opt.wrong { background:#fee2e2; border-color:#dc2626; color:#991b1b; }
+  .q-exp { font-size:0.79rem; padding:7px 9px; border-radius:8px; background:#eef2ff; color:#312e81; font-weight:700; display:none; }
+
+  .refs { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px; }
+  .ref-card { background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 13px; text-decoration:none; transition:all .15s; display:flex; flex-direction:column; gap:3px; }
+  .ref-card:hover { border-color:var(--primary); background:var(--primary-soft); transform:translateY(-2px); }
+  .ref-badge { font-size:0.7rem; font-weight:900; color:var(--primary); }
+  .ref-card b { font-size:0.88rem; color:var(--ink); }
+  .ref-card span { font-size:0.77rem; color:var(--muted); }
+
+  /* Lightbox */
+  .lb { position:fixed; inset:0; background:rgba(15,23,42,0.92); z-index:9999; display:none; align-items:center; justify-content:center; flex-direction:column; padding:20px; gap:12px; }
+  .lb.open { display:flex; }
+  .lb img { max-width:94vw; max-height:80vh; border-radius:12px; box-shadow:0 20px 50px rgba(0,0,0,0.5); background:#fff; }
+  .lb-bar { display:flex; align-items:center; gap:12px; color:#f8fafc; font-weight:800; font-size:0.9rem; flex-wrap:wrap; justify-content:center; }
+  .lb-btn { background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.35); border-radius:9px; padding:7px 14px; font-weight:800; cursor:pointer; font-family:inherit; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="pill">nkes_angel 視覺特效 9 合 1 遊戲實驗室 ｜ 9 大經典專案無損合體（含 SB2→SB3 升級）</div>
+    <h1>視覺特效・紙吹雪與濾鏡 9 合 1：分身極限與影像演算法教室</h1>
+    <p>一次收錄 EUROBEAT 光速線、四大流派紙吹雪、CloneID 光束粒子、1/0 灰階濾鏡、鏡頭合焦殘影與三環高斯散景模糊！親手測試「空白鍵指數爆 300」、「按紅燈關不掉的殭屍迴圈」與「方格 vs 三環模糊」效能對決！</p>
+    <div class="res-bar">
+      <a class="btn btn-gold" href="./vfx-confetti-blur-9in1_optimized.sb3" download>⬇ 下載九合一優化版 .sb3（45 原素材 / 645 積木）</a>
+      <a class="btn btn-glass" href="https://docs.google.com/document/d/1c2M2SPAgJ5nO7iIHT7EfScP8RcfnaVdw8FBWxPKrKR8/edit" target="_blank" rel="noopener">📄 開啟 Google 教學講義</a>
+      <a class="btn btn-glass" href="./vfx-confetti-blur-9in1_infographic.png" download>🖼 下載九宮格總覽資訊圖表 PNG</a>
+      <a class="btn btn-glass" href="../index.html">← 返回 nkes_angel 首頁</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 1. Gamified XP HUD -->
+  <section class="hud">
+    <div class="hud-top">
+      <div class="hud-title">🎮 九大特效闖關任務（玩遊戲就學會）<span id="medalText" class="sec-tag">特效實習生</span></div>
+      <div class="xp-wrap">
+        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+        <div class="xp-txt" id="xpTxt">0 / 900 XP</div>
+      </div>
+    </div>
+    <div class="missions">
+      <div class="m-item" data-m="m1"><span class="m-dot">1</span>關卡 1：測試光速線節流 vs 爆 300</div>
+      <div class="m-item" data-m="m2"><span class="m-dot">2</span>關卡 2：連按空白鍵驗證分身炸彈</div>
+      <div class="m-item" data-m="m3"><span class="m-dot">3</span>關卡 4：在舞台炸出 5 發拉炮紙吹雪</div>
+      <div class="m-item" data-m="m4"><span class="m-dot">4</span>關卡 5：按紅燈測試殭屍迴圈復活</div>
+      <div class="m-item" data-m="m5"><span class="m-dot">5</span>關卡 6：目擊光暈無限膨脹 vs 修復</div>
+      <div class="m-item" data-m="m6"><span class="m-dot">6</span>關卡 7：體驗 1/0 灰階黑科技濾鏡</div>
+      <div class="m-item" data-m="m7"><span class="m-dot">7</span>關卡 8：觸發 36 層鏡頭合焦殘影</div>
+      <div class="m-item" data-m="m8"><span class="m-dot">8</span>關卡 9：透視 36 顆三環散景分身點</div>
+      <div class="m-item" data-m="m9"><span class="m-dot">9</span>通過除錯測驗（答對 ≥ 6 / 9 題）</div>
+    </div>
+  </section>
+
+  <!-- 2. Live 480x360 Interactive 9-in-1 VFX Stage -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">🎬 480×360 九合一即時互動特效舞台（1:1 渲染原版素材）</h2>
+      <span class="sec-tag">鍵盤 1～9 單鍵切換・空白鍵／點擊觸發互動・即時分身負載監控</span>
+    </div>
+
+    <div class="sim-grid">
+      <div class="stage-shell">
+        <div class="stage-bar">
+          <div style="display:flex;gap:6px;">
+            <button class="s-btn s-act" id="btnAction">⚡ 觸發互動 (空白鍵)</button>
+            <button class="s-btn s-stop" id="btnStop">🛑 紅色停止鈕</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="s-btn s-mode-bad" id="btnBug">❌ 模擬原版地雷</button>
+            <button class="s-btn s-mode-ok active" id="btnFix">✅ 執行優化版</button>
+          </div>
+        </div>
+        <canvas id="vfxCanvas" width="480" height="360"></canvas>
+        <div class="stage-hint">
+          <span id="stageTel">關卡 1：EUROBEAT 光速衝擊線</span>
+          <span id="modeLbl">模式：<b>✅ 優化完美版</b></span>
+        </div>
+      </div>
+
+      <div class="ctrl-panel">
+        <div class="ctrl-box">
+          <h4>九大特效關卡切換（對應 .sb3 鍵盤 1～9 鍵）</h4>
+          <div class="lvl-grid" id="lvlGrid">
+            <button class="lvl-btn active" data-l="1"><span class="kb">1</span>EUROBEAT 光速線</button>
+            <button class="lvl-btn" data-l="2"><span class="kb">2</span>餘弦擺盪紙吹雪</button>
+            <button class="lvl-btn" data-l="3"><span class="kb">3</span>景深紙吹雪・改</button>
+            <button class="lvl-btn" data-l="4"><span class="kb">4</span>滑鼠爆裂拉炮</button>
+            <button class="lvl-btn" data-l="5"><span class="kb">5</span>八造型 3D 翻轉</button>
+            <button class="lvl-btn" data-l="6"><span class="kb">6</span>CloneID 光束粒子</button>
+            <button class="lvl-btn" data-l="7"><span class="kb">7</span>圖片濾鏡工具</button>
+            <button class="lvl-btn" data-l="8"><span class="kb">8</span>鏡頭合焦殘影</button>
+            <button class="lvl-btn" data-l="9"><span class="kb">9</span>三環高斯模糊</button>
+          </div>
+        </div>
+
+        <div class="meter-row">
+          <div class="m-card"><div class="val" id="statClones">0 / 300</div><div class="lbl">即時活分身數（上限300）</div></div>
+          <div class="m-card"><div class="val" id="statExtra">正常</div><div class="lbl" id="statExtraLbl">系統狀態</div></div>
+          <div class="m-card"><div class="val" id="statScore">0</div><div class="lbl" id="statScoreLbl">互動計數</div></div>
+        </div>
+
+        <div class="ctrl-box">
+          <h4>即時實驗參數與濾鏡控制面板</h4>
+          <div class="slider-row" id="sliderArea"></div>
+        </div>
+
+        <div id="diagBanner" class="diag-banner ok"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 9-Unit Scratch Blocks + Dual-Track SVG Flowchart -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">🧩 九大引擎深度剖析：Scratch 彩色積木對照 ＆ 雙軌標準 SVG 流程圖</h2>
+      <span class="sec-tag">點擊 1～9 頁籤同步對照原版地雷與優化標準</span>
+    </div>
+    <div class="tabs" id="unitTabs"></div>
+    <div id="unitBlocks" class="blk-wrap"></div>
+    <div style="margin-top:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <h3 style="margin:0;font-size:1.04rem;font-weight:900;color:#4c1d95;" id="fcTitle">雙軌標準 SVG 程式流程圖</h3>
+        <span style="font-size:0.79rem;color:#64748b;font-weight:700;">左軌：本尊主控 / 發射器 ∥ 右軌：分身生命週期 / 平行運算（紫虛線＝跨軌觸發、橘虛線＝迴圈回跳）</span>
+      </div>
+      <div class="fc-wrap" id="fcContainer"></div>
+    </div>
+  </section>
+
+  <!-- 4. Infographic & 9 Role-Mapped Diagram Cards -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">🖼 九宮格總覽資訊圖表 ＆ 9 張原版素材角色圖卡藝廊</h2>
+      <span class="sec-tag">點擊放大全螢幕燈箱（支援 ← / → / Esc 鍵盤翻頁）</span>
+    </div>
+    <div class="info-card" data-lb="0">
+      <img src="./vfx-confetti-blur-9in1_infographic.png" alt="視覺特效紙吹雪與濾鏡 9 合 1 總覽資訊圖表">
+    </div>
+    <div class="gallery" id="cardGallery"></div>
+  </section>
+
+  <!-- 5. 9-Question Debugging Quiz -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">🏆 九大特效除錯闖關測驗（答對 ≥ 6 題解鎖勳章）</h2>
+      <span class="sec-tag" id="quizScore">目前得分：0 / 9</span>
+    </div>
+    <div class="quiz-list" id="quizList"></div>
+  </section>
+
+  <!-- 6. Reference Links -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">🔗 相關參考網頁與延伸學習（收錄全部 9 個原版專案與教學講義）</h2>
+      <span class="sec-tag">原版專案・Google 講義・Scratch Wiki・站內教室</span>
+    </div>
+    <div class="refs">
+      <a class="ref-card" href="https://scratch.mit.edu/projects/239340240/editor/" target="_blank" rel="noopener"><span class="ref-badge">原版 #1 (SB2)</span><b>EUROBEAT Effect (#239340240)</b><span>作者 Lokav，20 角度放射衝擊線。</span></a>
+      <a class="ref-card" href="https://scratch.mit.edu/projects/391314640/editor/" target="_blank" rel="noopener"><span class="ref-badge">原版 #2</span><b>紙吹雪 / Confetti (#391314640)</b><span>作者 pandakun7，餘弦擺盪紙吹雪。</span></a>
+      <a class="ref-card" href="https://scratch.mit.edu/projects/561452554/editor/" target="_blank" rel="noopener"><span class="ref-badge">原版 #3</span><b>紙吹雪・改 (#561452554)</b><span>作者 higenoKO-TYO-，景深參數紙吹雪。</span></a>
+      <a class="ref-card" href="https://scratch.mit.edu/projects/1298239222/editor/" target="_blank" rel="noopener"><span class="ref-badge">原版 #4</span><b>紙吹雪拉炮 (#1298239222)</b><span>作者 watos，滑鼠點擊爆裂噴發。</span></a>
+      <a class="ref-card" href="https://scratch.mit.edu/projects/927756416/editor/" target="_blank" rel="noopener"><span class="ref-badge">原版 #5</span><b>[素材]紙吹雪 (#927756416)</b><span>作者 bockring，8 造型翻片與殭屍計時器案例。</span></a>
+      <a class="ref-card" href="https://scratch.mit.edu/projects/1299513510/editor/" target="_blank" rel="noopener"><span class="ref-badge">原版 #6</span><b>Clone id test (#1299513510)</b><span>作者 xCoolz88，單角色五層光束粒子。</span></a>
+      <a class="ref-card" href="https://scratch.mit.edu/projects/739604145/editor/" target="_blank" rel="noopener"><span class="ref-badge">原版 #7</span><b>圖片修改工具 (#739604145)</b><span>作者 ethan_scratch3，1/0 灰階與網格模糊。</span></a>
+      <a class="ref-card" href="https://scratch.mit.edu/projects/723824595/editor/" target="_blank" rel="noopener"><span class="ref-badge">原版 #8</span><b>圖片對焦特效(新版) (#723824595)</b><span>作者 roj24，40 層同心緩動合焦。</span></a>
+      <a class="ref-card" href="https://scratch.mit.edu/projects/306115260/editor/" target="_blank" rel="noopener"><span class="ref-badge">原版 #9</span><b>My Blur Effect (#306115260)</b><span>作者 Sinaboo，36 分身三環放射散景。</span></a>
+      <a class="ref-card" href="https://docs.google.com/document/d/1c2M2SPAgJ5nO7iIHT7EfScP8RcfnaVdw8FBWxPKrKR8/edit" target="_blank" rel="noopener"><span class="ref-badge">Google Docs</span><b>九合一視覺特效教學講義</b><span>完整對照表、模糊演算法分析與 45 分鐘教案。</span></a>
+      <a class="ref-card" href="../clone-magic/index.html" target="_blank" rel="noopener"><span class="ref-badge">站內教室</span><b>九大分身粒子特效互動教室</b><span>延伸練習天燈、駭客任務、流星與閃電粒子。</span></a>
+      <a class="ref-card" href="../cover-ui-effects/index.html" target="_blank" rel="noopener"><span class="ref-badge">站內教室</span><b>封面視差與 UI 特效 10 合 1</b><span>結合本日濾鏡與紙吹雪打造頂級動畫封面！</span></a>
+    </div>
+  </section>
+</main>
+
+<!-- Fullscreen Lightbox -->
+<div class="lb" id="lightbox" role="dialog" aria-modal="true">
+  <img id="lbImg" src="" alt="圖表預覽">
+  <div class="lb-bar">
+    <button class="lb-btn" id="lbPrev">← 上一張</button>
+    <span id="lbCap">1 / 10</span>
+    <button class="lb-btn" id="lbNext">下一張 →</button>
+    <a class="lb-btn" id="lbDl" href="#" download style="text-decoration:none;">⬇ 下載原圖</a>
+    <button class="lb-btn" id="lbClose">✕ 關閉 (Esc)</button>
+  </div>
+</div>
+
+<script>
+const ASSETS = {"u1_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAALQCAYAAABfdxm0AAAOdUlEQVR42u3XMREAAAgDsQ71bxk0sHKJhN++SSYAAADwXCUAAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAGCAJQAAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAYIAlAAAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAAADDAAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAACAAQYAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAwAADAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAwwAAAAGCAAQAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAAGGAAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAwwAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAAAGGAAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAAAAAwwAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAgAEGAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAAMAAAwAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAABggAEAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAAMMAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAABhgAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAAAABhgAAAAMMAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAAAMMAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAIABBgAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAADDAAAAAYIABAADAAAMAAGCAAQAAwAADAACAAQYAAAADDAAAAAYYAAAADDAAAAAYYAAAALhZav8MQLOFbE4AAAAtdEVYdFNvZnR3YXJlAGJ5LmJsb29kZHkuY3J5cHRvLmltYWdlLlBORzI0RW5jb2RlcqgGf+4AAAAASUVORK5CYII=","u1_logo":"./images/stage_u1_logo.png","u2_bg":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSI1MTEiIGhlaWdodD0iNDMzLjcxODc1Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSwyMy45MDYyNSkiPjxnIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2lzUGFpbnRpbmdMYXllciZxdW90Ozp0cnVlfSIgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJub256ZXJvIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWRhc2hhcnJheT0iIiBzdHJva2UtZGFzaG9mZnNldD0iMCIgZm9udC1mYW1pbHk9Im5vbmUiIGZvbnQtd2VpZ2h0PSJub25lIiBmb250LXNpemU9Im5vbmUiIHRleHQtYW5jaG9yPSJub25lIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTS0xMSwzODMuOTA2MjV2LTQwNy44MTI1aDUwMnY0MDcuODEyNXoiIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O29yaWdQb3MmcXVvdDs6bnVsbH0iIGZpbGw9IiM5OTY2ZmYiLz48cGF0aCBkPSJNLTIsNDA5LjgxMjV2LTEzM2g1MDJ2MTMzeiIgZmlsbD0iIzYzNDJhNSIvPjwvZz48L2c+PC9zdmc+","u2_c1":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNC40NDU3NSIgaGVpZ2h0PSIxNi4zMzU2NCI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIzMS40MDIxMiwtMTcxLjUyMzQpIj48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpc1BhaW50aW5nTGF5ZXImcXVvdDs6dHJ1ZX0iIGZpbGw9IiNmZmZmZmYiIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1kYXNoYXJyYXk9IiIgc3Ryb2tlLWRhc2hvZmZzZXQ9IjAiIGZvbnQtZmFtaWx5PSJub25lIiBmb250LXdlaWdodD0ibm9uZSIgZm9udC1zaXplPSJub25lIiB0ZXh0LWFuY2hvcj0ibm9uZSIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOiBub3JtYWwiPjxwYXRoIGQ9Ik0yMzEuNDAyMTMsMTgzLjg1Mjg0bDUuNTU2ODMsLTEyLjMyOTQ0bDguODg4OTIsNC4wMDYybC01LjU1NjgzLDEyLjMyOTQ0eiIgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7b3JpZ1BvcyZxdW90OzpudWxsLCZxdW90O29yaWdSb3QmcXVvdDs6MH0iLz48L2c+PC9nPjwvc3ZnPg==","u2_c2":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSI2LjA3MDc1IiBoZWlnaHQ9IjE2LjMzNTY0Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjM2LjQwMjEzLC0xNzEuNTIzNCkiPjxnIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2lzUGFpbnRpbmdMYXllciZxdW90Ozp0cnVlfSIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1ydWxlPSJub256ZXJvIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWRhc2hhcnJheT0iIiBzdHJva2UtZGFzaG9mZnNldD0iMCIgZm9udC1mYW1pbHk9Im5vbmUiIGZvbnQtd2VpZ2h0PSJub25lIiBmb250LXNpemU9Im5vbmUiIHRleHQtYW5jaG9yPSJub25lIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTTIzNi40MDIxNCwxODMuODUyODRsMi4zMzUyMywtMTIuMzI5NDRsMy43MzU1Miw0LjAwNjJsLTIuMzM1MjMsMTIuMzI5NDR6IiBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtvcmlnUG9zJnF1b3Q7Om51bGwsJnF1b3Q7b3JpZ1JvdCZxdW90OzowfSIvPjwvZz48L2c+PC9zdmc+","u2_c3":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxLjU3MDc1IiBoZWlnaHQ9IjE2LjMzNTY0Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjM5LjQwMjE0LC0xNzEuNTIzNCkiPjxnIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2lzUGFpbnRpbmdMYXllciZxdW90Ozp0cnVlfSIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1ydWxlPSJub256ZXJvIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWRhc2hhcnJheT0iIiBzdHJva2UtZGFzaG9mZnNldD0iMCIgZm9udC1mYW1pbHk9Im5vbmUiIGZvbnQtd2VpZ2h0PSJub25lIiBmb250LXNpemU9Im5vbmUiIHRleHQtYW5jaG9yPSJub25lIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTTIzOS40MDIxNSwxODMuODUyODRsMC42MDQyMiwtMTIuMzI5NDRsMC45NjY1Myw0LjAwNjJsLTAuNjA0MjIsMTIuMzI5NDR6IiBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtvcmlnUG9zJnF1b3Q7Om51bGwsJnF1b3Q7b3JpZ1JvdCZxdW90OzowfSIvPjwvZz48L2c+PC9zdmc+","u3_bg":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSI0OTEiIGhlaWdodD0iMzg1IiB2aWV3Qm94PSIwLDAsNDkxLDM4NSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNS41LDE3LjUpIj48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpc1BhaW50aW5nTGF5ZXImcXVvdDs6dHJ1ZX0iIGZpbGw9IiMwMDAwMDAiIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1kYXNoYXJyYXk9IiIgc3Ryb2tlLWRhc2hvZmZzZXQ9IjAiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTogbm9ybWFsIj48cGF0aCBkPSJNLTUuNSwzNjcuNXYtMzg1aDQ5MXYzODV6Ii8+PC9nPjwvZz48L3N2Zz4=","u4_cat":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iOTUuMTc4OTgxMDE4MDY2NDEiIGhlaWdodD0iMTAwLjA0MTU2MDM2Mzc2OTUzIiB2aWV3Qm94PSIwLjMyMTAxNzE2OTk1MjM5MjYgMC4zMDAwMDAwMzU3NjI3ODY5IDk1LjE3ODk4MTAxODA2NjQxIDEwMC4wNDE1NjAzNjM3Njk1MyIgdmVyc2lvbj0iMS4xIiB4bWw6c3BhY2U9InByZXNlcnZlIj4KICA8IS0tIEdlbmVyYXRvcjogU2tldGNoIDUyLjUgKDY3NDY5KSAtIGh0dHA6Ly93d3cuYm9oZW1pYW5jb2RpbmcuY29tL3NrZXRjaCAtLT4KICA8Zz4KICAgIDx0aXRsZT5jb3N0dW1lMS4xPC90aXRsZT4KICAgIDxkZXNjPkNyZWF0ZWQgd2l0aCBTa2V0Y2guPC9kZXNjPgogICAgPGcgaWQ9IlBhZ2UtMSIgc3Ryb2tlPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPgogICAgICA8ZyBpZD0iY29zdHVtZTEiPgogICAgICAgIDxnIGlkPSJjb3N0dW1lMS4xIj4KICAgICAgICAgIDxnIGlkPSJ0YWlsIj4KICAgICAgICAgICAgPHBhdGggZD0iTSAyMS45IDczLjggQyAxOS41IDczLjMgMTYuNiA3Mi41IDE0LjIgNzAuMyBDIDguNyA2NS40IDcgNTcuMyAzLjIgNTkuNCBDIC0wLjcgNjEuNSAtMC42IDc0LjYgMTEuNiA3OC42IEMgMTUuOCA4MCAxOS42IDgwIDIyLjcgNzkuOSBDIDIzLjUgNzkuOSAzMC40IDc5LjIgMzIuOCA3NS44IEMgMzUuMiA3Mi40IDMzLjUgNzEuNSAzMi43IDcxLjEgQyAzMS44IDcwLjYgMjUuMyA3NC40IDIxLjkgNzMuOCBaICIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0iI0ZGQUIxOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0gMy44IDU5LjYgQyAxLjggNjAuMiAwLjggNjQuNCAxLjggNjcuOSBDIDIuOCA3MS40IDQuNCA3My4yIDUuNyA3NC41IEMgNS41IDczLjggNS4xIDcxLjYgNi44IDcwLjMgQyA4LjkgNjguNiAxMi42IDY5LjUgMTIuNiA2OS41IEMgMTIuNiA2OS41IDkuNSA2NS43IDcuOSA2MyBDIDYuMyA2MC43IDUuOCA1OS4yIDMuOCA1OS42IFogIiBpZD0iZGV0YWlsIiBmaWxsPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgICAgICAgIDwvZz4KICAgICAgICAgIDxwYXRoIGQ9Ik0zNy43LDgxLjUgQzM1LjksODIuNyAyOS43LDg3LjEgMjEuOCw4OS42IEwyMS40LDg5LjcgQzIxLDg5LjggMjAuOCw5MC4zIDIxLDkwLjcgQzIyLjcsOTMuMSAyNS44LDk3LjkgMjAuMyw5OS42IEMxNSwxMDEuMyA1LjEsODcuMiA5LjMsODMuNSBDMTEuMiw4Mi4xIDEyLjksODIuOCAxMy44LDgzLjIgQzE0LjMsODMuNCAxNC44LDgzLjQgMTUuMyw4My4zIEMxNi41LDgyLjkgMTguNyw4Mi4xIDIwLjQsODEuMiBDMjQuNyw3OSAyNS43LDc4LjEgMjcuNyw3Ni42IEMyOS43LDc1LjEgMzQuMyw3MS40IDM4LDc0LjYgQzQxLjIsNzcuMyAzOS40LDgwLjMgMzcuNyw4MS41IFoiIGlkPSJsZWciIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9IiNGRkFCMTkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICAgICAgPHBhdGggZD0iTTUzLjYsNjAuNyBDNTQuMSw2MS4xIDYwLjIsNjguMyA2Mi4yLDY2LjUgQzY0LjYsNjQuNCA2Ny45LDYwLjMgNzEuNSw2My42IEM3NS4xLDY2LjkgNjguMyw3Mi41IDY1LjQsNzQgQzU4LjUsNzcuMSA1Mi45LDcxLjIgNTEuNyw2OS42IEM1MC41LDY4IDQ4LjQsNjUuMyA0OC40LDYyLjcgQzQ4LjUsNTkuOSA1MS45LDU5LjIgNTMuNiw2MC43IFoiIGlkPSJhcm0iIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9IiNGRkFCMTkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICAgICAgPGcgaWQ9ImJvZHktYW5kLWxlZyI+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0gNDYuMiA3Ni43IEMgNDcuNCA3NS44IDQ4LjYgNzQuMyA1MC4yIDcyIEMgNTEuNSA3MC4xIDUyLjkgNjYuNCA1Mi45IDY2LjQgQyA1My44IDYzLjkgNTQuNCA1OS4xIDUxLjEgNTkuMiBDIDQ4LjkgNTkuMyA0Ni45IDU5IDQzLjUgNTguNSBDIDM3LjUgNTcuMyAzNi40IDU2LjUgMzMuOSA2MC42IEMgMzEuMiA2NS40IDI0LjMgNjguOSAzMi44IDc3LjIgQyAzMi44IDc3LjIgMzcuNyA4MSA0My42IDg2LjggQyA0Ny42IDkwLjcgNTMuOSA5Ni4zIDU2LjEgOTguMiBDIDU2LjYgOTguNiA1Ny4yIDk4LjggNTcuOCA5OC45IEMgNjcuNSA5OS44IDc0LjcgOTguOCA3NC43IDk0LjUgQyA3NC43IDg3LjMgNjAuNCA4OS44IDYwLjQgODkuOCBDIDYwLjQgODkuOCA1NS44IDg1LjkgNTMuNyA4NCBMIDQ2LjIgNzYuNyBaICIgaWQ9ImJvZHkiIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9IiNGRkFCMTkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICAgICAgICA8cGF0aCBkPSJNIDUwLjYgNzAgQyA1MC42IDcwIDUyLjUgNjcuNSA0OC4yIDY0LjggQyA0My43IDYxLjkgNDIgNjUuMSA0MC4yIDY3LjUgQyAzOC4yIDcwLjYgNDAuMiA3Mi4xIDQyLjIgNzMuOSBDIDQzLjggNzUuNCA0NS4zIDc2LjYgNDUuMyA3Ni42IEMgNDUuMyA3Ni42IDQ4LjQgNzQuNSA1MC42IDcwIFogIiBpZD0idHVtbXkiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICAgICAgPC9nPgogICAgICAgICAgPHBhdGggZD0iTTMwLjIsNjguNCBDMzIuNCw3MS4yIDM1LjgsNzQuNyAzMS41LDc3LjYgQzI1LjYsODAuOSAyMC43LDcwLjkgMTkuNyw2Ny40IEMxOC44LDY0LjMgMjEuNCw2Mi4zIDIzLjYsNjAuNiBDMjcuOSw1Ny41IDMxLjUsNTQuNyAzNS41LDU2LjIgQzQwLjUsNTggMzYuOSw2MiAzNC40LDYzLjggQzMyLjksNjQuOSAzMS40LDY2LjEgMzAuMyw2Ni44IEMzMCw2Ny4zIDI5LjksNjcuOSAzMC4yLDY4LjQgWiIgaWQ9ImFybSIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0iI0ZGQUIxOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICAgICAgICA8ZyBpZD0iaGVhZCI+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0gNTMuMSA5IEMgNTAuOCA4LjYgNDguNCA4LjQgNDUuNiA4LjYgQyA0MC45IDguOCAzNi40IDEwLjUgMzYuNCAxMC41IEwgMjQuMyAyLjYgQyAyMy45IDIuNCAyMy40IDIuNyAyMy41IDMuMSBMIDI1LjYgMjEgQyAyNi4yIDIwLjIgMTUgMzMuOCAyMi4xIDQ1LjIgQyAyOS4yIDU2LjYgNDQuMyA2MS43IDYzLjEgNTggQyA4MS45IDU0LjMgODYuMyA0My41IDg1LjEgMzcuOCBDIDgzLjkgMzIuMSA3Ni44IDMwIDc2LjggMzAgQyA3Ni44IDMwIDc2LjcgMjUuNSA3My41IDIwIEMgNzEuNiAxNi43IDY1LjIgMTIgNjUuMiAxMiBMIDYyLjYgMS4zIEMgNjIuNSAwLjkgNjIgMC44IDYxLjcgMSBMIDUzLjEgOSBaICIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0iI0ZGQUIxOSIvPgogICAgICAgICAgICA8cGF0aCBkPSJNIDc2LjUgMzAuNCBDIDc2LjUgMzAuNCA4My40IDMyLjIgODQuNiAzNy45IEMgODUuOCA0My42IDgxIDUzLjkgNjIuNCA1Ny41IEMgMzguMiA2Mi41IDI2LjcgNDguMSAzMy40IDM3LjUgQyA0MC4xIDI2LjggNTEuNiAzNS45IDYwIDM1LjMgQyA2Ny4yIDM0LjggNjggMjguNSA3Ni41IDMwLjQgWiAiIGlkPSJmYWNlIiBmaWxsPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgICAgICAgICAgPHBhdGggZD0iTSA0NSA0MS4xIEMgNDUgNDAuNyA0NS40IDQwLjQgNDUuOCA0MC41IEMgNDcuNyA0MS4yIDUzLjEgNDIuOCA1OS4xIDQzLjIgQyA2NC41IDQzLjUgNjcuNyA0My4yIDY5LjIgNDIuOSBDIDY5LjcgNDIuOCA3MC4xIDQzLjMgNjkuOSA0My44IEMgNjkgNDYuNSA2NS4yIDU0IDU0LjcgNTMuNCBDIDQ1LjYgNTIuNCA0NC43IDQ2IDQ1IDQxLjEgWiAiIGlkPSJtb3V0aCIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0gODMgMzUuNCBDIDgzIDM1LjQgOTAuMiAzNS4zIDk0LjkgMzEuNSAiIGlkPSJ3aGlza2VyIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgICAgICAgICAgPHBhdGggZD0iTSA4My40IDQxLjMgQyA4My40IDQxLjMgODcuMyA0My4yIDkzLjYgNDIuNyAiIGlkPSJ3aGlza2VyIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgICAgICAgICAgPHBhdGggZD0iTSA1OS42IDMyLjcgQyA2MS43IDMyLjcgNjMuOSAzMi45IDY0IDMzLjYgQyA2NC4xIDM1IDYyLjYgMzcuOCA2MSAzNy45IEMgNTkuMiAzOC4xIDU1IDM1LjYgNTUgMzQgQyA1NC45IDMyLjggNTcuNiAzMi43IDU5LjYgMzIuNyBaICIgaWQ9Im5vc2UiIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9IiMwMDEwMjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICAgICAgICA8cGF0aCBkPSJNIDE0LjYgMzEuMiBDIDE0LjYgMzEuMiAyMy4yIDM0IDI2LjcgMzcuMSAiIGlkPSJ3aGlza2VyIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgICAgICAgICAgPHBhdGggZD0iTSAxNS4zIDQxLjIgQyAxNS4zIDQxLjIgMjIuNyA0Mi4zIDI3IDQwLjYgIiBpZD0id2hpc2tlciIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgICAgICAgICAgIDxnIGlkPSJleWUiPgogICAgICAgICAgICAgIDxwYXRoIGQ9Ik0gNzEuNCAyMSBDIDc0LjMgMjUuNSA3NC40IDMwLjYgNzEuNiAzMi40IEMgNjguOCAzNC4yIDY0LjIgMzIuMSA2MS4yIDI3LjYgQyA1OC4zIDIzLjEgNTguMiAxOCA2MSAxNi4yIEMgNjMuOCAxNC4zIDY4LjUgMTYuNSA3MS40IDIxIFogIiBpZD0icHVwaWwiIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICAgICAgICAgIDxwYXRoIGQ9Ik0gNzEgMjYuNyBDIDcxIDI3LjggNzAuMiAyOC43IDY5LjIgMjguNyBDIDY4LjIgMjguNyA2Ny40IDI3LjggNjcuNCAyNi43IEMgNjcuNCAyNS42IDY4LjIgMjQuNyA2OS4yIDI0LjcgQyA3MC4yIDI0LjcgNzEgMjUuNiA3MSAyNi43ICIgaWQ9InB1cGlsIiBmaWxsPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEiLz4KICAgICAgICAgICAgPC9nPgogICAgICAgICAgICA8ZyBpZD0iZXllIj4KICAgICAgICAgICAgICA8cGF0aCBkPSJNIDQ2LjYgMjMuOCBDIDQ5LjYgMjguMiA0OS40IDMzLjYgNDYuNyAzNS41IEMgNDMuNCAzNy40IDM5IDM2IDM2IDMxLjYgQyAzMi45IDI3LjIgMzIuNyAyMS41IDM1LjggMTkuMyBDIDM4LjkgMTcgNDMuNiAxOS40IDQ2LjYgMjMuOCBaICIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICAgICAgICAgICAgPHBhdGggZD0iTSA0NiAyOS42IEMgNDYgMzAuNyA0NS4yIDMxLjYgNDQuMiAzMS42IEMgNDMuMiAzMS42IDQyLjQgMzAuNyA0Mi40IDI5LjYgQyA0Mi40IDI4LjUgNDMuMiAyNy42IDQ0LjIgMjcuNiBDIDQ1LjIgMjcuNyA0NiAyOC41IDQ2IDI5LjYgIiBpZD0icHVwaWwiIGZpbGw9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICAgICAgICA8L2c+CiAgICAgICAgICA8L2c+CiAgICAgICAgPC9nPgogICAgICA8L2c+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4=","u5_bg":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIzMDkuNDk0MDQiIGhlaWdodD0iMTQyLjA2Mjg0IiB2aWV3Qm94PSIwLDAsMzA5LjQ5NDA0LDE0Mi4wNjI4NCI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTg2LjUyMTQsLTk4LjkxNjM3KSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsPSIjMDAwMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBmb250LWZhbWlseT0iU2FucyBTZXJpZiIgZm9udC13ZWlnaHQ9Im5vcm1hbCIgZm9udC1zaXplPSI0MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHRleHQgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODcuNzg5ODIsMjA5LjI2ODc1KSBzY2FsZSgyLjUzNjg0LDIuNTM2ODQpIiBmb250LXNpemU9IjQwIiB4bWw6c3BhY2U9InByZXNlcnZlIiBmaWxsPSIjMDAwMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBmb250LWZhbWlseT0iU2FucyBTZXJpZiIgZm9udC13ZWlnaHQ9Im5vcm1hbCIgdGV4dC1hbmNob3I9InN0YXJ0IiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHRzcGFuIHg9IjAiIGR5PSIwIj7ntJnlkLnpm6o8L3RzcGFuPjwvdGV4dD48L2c+PC9nPjwvc3ZnPg==","u5_1":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNi4wNTg4MiIgdmlld0JveD0iMCwwLDE2LDE2LjA1ODgyIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjMyLC0xNzEuOTcwNTkpIj48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpc1BhaW50aW5nTGF5ZXImcXVvdDs6dHJ1ZX0iIGZpbGw9IiNmZjAwMDAiIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1kYXNoYXJyYXk9IiIgc3Ryb2tlLWRhc2hvZmZzZXQ9IjAiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTogbm9ybWFsIj48cGF0aCBkPSJNMjMyLDE4OC4wMjk0MXYtMTYuMDU4ODJoMTZ2MTYuMDU4ODJ6Ii8+PC9nPjwvZz48L3N2Zz4=","u5_2":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxMi4xMTc2NCIgdmlld0JveD0iMCwwLDE2LDEyLjExNzY0Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjMyLC0xNzMuODUyOTQpIj48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpc1BhaW50aW5nTGF5ZXImcXVvdDs6dHJ1ZX0iIGZpbGw9IiNmZjAwMDAiIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1kYXNoYXJyYXk9IiIgc3Ryb2tlLWRhc2hvZmZzZXQ9IjAiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTogbm9ybWFsIj48cGF0aCBkPSJNMjMyLDE4NS45NzA1OXYtMTIuMTE3NjRoMTZ2MTIuMTE3NjR6Ii8+PC9nPjwvZz48L3N2Zz4=","u5_3":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNiIgaGVpZ2h0PSI4LjA1ODgyIiB2aWV3Qm94PSIwLDAsMTYsOC4wNTg4MiI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIzMiwtMTc2KSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsPSIjZmYwMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTTIzMiwxODQuMDU4ODJ2LTguMDU4ODJoMTZ2OC4wNTg4MnoiLz48L2c+PC9nPjwvc3ZnPg==","u5_4":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNiIgaGVpZ2h0PSI0LjUyOTQxIiB2aWV3Qm94PSIwLDAsMTYsNC41Mjk0MSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIzMiwtMTc3LjY3NjQ3KSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsPSIjZmYwMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTTIzMiwxODIuMjA1ODh2LTQuNTI5NDFoMTZ2NC41Mjk0MXoiLz48L2c+PC9nPjwvc3ZnPg==","u5_5":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNiIgaGVpZ2h0PSIwLjgyMzUzIiB2aWV3Qm94PSIwLDAsMTYsMC44MjM1MyI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIzMiwtMTc5LjYxNzY1KSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsPSIjZmYwMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTTIzMiwxODAuNDQxMTh2LTAuODIzNTNoMTZ2MC44MjM1M3oiLz48L2c+PC9nPjwvc3ZnPg==","u5_6":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNiIgaGVpZ2h0PSI0LjUyOTQxIiB2aWV3Qm94PSIwLDAsMTYsNC41Mjk0MSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIzMiwtMTc3LjY3NjQ3KSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsPSIjZmYwMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTTIzMiwxODIuMjA1ODh2LTQuNTI5NDFoMTZ2NC41Mjk0MXoiLz48L2c+PC9nPjwvc3ZnPg==","u5_7":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNiIgaGVpZ2h0PSI4LjA1ODgyIiB2aWV3Qm94PSIwLDAsMTYsOC4wNTg4MiI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIzMiwtMTc2KSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsPSIjZmYwMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTTIzMiwxODQuMDU4ODJ2LTguMDU4ODJoMTZ2OC4wNTg4MnoiLz48L2c+PC9nPjwvc3ZnPg==","u5_8":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxMi4xMTc2NCIgdmlld0JveD0iMCwwLDE2LDEyLjExNzY0Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjMyLC0xNzMuODUyOTQpIj48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpc1BhaW50aW5nTGF5ZXImcXVvdDs6dHJ1ZX0iIGZpbGw9IiNmZjAwMDAiIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1kYXNoYXJyYXk9IiIgc3Ryb2tlLWRhc2hvZmZzZXQ9IjAiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTogbm9ybWFsIj48cGF0aCBkPSJNMjMyLDE4NS45NzA1OXYtMTIuMTE3NjRoMTZ2MTIuMTE3NjR6Ii8+PC9nPjwvZz48L3N2Zz4=","u6_bg":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSI2MDcuMTAyMSIgaGVpZ2h0PSI0NDEuOTM2OTQiIHZpZXdCb3g9IjAsMCw2MDcuMTAyMSw0NDEuOTM2OTQiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQxLjAyODUzLDQ2LjIyMzcyKSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsPSIjMDAwMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZT0iI2ZmZjcwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTS0zOC41Mjg1MywzOTMuMjEzMjF2LTQzNi45MzY5NGg2MDIuMTAyMXY0MzYuOTM2OTR6Ii8+PC9nPjwvZz48L3N2Zz4=","u6_beam":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxMTcuNjkyODQiIGhlaWdodD0iNTE2LjQ2NjgzIiB2aWV3Qm94PSIwLDAsMTE3LjY5Mjg0LDUxNi40NjY4MyI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE3Ni42Mzk1NCw2MS4yMjk0NSkiPjxnIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2lzUGFpbnRpbmdMYXllciZxdW90Ozp0cnVlfSIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1ydWxlPSJub256ZXJvIiBzdHJva2U9IiNmZmYxMDAiIHN0cm9rZS13aWR0aD0iMjAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTTI4NC4yOTQyOSw0NDIuNzYyNzZsLTEuNTAxNSwtNDkyLjQ5MjQ5bC05Ni4wOTYxLDEzLjUxMzUxbDMuMDAzLDQ1Ny45NTc5NnoiLz48L2c+PC9nPjwvc3ZnPg==","u6_side":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNTkuMTU5MTYiIGhlaWdodD0iNDE0LjQxNDQxIiB2aWV3Qm94PSIwLDAsMTU5LjE1OTE2LDQxNC40MTQ0MSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE1Ny40MTc0MiwxNS4xOTUxOSkiPjxnIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2lzUGFpbnRpbmdMYXllciZxdW90Ozp0cnVlfSIgZmlsbD0iI2ZmZmQwMCIgZmlsbC1ydWxlPSJub256ZXJvIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWRhc2hhcnJheT0iIiBzdHJva2UtZGFzaG9mZnNldD0iMCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOiBub3JtYWwiPjxwYXRoIGQ9Ik0xNTcuNDE3NDIsMzk5LjIxOTIydi00MTQuNDE0NDFoMTU5LjE1OTE2djQxNC40MTQ0MXoiLz48L2c+PC9nPjwvc3ZnPg==","u6_p3":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxMDEuMDQ1NjIiIGhlaWdodD0iMjEuNTE2NTIiIHZpZXdCb3g9IjAsMCwxMDEuMDQ1NjIsMjEuNTE2NTIiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xODguODA5NDIsLTE2OS4yNDE3NCkiPjxnIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2lzUGFpbnRpbmdMYXllciZxdW90Ozp0cnVlfSIgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJub256ZXJvIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1kYXNoYXJyYXk9IiIgc3Ryb2tlLWRhc2hvZmZzZXQ9IjAiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTogbm9ybWFsIj48cGF0aCBkPSJNMjg3LjM1NTA0LDE4OC4yNTgyNmwtNzkuNzU1ODcsLTUuNzE3MjZsMzguNjMxNzUsLTcuNjIzMDFsLTUzLjU4NTk3LC0zLjE3NjI1Ii8+PC9nPjwvZz48L3N2Zz4=","u6_p4":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxMDEuMDQ1NjIiIGhlaWdodD0iMjEuNTE2NTIiIHZpZXdCb3g9IjAsMCwxMDEuMDQ1NjIsMjEuNTE2NTIiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xODguODA5NDIsLTE2OS4yNDE3NCkiPjxnIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2lzUGFpbnRpbmdMYXllciZxdW90Ozp0cnVlfSIgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJub256ZXJvIiBzdHJva2U9IiNmZmY3MDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1kYXNoYXJyYXk9IiIgc3Ryb2tlLWRhc2hvZmZzZXQ9IjAiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTogbm9ybWFsIj48cGF0aCBkPSJNMjg3LjM1NTA1LDE4OC4yNTgyNmwtNzkuNzU1ODcsLTUuNzE3MjZsMzguNjMxNzUsLTcuNjIzMDFsLTUzLjU4NTk3LC0zLjE3NjI1Ii8+PC9nPjwvZz48L3N2Zz4=","u7_pic":"./images/stage_u7_pic.png","u8_bg":"data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSI1NTAiIGhlaWdodD0iNDA2IiB2aWV3Qm94PSIwLDAsNTUwLDQwNiI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzUuNSwyMy41KSI+PGcgZGF0YS1wYXBlci1kYXRhPSJ7JnF1b3Q7aXNQYWludGluZ0xheWVyJnF1b3Q7OnRydWV9IiBmaWxsPSIjMDAwMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTS0zNC41LDM4MS41di00MDRoNTQ4djQwNHoiLz48L2c+PC9nPjwvc3ZnPg==","u8_pic":"./images/stage_u8_pic.png","u9_pic":"./images/stage_u9_pic.png"};
+const IMG = {};
+Object.keys(ASSETS).forEach(k => { const i = new Image(); i.src = ASSETS[k]; IMG[k] = i; });
+
+// === GAMIFICATION ===
+const missions = { m1:false,m2:false,m3:false,m4:false,m5:false,m6:false,m7:false,m8:false,m9:false };
+let quizCorrect = 0;
+function earn(k) {
+  if (missions[k]) return;
+  missions[k] = true;
+  const el = document.querySelector(`.m-item[data-m="${k}"]`);
+  if (el) { el.classList.add('done'); el.querySelector('.m-dot').textContent = '✓'; }
+  const cnt = Object.values(missions).filter(Boolean).length;
+  document.getElementById('xpFill').style.width = `${(cnt/9)*100}%`;
+  document.getElementById('xpTxt').textContent = `${cnt*100} / 900 XP`;
+  const titles = ['特效實習生','光速學徒','紙吹雪職人','拉炮達人','除錯獵人','光束控制師','濾鏡魔法師','合焦攝影師','散景大師','🏆 特效濾鏡大導演'];
+  document.getElementById('medalText').textContent = titles[cnt];
+}
+
+// === 9-IN-1 LIVE CANVAS SIMULATOR ===
+const canvas = document.getElementById('vfxCanvas');
+const ctx = canvas.getContext('2d');
+const S = {
+  lvl: 1, mode: 'fix', stopped: false, zombieTimer: 0, lastTs: 0,
+  clones: [], spawnAcc: 0, t: 0,
+  // Interactive stats & params
+  u1Rate: 2, u2Presses: 0, u4Pops: 0,
+  u6SideSize: 100, u6Parts: [],
+  u7Blur: 2, u7Gray: 0, u7Tint: 0, u7Exp: 0, u7Flicker: 0,
+  u8Layers: [], u8State: 'idle', u8DoneCnt: 0, u8Deadlock: false,
+  u9Blur: 28, u9ShowDots: false
+};
+
+function s2c(sx, sy) { return [240 + sx, 180 - sy]; }
+function c2s(cx, cy) { return [cx - 240, 180 - cy]; }
+
+function initLevel(l) {
+  S.lvl = l; S.stopped = false; S.zombieTimer = 0;
+  S.clones = []; S.spawnAcc = 0; S.t = 0;
+  S.u2Presses = 0; S.u4Pops = 0; S.u6SideSize = 100; S.u6Parts = [];
+  S.u8Layers = []; S.u8State = 'idle'; S.u8DoneCnt = 0; S.u8Deadlock = false;
+
+  if (l === 6) {
+    for (let i = 0; i < 28; i++) {
+      const side = i < 14 ? 1 : 2;
+      const deg = side === 1 ? (102 + Math.random()*44) : (-169 + Math.random()*53);
+      S.u6Parts.push({ side, x: side===1?-83:100, y: side===1?-179:-177, deg, step: Math.floor(Math.random()*20), c: Math.random()>0.5?'u6_p3':'u6_p4' });
+    }
+  } else if (l === 8) {
+    triggerU8Focus();
+  }
+
+  document.querySelectorAll('#lvlGrid .lvl-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.l) === l));
+  selectUnit(l - 1, false);
+  renderSliders();
+  updateDiag();
+  updateActionBtn();
+}
+
+function updateActionBtn() {
+  const b = document.getElementById('btnAction');
+  const labels = {
+    1:'⚡ 衝刺加速測試', 2:'🎉 空白鍵噴發紙吹雪', 3:'❄ 追加一波景深紙片',
+    4:'🎊 點擊舞台爆拉炮', 5:'✨ 補充 8 造型翻片', 6:'↺ 重置光暈尺寸',
+    7:'🎨 切換 1/0 灰階黑科技', 8:'🎬 重播鏡頭合焦特效', 9:'👁 透視 36 環狀分身點'
+  };
+  b.textContent = labels[S.lvl];
+}
+
+function triggerU8Focus() {
+  S.u8Layers = []; S.u8DoneCnt = 0; S.u8Deadlock = false; S.u8State = 'focusing';
+  const total = S.mode === 'bug' ? 40 : 36;
+  for (let i = 0; i < total; i++) {
+    S.u8Layers.push({ size: 60 + i * 2.0, ghost: i * 2.4, step: 0, delay: S.mode === 'bug' ? i * 0.028 : 0 });
+  }
+  earn('m7');
+}
+
+function triggerPop(sx, sy) {
+  const n = 14;
+  S.u4Pops++;
+  if (S.u4Pops >= 5) earn('m3');
+  for (let i = 0; i < n; i++) {
+    if (S.clones.length >= 300) break;
+    S.clones.push({
+      x: sx, y: sy, vx: (Math.random()-0.5)*14, vy: 9 + Math.random()*7,
+      vr: (Math.random()-0.5)*24, rot: Math.random()*360, hue: Math.random()*360,
+      nearEdge: (Math.abs(sx) > 205 || Math.abs(sy) > 145)
+    });
+  }
+}
+
+function triggerAction() {
+  S.stopped = false;
+  if (S.lvl === 1) { S.u1Rate = S.u1Rate >= 4 ? 2 : 4; renderSliders(); earn('m1'); }
+  else if (S.lvl === 2) {
+    S.u2Presses++;
+    if (S.mode === 'bug') {
+      // Exponential clone bomb! Every active clone ALSO spawns 12 clones!
+      const spawners = 1 + S.clones.length;
+      const toAdd = Math.min(300 - S.clones.length, spawners * 12);
+      for (let i = 0; i < toAdd; i++) spawnU2Clone();
+      earn('m2');
+    } else {
+      for (let i = 0; i < 12; i++) if (S.clones.length < 300) spawnU2Clone();
+      if (S.u2Presses >= 2) earn('m2');
+    }
+  }
+  else if (S.lvl === 3) { for (let i = 0; i < 15; i++) spawnU3Clone(); }
+  else if (S.lvl === 4) { triggerPop((Math.random()-0.5)*280, (Math.random()-0.5)*140); }
+  else if (S.lvl === 5) { for (let i = 0; i < 12; i++) spawnU5Clone(); }
+  else if (S.lvl === 6) { S.u6SideSize = 100; earn('m5'); }
+  else if (S.lvl === 7) { S.u7Gray = S.u7Gray ? 0 : 1; renderSliders(); earn('m6'); }
+  else if (S.lvl === 8) { triggerU8Focus(); }
+  else if (S.lvl === 9) { S.u9ShowDots = !S.u9ShowDots; earn('m8'); }
+}
+
+function spawnU2Clone() {
+  if (S.clones.length >= 300) return;
+  S.clones.push({
+    baseX: (Math.random()-0.5)*400, x:0, y: 180,
+    sp: -(3.2 + Math.random()*5.0), ph: Math.random()*360,
+    rot: Math.random()*360, cos: Math.floor(Math.random()*3), ghost: 0, hue: Math.random()*360
+  });
+}
+function spawnU3Clone() {
+  if (S.clones.length >= 300) return;
+  const sz = 45 + Math.random()*60;
+  S.clones.push({
+    x: (Math.random()-0.5)*460, y: 180, sz,
+    dy: S.mode === 'bug' ? (sz/30 - Math.random()*(sz/4.5)) : -(sz/14),
+    rot: Math.random()*360, ghost: Math.max(5, 125 - sz), hue: Math.random()*360
+  });
+}
+function spawnU5Clone() {
+  if (S.clones.length >= 300) return;
+  S.clones.push({
+    x: (Math.random()-0.5)*450, y: S.mode === 'bug' ? (178 + Math.random()*3) : 180,
+    rot: Math.random()*360, cos: Math.floor(Math.random()*8), hue: Math.random()*360
+  });
+}
+
+function renderSliders() {
+  const area = document.getElementById('sliderArea');
+  if (S.lvl === 1) {
+    area.innerHTML = `<label class="sl-item">光線發射強度：<input type="range" id="sl1" min="1" max="5" step="1" value="${S.u1Rate}"><span class="sl-val">${S.u1Rate}x</span></label>`;
+    document.getElementById('sl1').oninput = e => { S.u1Rate = +e.target.value; renderSliders(); earn('m1'); };
+  } else if (S.lvl === 7) {
+    const maxB = S.mode === 'bug' ? 9 : 4;
+    if (S.u7Blur > maxB) S.u7Blur = maxB;
+    area.innerHTML = `
+      <label class="sl-item">模糊半徑 r (分身=(2r+1)²)：<input type="range" id="sl7b" min="0" max="${maxB}" step="1" value="${S.u7Blur}"><span class="sl-val">r=${S.u7Blur} (${(2*S.u7Blur+1)**2}顆)</span></label>
+      <label class="sl-item">覆蓋色偏 (Hue)：<input type="range" id="sl7t" min="0" max="20" step="1" value="${S.u7Tint}"><span class="sl-val">${S.u7Tint*10}</span></label>
+      <label class="sl-item">曝光亮度：<input type="range" id="sl7e" min="-5" max="5" step="1" value="${S.u7Exp}"><span class="sl-val">${S.u7Exp*10}%</span></label>
+      <label class="sl-item"><input type="checkbox" id="ck7g" ${S.u7Gray?'checked':''}> 啟用 Scratch「顏色 = 1 / 0 (Infinity)」灰階黑科技</label>`;
+    document.getElementById('sl7b').oninput = e => { S.u7Blur = +e.target.value; renderSliders(); };
+    document.getElementById('sl7t').oninput = e => { S.u7Tint = +e.target.value; renderSliders(); };
+    document.getElementById('sl7e').oninput = e => { S.u7Exp = +e.target.value; renderSliders(); };
+    document.getElementById('ck7g').onchange = e => { S.u7Gray = e.target.checked?1:0; earn('m6'); };
+  } else if (S.lvl === 9) {
+    area.innerHTML = `
+      <label class="sl-item">散景模糊半徑 (0~100)：<input type="range" id="sl9" min="0" max="100" step="1" value="${S.u9Blur}"><span class="sl-val">${S.u9Blur}</span></label>
+      <label class="sl-item"><input type="checkbox" id="ck9d" ${S.u9ShowDots?'checked':''}> 透視 3 環 × 12 方向（36 顆）極座標分身中心點</label>`;
+    document.getElementById('sl9').oninput = e => { S.u9Blur = +e.target.value; renderSliders(); };
+    document.getElementById('ck9d').onchange = e => { S.u9ShowDots = e.target.checked; earn('m8'); };
+  } else {
+    const tips = {
+      2: '💡 實驗：先切「❌ 原版地雷」連按 2 次空白鍵，親眼目睹分身從 12 → 156 → 300 瞬間撞爆！再切「✅ 優化版」對照！',
+      3: '💡 觀察大紙片（近景濃色快落）vs 小紙片（遠景淡色慢落）的空間景深！原版模式可見正數 dy 導致紙片往上飛卡空爆 300。',
+      4: '💡 請直接「點擊舞台中央與最靠邊緣處」炸出 5 發拉炮！原版模式靠邊點擊時紙片碰到邊緣會瞬間蒸發！',
+      5: '💡 試試按下左上角「🛑 紅色停止鈕」！原版模式藏了 when timer > 0 殭屍陷阱，停完 0.4 秒又會自動復活！',
+      6: '💡 觀察中間側光暈（beam side）：原版模式因為「隨機 95 到 (尺寸+5)」會在幾秒內無限膨脹撐爆整個舞台！',
+      8: '💡 按「🎬 重播鏡頭合焦特效」比較：原版逐幀冒出且 40 層同幀完成時 set=40 跳過 =39 造成永久死鎖不顯示主圖！'
+    };
+    area.innerHTML = `<div style="font-size:0.81rem;font-weight:700;color:#475569;line-height:1.5;">${tips[S.lvl]}</div>`;
+  }
+}
+
+function updateDiag() {
+  const b = document.getElementById('diagBanner');
+  document.getElementById('modeLbl').innerHTML = S.mode==='fix' ? '模式：<b>✅ 優化完美版</b>' : '模式：<b>❌ 原版地雷</b>';
+  const okM = {
+    1:'✅ 優化關卡 1：節流控制每輪最多 2 條＋0.04s，穩定維持 ~45 個活分身，60fps 絲滑光速衝擊！',
+    2:'✅ 優化關卡 2：私有 _role=main 嚴格隔離空白鍵，連按絕不爆 300，每片獨立相位 _ph 自然錯落飄蕩！',
+    3:'✅ 優化關卡 3：保證向下速度 dy = -sz/14＋0.06s 節流，遠小淡慢、近大濃快且永不卡空！',
+    4:'✅ 優化關卡 4：全局點擊拉炮＋0.18s 冷卻，終止改 y < -175，靠舞台邊緣點一樣爆出完整禮炮弧線！',
+    5:'✅ 優化關卡 5：已拔除 when timer>0 殭屍陷阱，按紅色停止鈕立刻乾淨暫停，8 造型 3D 翻片精準回收！',
+    6:'✅ 優化關卡 6：beamSide 鎖定安全呼吸區間 96~108%，拔除 background 輪詢，spawn 完本尊 ID 立即歸零！',
+    7:'✅ 優化關卡 7：Dirty-Check 差值偵測＋warp=true 零閃爍，r∈[0,4] 最多 81 分身，1/0 灰階黑科技完美運作！',
+    8:'✅ 優化關卡 8：warp=true 1 幀瞬間展開 36 層波紋，set > 35 徹底防死鎖，合焦完成立刻切換超清晰主圖！',
+    9:'✅ 優化關卡 9：3 環(1x/1.5x/2x)×12 角度(30°) 永遠只需 36 顆 93% 幻影分身，打造比方格更圓潤的高斯散景！'
+  };
+  const badM = {
+    1:'❌ 原版關卡 1 地雷：單幀狂生 3~7 條完全沒節流！請看右上分身儀表板迅速飆破 300 上限停擺！',
+    2:'❌ 原版關卡 2 地雷：全場紙片共用計時器像軍隊齊步走！更慘的是連按 2 次空白鍵會引發「分身複製分身」指數爆炸撞 300！',
+    3:'❌ 原版關卡 3 地雷：每幀無節流生 2 顆且 y 位移偶爾為正數往上飛，分身卡在空中不死瞬間撞滿 300！',
+    4:'❌ 原版關卡 4 地雷：終止條件是「碰到邊緣」，試著在舞台最左／右／上方邊緣點擊，紙片出生瞬間就被刪除！',
+    5:'❌ 原版關卡 5 地雷：內藏 when timer > 0 殭屍陷阱！按「🛑 紅色停止鈕」它會立刻死灰復燃關不掉！',
+    6:'❌ 原版關卡 6 地雷：beam side 寫「尺寸=隨機 95 到 (尺寸+5)」，睜大眼睛看光暈一路膨脹到撐爆全畫面！',
+    7:'❌ 原版關卡 7 地雷：forever 每幀全刪又重建造成畫面劇烈閃爍！把模糊半徑拉到 r=9 會需 361 分身直接爆表！',
+    8:'❌ 原版關卡 8 地雷：40 層沒用 warp 像階梯逐一冒出，且最後 40 顆完成跳過 set=39 造成主圖永久死鎖黑屏！',
+    9:'❌ 原版關卡 9 地雷：DeleteClones 未用「並等待」造成殘影閃爍疊加，且專案內殘留無效廢棄積木 [blur 效果]！'
+  };
+  b.className = S.mode==='fix' ? 'diag-banner ok' : 'diag-banner bad';
+  b.innerHTML = S.mode==='fix' ? okM[S.lvl] : badM[S.lvl];
+}
+
+function tick(ts) {
+  if (!S.lastTs) S.lastTs = ts;
+  const dt = Math.min(0.05, (ts - S.lastTs) / 1000);
+  S.lastTs = ts;
+  const st30 = dt * 30;
+  S.t += dt;
+
+  // Zombie timer>0 resurrection in Level 5 Bug Mode!
+  if (S.stopped && S.lvl === 5 && S.mode === 'bug') {
+    S.zombieTimer += dt;
+    if (S.zombieTimer > 0.45) { S.stopped = false; S.zombieTimer = 0; earn('m4'); }
+  }
+
+  ctx.clearRect(0, 0, 480, 360);
+  let liveCount = S.clones.length;
+  let extraTxt = '正常', extraLbl = '系統狀態', scoreTxt = '0', scoreLbl = '互動計數';
+
+  // ---- LEVEL 1: EUROBEAT ----
+  if (S.lvl === 1) {
+    if (IMG.u1_bg && IMG.u1_bg.complete) ctx.drawImage(IMG.u1_bg, 0, 0, 480, 360);
+    else { ctx.fillStyle = '#09090b'; ctx.fillRect(0,0,480,360); }
+    if (!S.stopped) {
+      S.spawnAcc += dt;
+      const interval = S.mode === 'bug' ? 0.012 : (0.045 / (S.u1Rate / 2));
+      const burst = S.mode === 'bug' ? 6 : Math.min(3, S.u1Rate);
+      if (S.spawnAcc >= interval) {
+        S.spawnAcc = 0;
+        for (let i = 0; i < burst; i++) {
+          if (S.clones.length >= 300) break;
+          const sz = 85 + Math.random()*40;
+          S.clones.push({ ang: Math.random()*360, sz, ghost: 135 - sz, step: 0, hue: Math.random()*360, life: S.mode==='bug'?26:10 });
+        }
+      }
+      for (let i = S.clones.length - 1; i >= 0; i--) {
+        const c = S.clones[i];
+        c.sz += 17 * st30; c.ghost += (S.mode==='bug'?3.2:8) * st30; c.step += st30;
+        if (c.step >= c.life || c.ghost >= 100) S.clones.splice(i, 1);
+      }
+    }
+    S.clones.forEach(c => {
+      ctx.save(); ctx.translate(240, 180); ctx.rotate(c.ang * Math.PI / 180);
+      ctx.globalAlpha = Math.max(0, 1 - c.ghost / 100);
+      const r1 = c.sz * 0.45, r2 = c.sz * 1.45;
+      ctx.strokeStyle = `hsl(${c.hue}, 95%, 65%)`; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(r1, 0); ctx.lineTo(r2, 0); ctx.stroke();
+      ctx.restore();
+    });
+    if (IMG.u1_logo && IMG.u1_logo.complete) ctx.drawImage(IMG.u1_logo, 150, 130, 180, 100);
+    liveCount = S.clones.length;
+    extraTxt = liveCount >= 280 ? '⚠ 撞爆 300!' : '流暢節流';
+    scoreTxt = `${S.u1Rate}x`; scoreLbl = '光速倍率';
+  }
+
+  // ---- LEVEL 2: COSINE CONFETTI ----
+  else if (S.lvl === 2) {
+    if (IMG.u2_bg && IMG.u2_bg.complete) ctx.drawImage(IMG.u2_bg, 0, 0, 480, 360);
+    else { ctx.fillStyle = '#fefce8'; ctx.fillRect(0,0,480,360); }
+    if (!S.stopped) {
+      S.spawnAcc += dt;
+      if (S.spawnAcc >= 0.14) { S.spawnAcc = 0; spawnU2Clone(); }
+      for (let i = S.clones.length - 1; i >= 0; i--) {
+        const c = S.clones[i];
+        c.ph += 8 * st30;
+        const phaseDeg = S.mode === 'bug' ? (S.t * 100) : c.ph;
+        c.x = c.baseX + Math.cos(phaseDeg * Math.PI / 180) * 32;
+        c.y += c.sp * st30; c.rot += 14 * st30; c.ghost += 0.7 * st30;
+        if (c.y < -175) S.clones.splice(i, 1);
+      }
+    }
+    const cosArr = [IMG.u2_c1, IMG.u2_c2, IMG.u2_c3];
+    S.clones.forEach(c => {
+      const [cx, cy] = s2c(c.x, c.y);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(c.rot * Math.PI / 180);
+      ctx.globalAlpha = Math.max(0.1, 1 - c.ghost / 100);
+      const im = cosArr[c.cos % 3];
+      if (im && im.complete) { ctx.filter = `hue-rotate(${c.hue}deg)`; ctx.drawImage(im, -12, -12, 24, 24); }
+      ctx.restore();
+    });
+    liveCount = S.clones.length;
+    extraTxt = liveCount >= 280 ? '⚠ 指數爆炸!' : '相位獨立';
+    scoreTxt = `${S.u2Presses} 次`; scoreLbl = '空白鍵發射';
+  }
+
+  // ---- LEVEL 3: DEPTH CONFETTI ----
+  else if (S.lvl === 3) {
+    if (IMG.u3_bg && IMG.u3_bg.complete) ctx.drawImage(IMG.u3_bg, 0, 0, 480, 360);
+    else { ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,480,360); }
+    if (!S.stopped) {
+      S.spawnAcc += dt;
+      const iv = S.mode === 'bug' ? 0.015 : 0.06;
+      if (S.spawnAcc >= iv) { S.spawnAcc = 0; spawnU3Clone(); if (S.mode==='bug') spawnU3Clone(); }
+      for (let i = S.clones.length - 1; i >= 0; i--) {
+        const c = S.clones[i];
+        c.x += (Math.random()-0.5)*3 * st30;
+        if (S.mode === 'bug') c.y += (c.sz/30 - Math.random()*(c.sz/5.2)) * st30;
+        else c.y += c.dy * st30;
+        c.rot += 12 * st30;
+        if (c.y < -178) S.clones.splice(i, 1);
+      }
+    }
+    S.clones.forEach(c => {
+      const [cx, cy] = s2c(c.x, c.y);
+      const w = 18 * (c.sz / 100);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(c.rot * Math.PI / 180);
+      ctx.globalAlpha = Math.max(0.12, 1 - c.ghost / 100);
+      ctx.fillStyle = `hsl(${c.hue}, 90%, 62%)`;
+      ctx.fillRect(-w/2, -w*0.35, w, w*0.7);
+      ctx.restore();
+    });
+    liveCount = S.clones.length;
+    extraTxt = liveCount >= 280 ? '⚠ 卡空爆 300!' : '遠淡慢/近濃快';
+    scoreTxt = `${liveCount} 片`; scoreLbl = '景深紙片';
+  }
+
+  // ---- LEVEL 4: CLICK POPPER ----
+  else if (S.lvl === 4) {
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0,0,480,360);
+    if (IMG.u4_cat && IMG.u4_cat.complete) ctx.drawImage(IMG.u4_cat, 200, 200, 80, 90);
+    // Edge danger zone visual in bug mode
+    if (S.mode === 'bug') {
+      ctx.save(); ctx.strokeStyle = 'rgba(220,38,38,0.5)'; ctx.lineWidth = 18; ctx.setLineDash([8,6]);
+      ctx.strokeRect(9, 9, 462, 342); ctx.restore();
+    }
+    if (!S.stopped) {
+      for (let i = S.clones.length - 1; i >= 0; i--) {
+        const c = S.clones[i];
+        c.x += c.vx * st30; c.y += c.vy * st30;
+        c.vx *= Math.pow(0.98, st30); c.vy -= 0.85 * st30; c.rot += c.vr * st30;
+        const hitEdge = Math.abs(c.x) > 225 || Math.abs(c.y) > 165;
+        if ((S.mode === 'bug' && (hitEdge || c.nearEdge)) || c.y < -178) S.clones.splice(i, 1);
+      }
+    }
+    S.clones.forEach(c => {
+      const [cx, cy] = s2c(c.x, c.y);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(c.rot * Math.PI / 180);
+      ctx.fillStyle = `hsl(${c.hue}, 92%, 55%)`;
+      ctx.fillRect(-7, -4, 14, 8);
+      ctx.restore();
+    });
+    liveCount = S.clones.length;
+    extraTxt = S.mode==='bug' ? '⚠ 靠邊即蒸發' : '全舞台可炸';
+    scoreTxt = `${S.u4Pops} / 5 發`; scoreLbl = '拉炮爆裂次數';
+  }
+
+  // ---- LEVEL 5: 8-COSTUME 3D FLIP + ZOMBIE TIMER ----
+  else if (S.lvl === 5) {
+    if (IMG.u5_bg && IMG.u5_bg.complete) ctx.drawImage(IMG.u5_bg, 0, 0, 480, 360);
+    else { ctx.fillStyle = '#eef2ff'; ctx.fillRect(0,0,480,360); }
+    if (!S.stopped) {
+      S.spawnAcc += dt;
+      const iv = S.mode === 'bug' ? 0.03 : 0.06;
+      if (S.spawnAcc >= iv) { S.spawnAcc = 0; spawnU5Clone(); }
+      for (let i = S.clones.length - 1; i >= 0; i--) {
+        const c = S.clones[i];
+        c.y -= 5 * st30; c.x += (Math.random()-0.5)*2.5 * st30; c.rot += 5 * st30;
+        c.cos = (c.cos + 0.5 * st30) % 8;
+        if (S.mode === 'bug') {
+          if (Math.abs(c.y - (-180)) < 0.8) S.clones.splice(i, 1); // misses exact -180 frequently!
+          else if (c.y < -220) c.y = -182; // leaked clone stuck at bottom!
+        } else {
+          if (c.y < -175) S.clones.splice(i, 1);
+        }
+      }
+    }
+    const c5 = [IMG.u5_1,IMG.u5_2,IMG.u5_3,IMG.u5_4,IMG.u5_5,IMG.u5_6,IMG.u5_7,IMG.u5_8];
+    S.clones.forEach(c => {
+      const [cx, cy] = s2c(c.x, Math.max(-175, c.y));
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(c.rot * Math.PI / 180);
+      const im = c5[Math.floor(c.cos) % 8];
+      if (im && im.complete) { ctx.filter = `hue-rotate(${c.hue}deg)`; ctx.drawImage(im, -12, -12, 24, 24); }
+      ctx.restore();
+    });
+    liveCount = S.clones.length;
+    extraTxt = S.stopped ? (S.mode==='bug'?'🧟 殭屍復活中…':'✅ 已安全停止') : '8造型 3D 翻片';
+    scoreTxt = `${liveCount} 片`; scoreLbl = '活分身數';
+  }
+
+  // ---- LEVEL 6: CLONEID BEAM & PARTICLES ----
+  else if (S.lvl === 6) {
+    if (IMG.u6_bg && IMG.u6_bg.complete) ctx.drawImage(IMG.u6_bg, 0, 0, 480, 360);
+    else { ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,480,360); }
+    if (!S.stopped) {
+      if (S.mode === 'bug') {
+        // ACTUAL BUG: random(95, size + 5) drifts upward unboundedly!
+        S.u6SideSize = Math.min(340, S.u6SideSize + (Math.random() * 5.2 - 1.1) * st30);
+        if (S.u6SideSize > 165) earn('m5');
+      } else {
+        S.u6SideSize = 102 + Math.sin(S.t * 7) * 6;
+      }
+      S.u6Parts.forEach(p => {
+        p.step += st30;
+        const rad = (p.deg - 90) * Math.PI / 180;
+        p.x -= Math.cos(rad) * 5 * st30;
+        p.y += Math.sin(rad) * 5 * st30;
+        if (p.step >= 20) {
+          p.step = 0; p.x = p.side===1?-83:100; p.y = p.side===1?-179:-177;
+          p.deg = p.side===1 ? (102+Math.random()*44) : (-169+Math.random()*53);
+        }
+      });
+    }
+    // Draw beam side (glow)
+    if (IMG.u6_side && IMG.u6_side.complete) {
+      const sc = S.u6SideSize / 100;
+      ctx.save(); ctx.translate(240, 180); ctx.globalAlpha = 0.72;
+      ctx.drawImage(IMG.u6_side, -240*sc, -180*sc, 480*sc, 360*sc);
+      ctx.restore();
+    }
+    // Draw particles
+    S.u6Parts.forEach(p => {
+      const [cx, cy] = s2c(p.x, p.y);
+      const im = IMG[p.c];
+      if (im && im.complete) ctx.drawImage(im, cx-10, cy-10, 20, 20);
+    });
+    // Draw main beam
+    if (IMG.u6_beam && IMG.u6_beam.complete) ctx.drawImage(IMG.u6_beam, 0, 0, 480, 360);
+    liveCount = 3 + S.u6Parts.length;
+    extraTxt = S.u6SideSize > 130 ? `⚠ 尺寸爆衝 ${Math.round(S.u6SideSize)}%` : `呼吸 ${Math.round(S.u6SideSize)}%`;
+    scoreTxt = `${Math.round(S.u6SideSize)}%`; scoreLbl = 'beam side 尺寸';
+  }
+
+  // ---- LEVEL 7: PHOTO FILTER TOOL (GRID BLUR + 1/0 GRAYSCALE) ----
+  else if (S.lvl === 7) {
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,480,360);
+    const gridN = (2 * S.u7Blur + 1) ** 2;
+    liveCount = Math.min(300, gridN);
+    const flicker = (S.mode === 'bug' && Math.floor(S.t * 16) % 2 === 0);
+    if (IMG.u7_pic && IMG.u7_pic.complete && !flicker) {
+      ctx.save();
+      const grayF = S.u7Gray ? 'grayscale(100%)' : `hue-rotate(${S.u7Tint * 18}deg)`;
+      const briF = `brightness(${100 + S.u7Exp * 12}%)`;
+      const blurPx = S.u7Blur * 2.2;
+      ctx.filter = `${grayF} ${briF} blur(${blurPx}px)`;
+      ctx.drawImage(IMG.u7_pic, 0, 0, 480, 360);
+      ctx.restore();
+    }
+    if (S.mode === 'bug' && gridN > 300) {
+      ctx.save(); ctx.fillStyle = 'rgba(220,38,38,0.86)'; ctx.fillRect(60, 140, 360, 80);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText(`⚠ r=${S.u7Blur} 需要 ${gridN} 個分身 → 撞爆 300 上限！`, 240, 185); ctx.restore();
+    }
+    extraTxt = S.u7Gray ? '1/0 灰階生效' : (S.mode==='bug'?'⚠ 每幀閃爍中':'Dirty-Check 零閃');
+    scoreTxt = `${gridN} 顆`; scoreLbl = '網格分身 (2r+1)²';
+  }
+
+  // ---- LEVEL 8: ZOOM FOCUS AFTERIMAGE ----
+  else if (S.lvl === 8) {
+    if (IMG.u8_bg && IMG.u8_bg.complete) ctx.drawImage(IMG.u8_bg, 0, 0, 480, 360);
+    else { ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0,0,480,360); }
+    if (S.u8State === 'focusing' && !S.stopped) {
+      let alive = 0;
+      S.u8Layers.forEach(ly => {
+        if (ly.delay > 0) { ly.delay -= dt; alive++; return; }
+        ly.step += st30;
+        ly.size += ((100 - ly.size) / 12) * st30;
+        if (ly.step < 42) {
+          alive++;
+          if (IMG.u8_pic && IMG.u8_pic.complete) {
+            const sc = ly.size / 100;
+            ctx.save(); ctx.translate(240, 180);
+            ctx.globalAlpha = Math.max(0.04, (1 - ly.ghost / 100) * 0.35);
+            ctx.drawImage(IMG.u8_pic, -240*sc, -180*sc, 480*sc, 360*sc);
+            ctx.restore();
+          }
+        }
+      });
+      liveCount = alive;
+      if (alive === 0) {
+        if (S.mode === 'bug') { S.u8State = 'deadlock'; S.u8Deadlock = true; }
+        else S.u8State = 'done';
+      }
+    } else if (S.u8State === 'done') {
+      if (IMG.u8_pic && IMG.u8_pic.complete) ctx.drawImage(IMG.u8_pic, 0, 0, 480, 360);
+      liveCount = 0;
+    } else if (S.u8Deadlock) {
+      ctx.save(); ctx.fillStyle = 'rgba(220,38,38,0.9)'; ctx.beginPath(); ctx.roundRect(45, 138, 390, 84, 14); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 13.5px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText('⚠ 原版死鎖：40 個分身完成使 set 直接跳成 40', 240, 172);
+      ctx.fillText('主控 [等待直到 set = 39] 永遠卡死，清晰主圖永不顯示！', 240, 198);
+      ctx.restore();
+    }
+    extraTxt = S.u8Deadlock ? '⚠ 跳號死鎖!' : (S.u8State==='done'?'✅ 精準合焦':'合焦收斂中');
+    scoreTxt = `${S.u8Layers.length} 層`; scoreLbl = '同心殘影層數';
+  }
+
+  // ---- LEVEL 9: 3-RING RADIAL BOKEH BLUR ----
+  else if (S.lvl === 9) {
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,480,360);
+    liveCount = 36;
+    const rings = [1.0, 1.5, 2.0];
+    if (IMG.u9_pic && IMG.u9_pic.complete) {
+      rings.forEach(rm => {
+        const dist = (S.u9Blur * rm) / 10;
+        for (let a = 0; a < 12; a++) {
+          const rad = (a * 30) * Math.PI / 180;
+          const ox = Math.cos(rad) * dist, oy = Math.sin(rad) * dist;
+          ctx.save(); ctx.globalAlpha = 0.085;
+          ctx.drawImage(IMG.u9_pic, ox, oy, 480, 360);
+          ctx.restore();
+        }
+      });
+    }
+    if (S.u9ShowDots) {
+      const colors = ['#facc15', '#38bdf8', '#f472b6'];
+      rings.forEach((rm, ri) => {
+        const dist = (S.u9Blur * rm) / 10 * 2.2;
+        ctx.save(); ctx.strokeStyle = colors[ri]; ctx.lineWidth = 1.5; ctx.setLineDash([4,4]);
+        ctx.beginPath(); ctx.arc(240, 180, dist, 0, Math.PI*2); ctx.stroke(); ctx.restore();
+        for (let a = 0; a < 12; a++) {
+          const rad = (a * 30) * Math.PI / 180;
+          ctx.save(); ctx.fillStyle = colors[ri];
+          ctx.beginPath(); ctx.arc(240 + Math.cos(rad)*dist, 180 + Math.sin(rad)*dist, 4, 0, Math.PI*2); ctx.fill(); ctx.restore();
+        }
+      });
+    }
+    extraTxt = '固定 36 分身';
+    scoreTxt = `${S.u9Blur}`; scoreLbl = '散景模糊強度';
+  }
+
+  // Update HUD meters
+  const scEl = document.getElementById('statClones');
+  scEl.textContent = `${liveCount} / 300`;
+  scEl.classList.toggle('danger', liveCount >= 280);
+  document.getElementById('statExtra').textContent = extraTxt;
+  document.getElementById('statExtraLbl').textContent = extraLbl;
+  document.getElementById('statScore').textContent = scoreTxt;
+  document.getElementById('statScoreLbl').textContent = scoreLbl;
+  document.getElementById('stageTel').textContent = `關卡 ${S.lvl}：${UNITS[S.lvl-1].short}`;
+
+  requestAnimationFrame(tick);
+}
+
+canvas.addEventListener('pointerdown', e => {
+  const r = canvas.getBoundingClientRect();
+  const [sx, sy] = c2s((e.clientX - r.left)*(480/r.width), (e.clientY - r.top)*(360/r.height));
+  if (S.lvl === 4) triggerPop(sx, sy);
+  else triggerAction();
+});
+
+document.getElementById('btnAction').onclick = triggerAction;
+document.getElementById('btnStop').onclick = () => { S.stopped = true; S.zombieTimer = 0; if (S.lvl === 5) earn('m4'); };
+document.getElementById('btnBug').onclick = () => {
+  S.mode = 'bug';
+  document.getElementById('btnBug').classList.add('active');
+  document.getElementById('btnFix').classList.remove('active');
+  renderSliders(); updateDiag();
+  if (S.lvl === 1) earn('m1');
+  if (S.lvl === 8) triggerU8Focus();
+};
+document.getElementById('btnFix').onclick = () => {
+  S.mode = 'fix';
+  document.getElementById('btnFix').classList.add('active');
+  document.getElementById('btnBug').classList.remove('active');
+  renderSliders(); updateDiag();
+  if (S.lvl === 8) triggerU8Focus();
+};
+document.querySelectorAll('#lvlGrid .lvl-btn').forEach(b => b.onclick = () => initLevel(Number(b.dataset.l)));
+
+window.addEventListener('keydown', e => {
+  if (document.getElementById('lightbox').classList.contains('open')) {
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') navLb(-1);
+    if (e.key === 'ArrowRight') navLb(1);
+    return;
+  }
+  if (e.key >= '1' && e.key <= '9') initLevel(Number(e.key));
+  else if (e.key === ' ') { e.preventDefault(); triggerAction(); }
+});
+
+// === 9 UNITS DATA (BLOCKS + DUAL-TRACK SVG FLOWCHARTS) ===
+const UNITS = [
+  {
+    short:'EUROBEAT 光速衝擊線', id:'#239340240 (SB2)',
+    badNote:'❌ 原版 forever 單幀狂生 3~7 個分身完全無節流，1.5 秒內極速撞爆 300 分身上限且為舊版 SB2。',
+    goodNote:'✅ 無損升級 SB3 保留 20 張角度向量線，每輪最多 2 條＋等待 0.04s，以私有 _role 隔離穩定維持 ~45 分身！',
+    bad:[{c:'sb-ct hat sb-bug',t:'重複無限次：單幀連續建立 3~7 個分身（⚠ 無節流爆 300）'},{c:'sb-lk',t:'當分身產生：切換 2~20 隨機造型 → 放大 10 次自刪'}],
+    good:[{c:'sb-ev hat sb-fix',t:'當收到 <span class="sb-arg">啟動-1</span>（僅 _role = main）'},{c:'sb-ct sb-fix',t:'重複直到離開 1：建 2 條分身 ＋ <span class="sb-arg">等待 0.04 秒</span>'},{c:'sb-lk',t:'分身：初始幻影 = 135 - size → 10 次 (size+17, ghost+8) 自刪'}],
+    fc:{ lT:'U1-光速線本尊（節流發射器）', rT:'U1-光速分身（20 角度衝擊線）', lf:2, lt:'節流建分身 ⇢',
+      left:[{type:'start',t:'當收到 [啟動-1] 且 _role=main'},{type:'proc',cat:'var',t:'隱藏本尊・定位 (0, 0)'},{type:'spawn',t:'重複 2 次：_role=clone → 建分身 → main'},{type:'proc',cat:'motion',t:'等待 0.04 秒（穩定 ~45 活分身）',loopBack:2,loopTxt:'↺ 節流循環'},{type:'end',t:'清場重置停止'}],
+      right:[{type:'start',t:'當分身產生'},{type:'proc',cat:'looks',t:'隨機切換 2~20 角度造型・尺寸 85~120'},{type:'proc',cat:'looks',t:'幻影設為 (135 - 尺寸) → 顯示・微轉 ±10°'},{type:'proc',cat:'motion',t:'重複 10 次：尺寸 +17・幻影 +8'},{type:'end',t:'刪除這個分身'}] }
+  },
+  {
+    short:'餘弦擺盪紙吹雪', id:'#391314640',
+    badNote:'❌ 原版 [當空白鍵被按下] 未過濾分身，每按一次全場活分身都複製 15 顆呈指數爆炸撞 300；且共用計時器齊步走。',
+    goodNote:'✅ 以 _role=main 嚴格隔離發射器，每片改用獨立私有相位 _ph 計算 cos(_ph)×32，錯落自然飄蕩永不爆量！',
+    bad:[{c:'sb-ev hat sb-bug',t:'當按下 <span class="sb-arg">空白鍵</span>：重複 10~20 次建分身（⚠ 分身也響應指數爆炸！）'},{c:'sb-mo sb-bug',t:'x = i + cos(計時器 × 100) × 30（⚠ 全場同步齊步走）'}],
+    good:[{c:'sb-ev hat sb-fix',t:'主迴圈（限 _role = main）：定時＋空白鍵節流生分身'},{c:'sb-va sb-fix',t:'分身初始化獨立私有相位 <span class="sb-arg">_ph = 隨機 0~360</span>'},{c:'sb-mo sb-fix',t:'x = _i + cos(_ph) × 32 ｜ _ph += 8 ｜ y < -172 自刪'}],
+    fc:{ lT:'U2-餘弦紙吹雪本尊（防爆發射）', rT:'U2-餘弦分身（獨立相位擺盪）', lf:2, lt:'隔離建分身 ⇢',
+      left:[{type:'start',t:'當收到 [啟動-2] 且 _role=main'},{type:'proc',cat:'var',t:'隱藏本尊・進入節流迴圈'},{type:'spawn',t:'建 1 顆分身（按空白鍵追加 5 顆）',s:'僅本尊執行，徹底杜絕指數炸彈'},{type:'proc',cat:'var',t:'等待 0.1 秒',loopBack:2,loopTxt:'↺ 安全節流'},{type:'end',t:'清場重置停止'}],
+      right:[{type:'start',t:'當分身產生'},{type:'proc',cat:'var',t:'隨機 _i (-200~200)・_sp (-3.2~-7.8)・_ph (0~360)'},{type:'proc',cat:'motion',t:'_ph+=8・x=_i+cos(_ph)×32・y+=_sp・換造型'},{type:'dec',t:'y < -172 或切離單元 2？',yesLbl:'安全回收',loopBack:2,loopTxt:'↺ 錯落飄落'},{type:'end',t:'刪除這個分身'}] }
+  },
+  {
+    short:'景深紙吹雪・改', id:'#561452554',
+    badNote:'❌ 原版每幀無節流建 2 顆，且 y 隨機位移含正數會向上飛卡空不死，迅速撞爆 300 分身停生！',
+    goodNote:'✅ 加 0.06s 節流並以單一變數 _sz 連動速度 dy = -_sz/14 與透明 ghost = 125 - _sz，打造零爆量 3D 景深雪海！',
+    bad:[{c:'sb-ct hat sb-bug',t:'重複無限次：連建 2 個分身（⚠ 每秒 60 顆無節流）'},{c:'sb-mo sb-bug',t:'y 改變 隨機 (大小/30) 到 (大小/-5)（⚠ 正數向上飛卡空！）'}],
+    good:[{c:'sb-ct hat sb-fix',t:'節流發射（_role=main）：每 0.06 秒建 1 顆景深分身'},{c:'sb-va sb-fix',t:'_sz = 隨機 45~105 ｜ _dy = _sz / -14（保證穩定向下）'},{c:'sb-lk sb-fix',t:'幻影設為 <span class="sb-arg">125 - _sz</span>（遠小淡慢・近大濃快）'}],
+    fc:{ lT:'U3-景深紙吹雪本尊', rT:'U3-參數化景深分身', lf:1, lt:'建立景深分身 ⇢',
+      left:[{type:'start',t:'當收到 [啟動-3] 且 _role=main'},{type:'spawn',t:'_role=clone → 建分身 → _role=main'},{type:'proc',cat:'var',t:'等待 0.06 秒（永不撞 300）',loopBack:1,loopTxt:'↺ 穩定生成'},{type:'end',t:'切出單元隱藏'}],
+      right:[{type:'start',t:'當分身產生'},{type:'proc',cat:'var',t:'_sz=隨機45~105・ghost=125-_sz・_dy=-_sz/14'},{type:'proc',cat:'motion',t:'隨機微飄 x・y+=_dy・旋轉至 y < -175'},{type:'end',t:'刪除這個分身'}] }
+  },
+  {
+    short:'滑鼠爆裂拉炮紙吹雪', id:'#1298239222',
+    badNote:'❌ 原版終止條件用「碰到邊緣」，靠近舞台邊緣點擊紙片出生瞬間就蒸發！且點中間角色無反應。',
+    goodNote:'✅ 改全局滑鼠偵測＋0.18s 冷卻；終止改 y < -175 讓靠邊點擊也能完整噴出弧線，再加水平阻尼 vx×0.98！',
+    bad:[{c:'sb-ev hat sb-bug',t:'當舞台被點擊（⚠ 點到角色無反應・缺冷卻）'},{c:'sb-ct sb-bug',t:'重複直到 <span class="sb-arg">碰到邊緣</span>（⚠ 靠邊點出生即蒸發！）'}],
+    good:[{c:'sb-ct hat sb-fix',t:'主迴圈偵測滑鼠按下/空白鍵 → 建 14 顆分身 ＋ 等 0.18s'},{c:'sb-mo sb-fix',t:'vx *= 0.98（空氣阻力）｜ vy += -0.85（重力弧線）'},{c:'sb-ct sb-fix',t:'重複直到 <span class="sb-arg">y座標 < -175</span>（靠邊點擊照樣漂亮噴發！）'}],
+    fc:{ lT:'U4-全局拉炮觸發器', rT:'U4-拋物禮炮分身', lf:2, lt:'爆裂 14 顆 ⇢',
+      left:[{type:'start',t:'當收到 [啟動-4] 且 _role=main'},{type:'dec',t:'滑鼠按下或空白鍵？',yesLbl:'引爆拉炮'},{type:'spawn',t:'重複 14 次建立分身 ＋ 等 0.18s',loopBack:1,loopTxt:'↺ 防連點冷卻'},{type:'end',t:'切離結束'}],
+      right:[{type:'start',t:'當分身產生於滑鼠 (mouseX, mouseY)'},{type:'proc',cat:'var',t:'隨機色偏・vx(-7~7)・vy(10~16)・vr(-14~14)'},{type:'proc',cat:'motion',t:'x+=vx, y+=vy, vx*=0.98, vy+=-0.85, 旋轉'},{type:'dec',t:'y < -175？',yesLbl:'落地回收',loopBack:2,loopTxt:'↺ 拋物飛行'},{type:'end',t:'刪除這個分身'}] }
+  },
+  {
+    short:'八造型 3D 翻轉紙吹雪', id:'#927756416',
+    badNote:'❌ 原版暗藏「when timer > 0 殭屍陷阱」按紅燈也關不掉！且 y = -180 精準等號極易漏刪分身。',
+    goodNote:'✅ 徹底拔除殭屍計時器，納入 Stage 統一清場；終止改 y < -175 絕對回收並保留 8 張立體翻片造型！',
+    bad:[{c:'sb-ev hat sb-bug',t:'當計時器 > 0 → 廣播紙吹雪起動（⚠ 按紅燈死灰復燃！）'},{c:'sb-ct sb-bug',t:'重複直到 <span class="sb-arg">y座標 = -180</span>（⚠ 精準等號漏刪分身）'}],
+    good:[{c:'sb-ev hat sb-fix',t:'移除殭屍計時器！改由 Stage <span class="sb-arg">啟動-5</span> 統一控制'},{c:'sb-ct sb-fix',t:'重複直到 <span class="sb-arg">y座標 < -175</span>：8 造型循環＋微飄＋下落 -5'}],
+    fc:{ lT:'U5-八型紙吹雪（已拔毒）', rT:'U5-8 造型 3D 翻片分身', lf:1, lt:'安全建分身 ⇢',
+      left:[{type:'start',t:'當收到 [啟動-5]（徹底拔除 timer>0）'},{type:'spawn',t:'_role=clone → 建分身 → main → 等 0.06s',loopBack:1,loopTxt:'↺ 可控節流'},{type:'end',t:'按紅燈/切關卡立即乾淨停止'}],
+      right:[{type:'start',t:'當分身產生：定頂部隨機 x・隨機色偏'},{type:'proc',cat:'looks',t:'下一個造型 (8 角度翻片) ＋ 轉 5° ＋ y+=-5'},{type:'dec',t:'y < -175（不等式回收）？',yesLbl:'100% 自刪',loopBack:1,loopTxt:'↺ 3D 翻滾'},{type:'end',t:'刪除這個分身'}] }
+  },
+  {
+    short:'CloneID 多層光束粒子', id:'#1299513510',
+    badNote:'❌ 原版 beam side 寫「尺寸 = 隨機 95 到 (尺寸+5)」導致光暈無限膨脹撐爆螢幕；background 永遠輪詢且本尊未歸零 ID。',
+    goodNote:'✅ 修正 beamSide 呼吸區間為 96~108%；拔除 background 無限輪詢與重複帽子；spawn 完本尊 CloneID 歸 main！',
+    bad:[{c:'sb-lk sb-bug',t:'beam side：尺寸設為 隨機 95 到 <span class="sb-arg">尺寸 + 5</span>（⚠ 無限膨脹！）'},{c:'sb-ct sb-bug',t:'background：永遠輪詢移到最下層 ＋ 孤立分身帽子'}],
+    good:[{c:'sb-my hat sb-fix',t:'定義 spawn(ID)：設 CloneID → 建分身 → 本尊立即歸 main'},{c:'sb-lk sb-fix',t:'beamSide：重複直到切關卡 → 尺寸設為 隨機 <span class="sb-arg">96 到 108</span>'},{c:'sb-lk sb-fix',t:'background 只設定一次移到最下層，0 浪費 CPU'}],
+    fc:{ lT:'U6-單角色 spawn(ID) 總調度', rT:'U6-五種 CloneID 專屬行為', lf:2, lt:'派發 5 種身分 ⇢',
+      left:[{type:'start',t:'當收到 [啟動-6] 且 CloneID=main'},{type:'proc',cat:'var',t:'依序呼叫 spawn(bg)、spawn(beam)、spawn(beamSide)'},{type:'spawn',t:'重複 14 次：spawn(p1) ＋ spawn(p2)',s:'每次建完立刻把本尊 CloneID 歸 main'},{type:'end',t:'派發完畢（本尊隱藏待機）'}],
+      right:[{type:'start',t:'當分身產生：依 CloneID 分流'},{type:'proc',cat:'looks',t:'bg (最下層一次) ｜ beam (最上層)'},{type:'proc',cat:'looks',t:'beamSide：安全區間 96~108% 呼吸'},{type:'proc',cat:'motion',t:'p1/p2：兩側斜角循環噴射光點'},{type:'end',t:'清場重置全數刪除'}] }
+  },
+  {
+    short:'全能圖片濾鏡修改工具', id:'#739604145',
+    badNote:'❌ 原版 forever 每幀刪光又重建 (2r+1)² 分身造成嚴重閃爍！且 r 無上限，拉到 9 需 361 分身直接撞爆 300！',
+    goodNote:'✅ 改 Dirty-Check 差值偵測：滑桿變動才用「廣播並等待＋warp=true」1 幀無閃爍重建，夾制 r∈[0,4]（最多 81 顆）並保留 1/0 灰階黑科技！',
+    bad:[{c:'sb-ct hat sb-bug',t:'重複無限次：每幀廣播重置(沒等) → 重建 (2r+1)² 分身（⚠ 劇烈閃爍＋爆 300）'}],
+    good:[{c:'sb-ct hat sb-fix',t:'Dirty-Check：僅滑桿變動時 → <span class="sb-arg">廣播清除並等待</span> → warp 重建'},{c:'sb-lk sb-fix',t:'灰階黑科技：顏色設為 <span class="sb-arg">1 / 0 (Infinity)</span> 一秒變黑白'},{c:'sb-va sb-fix',t:'夾制半徑 r ∈ [0, 4] → 最多 9×9 = 81 分身永不爆表'}],
+    fc:{ lT:'U7-濾鏡主控（Dirty-Check 監聽）', rT:'U7-warp 網格分身與 1/0 灰階', lf:2, lt:'差值觸發重建 ⇢',
+      left:[{type:'start',t:'當收到 [啟動-7] 且 _role=main'},{type:'dec',t:'模糊/灰階/色偏與上次不同？',yesLbl:'滑桿有變動'},{type:'spawn',t:'廣播 [清除濾鏡分身] 並等待 → warp 重建',loopBack:1,loopTxt:'↺ 沒動不重繪（0 閃爍）'},{type:'end',t:'切離隱藏'}],
+      right:[{type:'start',t:'定義 [重建濾鏡分身]（warp=true）'},{type:'proc',cat:'var',t:'夾制半徑 _rad ∈ [0, 4]（最多 81 顆）'},{type:'proc',cat:'motion',t:'雙層迴圈偏移 (_dx, _dy) 建立 88% 幻影分身'},{type:'proc',cat:'looks',t:'灰階=1 時顏色設 (1/0) 歸零飽和度'},{type:'end',t:'1 幀完成無閃爍渲染'}] }
+  },
+  {
+    short:'鏡頭縮放對焦殘影', id:'#723824595',
+    badNote:'❌ 原版未用 warp 建 40 層像階梯逐一冒出；主控寫「等待直到 set = 39」若同幀跳成 40 直接永久死鎖不顯示主圖！',
+    goodNote:'✅ 用 warp=true 1 幀展開 36 層同心波紋，等待改 set > 35 並加 45 步保底收斂，按空白鍵隨時重播電影合焦！',
+    bad:[{c:'sb-my hat sb-bug',t:'未開啟不刷新螢幕建 40 層（⚠ 慢動作階梯感）'},{c:'sb-ct sb-bug',t:'等待直到 <span class="sb-arg">set = 39</span>（⚠ 同幀跳 40 永遠死鎖！）'}],
+    good:[{c:'sb-my hat sb-fix',t:'定義 展開對焦殘影層（<span class="sb-arg">warp = true</span> 1 幀瞬發 36 層）'},{c:'sb-ct sb-fix',t:'等待直到 <span class="sb-arg">合焦計數 > 35</span> → 立即顯示 100% 清晰主圖'},{c:'sb-lk sb-fix',t:'分身：size += (100 - size) / 12（最多 45 步保底自刪）'}],
+    fc:{ lT:'U8-鏡頭合焦主控（防死鎖）', rT:'U8-36 層同心緩動分身', lf:1, lt:'warp 展開 36 層 ⇢',
+      left:[{type:'start',t:'當收到 [啟動-8]（空白鍵可重播）'},{type:'spawn',t:'呼叫 [展開對焦殘影層]（warp=true）'},{type:'dec',t:'合焦計數 > 35？',yesLbl:'全部收斂完畢（絕不跳號死鎖）'},{type:'proc',cat:'looks',t:'設尺寸 100%・清除效果 → 顯示清晰主圖'},{type:'end',t:'等待空白鍵重播或切關卡'}],
+      right:[{type:'start',t:'當分身產生（初始 62%~136% 漸透）'},{type:'proc',cat:'looks',t:'尺寸改變 (100 - 尺寸) / 12 ｜ _step+1'},{type:'dec',t:'_step > 45？',yesLbl:'安全保底收斂',loopBack:1,loopTxt:'↺ 絲滑聚向 100%'},{type:'proc',cat:'var',t:'合焦計數改變 +1'},{type:'end',t:'刪除這個分身'}] }
+  },
+  {
+    short:'三環放射高斯模糊', id:'#306115260',
+    badNote:'❌ 原版開局雙重呼叫且 DeleteClones 沒「並等待」造成殘影疊加；含無效的廢棄積木 [blur 效果]。',
+    goodNote:'✅ 採 don\'t rotate＋3 環(1x/1.5x/2x)×12 方向(30°)=永遠僅 36 分身，搭配廣播並等待＋warp=true，比方格模糊更省更圓潤！',
+    bad:[{c:'sb-ev hat sb-bug',t:'開局呼叫兩次＋廣播 DeleteClones 沒「並等待」（⚠ 殘影疊加）'},{c:'sb-lk sb-bug',t:'孤立無效積木：將 <span class="sb-arg">blur</span> 效果改變 1（Scratch 3 已移除）'}],
+    good:[{c:'sb-my hat sb-fix',t:'定義 建立三環散景模糊（<span class="sb-arg">warp = true</span>・不旋轉）'},{c:'sb-mo sb-fix',t:'3 環 (1x / 1.5x / 2x) × 12 次 (移動半徑 → 建分身 → 轉 30°)'},{c:'sb-lk sb-fix',t:'分身設幻影 93% → 永遠只需 36 顆打造單眼圓潤散景！'}],
+    fc:{ lT:'U9-散景滑桿監聽主控', rT:'U9-warp 三環極座標分身', lf:2, lt:'並等待＋warp ⇢',
+      left:[{type:'start',t:'當收到 [啟動-9] 且 _role=main'},{type:'dec',t:'散景模糊滑桿有變動？',yesLbl:'需要重繪散景'},{type:'spawn',t:'廣播 [清除模糊分身] 並等待 → 建三環散景',loopBack:1,loopTxt:'↺ 零閃爍監聽'},{type:'end',t:'切離隱藏'}],
+      right:[{type:'start',t:'定義 [建立三環散景模糊]（warp=true）'},{type:'proc',cat:'motion',t:'設旋轉方式 [不旋轉]（只改座標不歪圖！）'},{type:'proc',cat:'motion',t:'三環 (1x/1.5x/2x) 各 12 方向×30° 建分身'},{type:'proc',cat:'looks',t:'36 顆分身各設 93% 幻影疊加'},{type:'end',t:'單幀完成柔和散景（比方格省一半以上）'}] }
+  }
+];
+
+function renderFC(fc) {
+  const rowH=88, topY=56, maxN=Math.max(fc.left.length, fc.right.length), H=topY+maxN*rowH+32, lx=262, rx=858;
+  const cs = { motion:{f:'#EFF6FF',s:'#2563EB',i:'#1E3A8A'}, looks:{f:'#FAF5FF',s:'#9333EA',i:'#581C87'}, pen:{f:'#ECFDF5',s:'#059669',i:'#065F46'}, var:{f:'#FFF7ED',s:'#EA580C',i:'#7C2D12'} };
+  let svg = `<svg viewBox="0 0 1120 ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft JhengHei, Noto Sans TC, sans-serif">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker>
+    <marker id="aP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#9333EA"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#EA580C"/></marker>
+  </defs>
+  <rect x="14" y="10" width="496" height="${H-20}" rx="16" fill="#FFF" stroke="#DDD6FE" stroke-width="2"/>
+  <rect x="610" y="10" width="496" height="${H-20}" rx="16" fill="#FFF" stroke="#BFDBFE" stroke-width="2"/>
+  <rect x="28" y="18" width="468" height="28" rx="8" fill="#F5F3FF"/><text x="${lx}" y="37" text-anchor="middle" font-size="13.5" font-weight="900" fill="#5B21B6">${fc.lT}</text>
+  <rect x="624" y="18" width="468" height="28" rx="8" fill="#EFF6FF"/><text x="${rx}" y="37" text-anchor="middle" font-size="13.5" font-weight="900" fill="#1D4ED8">${fc.rT}</text>`;
+  function drawT(ns, cx) {
+    ns.forEach((n,i)=>{
+      const cy=topY+32+i*rowH;
+      if(i<ns.length-1){
+        const y1=cy+(n.type==='dec'?30:24), y2=topY+32+(i+1)*rowH-(ns[i+1].type==='dec'?31:25);
+        svg+=`<line x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2}" stroke="#475569" stroke-width="2.1" marker-end="url(#a1)"/>`;
+        if(n.yesLbl) svg+=`<text x="${cx+10}" y="${(y1+y2)/2+4}" font-size="11" font-weight="800" fill="#15803D">${n.yesLbl}</text>`;
+      }
+      if(typeof n.loopBack==='number'){
+        const ty=topY+32+n.loopBack*rowH, le=cx-226;
+        svg+=`<path d="M ${cx-180} ${cy} L ${le} ${cy} L ${le} ${ty} L ${cx-186} ${ty}" fill="none" stroke="#EA580C" stroke-width="2.1" stroke-dasharray="6,4" marker-end="url(#aO)"/>`;
+        svg+=`<rect x="${le-4}" y="${(cy+ty)/2-11}" width="118" height="22" rx="6" fill="#FFF7ED" stroke="#FDBA74"/><text x="${le+55}" y="${(cy+ty)/2+4}" text-anchor="middle" font-size="10.8" font-weight="800" fill="#C2410C">${n.loopTxt||'↺ 迴圈'}</text>`;
+      }
+      if(n.type==='start'){ svg+=`<rect x="${cx-180}" y="${cy-22}" width="360" height="44" rx="22" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="12.8" font-weight="900" fill="#78350F">${n.t}</text>`; }
+      else if(n.type==='end'){ svg+=`<rect x="${cx-172}" y="${cy-21}" width="344" height="42" rx="21" fill="#1E293B"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="12.8" font-weight="800" fill="#F8FAFC">${n.t}</text>`; }
+      else if(n.type==='dec'){ svg+=`<polygon points="${cx},${cy-30} ${cx+186},${cy} ${cx},${cy+30} ${cx-186},${cy}" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="12" font-weight="900" fill="#92400E">${n.t}</text>`; }
+      else if(n.type==='spawn'){
+        svg+=`<rect x="${cx-184}" y="${cy-24}" width="368" height="48" rx="10" fill="#F3E8FF" stroke="#9333EA" stroke-width="2"/><line x1="${cx-170}" y1="${cy-24}" x2="${cx-170}" y2="${cy+24}" stroke="#9333EA" stroke-width="2"/><line x1="${cx+170}" y1="${cy-24}" x2="${cx+170}" y2="${cy+24}" stroke="#9333EA" stroke-width="2"/>`;
+        svg+=`<text x="${cx}" y="${n.s?cy-3:cy+5}" text-anchor="middle" font-size="12.4" font-weight="900" fill="#581C87">${n.t}</text>`;
+        if(n.s) svg+=`<text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="10.8" font-weight="700" fill="#7E22CE">${n.s}</text>`;
+      } else {
+        const st=cs[n.cat]||cs.motion;
+        svg+=`<rect x="${cx-184}" y="${cy-24}" width="368" height="48" rx="10" fill="${st.f}" stroke="${st.s}" stroke-width="2"/><text x="${cx}" y="${n.s?cy-3:cy+5}" text-anchor="middle" font-size="12.4" font-weight="900" fill="${st.i}">${n.t}</text>`;
+        if(n.s) svg+=`<text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="10.8" font-weight="700" fill="#475569">${n.s}</text>`;
+      }
+    });
+  }
+  drawT(fc.left,lx); drawT(fc.right,rx);
+  const fy=topY+32+fc.lf*rowH, ty=topY+32, my=(fy+ty)/2;
+  svg+=`<path d="M 446 ${fy} C 540 ${fy}, 560 ${ty}, 678 ${ty}" fill="none" stroke="#9333EA" stroke-width="2.5" stroke-dasharray="7,5" marker-end="url(#aP)"/>`;
+  svg+=`<rect x="494" y="${my-13}" width="132" height="26" rx="13" fill="#9333EA"/><text x="560" y="${my+4}" text-anchor="middle" font-size="11.8" font-weight="900" fill="#FFF">${fc.lt}</text></svg>`;
+  return svg;
+}
+
+// Build Tabs & Gallery dynamically
+const tabBox = document.getElementById('unitTabs');
+const galBox = document.getElementById('cardGallery');
+const LB = [{ src:'./vfx-confetti-blur-9in1_infographic.png', cap:'九宮格總覽資訊圖表｜9 大視覺特效與五大黃金法則' }];
+UNITS.forEach((u, i) => {
+  const b = document.createElement('button');
+  b.className = 'tab' + (i===0?' active':'');
+  b.textContent = `${i+1}. ${u.short}`;
+  b.onclick = () => selectUnit(i, true);
+  tabBox.appendChild(b);
+
+  const imgSrc = `./images/card_0${i+1}.png`;
+  LB.push({ src: imgSrc, cap: `關卡 ${i+1}｜${u.short}（${u.id}）` });
+  const gc = document.createElement('div');
+  gc.className = 'g-card' + (i===0?' highlight':'');
+  gc.dataset.u = i; gc.dataset.lb = i + 1;
+  gc.innerHTML = `<img src="${imgSrc}" alt="${u.short}"><div class="g-cap"><b>關卡 ${i+1}｜${u.short}</b><span>原專案 ${u.id}</span></div>`;
+  gc.onclick = () => openLb(i + 1);
+  galBox.appendChild(gc);
+});
+
+function selectUnit(i, syncStage = false) {
+  const u = UNITS[i];
+  document.querySelectorAll('#unitTabs .tab').forEach((t, idx) => t.classList.toggle('active', idx === i));
+  document.querySelectorAll('#cardGallery .g-card').forEach(c => c.classList.toggle('highlight', Number(c.dataset.u) === i));
+  const mk = arr => arr.map(b => `<div class="sb ${b.c}">${b.t}</div>`).join('');
+  document.getElementById('unitBlocks').innerHTML = `
+    <div class="blk-col bad"><div class="blk-col-hd">❌ 原版問題積木（${u.id}）</div><div class="sb-stack">${mk(u.bad)}</div><div class="blk-note">${u.badNote}</div></div>
+    <div class="blk-col good"><div class="blk-col-hd">✅ 優化標準積木（已打包入九合一 .sb3）</div><div class="sb-stack">${mk(u.good)}</div><div class="blk-note">${u.goodNote}</div></div>`;
+  document.getElementById('fcTitle').textContent = `雙軌標準 SVG 程式流程圖 — 關卡 ${i+1}：${u.short}`;
+  document.getElementById('fcContainer').innerHTML = renderFC(u.fc);
+  if (syncStage && S.lvl !== i + 1) initLevel(i + 1);
+}
+
+// Lightbox
+let lbIdx = 0;
+function openLb(i) {
+  lbIdx = (i + LB.length) % LB.length;
+  document.getElementById('lbImg').src = LB[lbIdx].src;
+  document.getElementById('lbCap').textContent = `${lbIdx+1} / ${LB.length} — ${LB[lbIdx].cap}`;
+  document.getElementById('lbDl').href = LB[lbIdx].src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLb() { document.getElementById('lightbox').classList.remove('open'); }
+function navLb(d) { openLb(lbIdx + d); }
+document.querySelector('.info-card').onclick = () => openLb(0);
+document.getElementById('lbPrev').onclick = () => navLb(-1);
+document.getElementById('lbNext').onclick = () => navLb(1);
+document.getElementById('lbClose').onclick = closeLb;
+document.getElementById('lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLb(); };
+
+// === 9-QUESTION QUIZ ===
+const QUIZZES = [
+  { q:'1. 關卡 1（EUROBEAT 光速線）原版為什麼不到 2 秒就卡頓停生？', opts:['A. 單幀無節流狂生 3~7 個分身，迅速撞爆 Scratch 300 分身上限','B. 因為造型有 20 張太多了','C. 因為背景是黑色'], ans:0, exp:'解析：加上節流（每輪 2 條＋等 0.04s）即可穩定維持 ~45 個活分身絲滑 60fps！' },
+  { q:'2. 關卡 2（餘弦紙吹雪）連按空白鍵為什麼會引發「指數爆炸」撞 300？', opts:['A. 因為餘弦函數 cos 會大於 300','B. [當空白鍵被按下] 沒用 _role 隔離，連空中分身也一起複製新分身','C. 因為紙片有三種顏色'], ans:1, exp:'解析：Scratch 中按鍵與廣播事件「本尊和所有分身都會收到」，必用私有變數 _role=main 隔離！' },
+  { q:'3. 關卡 3（景深紙吹雪）如何只靠一個 _sz 變數就營造 3D 景深？', opts:['A. 讓 _sz 越小越透明 (125-_sz) 且落速越慢 (-_sz/14)，模擬遠小淡慢、近大濃快','B. 讓所有紙片都往天上飛','C. 把背景改成 3D 模型'], ans:0, exp:'解析：同時保證 _dy 恆負（不往上飛），徹底根治卡空爆 300 問題！' },
+  { q:'4. 關卡 4（滑鼠爆裂拉炮）為什麼把終止條件從「碰到邊緣」改成「y < -175」？', opts:['A. 避免靠舞台邊緣點擊時，紙片剛出生就觸碰邊緣被瞬間刪除','B. 為了讓紙片卡在天花板','C. 因為 Scratch 沒有邊緣偵測'], ans:0, exp:'解析：改用 y < -175 加上 vx *= 0.98 空氣阻力，舞台任何角落點擊都能炸出漂亮拉炮！' },
+  { q:'5. 關卡 5（八造型紙吹雪）原版按了「紅色停止鈕」卻立刻復活，兇手是誰？', opts:['A. 8 張造型太多','B. 永遠重置計時器＋[當計時器 > 0] 的殭屍事件陷阱','C. 滑鼠一直在動'], ans:1, exp:'解析：按紅燈會停止「重置計時器」，0.01 秒後計時器 > 0 立即觸發復活，整合專案務必拔除！' },
+  { q:'6. 關卡 6（CloneID 光束）原版 beam side 的光暈為什麼會無限膨脹撐爆畫面？', opts:['A. 寫了「尺寸設為 隨機 95 到 (尺寸 + 5)」，上限隨目前尺寸越滾越大','B. 因為幻影效果設為 25','C. 因為粒子有 20 顆'], ans:0, exp:'解析：修正為固定上下界「隨機 96 到 108」就能維持優雅穩定的呼吸光暈！' },
+  { q:'7. 關卡 7（圖片濾鏡器）如何只用一顆 Scratch 內建積木讓彩色照片瞬間變黑白灰階？', opts:['A. 將亮度設為 -100','B. 將「顏色效果」設為 (1 ÷ 0) = Infinity，讓 WebGL 著色器飽和度歸零','C. 將尺寸設為 0'], ans:1, exp:'解析：這是 Scratch 社群超有名的 1/0 灰階黑科技！搭配 Dirty-Check 與 r≤4 即可零閃爍又防爆 300。' },
+  { q:'8. 關卡 8（鏡頭合焦）原版主控寫「等待直到 set = 39」有什麼隱藏死鎖風險？', opts:['A. 若多顆分身在同幀完成讓 set 從 38 直接跳成 40，等號永遠不成立導致主圖永不顯示','B. 因為 39 不是偶數','C. 因為幻影效果不能超過 39'], ans:0, exp:'解析：多執行緒計數器收斂一律使用不等式（set > 35）並加步數保底，絕不用精準等號！' },
+  { q:'9. 比較關卡 7「方格模糊」與關卡 9「三環散景模糊」，何者更省分身且更圓潤？', opts:['A. 關卡 7 方格 (2r+1)²，r=9 需 361 顆','B. 關卡 9 採 don\'t rotate＋3 環×12 方向，無論多模糊永遠只需 36 顆分身且散景圓潤！','C. 兩者分身數完全一樣'], ans:1, exp:'解析：極座標同心圓取樣把平方複雜度 O(r²) 降為常數 36 顆，是遊戲引擎散景模糊的經典優化思想！' }
+];
+const qBox = document.getElementById('quizList');
+QUIZZES.forEach(item => {
+  const card = document.createElement('div'); card.className = 'q-card';
+  card.innerHTML = `<h4>${item.q}</h4><div class="q-opts"></div><div class="q-exp">${item.exp}</div>`;
+  const oEl = card.querySelector('.q-opts'), eEl = card.querySelector('.q-exp');
+  item.opts.forEach((txt, oi) => {
+    const b = document.createElement('button'); b.className = 'q-opt'; b.textContent = txt;
+    b.onclick = () => {
+      if (card.dataset.a) return; card.dataset.a = '1';
+      oEl.querySelectorAll('.q-opt').forEach((x, bi) => { x.disabled = true; if (bi===item.ans) x.classList.add('correct'); else if (bi===oi) x.classList.add('wrong'); });
+      if (oi === item.ans) { quizCorrect++; document.getElementById('quizScore').textContent = `目前得分：${quizCorrect} / 9`; if (quizCorrect >= 6) earn('m9'); }
+      eEl.style.display = 'block';
+    };
+    oEl.appendChild(b);
+  });
+  qBox.appendChild(card);
+});
+
+// Init
+initLevel(1);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
