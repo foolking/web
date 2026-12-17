@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>攝影機運鏡引擎 6 合 1 遊戲互動教室（3D 排序・FNF・FOV）｜南崁小天使</title>
+<style>
+  :root {
+    --bg: #090f1e; --card: #141f38; --border: rgba(148,163,184,0.22);
+    --text: #f1f5f9; --muted: #94a3b8;
+    --cyan: #38bdf8; --emerald: #34d399; --amber: #fbbf24; --pink: #f472b6; --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 12% 0%, #0c4a6e 0%, var(--bg) 44%, #060a14 100%);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    line-height: 1.6; min-height: 100vh;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .container { max-width: 1260px; margin: 0 auto; padding: 20px 18px 64px; }
+
+  .hero {
+    background: linear-gradient(135deg, rgba(30,41,59,0.94), rgba(12,74,110,0.86));
+    border: 1.5px solid rgba(56,189,248,0.5); border-radius: 24px;
+    padding: 24px 28px; margin-bottom: 18px; box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+  }
+  .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .pill { font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px; background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+  .pill.green { background: rgba(52,211,153,0.18); color: #6ee7b7; border-color: rgba(52,211,153,0.45); }
+  .pill.amber { background: rgba(251,191,36,0.18); color: #fde68a; border-color: rgba(251,191,36,0.45); }
+  h1 {
+    font-size: clamp(23px, 3vw, 34px); font-weight: 900;
+    background: linear-gradient(90deg, #fff 0%, #7dd3fc 52%, #6ee7b7 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
+  }
+  .hero-desc { color: #cbd5e1; font-size: 14.5px; max-width: 780px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 12px;
+    font-weight: 800; font-size: 13.5px; border: 1.5px solid transparent; cursor: pointer; transition: 0.18s; font-family: inherit;
+  }
+  .btn-primary { background: linear-gradient(135deg, #38bdf8, #34d399); color: #06101e; }
+  .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); text-decoration: none; }
+  .btn-ghost { background: rgba(15,23,42,0.78); color: #e2e8f0; border-color: var(--border); }
+  .btn-ghost:hover { border-color: var(--cyan); color: #fff; text-decoration: none; }
+
+  .quest-bar {
+    margin-top: 18px; padding-top: 15px; border-top: 1px solid rgba(148,163,184,0.2);
+    display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
+  }
+  @media (max-width: 850px) { .quest-bar { grid-template-columns: 1fr; } }
+  .xp-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+  .xp-track { height: 11px; background: rgba(2,6,23,0.74); border-radius: 999px; overflow: hidden; border: 1px solid rgba(148,163,184,0.22); }
+  .xp-fill { height: 100%; width: 5%; background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24); border-radius: 999px; transition: width 0.35s ease; }
+  .badges { display: flex; flex-wrap: wrap; gap: 7px; }
+  .badge-item { font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 10px; background: rgba(15,23,42,0.76); border: 1px solid rgba(148,163,184,0.22); color: #64748b; transition: 0.25s; }
+  .badge-item.unlocked { background: rgba(251,191,36,0.2); border-color: rgba(251,191,36,0.65); color: #fde68a; box-shadow: 0 0 14px rgba(251,191,36,0.25); }
+
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; background: rgba(15,23,42,0.88); border: 1px solid var(--border);
+    padding: 8px; border-radius: 16px; margin-bottom: 18px; position: sticky; top: 8px; z-index: 40; backdrop-filter: blur(10px);
+  }
+  .tab-btn { flex: 1; min-width: 135px; padding: 10px 14px; border-radius: 11px; border: none; background: transparent; color: var(--muted); font-weight: 800; font-size: 14px; cursor: pointer; transition: 0.18s; font-family: inherit; }
+  .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+  .tab-btn.active { background: linear-gradient(135deg, rgba(56,189,248,0.24), rgba(52,211,153,0.22)); color: #fff; border: 1px solid rgba(56,189,248,0.55); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .unit-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 16px; }
+  @media (max-width: 820px) { .unit-strip { grid-template-columns: repeat(2, 1fr); } }
+  .u-btn {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 13px; padding: 9px 12px;
+    text-align: left; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.16s; font-family: inherit;
+  }
+  .u-btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .u-btn.active { background: linear-gradient(135deg, rgba(56,189,248,0.24), rgba(52,211,153,0.2)); border-color: var(--cyan); box-shadow: 0 0 18px rgba(56,189,248,0.22); }
+  .u-btn.cleared .u-dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .u-key { width: 30px; height: 30px; border-radius: 9px; background: rgba(56,189,248,0.22); color: #7dd3fc; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .u-btn.active .u-key { background: var(--cyan); color: #06101e; }
+  .u-name { font-size: 13px; font-weight: 900; line-height: 1.25; }
+  .u-sub { font-size: 11px; color: var(--muted); }
+  .u-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(148,163,184,0.35); margin-left: auto; flex-shrink: 0; }
+
+  .sim-grid { display: grid; grid-template-columns: 515px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 1020px) { .sim-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 20px; padding: 18px; }
+  .stage-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .mode-switch { display: inline-flex; background: #090f1e; border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+  .mode-btn { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .mode-btn.active-good { background: rgba(16,185,129,0.24); color: #6ee7b7; }
+  .mode-btn.active-bad { background: rgba(239,68,68,0.26); color: #fca5a5; }
+
+  .mission-banner {
+    background: linear-gradient(90deg, rgba(251,191,36,0.16), rgba(56,189,248,0.12));
+    border: 1px solid rgba(251,191,36,0.42); border-radius: 11px; padding: 8px 12px;
+    margin-bottom: 10px; font-size: 12.8px; font-weight: 800; color: #fde68a;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .mission-banner.done { background: rgba(16,185,129,0.18); border-color: #34d399; color: #a7f3d0; }
+
+  .stage-wrap {
+    position: relative; width: 480px; max-width: 100%; aspect-ratio: 4 / 3; margin: 0 auto;
+    border-radius: 14px; overflow: hidden; border: 2px solid rgba(56,189,248,0.52); background: #0f172a;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+  }
+  #simCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .stage-hud {
+    position: absolute; left: 8px; top: 8px; pointer-events: none;
+    background: rgba(15,23,42,0.86); color: #f8fafc; border: 1px solid rgba(56,189,248,0.38);
+    border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 800;
+  }
+  .stage-controls {
+    margin-top: 11px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: rgba(9,15,30,0.8); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
+  }
+  .ctrl-grp { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #cbd5e1; }
+  .mini-btn { background: rgba(56,189,248,0.18); border: 1px solid rgba(56,189,248,0.45); color: #7dd3fc; padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .mini-btn:hover { background: rgba(56,189,248,0.34); color: #fff; }
+  .sim-tip { margin-top: 9px; font-size: 12.8px; color: #cbd5e1; background: rgba(15,23,42,0.75); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+
+  .detail-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
+  .detail-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .cmp-box { border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 13.5px; }
+  .cmp-bad { background: rgba(239,68,68,0.12); border: 1.5px solid rgba(248,113,113,0.4); color: #fecaca; }
+  .cmp-good { background: rgba(16,185,129,0.12); border: 1.5px solid rgba(52,211,153,0.4); color: #d1fae5; }
+  .cmp-box h4 { font-size: 13px; margin-bottom: 6px; }
+  .cmp-bad h4 { color: #f87171; } .cmp-good h4 { color: #34d399; }
+  .sb-stack { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .sb { display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 800; color: #fff; width: fit-content; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22); }
+  .sb-evt { background: #eab308; color: #1e293b; border-radius: 14px 14px 6px 6px; }
+  .sb-ctl { background: #f59e0b; color: #1e293b; }
+  .sb-mot { background: #3b82f6; } .sb-lks { background: #8b5cf6; } .sb-var { background: #f97316; } .sb-prc { background: #ec4899; }
+  .sb-ind { margin-left: 18px; }
+
+  .fc-legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: rgba(11,17,32,0.82); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px; font-weight: 700; }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-sw { width: 18px; height: 12px; border-radius: 4px; display: inline-block; }
+  .fc-stage { background: #090f1e; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; overflow-x: auto; text-align: center; }
+  .fc-stage svg { max-width: 100%; height: auto; }
+
+  .info-img { max-width: 100%; border-radius: 16px; border: 2px solid rgba(56,189,248,0.48); cursor: zoom-in; box-shadow: 0 20px 45px rgba(0,0,0,0.45); }
+  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .gal-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; cursor: pointer; transition: 0.2s; }
+  .gal-card:hover { transform: translateY(-3px); border-color: var(--cyan); }
+  .gal-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .gal-cap { padding: 11px 13px; }
+  .gal-cap h4 { font-size: 14.5px; font-weight: 900; margin-bottom: 3px; }
+  .gal-cap p { font-size: 12px; color: var(--muted); }
+
+  .quiz-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+  .q-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; }
+  .q-tag { font-size: 11.5px; font-weight: 900; color: var(--cyan); margin-bottom: 6px; }
+  .q-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; line-height: 1.5; }
+  .q-opts { display: flex; flex-direction: column; gap: 7px; }
+  .q-opt { text-align: left; padding: 9px 12px; border-radius: 10px; background: rgba(9,15,30,0.78); border: 1px solid var(--border); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.15s; }
+  .q-opt:hover:not(:disabled) { border-color: var(--cyan); }
+  .q-opt.correct { background: rgba(16,185,129,0.22); border-color: #34d399; color: #a7f3d0; }
+  .q-opt.wrong { background: rgba(239,68,68,0.22); border-color: #f87171; color: #fecaca; }
+  .q-exp { margin-top: 9px; font-size: 12.5px; color: #cbd5e1; background: rgba(15,23,42,0.88); padding: 9px 11px; border-radius: 9px; display: none; }
+
+  .refs-sec { margin-top: 28px; }
+  .sec-title { font-size: 20px; font-weight: 900; margin-bottom: 12px; }
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .ref-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 13px 15px; display: flex; flex-direction: column; gap: 4px; transition: 0.18s; }
+  .ref-card:hover { border-color: var(--cyan); transform: translateY(-2px); text-decoration: none; }
+  .ref-k { font-size: 11px; font-weight: 900; color: var(--amber); }
+  .ref-t { font-size: 14px; font-weight: 800; color: #f8fafc; }
+  .ref-d { font-size: 12px; color: var(--muted); }
+
+  .lb { position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 100; display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+  .lb.open { display: flex; }
+  .lb img { max-width: 94vw; max-height: 82vh; border-radius: 14px; border: 2px solid rgba(56,189,248,0.55); }
+  .lb-bar { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+  .lb-cap { color: #e2e8f0; font-size: 14px; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="pill-row">
+          <span class="pill">Scratch 3.0 攝影機運鏡 6 合 1</span>
+          <span class="pill green">6 大攝影機關卡玩遊戲就學會</span>
+          <span class="pill amber">Schema 嚴格零錯 .sb3 · 純前端離線教室</span>
+        </div>
+        <h1>攝影機運鏡引擎 6 合 1 遊戲互動教室（3D 排序・FNF・FOV）</h1>
+        <p class="hero-desc">挑戰 6 大攝影機闖關任務：穿梭 3D 森林收集星塵、校準三層景深方塊、打出 FNF 節奏焦點連擊、旋轉鏡頭拍完美劇照、反向阻尼對準光圈、調 FOV 驗證離屏剔除！</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="./camera_movement_6_optimized.sb3" download>⬇ 下載 6 合 1 優化版 .sb3 (2.2 MB)</a>
+        <a class="btn btn-ghost" href="./camera_movement_6_infographic.png" download>⬇ 下載總覽資訊圖表 PNG</a>
+        <a class="btn btn-ghost" href="../index.html">← 返回南崁小天使教室</a>
+      </div>
+    </div>
+
+    <div class="quest-bar">
+      <div>
+        <div class="xp-head">
+          <span id="xpLabel">攝影機闖關進度：0 / 120 XP（完成 6 大遊戲任務＋除錯測驗解鎖全部勳章！）</span>
+          <span id="xpPct" style="color:var(--cyan);">0%</span>
+        </div>
+        <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+      </div>
+      <div class="badges">
+        <span class="badge-item" id="bdg-g6">★ 6 關全破攝影師</span>
+        <span class="badge-item" id="bdg-bug">★ 原版 Bug 獵人</span>
+        <span class="badge-item" id="bdg-fc">★ 流程圖工程師</span>
+        <span class="badge-item" id="bdg-gal">★ 圖卡鑑賞家</span>
+        <span class="badge-item" id="bdg-quiz">★ 滿分除錯王</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="sim">🎮 6 大攝影機闖關遊戲</button>
+    <button class="tab-btn" data-tab="flow">🔀 雙軌 SVG 程式流程圖</button>
+    <button class="tab-btn" data-tab="info">🗺️ 重點整理總覽圖表</button>
+    <button class="tab-btn" data-tab="gallery">🖼️ 6 張角色向量圖卡藝廊</button>
+    <button class="tab-btn" data-tab="quiz">🏆 運鏡除錯測驗 (6 題)</button>
+  </nav>
+
+  <!-- TAB 1: 6 PLAYABLE CAMERA MISSIONS -->
+  <section class="panel active" id="tab-sim">
+    <div class="unit-strip" id="unitStrip"></div>
+    <div class="sim-grid">
+      <div class="card">
+        <div class="stage-bar">
+          <div style="font-weight:900;font-size:15px;">480×360 即時互動遊戲舞台</div>
+          <div class="mode-switch">
+            <button class="mode-btn active-good" id="btnGood">✅ 優化完美版</button>
+            <button class="mode-btn" id="btnBad">❌ 原版 Bug 模擬</button>
+          </div>
+        </div>
+        <div class="mission-banner" id="missionBanner">
+          <span id="missionText">🎯 任務：穿梭 3D 森林收集 5 顆金色星塵！</span>
+          <span id="missionProg">0 / 5</span>
+        </div>
+        <div class="stage-wrap">
+          <canvas id="simCanvas" width="480" height="360"></canvas>
+          <div class="stage-hud" id="stageHud">關卡 01：3D 深度排序攝影機</div>
+        </div>
+        <div class="stage-controls" id="stageControls"></div>
+        <div class="sim-tip" id="simTip"></div>
+      </div>
+      <div class="card" id="detailCard"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DUAL-LANE SVG FLOWCHARTS -->
+  <section class="panel" id="tab-flow">
+    <div class="unit-strip" id="fcUnitStrip"></div>
+    <div class="card">
+      <div class="fc-legend">
+        <span style="color:#fff;">標準流程圖圖例：</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#10b981;border-radius:999px;"></i>開始 / 事件觸發</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#3b82f6;"></i>處理 / 透視換算</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#f59e0b;transform:skewX(-18deg);"></i>條件判斷菱形</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#c084fc;"></i>分身 / 廣播同步</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#ef4444;border-radius:999px;"></i>剔除隱藏 / 結束</span>
+      </div>
+      <div id="fcHeader" style="margin-bottom:12px;"></div>
+      <div class="fc-stage" id="fcStage"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: INFOGRAPHIC -->
+  <section class="panel" id="tab-info">
+    <div class="card" style="text-align:center;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;text-align:left;">
+        <div>
+          <h2 style="font-size:20px;font-weight:900;">攝影機運鏡 6 合 1 高解析度重點總覽資訊圖表</h2>
+          <p style="font-size:13px;color:var(--muted);">點擊圖片可全螢幕放大，彙整 6 大攝影機專案原版診斷、優化核心公式與 5 大黃金法則。</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" onclick="openSingleLb('./camera_movement_6_infographic.png','攝影機運鏡引擎 6 合 1 總覽資訊圖表')">🔍 全螢幕放大</button>
+          <a class="btn btn-primary" href="./camera_movement_6_infographic.png" download>⬇ 下載 PNG</a>
+        </div>
+      </div>
+      <img class="info-img" src="./camera_movement_6_infographic.png" alt="攝影機運鏡 6 合 1 總覽資訊圖表" onclick="openSingleLb(this.src,'攝影機運鏡引擎 6 合 1 總覽資訊圖表')">
+    </div>
+  </section>
+
+  <!-- TAB 4: 6 ROLE VISUAL GUIDE CARDS -->
+  <section class="panel" id="tab-gallery">
+    <div class="card">
+      <div style="margin-bottom:14px;">
+        <h2 style="font-size:20px;font-weight:900;margin-bottom:4px;">6 張原版真實素材角色圖卡藝廊</h2>
+        <p style="font-size:13px;color:var(--muted);">點擊任一圖卡開啟全螢幕燈箱，支援鍵盤 ← / → / Esc 翻頁檢視 6 個專案的真實角色與核心公式。</p>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: 6-QUESTION QUIZ -->
+  <section class="panel" id="tab-quiz">
+    <div class="card" style="margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <h2 style="font-size:20px;font-weight:900;">攝影機系統除錯闖關測驗（6 題對應 6 單元真實 Bug）</h2>
+        <p style="font-size:13px;color:var(--muted);">每答對 1 題獲得 +6 XP，全對立即解鎖「滿分除錯王」勳章！</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <strong id="quizScore" style="color:var(--emerald);font-size:16px;">目前得分：0 / 6</strong>
+        <button class="mini-btn" onclick="resetQuiz()">重新作答</button>
+      </div>
+    </div>
+    <div class="quiz-list" id="quizList"></div>
+  </section>
+
+  <!-- PILLAR 5: REFERENCES -->
+  <section class="refs-sec">
+    <div class="card">
+      <div class="sec-title">🔗 相關參考網頁與延伸學習資源</div>
+      <div class="ref-grid" id="refsGrid"></div>
+    </div>
+  </section>
+</div>
+
+<div class="lb" id="lightbox" onclick="if(event.target===this)closeLb()">
+  <img id="lbImg" src="" alt="燈箱預覽">
+  <div class="lb-bar">
+    <button class="mini-btn" id="lbPrev" onclick="stepLb(-1)">← 上一張</button>
+    <span class="lb-cap" id="lbCap"></span>
+    <button class="mini-btn" id="lbNext" onclick="stepLb(1)">下一張 →</button>
+    <button class="mini-btn" onclick="closeLb()">✕ 關閉 (Esc)</button>
+  </div>
+</div>
+
+<script>
+const UNITS = [
+  {
+    idx:0, key:'1', num:'01', short:'3D 深度排序漫遊',
+    title:'3D 透視投影＋Z-Order 深度排序', orig:'3d layering and camera movement (#1087537853)', author:'Mr-chipm0nk',
+    url:'https://scratch.mit.edu/projects/1087537853/editor/', sprites:'01_3D深度排序攝影機',
+    mission:'用 WASD / 方向鍵在 3D 森林漫遊，穿過並收集 5 顆金色星塵！(Q/E 升降)',
+    tip:'💡 體驗透視投影 sx = (x - camX) / (z - camZ) 與遠景霧化！切原版立刻發現原版完全沒寫移動按鍵！',
+    badSummary:'原版完全沒寫移動攝影機的鍵盤積木，畫面永遠靜止；Z 圖層插入排序漏寫先退回最底層且本尊混入排序引發錯層。',
+    goodSummary:'新增 WASD/方向鍵 3D 自由漫遊＋Q/E 升降高度；排序前先移底層並加本尊護欄，近裁面 z - camZ > 0.35 防止除以零！',
+    formula:'sx = (x - camX) / (z - camZ) | size = 120 / (z - camZ) | 近裁面 > 0.35',
+    badBlocks:[['sb-var','初始化 _CAM X/Y/Z 後完全沒有任何按鍵控制積木！'],['sb-lks sb-ind','Order Sprite 漏掉「移到最底層」且本尊自己也參與排序']],
+    goodBlocks:[['sb-evt','當收到 [單元01_啟動] → 生成 80 個 3D 物件 → 廣播 [深度排序]'],['sb-mot','WASD/方向鍵操控 camX/camZ、Q/E 調 camY，每幀廣播 [渲染3D]'],['sb-ctl sb-ind','分身檢查 z - camZ > 0.35 才透視投影，套用距離霧化亮度']],
+    flow:{ master:['當收到 [單元01_啟動]','清空 Z_ORDER・生成 80 個 3D 分身','廣播 [深度排序] 並等待','重複無限次讀取 WASD/QE 控制','更新 camX / camY / camZ','廣播 [渲染3D] 同步更新全場'], sub:['當分身收到 [深度排序]','退回最底層並插入排序 Z_ORDER','上移 (i-1) 層固定遠近遮擋順序','收到 [渲染3D]：檢查 z-camZ > 0.35？','是：算出透視 sx/sy、縮放與霧化顯示','否或出界：立即隱藏防反轉爆炸'] }
+  },
+  {
+    idx:1, key:'2', num:'02', short:'三層倍數縮放',
+    title:'多深度倍數縮放攝影機', orig:'camera movement script (#1397249970)', author:'sculler14',
+    url:'https://scratch.mit.edu/projects/1397249970/editor/', sprites:'02A_鏡頭核心、02B遠/02C中/02D近',
+    mission:'方向鍵平搖＋Z/X 縮放，把三層景深方塊對齊中央綠色準星（或按空白鍵回中）完成校準！',
+    tip:'💡 觀察遠景(÷200)、中景(÷100)、前景(÷50) 的三種視差倍速！切原版會看到核心腳本斷開無帽子完全不動！',
+    badSummary:'cam control 的投影迴圈與平滑歸零積木全部斷開無事件頭！完全沒寫鍵盤控制；4 個角色各自跑無限迴圈差 1 幀抖動。',
+    goodSummary:'補齊方向鍵/WASD 平搖＋Z/X 縮放＋空白鍵平滑回中！由核心廣播 [更新鏡頭] 同步驅動 3 層景深方塊零撕裂！',
+    formula:'screenX = (worldX - camX) * (zoom / depthDiv)  // 200遠 / 100中 / 50近',
+    badBlocks:[['sb-ctl','cam control 的投影迴圈與平滑歸零積木完全沒有帽子積木！'],['sb-mot','4 個角色各自跑重複無限次（沒統一廣播，差 1 幀抖動）']],
+    goodBlocks:[['sb-evt','核心角色讀取方向鍵平搖、Z/X 縮放 [45~220%]、空白鍵平滑回中'],['sb-evt sb-ind','每幀結尾廣播 [單元02_更新鏡頭] 同步驅動遠/中/近 3 層方塊']],
+    flow:{ master:['當收到 [單元02_啟動]','初始化 camX=0, camY=0, zoom=100','讀取方向鍵平搖與 Z/X 縮放','按下空白鍵？除以 5 平滑回中','夾限 zoom ∈ [45%, 220%]','廣播 [單元02_更新鏡頭]'], sub:['3 層方塊同步收到 [更新鏡頭]','遠景方塊除以 200（移動最慢）','中景方塊除以 100（標準速度）','前景方塊除以 50（移動最快）','同步設定各層比例縮放尺寸','0 幀撕裂呈現 3D 景深！'] }
+  },
+  {
+    idx:2, key:'3', num:'03', short:'FNF 節奏焦點',
+    title:'FNF 雙人焦點平滑切換運鏡', orig:'FNF Camera Movement (#718498083)', author:'SixWat-er',
+    url:'https://scratch.mit.edu/projects/718498083/editor/', sprites:'03A_FNF攝影機、03B_P1、03C_P2',
+    mission:'跟隨上方焦點提示按 ← / → 切換對準 P1/P2，並按空白鍵打出 5 次 FNF Beat Zoom 連擊！',
+    tip:'💡 體驗 FNF 招牌「一階平滑移鏡＋節拍瞬間放大再回彈」！切原版看變數狂閃且無法手動切換！',
+    badSummary:'原版音樂積木斷開未播；用「計時器 > 0」導致按停止鍵後仍復活空轉；無法手動切焦點；每幀反覆顯示隱藏 10 個變數害介面狂閃。',
+    goodSummary:'保留經典一階平滑追蹤並接通原版音樂！支援 ←/→ 手動切換 P1/P2 焦點，新增空白鍵 FNF 節拍縮放彈跳（Beat Zoom）！',
+    formula:'camX += (focusX - camX) / 8 | beatZoom += (175 - beatZoom) / 5',
+    badBlocks:[['sb-evt','當計時器 > 0 → 停止鍵按下依然復活空轉！'],['sb-var sb-ind','Stats Handler 每幀反覆顯示/隱藏 10 個變數造成畫面閃爍']],
+    goodBlocks:[['sb-evt','按 ←/A 鎖定 P1(-130)、按 →/D 鎖定 P2(+130)，並每 2.4s 自動輪切'],['sb-var sb-ind','按空白鍵觸發 beatZoom = 215，再以 (175-beatZoom)/5 彈性回縮']],
+    flow:{ master:['當收到 [單元03_啟動]','播放 FNF 節奏配樂','偵測 ←/→ 切換焦點至 P1 / P2','偵測空白鍵注入節拍縮放 215%','以 /8 平滑逼近 focusX、/5 回縮','廣播 [單元03_更新FNF]'], sub:['P1(-130) 與 P2(+130) 收到更新','同步套用 FNF 節拍縮放尺寸','依 (自身世界X - camX) 定位','自動輪切腳本每 2.4s 切換焦點','焦點移轉絲滑帶有節奏脈動','零變數閃爍・零死纏計時器'] }
+  },
+  {
+    idx:3, key:'4', num:'04', short:'旋轉運鏡與閃光',
+    title:'運鏡旋轉＋角色連動＋黑白閃光', orig:'Camera Movement test (#1397915613)', author:'xboxieser123',
+    url:'https://scratch.mit.edu/projects/1397915613/editor/', sprites:'04A_場景、04B身體/04C眨眼/04D魚眼、04E閃光',
+    mission:'用方向鍵移鏡頭、WASD 移角色、Q/E 旋轉，把角色移進金色相框後按 F（白閃）或 G（黑閃）拍下 3 張劇照！',
+    tip:'💡 切原版移動角色或鏡頭，立刻親眼目擊身體、眨眼臉部與魚眼因等待時間不同 (`0.001/0/0.01`) 而整個散架！',
+    badSummary:'舞台竟然開了 27 個獨立重複無限次！引用不存在音效 Oyasami；角色 3 部位用不同等待 0.001/0/0.01 導致移動時身體與眼睛分家散開！',
+    goodSummary:'27 個無限迴圈合併為 1 個舞台主循環（省 96% 執行緒）！統一廣播渲染讓身體/眨眼/魚眼 0 幀貼合，F/G 單次白黑轉場閃光！',
+    formula:'27 forever → 1 single loop + broadcast [更新測試] | size = zoom - by/1.5',
+    badBlocks:[['sb-ctl','舞台開了 27 個「當綠旗點擊 → 重複無限次」搶效能＋壞音效 Oyasami'],['sb-mot sb-ind','身體 wait(0.001)、臉 wait(0)、魚眼 wait(0.01) → 移動時全部散架！']],
+    goodBlocks:[['sb-evt','舞台單一迴圈統一處理方向鍵/WASD/ZX/QE 與上下界夾限 → 廣播更新'],['sb-lks sb-ind','身體/眨眼/魚眼同幀更新絕不散架；按 F/G 執行 20 幀單次淡出閃光']],
+    flow:{ master:['舞台收到 [單元04_啟動]','單一主循環讀取方向鍵/WASD/ZX/QE','同一迴圈內完成全部座標/角度夾限','廣播 [單元04_更新測試]','按 F 設白圖 / 按 G 設黑圖','廣播 [單元04_閃光] 單次淡出'], sub:['背景與角色 3 部位同幀收到更新','依近大遠小公式 zoom - by/1.5 縮放','同步定位並對齊鏡頭角度 dir','眨眼與魚眼特效各自獨立疊加','閃光角色置頂 20 步淡出後隱藏','從 27 迴圈瘦身為 1，零散架！'] }
+  },
+  {
+    idx:4, key:'5', num:'05', short:'反向阻尼跟隨',
+    title:'反向阻尼滑鼠跟隨視角', orig:'Camera Movement (#403542526)', author:'Windows_95__',
+    url:'https://scratch.mit.edu/projects/403542526/editor/', sprites:'05_反向阻尼視角',
+    mission:'移動滑鼠用反向阻尼對準目標光環，並按 W/S 縮放讓尺寸吻合光圈維持 1.5 秒完成鎖定！',
+    tip:'💡 體驗滑順的反向阻尼鏡頭！切原版立刻看到無阻尼瞬移亂飛，且連按 S 會縮到 3.9% 幾乎消失！',
+    badSummary:'直接設 x=-mouseX 毫無阻尼太生硬；按 W(+2)/S(-1) 縮放不對稱且無下限（原檔縮到 3.9% 幾乎看不見！）；含 0 積木廢角色。',
+    goodSummary:'升級平滑阻尼追蹤 x += (-0.6*mouseX - x)/6，補齊啟動尺寸 100% 與縮放安全夾限 [40%, 220%]，對稱加減 ±3！',
+    formula:'x += (-0.6 * mouseX - x) / 6 | zoom clamp [40%, 220%]',
+    badBlocks:[['sb-mot','直接 x = 0 - mouseX（無阻尼瞬移太生硬！）'],['sb-lks sb-ind','W 鍵尺寸 +2、S 鍵尺寸 -1 且沒有下限（縮到 3.9% 幾乎消失！）']],
+    goodBlocks:[['sb-mot','以 (-0.6*mouseX - x)/6 產生柔順反向阻尼跟隨'],['sb-lks sb-ind','W/S 對稱調整縮放 ±3，嚴格夾限在 [40%, 220%] 安全範圍！']],
+    flow:{ master:['當收到 [單元05_啟動]','定位 (0,0)・尺寸初始化 100%','每幀計算目標反向座標 -0.6*滑鼠','讀取 W/S（或 ↑/↓）對稱加減縮放','夾限縮放於 [40%, 220%]','持續套用阻尼與尺寸'], sub:['計算現有位置與目標差值','每次移動 1/6 距離產生緩動慣性','滑鼠急停時鏡頭柔順減速停穩','縮放撞上下界自動夾限停住','絕不縮到 3.9% 看不見','乾淨移除 0 積木廢棄角色'] }
+  },
+  {
+    idx:5, key:'6', num:'06', short:'FOV 與離屏剔除',
+    title:'FOV 視野縮放＋離屏剔除系統', orig:'Camera Movement (#771467705)', author:'Temmie-YT',
+    url:'https://scratch.mit.edu/projects/771467705/editor/', sprites:'06A_FOV主體、06B_FOV遠景、06C_濾鏡遮罩',
+    mission:'移動滑鼠＋按 Z/X 調整 FOV 倍率，讓遠景目標成功移出螢幕邊界觸發 3 次「離屏自動隱藏」！',
+    tip:'💡 切原版親眼見證爆笑 Bug：原版寫成 x=50 且 y=50 才透明，物件推到邊界完全不會隱藏還黏在框上！',
+    badSummary:'離屏隱藏公式寫成「x=50 且 y=50 才設幻影 100」（推到邊緣完全不隱藏！）；兩角色互搶變數且遠景用 size-50 會變負數！',
+    goodSummary:'修正離屏剔除為正規「|sx|>235 或 |sy|>175 自動透明」！遠景改用比例 60*FOV 永不負數，Z/X 即時調 FOV [0.5~2.4]！',
+    formula:'if (|sx| > 235 或 |sy| > 175) ghost=100 | size = base * FOV',
+    badBlocks:[['sb-ctl','如果 [sx = 50 且 sy = 50] → 幻影=100（只有剛好在 50,50 才隱身！）'],['sb-lks sb-ind','遠景尺寸 = size * zoom - 50（縮小 FOV 會變成負數！）']],
+    goodBlocks:[['sb-ctl','如果 [|sx| > 235 或 |sy| > 175] → 幻影=100 否則 0（真正離屏隱藏！）'],['sb-lks sb-ind','遠景改用比例乘法 60 * FOV，並開放 Z/X 鍵即時調整 FOV [0.5~2.4]']],
+    flow:{ master:['06A 主體收到 [單元06_啟動]','讀取滑鼠為 camX/Y、Z/X 調 FOV','夾限 FOV ∈ [0.5, 2.4]','換算主體 sx/sy 與 100*FOV 尺寸','判斷 |sx|>235 或 |sy|>175 剔除','廣播 [單元06_更新FOV]'], sub:['06B 遠景同步收到 [更新FOV]','世界偏移 +180 計算遠景 sx/sy','依安全比例 60 * FOV 設定尺寸','同樣執行正規離屏邊界不等式','出界設幻影 100・入界設 0','06C 濾鏡遮罩置頂維持電影氛圍'] }
+  }
+];
+
+// ============================================================================
+// GAMIFICATION STATE
+// ============================================================================
+const app = { unit:0, mode:'good', cleared:new Set(), sawBad:false, sawFlow:false, sawGal:false, quizOk:new Set() };
+const keys = {};
+const sim = {
+  mx:0, my:0, t:0,
+  // U1 3D
+  u1Cx:0, u1Cy:80, u1Cz:0, u1Trees:[], u1Stars:[], u1Got:0,
+  // U2 Multi-depth
+  u2Cx:110, u2Cy:-50, u2Zm:65, u2Done:false,
+  // U3 FNF
+  u3Cx:0, u3Foc:1, u3Prompt:1, u3Bzm:175, u3Combo:0, u3BeatT:0,
+  // U4 Rot+Flash
+  u4Cx:0, u4Cy:0, u4Zm:95, u4Dir:90, u4Bx:-60, u4By:-20, u4FlA:0, u4FlC:'#fff', u4Shots:0, u4Lag:[],
+  // U5 Inverted damped
+  u5X:0, u5Y:0, u5Zm:100, u5Tx:70, u5Ty:-45, u5Tzm:135, u5Hold:0,
+  // U6 FOV
+  u6Fov:1.0, u6Ox:0, u6Culls:0, u6WasOut:false
+};
+
+function updateQuest() {
+  const xp = app.cleared.size * 10 + (app.sawBad?12:0) + (app.sawFlow?6:0) + (app.sawGal?6:0) + app.quizOk.size * 6;
+  const pct = Math.min(100, Math.round(xp / 120 * 100));
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('xpPct').textContent = pct + '%';
+  document.getElementById('xpLabel').textContent = `攝影機闖關進度：${xp} / 120 XP（已通關 ${app.cleared.size}/6 關・測驗答對 ${app.quizOk.size}/6 題）`;
+  document.getElementById('bdg-g6').classList.toggle('unlocked', app.cleared.size >= 6);
+  document.getElementById('bdg-bug').classList.toggle('unlocked', app.sawBad);
+  document.getElementById('bdg-fc').classList.toggle('unlocked', app.sawFlow);
+  document.getElementById('bdg-gal').classList.toggle('unlocked', app.sawGal);
+  document.getElementById('bdg-quiz').classList.toggle('unlocked', app.quizOk.size >= 6);
+}
+
+function setMission(txt, prog, done = false) {
+  const b = document.getElementById('missionBanner');
+  b.classList.toggle('done', done);
+  document.getElementById('missionText').textContent = (done ? '🏆 任務完成！' : '🎯 任務：') + txt;
+  document.getElementById('missionProg').textContent = prog;
+  if (done && !app.cleared.has(app.unit)) {
+    app.cleared.add(app.unit); buildUnitStrips(); updateQuest();
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    const t = btn.dataset.tab;
+    document.getElementById('tab-'+t).classList.add('active');
+    if (t==='flow') { app.sawFlow=true; renderFlow(app.unit); updateQuest(); }
+    if (t==='gallery') { app.sawGal=true; updateQuest(); }
+  };
+});
+
+function buildUnitStrips() {
+  const s1 = document.getElementById('unitStrip'), s2 = document.getElementById('fcUnitStrip');
+  s1.innerHTML=''; s2.innerHTML='';
+  UNITS.forEach(u => {
+    const mk = (isFc) => {
+      const b = document.createElement('button');
+      b.className = 'u-btn' + (u.idx===app.unit?' active':'') + (app.cleared.has(u.idx)?' cleared':'');
+      b.innerHTML = `<span class="u-key">${u.key}</span><div><div class="u-name">${u.short}</div><div class="u-sub">${app.cleared.has(u.idx)?'★ 已通關':'關卡 '+u.num}</div></div><span class="u-dot"></span>`;
+      b.onclick = () => { selectUnit(u.idx); if (isFc) renderFlow(u.idx); };
+      return b;
+    };
+    s1.appendChild(mk(false)); s2.appendChild(mk(true));
+  });
+}
+
+function selectUnit(idx) {
+  app.unit = idx; initSim(idx); renderDetail(idx); renderFlow(idx); buildUnitStrips();
+}
+
+document.getElementById('btnGood').onclick = () => {
+  app.mode='good'; document.getElementById('btnGood').className='mode-btn active-good'; document.getElementById('btnBad').className='mode-btn'; initSim(app.unit);
+};
+document.getElementById('btnBad').onclick = () => {
+  app.mode='bad'; app.sawBad=true; document.getElementById('btnBad').className='mode-btn active-bad'; document.getElementById('btnGood').className='mode-btn'; initSim(app.unit); updateQuest();
+};
+
+function renderDetail(idx) {
+  const u = UNITS[idx];
+  const mkB = a => `<div class="sb-stack">${a.map(x=>`<div class="sb ${x[0]}">${x[1]}</div>`).join('')}</div>`;
+  document.getElementById('stageHud').textContent = `關卡 ${u.num}：${u.short}（${app.mode==='good'?'✅ 優化版':'❌ 原版Bug'}）`;
+  document.getElementById('simTip').textContent = u.tip;
+  document.getElementById('detailCard').innerHTML = `
+    <div class="detail-title">單元 ${u.num}｜${u.title}</div>
+    <div class="detail-meta">原專案：<a href="${u.url}" target="_blank" rel="noopener">${u.orig}</a> · by ${u.author} ｜ 整合角色：<strong>${u.sprites}</strong></div>
+    <div class="cmp-box cmp-bad"><h4>❌ 原版程式診斷</h4><div>${u.badSummary}</div>${mkB(u.badBlocks)}</div>
+    <div class="cmp-box cmp-good"><h4>✅ 優化整合方案</h4><div>${u.goodSummary}</div>${mkB(u.goodBlocks)}</div>
+    <div style="background:#020617;border:1px solid rgba(56,189,248,0.38);border-radius:11px;padding:10px 13px;font-family:Consolas,monospace;font-size:12.5px;color:#7dd3fc;">
+      <strong style="color:#fbbf24;font-family:inherit;">核心運鏡公式：</strong>${u.formula}
+    </div>`;
+}
+
+// ============================================================================
+// 6 PLAYABLE CAMERA GAME ENGINE (480x360)
+// ============================================================================
+const cvs = document.getElementById('simCanvas'), ctx = cvs.getContext('2d');
+const W = 480, H = 360;
+cvs.addEventListener('pointermove', e => {
+  const r = cvs.getBoundingClientRect();
+  sim.mx = (e.clientX - r.left)*(W/r.width) - W/2;
+  sim.my = H/2 - (e.clientY - r.top)*(H/r.height);
+});
+
+function initSim(idx) {
+  const ctrl = document.getElementById('stageControls'); ctrl.innerHTML='';
+  document.getElementById('stageHud').textContent = `關卡 ${UNITS[idx].num}：${UNITS[idx].short}（${app.mode==='good'?'✅ 優化版':'❌ 原版Bug'}）`;
+  if (idx === 0) {
+    sim.u1Cx=0; sim.u1Cy=75; sim.u1Cz=0; sim.u1Got=0; sim.u1Trees=[]; sim.u1Stars=[];
+    for (let i=0;i<55;i++) sim.u1Trees.push({ x:(Math.random()-0.5)*1600, z:1.8+Math.random()*15 });
+    for (let i=0;i<5;i++) sim.u1Stars.push({ x:(i-2)*160 + (Math.random()-0.5)*60, z:2.6 + i*2.2, got:false });
+    setMission(UNITS[0].mission, '0 / 5');
+    ctrl.innerHTML = `<span class="ctrl-grp">WASD/方向鍵前進橫移・Q/E 升降</span><button class="mini-btn" onclick="initSim(0)">重置 3D 森林</button>`;
+  } else if (idx === 1) {
+    sim.u2Cx=115; sim.u2Cy=-55; sim.u2Zm=62; sim.u2Done=false;
+    setMission(UNITS[1].mission, '未校準');
+    ctrl.innerHTML = `<span class="ctrl-grp">方向鍵平搖・Z/X 縮放</span><button class="mini-btn" onclick="sim.u2Cx*=0.1;sim.u2Cy*=0.1;sim.u2Zm=100;">空白鍵平滑回中</button>`;
+  } else if (idx === 2) {
+    sim.u3Cx=0; sim.u3Foc=1; sim.u3Prompt=2; sim.u3Bzm=175; sim.u3Combo=0; sim.u3BeatT=0;
+    setMission(UNITS[2].mission, '0 / 5 連擊');
+    ctrl.innerHTML = `<button class="mini-btn" onclick="sim.u3Foc=1">← 鎖定 P1</button><button class="mini-btn" onclick="sim.u3Foc=2">→ 鎖定 P2</button><button class="mini-btn" onclick="triggerFnfBeat()">⚡ 空白鍵節拍縮放</button>`;
+  } else if (idx === 3) {
+    sim.u4Cx=0; sim.u4Cy=0; sim.u4Zm=95; sim.u4Dir=90; sim.u4Bx=-75; sim.u4By=-25; sim.u4FlA=0; sim.u4Shots=0; sim.u4Lag=[];
+    setMission(UNITS[3].mission, '0 / 3 劇照');
+    ctrl.innerHTML = `<span class="ctrl-grp">WASD人・方向鍵鏡・ZX縮・QE轉</span><button class="mini-btn" onclick="triggerU4Flash('#ffffff')">F 白閃拍攝</button><button class="mini-btn" onclick="triggerU4Flash('#020617')">G 黑閃轉場</button>`;
+  } else if (idx === 4) {
+    sim.u5X=0; sim.u5Y=0; sim.u5Zm=100; sim.u5Tx=65; sim.u5Ty=-40; sim.u5Tzm=135; sim.u5Hold=0;
+    setMission(UNITS[4].mission, '0%');
+    ctrl.innerHTML = `<span class="ctrl-grp">移動滑鼠反向對準＋W/S 調縮放</span><button class="mini-btn" onclick="initSim(4)">重置位置</button>`;
+  } else if (idx === 5) {
+    sim.u6Fov=1.0; sim.u6Ox=0; sim.u6Culls=0; sim.u6WasOut=false;
+    setMission(UNITS[5].mission, '0 / 3 次');
+    ctrl.innerHTML = `<span class="ctrl-grp">移動滑鼠＋Z/X 調 FOV (0.5~2.4)</span><button class="mini-btn" onclick="sim.u6Fov=Math.min(2.4,sim.u6Fov+0.25)">Z 放大 FOV</button><button class="mini-btn" onclick="sim.u6Fov=Math.max(0.5,sim.u6Fov-0.25)">X 縮小 FOV</button>`;
+  }
+}
+
+window.triggerFnfBeat = () => {
+  sim.u3Bzm = 215;
+  if (app.mode === 'good' && sim.u3Foc === sim.u3Prompt) {
+    sim.u3Combo++;
+    sim.u3Prompt = sim.u3Prompt === 1 ? 2 : 1;
+    setMission(UNITS[2].mission, `${Math.min(5,sim.u3Combo)} / 5 連擊`, sim.u3Combo >= 5);
+  }
+};
+window.triggerU4Flash = (col) => {
+  sim.u4FlC = col; sim.u4FlA = 1;
+  if (app.mode === 'good' && Math.hypot(sim.u4Cx + sim.u4Bx, sim.u4Cy + sim.u4By) < 55) {
+    sim.u4Shots++;
+    sim.u4Bx = (Math.random()-0.5)*150; sim.u4By = (Math.random()-0.5)*70;
+    setMission(UNITS[3].mission, `${Math.min(3,sim.u4Shots)} / 3 劇照`, sim.u4Shots >= 3);
+  }
+};
+
+function renderFrame() {
+  sim.t += 1/60;
+  ctx.clearRect(0, 0, W, H);
+  const u = app.unit;
+
+  if (u === 0) {
+    // U1: 3D Layering + Star Collection
+    const bg = ctx.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#0c1938'); bg.addColorStop(0.55,'#1e293b'); bg.addColorStop(1,'#064e3b');
+    ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+    if (app.mode === 'good') {
+      if (keys['d']||keys['arrowright']) sim.u1Cx += 12;
+      if (keys['a']||keys['arrowleft'])  sim.u1Cx -= 12;
+      if (keys['w']||keys['arrowup'])    sim.u1Cz = Math.min(13, sim.u1Cz + 0.11);
+      if (keys['s']||keys['arrowdown'])  sim.u1Cz = Math.max(-2, sim.u1Cz - 0.11);
+      if (keys['e']) sim.u1Cy = Math.min(160, sim.u1Cy + 4);
+      if (keys['q']) sim.u1Cy = Math.max(20, sim.u1Cy - 4);
+    }
+    const items = [
+      ...sim.u1Trees.map(t => ({ ...t, type:'tree' })),
+      ...sim.u1Stars.filter(s=>!s.got).map(s => ({ ...s, type:'star' }))
+    ].sort((a,b) => b.z - a.z); // Painter's Z-order!
+
+    items.forEach(it => {
+      const dz = it.z - sim.u1Cz;
+      if (dz <= 0.35) return;
+      const sx = (it.x - sim.u1Cx) / dz;
+      const sy = (0 - sim.u1Cy) / dz;
+      const sc = 130 / dz;
+      if (it.type === 'star' && dz < 1.2 && Math.abs(it.x - sim.u1Cx) < 95) {
+        it.got = true; sim.u1Stars.find(s=>s.x===it.x && s.z===it.z).got = true;
+        sim.u1Got++;
+        setMission(UNITS[0].mission, `${sim.u1Got} / 5`, sim.u1Got >= 5);
+        return;
+      }
+      if (Math.abs(sx) > 280) return;
+      ctx.save(); ctx.translate(W/2 + sx, H/2 - sy);
+      if (it.type === 'tree') {
+        const fog = Math.min(0.65, dz * 0.04);
+        ctx.fillStyle = `rgb(${Math.round(20+fog*160)},${Math.round(130+fog*90)},${Math.round(80+fog*130)})`;
+        ctx.beginPath(); ctx.moveTo(0, -sc*1.1); ctx.lineTo(-sc*0.42, 0); ctx.lineTo(sc*0.42, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#78350f'; ctx.fillRect(-sc*0.09, 0, sc*0.18, sc*0.26);
+      } else {
+        ctx.fillStyle = '#fbbf24'; ctx.shadowColor='#fde047'; ctx.shadowBlur=16;
+        ctx.beginPath(); ctx.arc(0, -sc*0.45, Math.max(6, sc*0.24), 0, Math.PI*2); ctx.fill();
+      }
+      ctx.restore();
+    });
+    if (app.mode === 'bad') {
+      ctx.fillStyle='rgba(239,68,68,0.85)'; ctx.fillRect(10,H-32,W-20,24);
+      ctx.fillStyle='#fff'; ctx.font='bold 12px "Microsoft JhengHei"'; ctx.textAlign='center';
+      ctx.fillText('❌ 原版 Bug：完全沒有鍵盤漫遊控制，畫面永遠卡死不動！', W/2, H-15); ctx.textAlign='left';
+    }
+  }
+  else if (u === 1) {
+    // U2: Multi-Depth Zoom Alignment
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,W,H);
+    if (app.mode === 'good') {
+      if (keys['arrowright']||keys['d']) sim.u2Cx += 5;
+      if (keys['arrowleft']||keys['a'])  sim.u2Cx -= 5;
+      if (keys['arrowup']||keys['w'])    sim.u2Cy += 5;
+      if (keys['arrowdown']||keys['s'])  sim.u2Cy -= 5;
+      if (keys['z']) sim.u2Zm = Math.min(200, sim.u2Zm + 2.5);
+      if (keys['x']) sim.u2Zm = Math.max(45, sim.u2Zm - 2.5);
+      if (keys[' ']) { sim.u2Cx += (0-sim.u2Cx)/6; sim.u2Cy += (0-sim.u2Cy)/6; sim.u2Zm += (100-sim.u2Zm)/6; }
+      if (!sim.u2Done && Math.abs(sim.u2Cx)<10 && Math.abs(sim.u2Cy)<10 && Math.abs(sim.u2Zm-100)<8) {
+        sim.u2Done = true; setMission(UNITS[1].mission, '✅ 三層校準成功！', true);
+      }
+    }
+    const drawLayer = (wx, wy, div, szMul, col, lbl) => {
+      const sx = (wx - sim.u2Cx) * (sim.u2Zm / div);
+      const sy = (wy - sim.u2Cy) * (sim.u2Zm / div);
+      const s = 44 * (sim.u2Zm / 100) * szMul;
+      ctx.fillStyle = col; ctx.fillRect(W/2+sx-s/2, H/2-sy-s/2, s, s);
+      ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.strokeRect(W/2+sx-s/2, H/2-sy-s/2, s, s);
+      ctx.fillStyle='#fff'; ctx.font='bold 11px "Microsoft JhengHei"'; ctx.textAlign='center';
+      ctx.fillText(lbl, W/2+sx, H/2-sy+4); ctx.textAlign='left';
+    };
+    drawLayer(0, 0, 200, 1.8, 'rgba(56,189,248,0.35)', '遠景 ÷200');
+    drawLayer(-85, -45, 100, 1.0, 'rgba(52,211,153,0.65)', '中景 ÷100');
+    drawLayer(75, 20, 50, 0.9, 'rgba(244,114,182,0.8)', '前景 ÷50');
+    // Center reticle
+    ctx.strokeStyle = sim.u2Done ? '#34d399' : '#fbbf24'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(W/2, H/2, 26, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#94a3b8'; ctx.font='12px Consolas'; ctx.fillText(`camX=${Math.round(sim.u2Cx)} camY=${Math.round(sim.u2Cy)} zoom=${Math.round(sim.u2Zm)}%`, 12, H-12);
+    if (app.mode === 'bad') {
+      ctx.fillStyle='rgba(239,68,68,0.85)'; ctx.fillRect(10,H-36,W-20,24);
+      ctx.fillStyle='#fff'; ctx.font='bold 12px "Microsoft JhengHei"'; ctx.textAlign='center';
+      ctx.fillText('❌ 原版 Bug：cam control 核心積木全斷開無事件頭，按鍵完全沒反應！', W/2, H-20); ctx.textAlign='left';
+    }
+  }
+  else if (u === 2) {
+    // U3: FNF Camera Focus Rhythm
+    ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0,0,W,H);
+    const fx = sim.u3Foc === 1 ? -130 : 130;
+    sim.u3Cx += (fx - sim.u3Cx) / 8;
+    sim.u3Bzm += (175 - sim.u3Bzm) / 5;
+    const sc = sim.u3Bzm / 175;
+    // Stage floor
+    ctx.fillStyle = '#312e81'; ctx.fillRect(0, H/2+55, W, 130);
+    // P1 (-130) & P2 (+130)
+    const drawChar = (wx, col, name, active) => {
+      const sx = wx - sim.u3Cx;
+      ctx.save(); ctx.translate(W/2 + sx*sc, H/2 + 20); ctx.scale(sc, sc);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-28, -56, 56, 74, 14); ctx.fill();
+      ctx.strokeStyle = active ? '#fde047' : '#fff'; ctx.lineWidth = active ? 4 : 2; ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font='900 18px "Microsoft JhengHei"'; ctx.textAlign='center'; ctx.fillText(name, 0, -12);
+      ctx.restore();
+    };
+    drawChar(-130, '#f472b6', 'P1', sim.u3Foc===1);
+    drawChar(130, '#38bdf8', 'P2', sim.u3Foc===2);
+    // Prompt pill
+    ctx.fillStyle = 'rgba(251,191,36,0.92)'; ctx.beginPath(); ctx.roundRect(W/2-115, 42, 230, 30, 10); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.font='900 14px "Microsoft JhengHei"'; ctx.textAlign='center';
+    ctx.fillText(`🎵 請按 ${sim.u3Prompt===1?'← 對準 P1':'→ 對準 P2'} 再按空白鍵！`, W/2, 62); ctx.textAlign='left';
+    if (app.mode === 'bad') {
+      ctx.fillStyle = Math.sin(sim.t*25)>0 ? 'rgba(239,68,68,0.35)' : 'transparent'; ctx.fillRect(0,0,160,180);
+      ctx.fillStyle='#fca5a5'; ctx.font='bold 12px "Microsoft JhengHei"'; ctx.fillText('❌ 原版 10 個變數每幀狂閃！', 14, H-14);
+    }
+  }
+  else if (u === 3) {
+    // U4: Camera Rotate + 3-Part Sync + Flash
+    ctx.fillStyle = '#111827'; ctx.fillRect(0,0,W,H);
+    if (keys['arrowright']) sim.u4Cx = Math.min(60, sim.u4Cx+3);
+    if (keys['arrowleft'])  sim.u4Cx = Math.max(-60, sim.u4Cx-3);
+    if (keys['arrowup'])    sim.u4Cy = Math.min(60, sim.u4Cy+3);
+    if (keys['arrowdown'])  sim.u4Cy = Math.max(-60, sim.u4Cy-3);
+    if (keys['d']) sim.u4Bx = Math.min(110, sim.u4Bx+3);
+    if (keys['a']) sim.u4Bx = Math.max(-110, sim.u4Bx-3);
+    if (keys['w']) sim.u4By = Math.min(35, sim.u4By+3);
+    if (keys['s']) sim.u4By = Math.max(-100, sim.u4By-3);
+    if (keys['z']) sim.u4Zm = Math.min(140, sim.u4Zm+2);
+    if (keys['x']) sim.u4Zm = Math.max(75, sim.u4Zm-2);
+    if (keys['q']) sim.u4Dir = Math.max(45, sim.u4Dir-2.5);
+    if (keys['e']) sim.u4Dir = Math.min(135, sim.u4Dir+2.5);
+
+    sim.u4Lag.push({ x:sim.u4Cx+sim.u4Bx, y:sim.u4Cy+sim.u4By, d:sim.u4Dir });
+    if (sim.u4Lag.length > 8) sim.u4Lag.shift();
+    const lag1 = app.mode==='bad' ? sim.u4Lag[Math.max(0,sim.u4Lag.length-4)] : sim.u4Lag[sim.u4Lag.length-1];
+    const lag2 = app.mode==='bad' ? sim.u4Lag[0] : sim.u4Lag[sim.u4Lag.length-1];
+
+    // Background grid rotated by cam dir
+    ctx.save(); ctx.translate(W/2+sim.u4Cx, H/2-sim.u4Cy); ctx.rotate((sim.u4Dir-90)*Math.PI/180); ctx.scale(sim.u4Zm/100, sim.u4Zm/100);
+    ctx.strokeStyle='rgba(56,189,248,0.28)'; ctx.lineWidth=2; ctx.strokeRect(-180,-120,360,240);
+    ctx.restore();
+    // Target Gold Photo Frame at Center
+    ctx.strokeStyle='#fbbf24'; ctx.lineWidth=3; ctx.setLineDash([8,6]); ctx.strokeRect(W/2-55,H/2-55,110,110); ctx.setLineDash([]);
+    // 3-Part Character (Body, Blinking Face, Fisheye Aura)
+    const sc = (sim.u4Zm - sim.u4By/1.5) / 100;
+    const drawP = (pos, drawFn) => {
+      ctx.save(); ctx.translate(W/2+pos.x, H/2-pos.y); ctx.rotate((pos.d-90)*Math.PI/180); ctx.scale(sc,sc); drawFn(); ctx.restore();
+    };
+    drawP(sim.u4Lag[sim.u4Lag.length-1], () => { ctx.fillStyle='#3b82f6'; ctx.beginPath(); ctx.roundRect(-26,-26,52,52,14); ctx.fill(); });
+    drawP(lag1, () => { ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(-9,-4,6,0,Math.PI*2); ctx.arc(9,-4,6,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#0f172a'; ctx.fillRect(-10,-6,4,4); ctx.fillRect(8,-6,4,4); });
+    drawP(lag2, () => { ctx.strokeStyle='#f472b6'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,34+Math.sin(sim.t*6)*3,0,Math.PI*2); ctx.stroke(); });
+
+    if (sim.u4FlA > 0) {
+      ctx.fillStyle = sim.u4FlC==='#ffffff' ? `rgba(255,255,255,${sim.u4FlA})` : `rgba(2,6,23,${sim.u4FlA})`;
+      ctx.fillRect(0,0,W,H); sim.u4FlA = Math.max(0, sim.u4FlA - 0.05);
+    }
+    if (app.mode === 'bad') {
+      ctx.fillStyle='#fca5a5'; ctx.font='bold 12px "Microsoft JhengHei"'; ctx.fillText('❌ 原版 27 個無限迴圈＋不同步等待：移動時眼睛與光環會分家散開！', 14, H-14);
+    }
+  }
+  else if (u === 4) {
+    // U5: Inverted Damped Follow + Clamped Zoom
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,W,H);
+    if (app.mode === 'bad') {
+      sim.u5X = -sim.mx; sim.u5Y = -sim.my;
+      if (keys['w']||keys['arrowup']) sim.u5Zm += 2;
+      if (keys['s']||keys['arrowdown']) sim.u5Zm = Math.max(3, sim.u5Zm - 1.5);
+    } else {
+      sim.u5X += (-sim.mx*0.6 - sim.u5X) / 6;
+      sim.u5Y += (-sim.my*0.6 - sim.u5Y) / 6;
+      if (keys['w']||keys['arrowup']) sim.u5Zm = Math.min(220, sim.u5Zm + 3);
+      if (keys['s']||keys['arrowdown']) sim.u5Zm = Math.max(40, sim.u5Zm - 3);
+    }
+    // Target ring
+    const tr = 28 * (sim.u5Tzm / 100);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.setLineDash([6,4]);
+    ctx.beginPath(); ctx.arc(W/2+sim.u5Tx, H/2-sim.u5Ty, tr, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+    // Player sprite
+    const pr = 28 * (sim.u5Zm / 100);
+    ctx.fillStyle = '#a78bfa'; ctx.beginPath(); ctx.arc(W/2+sim.u5X, H/2-sim.u5Y, pr, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+    if (app.mode === 'good' && Math.hypot(sim.u5X-sim.u5Tx, sim.u5Y-sim.u5Ty) < 18 && Math.abs(sim.u5Zm-sim.u5Tzm) < 20) {
+      sim.u5Hold = Math.min(90, sim.u5Hold + 1);
+      setMission(UNITS[4].mission, `${Math.round(sim.u5Hold/90*100)}%`, sim.u5Hold >= 90);
+    }
+    ctx.fillStyle='#7dd3fc'; ctx.font='12px Consolas'; ctx.fillText(`size=${sim.u5Zm.toFixed(1)}% (目標 ${sim.u5Tzm}%)`, 14, H-14);
+  }
+  else if (u === 5) {
+    // U6: FOV + Off-screen Culling Verification!
+    ctx.fillStyle = '#111827'; ctx.fillRect(0,0,W,H);
+    if (keys['z']||keys['arrowup']) sim.u6Fov = Math.min(2.4, sim.u6Fov + 0.03);
+    if (keys['x']||keys['arrowdown']) sim.u6Fov = Math.max(0.5, sim.u6Fov - 0.03);
+    if (keys['arrowright']) sim.u6Ox -= 4;
+    if (keys['arrowleft'])  sim.u6Ox += 4;
+    const drawObj = (wx, baseSz, col, lbl, trackCull) => {
+      let sx = wx + sim.u6Ox - sim.mx * sim.u6Fov;
+      let sy = 0 - sim.my * sim.u6Fov;
+      const out = Math.abs(sx) > 225 || Math.abs(sy) > 165;
+      if (trackCull && app.mode === 'good') {
+        if (out && !sim.u6WasOut) {
+          sim.u6Culls++; sim.u6WasOut = true;
+          setMission(UNITS[5].mission, `${Math.min(3,sim.u6Culls)} / 3 次`, sim.u6Culls >= 3);
+        } else if (!out) sim.u6WasOut = false;
+      }
+      if (app.mode === 'good' && out) return; // Properly culled!
+      if (app.mode === 'bad') {
+        // Bad bug: clamped to border instead of hiding!
+        sx = Math.max(-225, Math.min(225, sx)); sy = Math.max(-165, Math.min(165, sy));
+        if (Math.round(sx)===50 && Math.round(sy)===50) return;
+      }
+      const r = Math.max(4, baseSz * sim.u6Fov);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(W/2+sx, H/2-sy, r, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle='#0f172a'; ctx.font='900 12px "Microsoft JhengHei"'; ctx.textAlign='center'; ctx.fillText(lbl, W/2+sx, H/2-sy+4); ctx.textAlign='left';
+    };
+    drawObj(0, 34, '#38bdf8', '主體', false);
+    drawObj(165, 22, '#34d399', '遠景', true);
+    // Vignette overlay
+    ctx.strokeStyle='rgba(56,189,248,0.3)'; ctx.lineWidth=14; ctx.strokeRect(7,7,W-14,H-14);
+    ctx.fillStyle = app.mode==='bad' ? '#fca5a5' : '#7dd3fc'; ctx.font='12.5px Consolas';
+    ctx.fillText(`FOV=${sim.u6Fov.toFixed(2)}x${app.mode==='bad'?' ｜ ❌ 原版出界不隱藏，直接黏在邊框上！':' ｜ ✅ 移出邊界自動離屏透明剔除！'}`, 16, H-16);
+  }
+  requestAnimationFrame(renderFrame);
+}
+
+// ============================================================================
+// FLOWCHART, GALLERY, QUIZ, REFERENCES
+// ============================================================================
+function renderFlow(idx) {
+  const u = UNITS[idx];
+  document.getElementById('fcHeader').innerHTML = `<h3 style="font-size:18px;font-weight:900;">單元 ${u.num} 雙軌程式流程圖｜${u.title}</h3>`;
+  const lane = (items, xc, accent, title) => {
+    let s = `<rect x="${xc-175}" y="14" width="350" height="472" rx="16" fill="rgba(20,31,56,0.78)" stroke="${accent}" stroke-opacity="0.5" stroke-width="1.5"/>
+      <text x="${xc}" y="40" fill="${accent}" font-size="14" font-weight="900" text-anchor="middle">${title}</text>`;
+    const ys = [78,150,222,294,366,438];
+    items.forEach((txt, i) => {
+      const y = ys[i];
+      if (i > 0) s += `<line x1="${xc}" y1="${ys[i-1]+22}" x2="${xc}" y2="${y-22}" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>`;
+      const isCond = txt.includes('？') || txt.includes('判斷');
+      if (i === 0) s += `<rect x="${xc-142}" y="${y-20}" width="284" height="40" rx="20" fill="#065f46" stroke="#34d399" stroke-width="2"/>`;
+      else if (isCond) s += `<polygon points="${xc},${y-24} ${xc+144},${y} ${xc},${y+24} ${xc-144},${y}" fill="#78350f" stroke="#fbbf24" stroke-width="2"/>`;
+      else if (i === items.length-1 && (txt.includes('隱藏')||txt.includes('散架'))) s += `<rect x="${xc-142}" y="${y-20}" width="284" height="40" rx="20" fill="#7f1d1d" stroke="#f87171" stroke-width="2"/>`;
+      else s += `<rect x="${xc-142}" y="${y-20}" width="284" height="40" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.8"/>`;
+      s += `<text x="${xc}" y="${y+5}" fill="#f8fafc" font-size="12.2" font-weight="800" text-anchor="middle">${txt}</text>`;
+    });
+    return s;
+  };
+  document.getElementById('fcStage').innerHTML = `<svg viewBox="0 0 820 500" width="820" height="500" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/></marker></defs>
+    ${lane(u.flow.master, 200, '#38bdf8', '主控軌：攝影機／舞台心跳')}
+    ${lane(u.flow.sub, 620, '#34d399', '副軌：分身／同步投影渲染')}
+    <path d="M 342 222 C 395 222, 415 78, 474 78" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrC)"/>
+    <rect x="366" y="136" width="88" height="24" rx="12" fill="#082f49" stroke="#38bdf8"/>
+    <text x="410" y="152" fill="#bae6fd" font-size="11" font-weight="800" text-anchor="middle">同步廣播</text>
+  </svg>`;
+}
+
+let lbIdx = -1;
+function renderGallery() {
+  const g = document.getElementById('galleryGrid'); g.innerHTML='';
+  UNITS.forEach((u, i) => {
+    const d = document.createElement('div'); d.className = 'gal-card';
+    d.innerHTML = `<img src="./images/unit_${u.num}.png" alt="${u.title}"><div class="gal-cap"><h4>單元 ${u.num}｜${u.title}</h4><p>角色：${u.sprites} ｜ 快速鍵 ${u.key}</p></div>`;
+    d.onclick = () => openGalLb(i); g.appendChild(d);
+  });
+}
+function openGalLb(i) {
+  lbIdx = i; const u = UNITS[i];
+  document.getElementById('lbImg').src = `./images/unit_${u.num}.png`;
+  document.getElementById('lbCap').textContent = `(${i+1}/6) 單元 ${u.num}｜${u.title}`;
+  document.getElementById('lbPrev').style.display='inline-block'; document.getElementById('lbNext').style.display='inline-block';
+  document.getElementById('lightbox').classList.add('open');
+}
+window.openSingleLb = (src, cap) => {
+  lbIdx = -1; document.getElementById('lbImg').src = src; document.getElementById('lbCap').textContent = cap;
+  document.getElementById('lbPrev').style.display='none'; document.getElementById('lbNext').style.display='none';
+  document.getElementById('lightbox').classList.add('open');
+};
+window.stepLb = d => { if (lbIdx>=0) openGalLb((lbIdx+d+UNITS.length)%UNITS.length); };
+window.closeLb = () => document.getElementById('lightbox').classList.remove('open');
+
+const QUIZ = [
+  { u:'單元 01｜3D 深度排序', q:'在 3D 透視投影公式「screenX = (x - camX) / (z - camZ)」中，為什麼一定要先判斷「z - camZ > 0.35」？', opts:['讓畫面更亮','防止物件跑到攝影機後面時除以 0 或負數，造成畫面上下左右反轉爆炸！','節省變數名稱','讓森林長更高'], ans:1, exp:'3D 引擎的近裁面（Near Clipping Plane）檢查能避免分母逼近 0 導致尺寸爆衝或負數倒像！' },
+  { u:'單元 02｜多深度縮放', q:'為什麼前景方塊用「zoom / 50」、中景用「zoom / 100」、遠景用「zoom / 200」會產生立體視差？', opts:['顏色不同','除數越小代表離鏡頭越近、移動倍率越快；除數越大代表越遠、移動越慢','方塊大小不同','字體不同'], ans:1, exp:'前景快、遠景慢就是 2.5D 視差捲動（Parallax）最經典的數學原理！' },
+  { u:'單元 03｜FNF 焦點運鏡', q:'原版 FNF 攝影機用「當計時器 > 0」觸發迴圈會有什麼討厭的副作用？', opts:['畫面變黑','就算按下紅色停止按鈕，計時器仍持續前進，會把程式立刻重新喚醒空轉！','音樂播太快','無法顯示 P1'], ans:1, exp:'一般遊戲迴圈應由綠旗或單元廣播啟動，切勿濫用「當計時器 > 0」造成按停止鍵還關不掉！' },
+  { u:'單元 04｜旋轉運鏡測試', q:'原版 Camera Movement test 角色移動時「身體、眼睛、光環」竟然分家散開，真正元兇是什麼？', opts:['網路太慢','3 個部位各自跑重複無限次且寫了不同的等待時間（0.001 / 0 / 0.01）！','顏色太鮮豔','背景太大'], ans:1, exp:'把 27 個無限迴圈合併為 1 個舞台主循環並廣播 [更新測試]，3 個部位就會 0 幀完美貼合！' },
+  { u:'單元 05｜反向阻尼視角', q:'把「x = -mouseX」改成「x += (-0.6 * mouseX - x) / 6」有什麼明顯好處？', opts:['會加速 6 倍','加入一階指數阻尼緩衝，鏡頭隨滑鼠滑順加減速，不會生硬瞬移飛出邊界','讓滑鼠隱藏','把座標反轉兩次'], ans:1, exp:'指數緩動（Easing）加上縮放安全夾限 [40%, 220%]，能瞬間提升鏡頭操作質感！' },
+  { u:'單元 06｜FOV 與離屏剔除', q:'原版 FOV 攝影機想讓超出畫面的物件自動透明隱藏，為什麼寫「如果 sx=50 且 sy=50」完全無效？', opts:['因為 50 太小','等號只會讓物件「精準停在 (50, 50) 那 1 像素」才隱身！正確應寫「|sx|>235 或 |sy|>175」','幻影特效不能設 100','滑鼠沒有點擊'], ans:1, exp:'離屏剔除（Off-screen Culling）必須用絕對值大於舞台半寬／半高（235 / 175）的不等式判斷！' }
+];
+
+function renderQuiz() {
+  const box = document.getElementById('quizList'); box.innerHTML='';
+  QUIZ.forEach((it, qi) => {
+    const c = document.createElement('div'); c.className='q-card';
+    c.innerHTML = `<div class="q-tag">第 ${qi+1} 題 · ${it.u}</div><div class="q-title">${it.q}</div>
+      <div class="q-opts">${it.opts.map((o,oi)=>`<button class="q-opt" data-q="${qi}" data-o="${oi}">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}</div>
+      <div class="q-exp" id="qexp-${qi}"></div>`;
+    box.appendChild(c);
+  });
+  box.querySelectorAll('.q-opt').forEach(btn => {
+    btn.onclick = () => {
+      const qi = +btn.dataset.q, oi = +btn.dataset.o, it = QUIZ[qi];
+      btn.parentElement.querySelectorAll('.q-opt').forEach((b,i)=>{ b.disabled=true; if(i===it.ans)b.classList.add('correct'); else if(i===oi)b.classList.add('wrong'); });
+      const e = document.getElementById('qexp-'+qi); e.style.display='block';
+      e.innerHTML = (oi===it.ans?'<strong style="color:#34d399;">✅ 答對了！+6 XP</strong> ':'<strong style="color:#f87171;">❌ 解析：</strong> ') + it.exp;
+      if (oi===it.ans) app.quizOk.add(qi);
+      document.getElementById('quizScore').textContent = `目前得分：${app.quizOk.size} / ${QUIZ.length}`;
+      updateQuest();
+    };
+  });
+}
+window.resetQuiz = () => { app.quizOk.clear(); document.getElementById('quizScore').textContent='目前得分：0 / 6'; renderQuiz(); updateQuest(); };
+
+function renderRefs() {
+  const refs = [
+    ...UNITS.map(u => ({ k:`原版專案 #${u.num} (按鍵 ${u.key})`, t:u.orig, d:`作者：${u.author}｜${u.title}`, url:u.url, ext:true })),
+    { k:'官方技術百科', t:'Scratch Wiki — 3D Projection', d:'3D 透視除法與 Z-Order 圖層排序原理', url:'https://en.scratch-wiki.info/wiki/Three-Dimensional_Projects', ext:true },
+    { k:'站內關聯教室', t:'《電影運鏡技能包》2D 攝影機引擎', d:'南崁小天使系列：6 大電影運鏡與世界取景小地圖', url:'../cinema-camera/index.html', ext:false },
+    { k:'站內關聯教室', t:'遊戲封面・視差與選單 10 合 1 大全', d:'南崁小天使系列：10 個視差與按鈕物理引擎', url:'../cover-ui-effects/index.html', ext:false },
+    { k:'站內關聯教室', t:'經典遊戲機制 11 合 1 互動教室', d:'南崁小天使系列：射擊・迷宮・獨立血條・跳躍・Pong', url:'../game-mechanics-11/index.html', ext:false }
+  ];
+  document.getElementById('refsGrid').innerHTML = refs.map(r=>`<a class="ref-card" href="${r.url}" ${r.ext?'target="_blank" rel="noopener"':''}><span class="ref-k">${r.k}</span><span class="ref-t">${r.t}</span><span class="ref-d">${r.d}</span></a>`).join('');
+}
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(); keys[k] = true;
+  if (document.getElementById('lightbox').classList.contains('open')) {
+    if (e.key==='Escape') closeLb(); if (e.key==='ArrowLeft') stepLb(-1); if (e.key==='ArrowRight') stepLb(1); return;
+  }
+  if (k >= '1' && k <= '6') { selectUnit(parseInt(k,10)-1); return; }
+  if (!document.getElementById('tab-sim').classList.contains('active')) return;
+  if (app.unit === 2) {
+    if (k==='arrowleft'||k==='a') sim.u3Foc = 1;
+    if (k==='arrowright'||k==='d') sim.u3Foc = 2;
+    if (k===' ') { e.preventDefault(); triggerFnfBeat(); }
+  } else if (app.unit === 3) {
+    if (k==='f') triggerU4Flash('#ffffff');
+    if (k==='g') triggerU4Flash('#020617');
+  } else if (k === ' ') e.preventDefault();
+  if (['arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+buildUnitStrips(); selectUnit(0); renderGallery(); renderQuiz(); renderRefs(); updateQuest(); requestAnimationFrame(renderFrame);
+</script>
+</body>
+</html>
