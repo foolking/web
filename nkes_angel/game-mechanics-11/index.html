@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>經典遊戲機制 11 合 1 互動教室（射擊・迷宮・血條・跳躍・Pong）｜南崁小天使</title>
+<style>
+  :root {
+    --bg: #0b1020; --card: #162038; --border: rgba(148,163,184,0.22);
+    --text: #f1f5f9; --muted: #94a3b8;
+    --pink: #f472b6; --cyan: #38bdf8; --emerald: #34d399; --amber: #fbbf24; --purple: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 12% 0%, #311042 0%, var(--bg) 44%, #070b16 100%);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    line-height: 1.6; min-height: 100vh;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .container { max-width: 1260px; margin: 0 auto; padding: 20px 18px 64px; }
+
+  .hero {
+    background: linear-gradient(135deg, rgba(30,41,59,0.92), rgba(49,16,66,0.9));
+    border: 1.5px solid rgba(244,114,182,0.45); border-radius: 24px;
+    padding: 24px 28px; margin-bottom: 18px; box-shadow: 0 20px 45px rgba(0,0,0,0.42);
+  }
+  .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .pill { font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px; background: rgba(244,114,182,0.16); color: #f9a8d4; border: 1px solid rgba(244,114,182,0.42); }
+  .pill.cyan { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.42); }
+  .pill.green { background: rgba(52,211,153,0.16); color: #6ee7b7; border-color: rgba(52,211,153,0.42); }
+  h1 {
+    font-size: clamp(23px, 3vw, 34px); font-weight: 900;
+    background: linear-gradient(90deg, #fff 0%, #f9a8d4 52%, #7dd3fc 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
+  }
+  .hero-desc { color: #cbd5e1; font-size: 14.5px; max-width: 780px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 12px;
+    font-weight: 800; font-size: 13.5px; border: 1.5px solid transparent; cursor: pointer; transition: 0.18s; font-family: inherit;
+  }
+  .btn-primary { background: linear-gradient(135deg, #f472b6, #38bdf8); color: #0b1020; }
+  .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); text-decoration: none; }
+  .btn-ghost { background: rgba(15,23,42,0.75); color: #e2e8f0; border-color: var(--border); }
+  .btn-ghost:hover { border-color: var(--pink); color: #fff; text-decoration: none; }
+
+  .quest-bar {
+    margin-top: 18px; padding-top: 15px; border-top: 1px solid rgba(148,163,184,0.2);
+    display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
+  }
+  @media (max-width: 850px) { .quest-bar { grid-template-columns: 1fr; } }
+  .xp-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+  .xp-track { height: 11px; background: rgba(2,6,23,0.72); border-radius: 999px; overflow: hidden; border: 1px solid rgba(148,163,184,0.22); }
+  .xp-fill { height: 100%; width: 5%; background: linear-gradient(90deg, #f472b6, #38bdf8, #34d399); border-radius: 999px; transition: width 0.35s ease; }
+  .badges { display: flex; flex-wrap: wrap; gap: 7px; }
+  .badge-item {
+    font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 10px;
+    background: rgba(15,23,42,0.75); border: 1px solid rgba(148,163,184,0.22); color: #64748b; transition: 0.25s;
+  }
+  .badge-item.unlocked { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.62); color: #fde68a; box-shadow: 0 0 14px rgba(251,191,36,0.25); }
+
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; background: rgba(15,23,42,0.86); border: 1px solid var(--border);
+    padding: 8px; border-radius: 16px; margin-bottom: 18px; position: sticky; top: 8px; z-index: 40; backdrop-filter: blur(10px);
+  }
+  .tab-btn {
+    flex: 1; min-width: 135px; padding: 10px 14px; border-radius: 11px; border: none;
+    background: transparent; color: var(--muted); font-weight: 800; font-size: 14px; cursor: pointer; transition: 0.18s; font-family: inherit;
+  }
+  .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+  .tab-btn.active { background: linear-gradient(135deg, rgba(244,114,182,0.24), rgba(56,189,248,0.24)); color: #fff; border: 1px solid rgba(244,114,182,0.52); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .unit-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  @media (max-width: 960px) { .unit-strip { grid-template-columns: repeat(2, 1fr); } }
+  .u-btn {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 13px; padding: 8px 11px;
+    text-align: left; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 9px; transition: 0.16s; font-family: inherit;
+  }
+  .u-btn:hover { border-color: var(--pink); transform: translateY(-1px); }
+  .u-btn.active { background: linear-gradient(135deg, rgba(244,114,182,0.22), rgba(56,189,248,0.22)); border-color: var(--pink); box-shadow: 0 0 18px rgba(244,114,182,0.22); }
+  .u-btn.visited .u-dot { background: var(--emerald); }
+  .u-key {
+    width: 28px; height: 28px; border-radius: 8px; background: rgba(244,114,182,0.2); color: #f9a8d4;
+    font-weight: 900; font-size: 13.5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .u-btn.active .u-key { background: var(--pink); color: #0b1020; }
+  .u-name { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+  .u-sub { font-size: 11px; color: var(--muted); }
+  .u-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(148,163,184,0.35); margin-left: auto; flex-shrink: 0; }
+
+  .sim-grid { display: grid; grid-template-columns: 510px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 1020px) { .sim-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 20px; padding: 18px; }
+  .stage-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .mode-switch { display: inline-flex; background: #0b1120; border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+  .mode-btn { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .mode-btn.active-good { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+  .mode-btn.active-bad { background: rgba(239,68,68,0.25); color: #fca5a5; }
+
+  .stage-wrap {
+    position: relative; width: 480px; max-width: 100%; aspect-ratio: 4 / 3; margin: 0 auto;
+    border-radius: 14px; overflow: hidden; border: 2px solid rgba(244,114,182,0.5); background: #0f172a;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+  }
+  #simCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .stage-hud {
+    position: absolute; left: 8px; top: 8px; pointer-events: none;
+    background: rgba(15,23,42,0.85); color: #f8fafc; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 800;
+  }
+  .stage-controls {
+    margin-top: 12px; display: flex; flex-wrap: wrap; gap: 9px; align-items: center;
+    background: rgba(11,17,32,0.78); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+  }
+  .ctrl-grp { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #cbd5e1; }
+  .mini-btn {
+    background: rgba(244,114,182,0.18); border: 1px solid rgba(244,114,182,0.45); color: #fbcfe8;
+    padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .mini-btn:hover { background: rgba(244,114,182,0.34); color: #fff; }
+  .sim-tip { margin-top: 10px; font-size: 13px; color: #fde68a; background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3); border-radius: 10px; padding: 8px 12px; }
+
+  .detail-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
+  .detail-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .cmp-box { border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 13.5px; }
+  .cmp-bad { background: rgba(239,68,68,0.12); border: 1.5px solid rgba(248,113,113,0.4); color: #fecaca; }
+  .cmp-good { background: rgba(16,185,129,0.12); border: 1.5px solid rgba(52,211,153,0.4); color: #d1fae5; }
+  .cmp-box h4 { font-size: 13px; margin-bottom: 6px; }
+  .cmp-bad h4 { color: #f87171; }
+  .cmp-good h4 { color: #34d399; }
+
+  .sb-stack { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .sb {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 5px 11px;
+    border-radius: 7px; font-size: 12.5px; font-weight: 800; color: #fff; width: fit-content;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22);
+  }
+  .sb-evt { background: #eab308; color: #1e293b; border-radius: 14px 14px 6px 6px; }
+  .sb-ctl { background: #f59e0b; color: #1e293b; }
+  .sb-mot { background: #3b82f6; }
+  .sb-lks { background: #8b5cf6; }
+  .sb-var { background: #f97316; }
+  .sb-pen { background: #10b981; }
+  .sb-prc { background: #ec4899; }
+  .sb-ind { margin-left: 18px; }
+
+  .fc-legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: rgba(11,17,32,0.82); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px; font-weight: 700; }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-sw { width: 18px; height: 12px; border-radius: 4px; display: inline-block; }
+  .fc-stage { background: #0b1120; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; overflow-x: auto; text-align: center; }
+  .fc-stage svg { max-width: 100%; height: auto; }
+
+  .info-img { max-width: 100%; border-radius: 16px; border: 2px solid rgba(244,114,182,0.45); cursor: zoom-in; box-shadow: 0 20px 45px rgba(0,0,0,0.45); }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .flt-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .flt-btn.active { background: var(--pink); color: #0b1020; border-color: var(--pink); }
+  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  .gal-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; cursor: pointer; transition: 0.2s; }
+  .gal-card:hover { transform: translateY(-3px); border-color: var(--pink); }
+  .gal-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .gal-cap { padding: 11px 13px; }
+  .gal-cap h4 { font-size: 14px; font-weight: 900; margin-bottom: 3px; }
+  .gal-cap p { font-size: 12px; color: var(--muted); }
+
+  .quiz-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+  .q-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; }
+  .q-tag { font-size: 11.5px; font-weight: 900; color: var(--pink); margin-bottom: 6px; }
+  .q-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; line-height: 1.5; }
+  .q-opts { display: flex; flex-direction: column; gap: 7px; }
+  .q-opt { text-align: left; padding: 9px 12px; border-radius: 10px; background: rgba(11,17,32,0.75); border: 1px solid var(--border); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.15s; }
+  .q-opt:hover:not(:disabled) { border-color: var(--pink); }
+  .q-opt.correct { background: rgba(16,185,129,0.22); border-color: #34d399; color: #a7f3d0; }
+  .q-opt.wrong { background: rgba(239,68,68,0.22); border-color: #f87171; color: #fecaca; }
+  .q-exp { margin-top: 9px; font-size: 12.5px; color: #cbd5e1; background: rgba(15,23,42,0.85); padding: 9px 11px; border-radius: 9px; display: none; }
+
+  .refs-sec { margin-top: 28px; }
+  .sec-title { font-size: 20px; font-weight: 900; margin-bottom: 12px; }
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .ref-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 13px 15px; display: flex; flex-direction: column; gap: 4px; transition: 0.18s; }
+  .ref-card:hover { border-color: var(--pink); transform: translateY(-2px); text-decoration: none; }
+  .ref-k { font-size: 11px; font-weight: 900; color: var(--amber); }
+  .ref-t { font-size: 14px; font-weight: 800; color: #f8fafc; }
+  .ref-d { font-size: 12px; color: var(--muted); }
+
+  .lb { position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 100; display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+  .lb.open { display: flex; }
+  .lb img { max-width: 94vw; max-height: 82vh; border-radius: 14px; border: 2px solid rgba(244,114,182,0.55); }
+  .lb-bar { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+  .lb-cap { color: #e2e8f0; font-size: 14px; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="pill-row">
+          <span class="pill">Scratch 3.0 遊戲開發核心機制</span>
+          <span class="pill cyan">11 個專案（含 SB2 升級）11 合 1 整合</span>
+          <span class="pill green">僅 1.37 MB · 100% 純前端離線教室</span>
+        </div>
+        <h1>經典遊戲機制 11 合 1 大全（射擊・迷宮・血條・跳躍・Pong）</h1>
+        <p class="hero-desc">一次精通 11 種經典遊戲系統：四邊生成射擊、變數裝箱、防卡牆大迷宮、手繪藍盾進化、+1 飄字、獨立血條、分子爆炸、動態迷宮、Hitbox 跳躍、蜘蛛連點與單角色 Pong！</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="./game_mechanics_11_optimized.sb3" download>⬇ 下載 11 合 1 優化版 .sb3</a>
+        <a class="btn btn-ghost" href="./game_mechanics_11_infographic.png" download>⬇ 下載總覽資訊圖表 PNG</a>
+        <a class="btn btn-ghost" href="../index.html">← 返回南崁小天使教室</a>
+      </div>
+    </div>
+
+    <div class="quest-bar">
+      <div>
+        <div class="xp-head">
+          <span id="xpLabel">學習探險進度：3 / 110 XP（探索全部 11 關＋除錯測驗解鎖 5 枚勳章！）</span>
+          <span id="xpPct" style="color:var(--pink);">3%</span>
+        </div>
+        <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+      </div>
+      <div class="badges">
+        <span class="badge-item" id="bdg-sim">★ 11 關全制霸</span>
+        <span class="badge-item" id="bdg-bug">★ Bug 獵人</span>
+        <span class="badge-item" id="bdg-fc">★ 流程圖工程師</span>
+        <span class="badge-item" id="bdg-gal">★ 素材鑑賞家</span>
+        <span class="badge-item" id="bdg-quiz">★ 滿分除錯王</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="sim">🎮 11 關即時模擬舞台</button>
+    <button class="tab-btn" data-tab="flow">🔀 雙軌 SVG 程式流程圖</button>
+    <button class="tab-btn" data-tab="info">🗺️ 重點整理總覽圖表</button>
+    <button class="tab-btn" data-tab="gallery">🖼️ 11 單元角色圖卡藝廊</button>
+    <button class="tab-btn" data-tab="quiz">🏆 除錯闖關測驗 (11 題)</button>
+  </nav>
+
+  <!-- TAB 1: 11-GAME SIMULATOR -->
+  <section class="panel active" id="tab-sim">
+    <div class="unit-strip" id="unitStrip"></div>
+    <div class="sim-grid">
+      <div class="card">
+        <div class="stage-bar">
+          <div style="font-weight:900;font-size:15px;">480×360 即時互動遊戲舞台</div>
+          <div class="mode-switch">
+            <button class="mode-btn active-good" id="btnModeGood">✅ 優化完美版</button>
+            <button class="mode-btn" id="btnModeBad">❌ 原版 Bug 模擬</button>
+          </div>
+        </div>
+        <div class="stage-wrap">
+          <canvas id="simCanvas" width="480" height="360"></canvas>
+          <div class="stage-hud" id="stageHud">目前單元：01. 蝙蝠入侵射擊</div>
+        </div>
+        <div class="stage-controls" id="stageControls"></div>
+        <div class="sim-tip" id="simTip"></div>
+      </div>
+      <div class="card" id="detailCard"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DUAL-LANE SVG FLOWCHARTS -->
+  <section class="panel" id="tab-flow">
+    <div class="unit-strip" id="fcUnitStrip"></div>
+    <div class="card">
+      <div class="fc-legend">
+        <span style="color:#fff;">標準流程圖圖例：</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#10b981;border-radius:999px;"></i>開始 / 事件觸發</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#3b82f6;"></i>處理 / 物理運算</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#f59e0b;transform:skewX(-18deg);"></i>條件判斷菱形</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#c084fc;"></i>分身 / 廣播協作</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#ef4444;border-radius:999px;"></i>結束 / 刪除分身</span>
+      </div>
+      <div id="fcHeader" style="margin-bottom:12px;"></div>
+      <div class="fc-stage" id="fcStage"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: OVERVIEW INFOGRAPHIC -->
+  <section class="panel" id="tab-info">
+    <div class="card" style="text-align:center;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;text-align:left;">
+        <div>
+          <h2 style="font-size:20px;font-weight:900;">11 合 1 重點整理高解析度總覽資訊圖表</h2>
+          <p style="font-size:13px;color:var(--muted);">點擊圖片可全螢幕放大，彙整 11 個遊戲專案原版診斷、優化核心公式與遊戲開發 5 大工程法則。</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" onclick="openSingleLightbox('./game_mechanics_11_infographic.png','經典遊戲機制 11 合 1 總覽資訊圖表')">🔍 全螢幕放大</button>
+          <a class="btn btn-primary" href="./game_mechanics_11_infographic.png" download>⬇ 下載 PNG</a>
+        </div>
+      </div>
+      <img class="info-img" src="./game_mechanics_11_infographic.png" alt="11 合 1 總覽資訊圖表" onclick="openSingleLightbox(this.src,'經典遊戲機制 11 合 1 總覽資訊圖表')">
+    </div>
+  </section>
+
+  <!-- TAB 4: 11 UNIT ROLE VISUAL GUIDE CARDS GALLERY -->
+  <section class="panel" id="tab-gallery">
+    <div class="card">
+      <div style="margin-bottom:12px;">
+        <h2 style="font-size:20px;font-weight:900;margin-bottom:4px;">11 單元角色對應教學圖卡藝廊（內嵌原版真實角色素材）</h2>
+        <p style="font-size:13px;color:var(--muted);">點擊任一圖卡開啟全螢幕燈箱，並支援鍵盤 ← / → / Esc 翻頁瀏覽全部 11 個專案的真實角色與公式解析。</p>
+      </div>
+      <div class="filter-bar">
+        <button class="flt-btn active" data-cat="all">全部 11 張圖卡</button>
+        <button class="flt-btn" data-cat="shoot">射擊與防禦 (單元 1, 4, 6, 7)</button>
+        <button class="flt-btn" data-cat="maze">迷宮與採集 (單元 2, 3, 5, 8)</button>
+        <button class="flt-btn" data-cat="action">跳躍・連點與對戰 (單元 9, 10, 11)</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: 11-QUESTION DEBUGGING QUIZ -->
+  <section class="panel" id="tab-quiz">
+    <div class="card" style="margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <h2 style="font-size:20px;font-weight:900;">遊戲除錯實戰測驗（11 題對應 11 個真實 Bug）</h2>
+        <p style="font-size:13px;color:var(--muted);">每答對 1 題獲得 +5 XP，全部答對立即解鎖「滿分除錯王」勳章！</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <strong id="quizScore" style="color:var(--emerald);font-size:16px;">目前得分：0 / 11</strong>
+        <button class="mini-btn" onclick="resetQuiz()">重新作答</button>
+      </div>
+    </div>
+    <div class="quiz-list" id="quizList"></div>
+  </section>
+
+  <!-- PILLAR 5: REFERENCES -->
+  <section class="refs-sec">
+    <div class="card">
+      <div class="sec-title">🔗 相關參考網頁與延伸學習資源</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">完整收錄本次整合之 11 個原版 Scratch 專案連結、Scratch 官方技術百科，以及南崁小天使站內關聯互動教室。</p>
+      <div class="ref-grid" id="refsGrid"></div>
+    </div>
+  </section>
+</div>
+
+<div class="lb" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <img id="lbImg" src="" alt="燈箱預覽">
+  <div class="lb-bar">
+    <button class="mini-btn" id="lbPrev" onclick="stepLightbox(-1)">← 上一張</button>
+    <span class="lb-cap" id="lbCap"></span>
+    <button class="mini-btn" id="lbNext" onclick="stepLightbox(1)">下一張 →</button>
+    <button class="mini-btn" onclick="closeLightbox()">✕ 關閉 (Esc)</button>
+  </div>
+</div>
+
+<script>
+const UNITS = [
+  {
+    idx:0, key:'1', num:'01', cat:'shoot', short:'蝙蝠入侵射擊',
+    title:'蝙蝠入侵 360° 射擊防禦', orig:'蝙蝠入侵-2 (#104801750 · SB2)', author:'u854007',
+    url:'https://scratch.mit.edu/projects/104801750/editor/',
+    sprites:'01A_瓢蟲射手、01B_入侵蝙蝠、01C_瞄準準星',
+    tip:'💡 WASD / 方向鍵移動瓢蟲，滑鼠瞄準點擊左鍵射擊！切到「❌ 原版 Bug」可親眼見證蝙蝠空降壓臉與子彈穿透！',
+    badSummary:'蝙蝠全圖隨機出生常空降在玩家臉上；子彈命中後等待 0.1 秒才刪分身造成穿透；缺乏初始化座標與計分系統。',
+    goodSummary:'蝙蝠改由舞台四邊緣隨機出生（絕不壓臉）；區隔本尊／子彈分身並用等待 0 秒同步消滅，累計擊墜分數！',
+    formula:'rand(1..4) 選四邊緣生成 | 雙邊碰撞各 wait(0) 同步刪分身',
+    badBlocks:[['sb-mot','Bat1：定位到 x=隨機(-240~240), y=隨機(-180~180)（會空降壓臉！）'],['sb-ctl sb-ind','子彈撞到蝙蝠 → 等待 0.1 秒 → 刪除（子彈會直接穿過去！）']],
+    goodBlocks:[['sb-evt','當收到 [單元01_啟動] → 初始化 (0,0) 與分數=0'],['sb-mot','蝙蝠分身用 1~4 隨機選上下左右邊緣出生再追蹤玩家'],['sb-ctl sb-ind','子彈與蝙蝠碰撞各「等待 0 秒」後同步刪除分身並加分']],
+    flow:{ master:['當收到 [單元01_啟動]','瓢蟲定位 (0,0)・準星跟滑鼠','WASD / 方向鍵控制移動','滑鼠按下？建立子彈分身','蝙蝠每 1 秒產生 1 隻分身','分數持續即時累計'], sub:['當蝙蝠／子彈分身產生','蝙蝠從 4 條舞台邊緣隨機出生','蝙蝠持續面向並追擊瓢蟲','子彈直線飛行直到碰邊或碰蝙蝠','兩者碰撞？分數 +1','雙方各等待 0 秒同步刪除分身'] }
+  },
+  {
+    idx:1, key:'2', num:'02', cat:'maze', short:'變數裝雞蛋',
+    title:'變數裝雞蛋（6 角色精簡合併）', orig:'L9-1裝雞蛋（變數）(#1137030789)', author:'bond_ed',
+    url:'https://scratch.mit.edu/projects/1137030789/editor/',
+    sprites:'02A_雞蛋盒、02B_分身雞蛋引擎',
+    tip:'💡 按空白鍵或點「裝入一顆蛋」填滿 6 格蛋盒！切到原版模式在滿 6 顆換盒瞬間連按空白鍵，會直接破 6 卡死！',
+    badSummary:'6 顆雞蛋做 6 個重複角色且全含空條件「等待直到」卡死腳本；換盒 0.5s 內狂按空白鍵會讓裝蛋數變 7、8 永遠不再換盒！',
+    goodSummary:'6 顆蛋合併為單一分身引擎！加入 [換盒鎖定] 旗標杜絕連按破表，並用裝蛋數 > 5 安全觸發滑出換新盒！',
+    formula:'if (換盒鎖定 = 0) 裝蛋數++ | if (裝蛋數 > 5) 鎖定換盒並總盒數++',
+    badBlocks:[['sb-lks','Egg ~ Egg6 共 6 個重複角色，全掛空條件「等待直到 < >」'],['sb-ctl','等待直到 [裝蛋數 = 6] → 等 0.5 秒（期間連按空白鍵破 6 永遠不換盒！）']],
+    goodBlocks:[['sb-evt','按空白鍵 → 檢查 [單元啟用=1 且 _為分身=0 且 換盒鎖定=0]'],['sb-var sb-ind','裝蛋數+1、總蛋數+1 → 建立對應格位分身雞蛋滑入盒槽'],['sb-ctl','如果 [裝蛋數 > 5] → 設換盒鎖定=1 → 滿盒滑出換新盒 → 解鎖']],
+    flow:{ master:['當收到 [單元02_啟動]','初始化 裝蛋數=0、總盒數=1','偵測空白鍵且換盒未鎖定？','裝蛋數+1、總蛋數+1 並建蛋分身','判斷 裝蛋數 > 5？','是：鎖定並廣播 [滿盒換箱]'], sub:['當雞蛋分身產生','依 _格位編號 1~6 決定落點座標','從上方 y=180 平滑滑入盒槽','收到 [滿盒換箱] 廣播？','蛋盒蓋盒滑出右邊界並換新盒','蛋分身同步刪除・解除換盒鎖定'] }
+  },
+  {
+    idx:2, key:'3', num:'03', cat:'maze', short:'進階大迷宮',
+    title:'攝影機捲動進階大迷宮', orig:'進階大迷宮 (#106663952 · SB2)', author:'u854007',
+    url:'https://scratch.mit.edu/projects/106663952/editor/',
+    sprites:'03A_捲動大迷宮、03B_探險甲蟲',
+    tip:'💡 移動滑鼠引導畫面中央的甲蟲穿梭大型捲動迷宮！試著斜向貼牆滑行，再切換原版比較「撞牆卡死抽搐」的差別！',
+    badSummary:'原版同時移動 X/Y 並靠反向彈回，斜向撞牆會直接卡死在牆裡不斷震動；碰到終點後沒停止捲動且每幀重複廣播過關。',
+    goodSummary:'採用遊戲標準「X 軸先試探退回、再測 Y 軸退回」分離碰撞演算法，貼牆也能絲滑滑行，抵達終點立刻鎖定勝利！',
+    formula:'chgX(dx); if(touch) chgX(-dx); | chgY(dy); if(touch) chgY(-dy);',
+    badBlocks:[['sb-ctl','如果 <沒碰到甲蟲> 移(-dx,-dy) 否則 移(+dx,+dy)（斜撞卡牆抽搐！）'],['sb-evt','甲蟲碰到過關顏色每幀重複廣播過關，迷宮仍繼續亂動']],
+    goodBlocks:[['sb-mot','先移動 X 軸 dx → 若撞牆立刻退回 -dx（不影響 Y 軸！）'],['sb-mot','再移動 Y 軸 dy → 若撞牆立刻退回 -dy（實現貼牆滑行！）'],['sb-evt','甲蟲使用「重複直到碰到終點」→ 只廣播一次過關並停止捲動']],
+    flow:{ master:['當收到 [單元03_啟動]','迷宮定位起點・甲蟲固定於 (0,0)','重複無限次計算滑鼠偏移 dx, dy','先移 X 軸：撞牆？只退回 X','再移 Y 軸：撞牆？只退回 Y','收到過關廣播立即停止捲動'], sub:['甲蟲啟動並固定於畫面中央','面朝滑鼠方向顯示移動指向','重複直到碰到終點顏色？','持續偵測是否抵達出口','抵達出口！播放音效','廣播 [單元03_迷宮過關] 結束'] }
+  },
+  {
+    idx:3, key:'4', num:'04', cat:'shoot', short:'保護小火龍',
+    title:'手繪藍盾保護小火龍進化', orig:'保護小火龍 (#128321213)', author:'u854007',
+    url:'https://scratch.mit.edu/projects/128321213/editor/',
+    sprites:'04A_小火龍進化、04B_入侵精靈球、04C_防護罩畫筆',
+    tip:'💡 按住滑鼠拖曳在空中畫出藍色防護罩擋下精靈球！撐過 15 秒進化火恐龍、30 秒進化噴火龍！',
+    badSummary:'失敗判定寫「血量 = 0」，連擊變負數竟直接變無敵不死！兩個腳本互搶清筆導致防護罩突然消失；進化區間漏掉 =100 邊界。',
+    goodSummary:'改用「血量 < 1」嚴謹判敗；單一迴圈控管藍盾能量自動重置，每 15 秒流暢三階進化，精靈球穩定四邊襲來！',
+    formula:'if (血量 < 1) 廣播失敗 | 藍盾繪製超過 55 幀自動清筆重置',
+    badBlocks:[['sb-ctl','如果 [血量 = 0] → 停止全部（連擊變 -5 直接跳過 0 變無敵！）'],['sb-pen','腳本 #1 放開清筆 ＋ 腳本 #3 每 2 秒又亂清筆，互相打架']],
+    goodBlocks:[['sb-ctl','如果 [血量 < 1] → 血量歸 0 → 廣播 [守護失敗]（絕不無敵！）'],['sb-pen','單一迴圈管防護罩：按住下筆計數，滿 55 幀或放開即清筆'],['sb-lks','生存時間 >14 變二階火恐龍、>29 變三階噴火龍！']],
+    flow:{ master:['當收到 [單元04_啟動]','小火龍置中・血量 100・計時歸零','畫筆偵測滑鼠按住繪製藍色護盾','畫盾計數 > 55 或放開即清除','生存達 15s / 30s 觸發兩段進化','判斷 血量 < 1？廣播失敗停單元'], sub:['入侵精靈球每 0.9s 從四邊生成','隨時間漸漸加速（上限 4.5）','持續朝中心小火龍直飛','碰到藍色護盾？分數+1 刪分身','碰到小火龍？扣 5 血並刪分身','收到失敗廣播立刻清場刪分身'] }
+  },
+  {
+    idx:4, key:'5', num:'05', cat:'maze', short:'採集 +1 特效',
+    title:'採集樹木與 +1 飄字粒子特效', orig:'+1特效 (#215385306)', author:'u854007',
+    url:'https://scratch.mit.edu/projects/215385306/editor/',
+    sprites:'05A_採集主角、05B_樹木加一特效',
+    tip:'💡 移動滑鼠引導主角採集樹木，欣賞清脆鼓聲與「+1」飄升淡出！切原版立刻目擊 300 棵樹爆屏綠海災難！',
+    badSummary:'重複無限次生樹完全沒有等待與上限，10 秒內瞬間爆滿 300 棵樹塞爆整個舞台，撞上限後再也生不出新樹！',
+    goodSummary:'加入 [場上樹木數 < 12] 上限與 0.45 秒間隔，採集時切換砍樹→變身「+1」飄升漸隱並扣回計數，永不爆分身！',
+    formula:'if (場上樹木數 < 12) 生成並 +1 | 飄字 y+=4, ghost+=8 完畢減 1 刪分身',
+    badBlocks:[['sb-ctl','重複無限次 { 移到隨機位置 → 建立分身 }（沒等待沒上限，秒爆 300 棵！）']],
+    goodBlocks:[['sb-ctl','重複無限次：若 [場上樹木數 < 12] 才建分身並 +1，等待 0.45 秒'],['sb-lks sb-ind','分身碰到主角 → 換砍樹圖 → 換「+1」圖 → 重複 12 次上升淡出'],['sb-var sb-ind','分數 +1、場上樹木數 -1 → 刪除本分身']],
+    flow:{ master:['當收到 [單元05_啟動]','主角面向並平滑追隨滑鼠移動','樹木本尊隱藏・場上樹木數歸零','重複無限次檢查 樹木數 < 12？','是：隨機定位建立樹木分身並 +1','等待 0.45 秒防止瞬間塞爆'], sub:['當樹木分身產生並顯示','等待直到碰到採集主角','廣播主角揮動動作＋播鼓聲','切砍樹造型 0.08s → 換「+1」圖','重複 12 次上移 4 像素＋幻影+8','分數+1・樹木數-1・刪除分身'] }
+  },
+  {
+    idx:5, key:'6', num:'06', cat:'shoot', short:'獨立血量砲台',
+    title:'砲台五連發＋多敵人獨立血條', orig:'TC_獨立血量-進階版 (#730493626)', author:'u854007',
+    url:'https://scratch.mit.edu/projects/730493626/editor/',
+    sprites:'06A_獨立血量敵人、06B_跟隨血條、06C_散射子彈、06D_旋轉砲台',
+    tip:'💡 移動滑鼠旋轉底部砲台，按住左鍵發射 5 連發扇形散彈，觀察每隻怪獨立扣血與血條跟隨！',
+    badSummary:'無限生怪加上每幀建立血條分身極易撞爆 300 分身；生成敵人時忘記 +1 害分身數量扣到 -2；單顆子彈常連扣多滴血。',
+    goodSummary:'限制場上最多 10 隻怪並正確加減計數；子彈與敵人 wait(0) 同步扣 1 血＋閃白，佇列血條精準跟隨零錯位！',
+    formula:'佇列推入 (x, y, _敵人血量) → 血條分身讀取並刪除前 3 項',
+    badBlocks:[['sb-ctl','每 1 秒無限生怪（不設上限）＋生成時漏寫「分身數量 +1」變負數！'],['sb-var','每幀每隻怪生 1 個血條分身，很快衝破 Scratch 300 分身上限']],
+    goodBlocks:[['sb-ctl','場上敵人上限 10 隻，生成 +1、消滅 -1，計數 100% 準確'],['sb-prc','每隻怪用局部 [_敵人血量] 推入佇列，血條分身讀 3 項即刪'],['sb-mot','底部砲台扇形 -10° ~ +10° 五連發，命中 wait(0) 同步扣 1 血']],
+    flow:{ master:['當收到 [單元06_啟動]','底部砲台跟隨滑鼠旋轉瞄準','按住滑鼠呼叫 [扇形五連發]','敵人本尊檢查 敵人數量 < 10？','是：隨機造型建怪並 敵人數量+1','清空血量佇列防舊資料殘留'], sub:['當敵人分身產生（局部血量=10）','移動反彈並推入 (x,y,血量) 建血條','碰到散射子彈？局部血量-1 閃白','判斷 局部血量 < 1？','否：繼續移動與更新跟隨血條','是：分數+1・敵人數量-1・刪除'] }
+  },
+  {
+    idx:6, key:'7', num:'07', cat:'shoot', short:'戰機分子爆炸',
+    title:'慣性戰機射擊＋分子爆炸粒子', orig:'校隊示範-1 (#1311333694)', author:'kailiao168',
+    url:'https://scratch.mit.edu/projects/1311333694/editor/',
+    sprites:'07A_慣性戰機、07B_戰機子彈、07C_隕石目標、07D_分子爆炸粒子',
+    tip:'💡 A/D 或 ←/→ 駕駛慣性傾斜戰機，空白鍵或滑鼠射擊隕石！切原版可發現原版竟忘了接通爆炸分子特效！',
+    badSummary:'原版寫好了超帥的「爆炸分子」360° 粒子系統卻完全沒接上廣播事件頭，擊爆球時完全沒有爆炸！且戰機不支援方向鍵。',
+    goodSummary:'正式接通 [單元07_分子爆炸] 廣播！擊爆寫入 [爆點X/Y]，由本尊護欄觸發 16 顆變色擴散粒子，支援 A/D 與方向鍵！',
+    formula:'speed = (speed + 1.4*dir) * 0.88 | 機身傾角 = speed * 2.5',
+    badBlocks:[['sb-prc','爆炸分子 Script #3 孤立呼叫「分子爆炸」，完全沒有帽子積木！'],['sb-mot','戰機只偵測 A/D 鍵，未支援方向鍵且無計分']],
+    goodBlocks:[['sb-mot','戰機慣性：按 A/D 或 ←/→ 加速乘 0.88 阻尼，機身隨速度傾斜'],['sb-evt','隕石被子彈擊中 → 記錄 [爆點X/Y] → 廣播 [單元07_分子爆炸]'],['sb-prc sb-ind','粒子本尊（_為粒子=0）移動至爆點，360° 放射 16 顆變色淡出粒子！']],
+    flow:{ master:['當收到 [單元07_啟動]','戰機讀取 A/D 或 ←/→ 算慣性速度','依 speed*2.5 傾斜機身增強手感','按滑鼠／空白鍵發射雷射子彈','隕石由上方隨機掉落','擊中時存 [爆點X/Y] 並廣播爆炸'], sub:['當爆炸粒子收到 [單元07_分子爆炸]','檢查 _為粒子 = 0（本尊護欄）？','是：移至 (爆點X, 爆點Y)','無螢幕更新旋轉建立 16 顆粒子','粒子分身外擴＋變色＋幻影淡出','18 幀完畢自動刪除所有粒子'] }
+  },
+  {
+    idx:7, key:'8', num:'08', cat:'maze', short:'動態生成迷宮',
+    title:'畫筆＋分身動態變動迷宮', orig:'動態迷宮 (#971733819)', author:'u854007',
+    url:'https://scratch.mit.edu/projects/971733819/editor/',
+    sprites:'08_動態迷宮引擎',
+    tip:'💡 觀察 15×11 迷宮外牆瞬間蓋章成形、內部奇數柱分身不斷隨機伸縮變換通道！按空白鍵隨時重新生成！',
+    badSummary:'完全沒有綠旗帽子積木，點綠旗舞台一片空白什麼都不會執行；自訂積木還留著預設名稱「積木名稱」。',
+    goodSummary:'補齊啟動事件並將無螢幕更新積木正名為 [生成動態迷宮]：雙層迴圈 15×11 蓋印外框與奇數柱，並生成隨機伸縮牆分身！',
+    formula:'外框 (x=1|15 或 y=1|11) 蓋章 | 內部奇數格 (x%2=1 且 y%2=1) 蓋章＋建動態牆',
+    badBlocks:[['sb-prc','Script #3 單獨放一個「積木名稱」積木，沒有綠旗事件頭（按綠旗無反應！）']],
+    goodBlocks:[['sb-evt','當收到 [單元08_啟動] → 隱藏本尊 → 呼叫 [生成動態迷宮 (warp=true)]'],['sb-ctl sb-ind','雙層迴圈 y=1..11、x=1..15：外框直接蓋章，奇數交點蓋章＋建分身'],['sb-mot sb-ind','牆壁分身隨機面朝 90/180/270/360° → 伸出 30px → 等 1s → 縮回']],
+    flow:{ master:['當收到 [單元08_啟動]','清除畫筆・隱藏本尊','呼叫 [生成動態迷宮] (warp=true)','雙層迴圈走遍 15×11 座標網格','外框或奇數交點執行畫筆蓋章','奇數交點同時建立伸縮牆分身'], sub:['當動態牆壁分身產生','顯示在所屬奇數網格柱上','重複無限次：隨機取 1~4 × 90°','重複 15 次往前伸出 2px (共 30px)','停頓 1 秒改變迷宮通道拓撲','重複 15 次退回原柱再換方向'] }
+  },
+  {
+    idx:8, key:'9', num:'09', cat:'action', short:'平台跳躍引擎',
+    title:'Hitbox＋土狼時間平台跳躍引擎', orig:'The 10 Minute Game (#954771395)', author:'Mr-chipm0nk',
+    url:'https://scratch.mit.edu/projects/954771395/editor/',
+    sprites:'09A_平台跳躍犬、09B_關卡地形、09C_終點旗幟、09D_勝利布條',
+    tip:'💡 ←/→（或 A/D）移動、↑（或 W）跳躍！感受「離開平台邊緣瞬間仍可起跳」的土狼時間手感，一路跳到右上紅旗！',
+    badSummary:'啟動未初始化 yv 與 in air；掉下深淵沒重生機制永遠卡在底邊；勝利布條永遠停在無限迴圈；含 0 積木空縮圖角色。',
+    goodSummary:'保留經典「切換 Hitbox 測碰撞→切回角色圖顯示」＋「in air < 4 土狼時間」＋「warp 逐像素防穿地」，補齊墜落重生與歸位！',
+    formula:'切 hitbox → 測牆與重力抬升 → 切回角色圖 | in air < 4 允許起跳',
+    badBlocks:[['sb-var','未初始化 yv 與 in air；墜落至 y < -175 無重生機制會卡底'],['sb-ctl','victory 過關布條卡在重複無限次永不結束']],
+    goodBlocks:[['sb-lks','每幀開頭切「hitbox」矩形做精準碰撞，結尾切回「Dog2-b」顯示'],['sb-prc sb-ind','重力校正 (warp=true)：穿入地板時逐像素 +1 抬出並設 in air = 0'],['sb-ctl','墜落 y < -175 自動重生起點；勝利布條滑入 30 幀精準對齊 (0,0)']],
+    flow:{ master:['當收到 [單元09_啟動]','定位起點・重置 yv=0、in air=0','切 hitbox 測左右移動與撞牆退回','呼叫 [重力與地形校正] (warp=true)','判斷 上鍵 且 in air < 4？設 yv=11','切回小狗外觀；碰旗廣播過關'], sub:['定義 [重力與地形校正]','垂直速度 yv -= 1 並改變 y','判斷是否碰到關卡地形？','是：迴圈逐像素退回直到脫離','若為落地 (yv<=0) 設 in air = 0','清空垂直速度 yv = 0 防止下陷'] }
+  },
+  {
+    idx:9, key:'0', num:'10', cat:'action', short:'蜘蛛夾擊連點',
+    title:'幾何衝刺：蜘蛛夾擊連點關卡', orig:'ジオメトリーダッシュ スパイダー編 (#1332692623)', author:'kanett',
+    url:'https://scratch.mit.edu/projects/1332692623/editor/',
+    sprites:'10A_夾擊牆壁、10B_蜘蛛玩家、10C_倒數計時',
+    tip:'💡 倒數 3-2-1 後雙牆向中間高速夾擊！在被夾扁前快速點擊舞台 10 次即可過關加速！切原版看雙牆同時跳級與倍增災難！',
+    badSummary:'左右兩面牆在點滿 10 次時「同時廣播兩次倒數」，且建分身沒檢查本尊，造成關卡連跳 2 級＋牆壁分身 2→4→8 倍增！撞牆還誤用「停止全部」。',
+    goodSummary:'導入 [_牆身分 = 0] 本尊護欄，限定僅右牆 (_牆身分=1) 發送下一關廣播；撞牆改發單元失敗不影響 11 合 1 總控！',
+    formula:'牆速 = 0.5 + 關卡等級 * 0.2 | if (_牆身分 = 1) 廣播下一關',
+    badBlocks:[['sb-evt','左右 2 個牆分身過關同時廣播 2 次「倒數」→ 等級 +2 且生出 4→8 面牆！'],['sb-ctl','撞牆執行「停止全部」，直接把整個整合專案總控也殺死！']],
+    goodBlocks:[['sb-ctl','當收到 [倒數開始] → 僅 [_牆身分 = 0] 本尊建立左右各 1 面牆'],['sb-ctl sb-ind','集滿 10 次點擊 → 僅 [_牆身分 = 1] 廣播下一關，雙牆各自刪除'],['sb-evt','撞牆切換破壊造型並廣播 [撞牆失敗]，保留 11 合 1 切換能力']],
+    flow:{ master:['當收到 [單元10_啟動]','等級=0 → 廣播 [倒數開始]','倒數 3-2-1 並播放音樂音階','廣播 [牆壁夾擊] 開始回合','玩家每次點擊反轉 180° 且次數+1','撞牆廣播 [撞牆失敗] 不停總控'], sub:['夾擊牆壁收到 [倒數開始]','檢查 _牆身分 = 0（本尊護欄）？','僅本尊建立右牆(#1)與左牆(#2)','收到夾擊：依等級加速向內逼近','重複直到 點擊次數 > 9？','僅右牆(#1)播過關・雙牆刪除'] }
+  },
+  {
+    idx:10, key:'Q', num:'11', cat:'action', short:'單角色 Pong',
+    title:'單角色全分身雙人乒乓球', orig:'Pong in one sprite (#958743327)', author:'Redd-dusst',
+    url:'https://scratch.mit.edu/projects/958743327/editor/',
+    sprites:'11_單角色乒乓球',
+    tip:'💡 點擊 PLAY 開始雙人對戰！P1 用 W/S、P2 用 ↑/↓！切原版立刻見證「撞拍空中定格 1 秒」與「P1 球拍飛出天際」經典 Bug！',
+    badSummary:'四大經典 Bug：(1) 球撞拍後等待 1 秒定格空中；(2) P1 上下界檢查誤塞進向下鍵裡可飛出螢幕；(3) 缺上下牆反彈；(4) 掛載未使用的 videoSensing 擴展與綠旗死碼。',
+    goodSummary:'移除無用擴展；雙拍各自夾限 [-142, 142]；球改用向量 (_球速X, _球速Y) 進行上下牆鏡像反彈＋球拍距離碰撞即時反彈零定格！',
+    formula:'|y| > 166 → _球速Y *= -1 | |x| > 182 且 |y - 拍Y| < 44 → 反向反彈',
+    badBlocks:[['sb-ctl','球碰到球拍 → 廣播 hit → 「等待 1 秒」（球直接定格在空中 1 秒！）'],['sb-ctl sb-ind','P1 球拍：把「如果 y > 147」塞在「按下向下鍵」裡，按上鍵就飛天！']],
+    goodBlocks:[['sb-var','單一角色用局部 [_分身身分 1~6] 分飾 Play/標題/P1/P2/球/邊框'],['sb-mot sb-ind','P1(W/S) 與 P2(↑/↓) 各自獨立夾限 [-142, 142] 並寫入共享球拍 Y'],['sb-mot sb-ind','球用 (_球速X, _球速Y) 執行上下牆鏡像＋球拍即時反彈，零卡頓！']],
+    flow:{ master:['當收到 [單元11_啟動]','本尊隱藏・建 Play(#1) 與標題(#2)','點擊 Play 廣播 [開始對戰]','收到對戰：檢查 _分身身分 = 0？','本尊建 P1(#3),P2(#4),球(#5),框(#6)','標題與 Play 分身自動刪除'], sub:['依 _分身身分 3/4/5/6 分流運作','P1(W/S) 與 P2(↑/↓) 獨立夾限並報 Y','球(#5) 每幀依 (_球速X, _球速Y) 移動','撞上下牆 (|y|>166) → Y 速度反向','撞 P1/P2 拍 (|x|>182 & 距<44) 反彈','出左右界記分並回中央重新發球'] }
+  }
+];
+
+// ============================================================================
+// GAMIFICATION & NAVIGATION
+// ============================================================================
+const state = { unit: 0, mode: 'good', visited: new Set([0]), sawBad: false, sawFlow: false, sawGal: false, quizOk: new Set() };
+
+function updateQuest() {
+  let xp = Math.min(state.visited.size, 11) * 3 + (state.sawBad?10:0) + (state.sawFlow?6:0) + (state.sawGal?6:0) + state.quizOk.size * 5;
+  const pct = Math.min(100, Math.round(xp / 110 * 100));
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('xpPct').textContent = pct + '%';
+  document.getElementById('xpLabel').textContent = `學習探險進度：${xp} / 110 XP（已探索 ${state.visited.size}/11 關・測驗答對 ${state.quizOk.size}/11 題）`;
+  document.getElementById('bdg-sim').classList.toggle('unlocked', state.visited.size >= 11);
+  document.getElementById('bdg-bug').classList.toggle('unlocked', state.sawBad);
+  document.getElementById('bdg-fc').classList.toggle('unlocked', state.sawFlow);
+  document.getElementById('bdg-gal').classList.toggle('unlocked', state.sawGal);
+  document.getElementById('bdg-quiz').classList.toggle('unlocked', state.quizOk.size >= 11);
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const t = btn.dataset.tab;
+    document.getElementById('tab-' + t).classList.add('active');
+    if (t === 'flow') { state.sawFlow = true; renderFlowchart(state.unit); updateQuest(); }
+    if (t === 'gallery') { state.sawGal = true; updateQuest(); }
+  };
+});
+
+function buildUnitStrips() {
+  const s1 = document.getElementById('unitStrip'), s2 = document.getElementById('fcUnitStrip');
+  s1.innerHTML = ''; s2.innerHTML = '';
+  UNITS.forEach(u => {
+    const mk = (isFc) => {
+      const b = document.createElement('button');
+      b.className = 'u-btn' + (u.idx===state.unit?' active':'') + (state.visited.has(u.idx)?' visited':'');
+      b.innerHTML = `<span class="u-key">${u.key}</span><div><div class="u-name">${u.short}</div><div class="u-sub">單元 ${u.num}</div></div><span class="u-dot"></span>`;
+      b.onclick = () => { selectUnit(u.idx); if (isFc) renderFlowchart(u.idx); };
+      return b;
+    };
+    s1.appendChild(mk(false)); s2.appendChild(mk(true));
+  });
+}
+
+function selectUnit(idx) {
+  state.unit = idx; state.visited.add(idx);
+  initSim(idx); renderDetail(idx); renderFlowchart(idx); buildUnitStrips(); updateQuest();
+}
+
+document.getElementById('btnModeGood').onclick = () => {
+  state.mode = 'good';
+  document.getElementById('btnModeGood').className = 'mode-btn active-good';
+  document.getElementById('btnModeBad').className = 'mode-btn';
+  initSim(state.unit);
+};
+document.getElementById('btnModeBad').onclick = () => {
+  state.mode = 'bad'; state.sawBad = true;
+  document.getElementById('btnModeBad').className = 'mode-btn active-bad';
+  document.getElementById('btnModeGood').className = 'mode-btn';
+  initSim(state.unit); updateQuest();
+};
+
+function renderDetail(idx) {
+  const u = UNITS[idx];
+  const mkB = a => `<div class="sb-stack">${a.map(x => `<div class="sb ${x[0]}">${x[1]}</div>`).join('')}</div>`;
+  document.getElementById('stageHud').textContent = `目前單元：${u.num}. ${u.short}（${state.mode==='good'?'✅ 優化版':'❌ 原版Bug模擬'}）`;
+  document.getElementById('simTip').textContent = u.tip;
+  document.getElementById('detailCard').innerHTML = `
+    <div class="detail-title">單元 ${u.num}｜${u.title}</div>
+    <div class="detail-meta">原專案：<a href="${u.url}" target="_blank" rel="noopener">${u.orig}</a> · by ${u.author} ｜ 整合角色：<strong>${u.sprites}</strong></div>
+    <div class="cmp-box cmp-bad"><h4>❌ 原版程式診斷</h4><div>${u.badSummary}</div>${mkB(u.badBlocks)}</div>
+    <div class="cmp-box cmp-good"><h4>✅ 優化整合策略</h4><div>${u.goodSummary}</div>${mkB(u.goodBlocks)}</div>
+    <div style="background:#020617;border:1px solid rgba(244,114,182,0.38);border-radius:11px;padding:10px 13px;font-family:Consolas,monospace;font-size:12.5px;color:#7dd3fc;">
+      <strong style="color:#fbbf24;font-family:inherit;">核心演算法公式：</strong>${u.formula}
+    </div>`;
+}
+
+// ============================================================================
+// INTERACTIVE 480x360 LIVE GAME ENGINE (ALL 11 GAMES PLAYABLE!)
+// ============================================================================
+const cvs = document.getElementById('simCanvas'), ctx = cvs.getContext('2d');
+const W = 480, H = 360;
+const keys = {};
+const sim = {
+  mx:0, my:0, down:false, t:0,
+  // U1 Bat shooter
+  u1Px:0, u1Py:0, u1Score:0, u1Bats:[], u1Bullets:[], u1Cd:0, u1Sp:0,
+  // U2 Egg box
+  u2Eggs:0, u2Boxes:1, u2Tot:0, u2Lock:0, u2BoxX:0, u2List:[],
+  // U3 Scrolling maze
+  u3Mx:0, u3My:0, u3Win:false, u3Stuck:0,
+  // U4 Charmander shield
+  u4Hp:100, u4Score:0, u4Time:0, u4Balls:[], u4Shield:[], u4Hold:0, u4Over:false,
+  // U5 +1 trees
+  u5Px:0, u5Py:0, u5Score:0, u5Trees:[], u5Pop:[], u5Cd:0,
+  // U6 Independent HP
+  u6Score:0, u6Enemies:[], u6Bullets:[], u6Cd:0,
+  // U7 Plane + Explosion
+  u7Px:0, u7Spd:0, u7Score:0, u7Bullets:[], u7Meteors:[], u7Parts:[], u7Cd:0, u7MCd:0,
+  // U8 Dynamic maze
+  u8Walls:[],
+  // U9 Platformer
+  u9Px:-195, u9Py:-105, u9Yv:0, u9Air:0, u9Dir:1, u9Win:false, u9WinY:-260,
+  // U10 Spider Clicker
+  u10Lv:1, u10Hits:0, u10Cd:90, u10Walls:[], u10Rot:0, u10Over:false,
+  // U11 Pong
+  u11Playing:false, u11P1y:0, u11P2y:0, u11Bx:0, u11By:0, u11Vx:4.5, u11Vy:3, u11P1:0, u11P2:0, u11Freeze:0
+};
+
+const U3_WALLS = [
+  [-190,-120,380,18],[-190,100,380,18],[-190,-120,18,238],[172,-120,18,238],
+  [-110,-120,18,150],[-20,-40,18,145],[75,-120,18,160]
+];
+const U9_PLATS = [
+  [-240,-150,150,24],[-80,-105,110,18],[55,-50,110,18],[-60,15,105,18],[70,75,130,18]
+];
+
+function setMouse(e) {
+  const r = cvs.getBoundingClientRect();
+  sim.mx = (e.clientX - r.left) * (W / r.width) - W/2;
+  sim.my = H/2 - (e.clientY - r.top) * (H / r.height);
+}
+cvs.addEventListener('pointermove', e => {
+  setMouse(e);
+  if (state.unit === 3 && sim.down && !sim.u4Over) {
+    sim.u4Shield.push({ x: sim.mx, y: sim.my });
+    if (sim.u4Shield.length > 90) sim.u4Shield.shift();
+  }
+});
+cvs.addEventListener('pointerdown', e => {
+  setMouse(e); sim.down = true;
+  if (state.unit === 3 && !sim.u4Over) { sim.u4Shield = [{ x: sim.mx, y: sim.my }]; sim.u4Hold = 0; }
+  else if (state.unit === 9) { clickU10Spider(); }
+  else if (state.unit === 10 && !sim.u11Playing) { sim.u11Playing = true; }
+});
+window.addEventListener('pointerup', () => {
+  sim.down = false;
+  if (state.unit === 3) { sim.u4Shield = []; sim.u4Hold = 0; }
+});
+
+window.addEggU2 = () => {
+  if (state.mode === 'good' && sim.u2Lock > 0) return;
+  sim.u2Eggs++; sim.u2Tot++;
+  const slots = [[-85,15],[0,15],[85,15],[-85,-42],[0,-42],[85,-42]];
+  const sl = slots[(sim.u2Eggs - 1) % 6];
+  sim.u2List.push({ x: sl[0], y: 170, ty: sl[1] });
+  if (state.mode === 'good' && sim.u2Eggs >= 6) {
+    sim.u2Lock = 45;
+  } else if (state.mode === 'bad' && sim.u2Eggs === 6) {
+    sim.u2Lock = 35; // If clicked again during 35 frames, u2Eggs becomes 7 and breaks!
+  }
+};
+window.clickU10Spider = () => {
+  if (sim.u10Over) { initSim(9); return; }
+  if (sim.u10Cd > 0) return;
+  sim.u10Hits++; sim.u10Rot += Math.PI;
+  if (sim.u10Hits >= 10) {
+    if (state.mode === 'bad') {
+      // Simulate double broadcast bug -> level jumps +2 and walls multiply!
+      sim.u10Lv += 2; sim.u10Hits = 0; sim.u10Cd = 45;
+      const n = Math.min(8, sim.u10Walls.length * 2 || 2);
+      sim.u10Walls = [];
+      for (let i = 0; i < n; i++) sim.u10Walls.push({ x: i%2===0 ? -230 + Math.floor(i/2)*14 : 230 - Math.floor(i/2)*14, dir: i%2===0 ? 1 : -1 });
+    } else {
+      sim.u10Lv++; sim.u10Hits = 0; sim.u10Cd = 55;
+      sim.u10Walls = [{ x: -230, dir: 1 }, { x: 230, dir: -1 }];
+    }
+  }
+};
+
+function initU8Maze() {
+  sim.u8Walls = [];
+  for (let gx = 3; gx <= 13; gx += 2) {
+    for (let gy = 3; gy <= 9; gy += 2) {
+      sim.u8Walls.push({ bx: gx*30 - 240, by: gy*30 - 180, ang: Math.floor(Math.random()*4)*90, step: Math.random()*30, dir: 1 });
+    }
+  }
+}
+
+function initSim(idx) {
+  const ctrl = document.getElementById('stageControls');
+  ctrl.innerHTML = '';
+  document.getElementById('stageHud').textContent = `目前單元：${UNITS[idx].num}. ${UNITS[idx].short}（${state.mode==='good'?'✅ 優化版':'❌ 原版Bug模擬'}）`;
+
+  if (idx === 0) {
+    sim.u1Px=0; sim.u1Py=0; sim.u1Score=0; sim.u1Bats=[]; sim.u1Bullets=[]; sim.u1Cd=0; sim.u1Sp=10;
+    ctrl.innerHTML = `<span class="ctrl-grp">WASD / 方向鍵移動・滑鼠左鍵射擊</span><button class="mini-btn" onclick="initSim(0)">重置關卡</button>`;
+  } else if (idx === 1) {
+    sim.u2Eggs=0; sim.u2Boxes=1; sim.u2Tot=0; sim.u2Lock=0; sim.u2BoxX=0; sim.u2List=[];
+    ctrl.innerHTML = `<button class="mini-btn" onclick="addEggU2()">🥚 裝入一顆雞蛋 (空白鍵)</button><button class="mini-btn" onclick="initSim(1)">重置蛋盒</button>`;
+  } else if (idx === 2) {
+    sim.u3Mx=140; sim.u3My=60; sim.u3Win=false; sim.u3Stuck=0;
+    ctrl.innerHTML = `<span class="ctrl-grp">移動滑鼠引導中央甲蟲抵達右側金色出口</span><button class="mini-btn" onclick="initSim(2)">回到迷宮起點</button>`;
+  } else if (idx === 3) {
+    sim.u4Hp=100; sim.u4Score=0; sim.u4Time=0; sim.u4Balls=[]; sim.u4Shield=[]; sim.u4Hold=0; sim.u4Over=false;
+    ctrl.innerHTML = `<span class="ctrl-grp">按住滑鼠畫藍盾擋精靈球（15s/30s 進化）</span><button class="mini-btn" onclick="initSim(3)">重新守護</button>`;
+  } else if (idx === 4) {
+    sim.u5Px=0; sim.u5Py=0; sim.u5Score=0; sim.u5Trees=[]; sim.u5Pop=[]; sim.u5Cd=0;
+    ctrl.innerHTML = `<span class="ctrl-grp">滑鼠引導主角採集樹木（原版模式立即爆屏！）</span><button class="mini-btn" onclick="initSim(4)">清空森林重玩</button>`;
+  } else if (idx === 5) {
+    sim.u6Score=0; sim.u6Enemies=[]; sim.u6Bullets=[]; sim.u6Cd=0;
+    for (let i=0; i<6; i++) sim.u6Enemies.push({ x:(Math.random()-0.5)*360, y:20+Math.random()*120, vx:(Math.random()-0.5)*3.6, vy:(Math.random()-0.5)*3.2, hp:10, flash:0, col:['#f472b6','#38bdf8','#fbbf24','#a78bfa','#34d399'][i%5] });
+    ctrl.innerHTML = `<span class="ctrl-grp">按住滑鼠左鍵發射扇形 5 連發砲彈</span><button class="mini-btn" onclick="initSim(5)">重置敵人</button>`;
+  } else if (idx === 6) {
+    sim.u7Px=0; sim.u7Spd=0; sim.u7Score=0; sim.u7Bullets=[]; sim.u7Meteors=[]; sim.u7Parts=[]; sim.u7Cd=0; sim.u7MCd=15;
+    ctrl.innerHTML = `<span class="ctrl-grp">A/D 或 ←/→ 移動戰機・按住滑鼠/空白鍵開火</span><button class="mini-btn" onclick="initSim(6)">重置戰場</button>`;
+  } else if (idx === 7) {
+    initU8Maze();
+    ctrl.innerHTML = `<button class="mini-btn" onclick="initU8Maze()">🔄 重新生成動態迷宮 (空白鍵)</button>`;
+  } else if (idx === 8) {
+    sim.u9Px=-195; sim.u9Py=-105; sim.u9Yv=0; sim.u9Air=0; sim.u9Dir=1; sim.u9Win=false; sim.u9WinY=-260;
+    ctrl.innerHTML = `<span class="ctrl-grp">←/→ (A/D) 移動・↑ (W) 跳躍至右上紅旗</span><button class="mini-btn" onclick="initSim(8)">重回起點</button>`;
+  } else if (idx === 9) {
+    sim.u10Lv=1; sim.u10Hits=0; sim.u10Cd=55; sim.u10Walls=[{x:-230,dir:1},{x:230,dir:-1}]; sim.u10Rot=0; sim.u10Over=false;
+    ctrl.innerHTML = `<button class="mini-btn" onclick="clickU10Spider()">⚡ 點擊翻轉 (10 次過關)</button><button class="mini-btn" onclick="initSim(9)">重新挑戰</button>`;
+  } else if (idx === 10) {
+    sim.u11Playing=false; sim.u11P1y=0; sim.u11P2y=0; sim.u11Bx=0; sim.u11By=0; sim.u11Vx=4.5; sim.u11Vy=3; sim.u11P1=0; sim.u11P2=0; sim.u11Freeze=0;
+    ctrl.innerHTML = `<button class="mini-btn" onclick="sim.u11Playing=true">▶ 開始 Pong (W/S vs ↑/↓)</button><button class="mini-btn" onclick="initSim(10)">重置比分</button>`;
+  }
+}
+
+function renderFrame() {
+  sim.t += 1/60;
+  ctx.clearRect(0, 0, W, H);
+  const u = state.unit;
+
+  if (u === 0) {
+    // U1: Bat Invasion
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,W,H);
+    if (keys['arrowup']||keys['w']) sim.u1Py = Math.min(160, sim.u1Py+4);
+    if (keys['arrowdown']||keys['s']) sim.u1Py = Math.max(-160, sim.u1Py-4);
+    if (keys['arrowleft']||keys['a']) sim.u1Px = Math.max(-220, sim.u1Px-4);
+    if (keys['arrowright']||keys['d']) sim.u1Px = Math.min(220, sim.u1Px+4);
+    if (sim.u1Cd > 0) sim.u1Cd--;
+    if (sim.down && sim.u1Cd === 0) {
+      const ang = Math.atan2(sim.my - sim.u1Py, sim.mx - sim.u1Px);
+      sim.u1Bullets.push({ x: sim.u1Px, y: sim.u1Py, vx: Math.cos(ang)*9, vy: Math.sin(ang)*9, life: 45 });
+      sim.u1Cd = 14;
+    }
+    sim.u1Sp--;
+    if (sim.u1Sp <= 0 && sim.u1Bats.length < 10) {
+      let bx, by;
+      if (state.mode === 'bad') { bx = (Math.random()-0.5)*420; by = (Math.random()-0.5)*300; }
+      else {
+        const side = Math.floor(Math.random()*4);
+        if (side===0){bx=(Math.random()-0.5)*440;by=175;} else if(side===1){bx=(Math.random()-0.5)*440;by=-175;}
+        else if(side===2){bx=-235;by=(Math.random()-0.5)*340;} else {bx=235;by=(Math.random()-0.5)*340;}
+      }
+      sim.u1Bats.push({ x:bx, y:by });
+      sim.u1Sp = 48;
+    }
+    // Update bullets & bats
+    sim.u1Bullets.forEach(b => { b.x += b.vx; b.y += b.vy; b.life--; });
+    sim.u1Bats.forEach(bt => {
+      const a = Math.atan2(sim.u1Py - bt.y, sim.u1Px - bt.x);
+      bt.x += Math.cos(a)*1.6; bt.y += Math.sin(a)*1.6;
+      sim.u1Bullets.forEach(b => {
+        if (Math.hypot(b.x - bt.x, b.y - bt.y) < 18) {
+          bt.dead = true; sim.u1Score++;
+          if (state.mode === 'good') b.life = 0; // bad mode pierces!
+        }
+      });
+    });
+    sim.u1Bullets = sim.u1Bullets.filter(b => b.life > 0 && Math.abs(b.x)<250 && Math.abs(b.y)<190);
+    sim.u1Bats = sim.u1Bats.filter(b => !b.dead);
+    // Draw player ladybug
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(W/2+sim.u1Px, H/2-sim.u1Py, 14, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(W/2+sim.u1Px-4, H/2-sim.u1Py-3, 3, 0, Math.PI*2); ctx.arc(W/2+sim.u1Px+4, H/2-sim.u1Py+3, 3, 0, Math.PI*2); ctx.fill();
+    // Draw bullets
+    ctx.fillStyle = '#fbbf24'; sim.u1Bullets.forEach(b => { ctx.beginPath(); ctx.arc(W/2+b.x, H/2-b.y, 5, 0, Math.PI*2); ctx.fill(); });
+    // Draw bats
+    ctx.fillStyle = '#a78bfa'; sim.u1Bats.forEach(b => {
+      ctx.beginPath(); ctx.arc(W/2+b.x, H/2-b.y, 11, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#f43f5e'; ctx.fillRect(W/2+b.x-4, H/2-b.y-2, 3, 3); ctx.fillRect(W/2+b.x+2, H/2-b.y-2, 3, 3); ctx.fillStyle = '#a78bfa';
+    });
+    // Crosshair
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(W/2+sim.mx, H/2-sim.my, 12, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 13px "Microsoft JhengHei"'; ctx.fillText(`分數：${sim.u1Score}`, 14, H-14);
+  }
+  else if (u === 1) {
+    // U2: Egg Box Variable Counter
+    const g = ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,'#fef3c7'); g.addColorStop(1,'#fde68a');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    if (sim.u2Lock > 0) {
+      sim.u2Lock--;
+      if (state.mode === 'bad' && sim.u2Eggs > 6) {
+        sim.u2Lock = 0; // Broken!
+      } else {
+        if (sim.u2Lock < 20) sim.u2BoxX += 18;
+        if (sim.u2Lock === 0) { sim.u2Eggs = 0; sim.u2Boxes++; sim.u2BoxX = 0; sim.u2List = []; }
+      }
+    }
+    // Egg box
+    ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.roundRect(W/2-135+sim.u2BoxX, H/2-55, 270, 120, 16); ctx.fill();
+    ctx.fillStyle = '#92400e';
+    [[-85,15],[0,15],[85,15],[-85,-42],[0,-42],[85,-42]].forEach(s => {
+      ctx.beginPath(); ctx.ellipse(W/2+s[0]+sim.u2BoxX, H/2-s[1], 24, 18, 0, 0, Math.PI*2); ctx.fill();
+    });
+    sim.u2List.forEach(e => {
+      e.y += (e.ty - e.y) / 5;
+      ctx.fillStyle = '#fffbeb'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(W/2+e.x+sim.u2BoxX, H/2-e.y, 18, 23, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    });
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px "Microsoft JhengHei"';
+    ctx.fillText(`裝蛋數：${sim.u2Eggs} / 6   ｜   總盒數：${sim.u2Boxes}   ｜   總蛋數：${sim.u2Tot}`, 16, H-16);
+    if (state.mode === 'bad' && sim.u2Eggs > 6) {
+      ctx.fillStyle = 'rgba(239,68,68,0.9)'; ctx.fillRect(20, 50, W-40, 34);
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+      ctx.fillText('❌ 原版 Bug：裝蛋數破 6 (='+sim.u2Eggs+')，永遠不再換盒！', W/2, 72); ctx.textAlign = 'left';
+    }
+  }
+  else if (u === 2) {
+    // U3: Scrolling Maze (X/Y Axis Separation vs Bad Bounce)
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,W,H);
+    const hitMaze = (ox, oy) => U3_WALLS.some(w => {
+      const rx = w[0]+ox, ry = w[1]+oy;
+      return 12 > rx && -12 < rx+w[2] && 12 > ry && -12 < ry+w[3];
+    });
+    if (!sim.u3Win) {
+      const dx = -sim.mx * 0.025, dy = -sim.my * 0.025;
+      if (state.mode === 'good') {
+        sim.u3Mx += dx; if (hitMaze(sim.u3Mx, sim.u3My)) sim.u3Mx -= dx;
+        sim.u3My += dy; if (hitMaze(sim.u3Mx, sim.u3My)) sim.u3My -= dy;
+      } else {
+        if (!hitMaze(sim.u3Mx, sim.u3My)) { sim.u3Mx += dx; sim.u3My += dy; }
+        else { sim.u3Mx -= dx*0.6; sim.u3My -= dy*0.6; sim.u3Stuck = 25; }
+      }
+      if (Math.hypot(sim.u3Mx + 145, sim.u3My + 50) < 28) sim.u3Win = true;
+    }
+    ctx.fillStyle = '#38bdf8';
+    U3_WALLS.forEach(w => ctx.fillRect(W/2+w[0]+sim.u3Mx, H/2-(w[1]+w[3]+sim.u3My), w[2], w[3]));
+    // Goal
+    ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(W/2+145+sim.u3Mx, H/2-(50+sim.u3My), 16, 0, Math.PI*2); ctx.fill();
+    // Beetle at center
+    ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(W/2, H/2, 11, 0, Math.PI*2); ctx.fill();
+    if (sim.u3Win) {
+      ctx.fillStyle = 'rgba(16,185,129,0.9)'; ctx.fillRect(80, H/2-28, W-160, 56);
+      ctx.fillStyle = '#fff'; ctx.font = '900 20px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText('🎉 成功抵達出口過關！', W/2, H/2+7); ctx.textAlign = 'left';
+    } else if (sim.u3Stuck > 0) {
+      sim.u3Stuck--; ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 13px "Microsoft JhengHei"';
+      ctx.fillText('❌ 原版同時移 X/Y 撞牆容易卡住抽搐！', 14, H-14);
+    }
+  }
+  else if (u === 3) {
+    // U4: Protect Charmander with Blue Shield
+    ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0,0,W,H);
+    if (!sim.u4Over) {
+      sim.u4Time += 1/60;
+      if (sim.down) { sim.u4Hold++; if (sim.u4Hold > 55) { sim.u4Shield = []; sim.u4Hold = 0; } }
+      if (Math.random() < 0.032) {
+        const s = Math.floor(Math.random()*4);
+        const bx = s<2 ? (Math.random()-0.5)*460 : (s===2?-235:235);
+        const by = s>=2 ? (Math.random()-0.5)*340 : (s===0?175:-175);
+        sim.u4Balls.push({ x:bx, y:by });
+      }
+      const spd = Math.min(4.2, 1.5 + sim.u4Time * 0.05);
+      sim.u4Balls.forEach(b => {
+        const a = Math.atan2(-b.y, -b.x); b.x += Math.cos(a)*spd; b.y += Math.sin(a)*spd;
+        if (sim.u4Shield.some(p => Math.hypot(p.x-b.x, p.y-b.y) < 15)) { b.dead = true; sim.u4Score++; }
+        if (Math.hypot(b.x, b.y) < 28) { b.dead = true; sim.u4Hp -= (state.mode==='bad'?7:5); }
+      });
+      sim.u4Balls = sim.u4Balls.filter(b => !b.dead);
+      if (state.mode === 'good' && sim.u4Hp < 1) { sim.u4Hp = 0; sim.u4Over = true; }
+      if (state.mode === 'bad' && sim.u4Hp === 0) sim.u4Over = true;
+    }
+    const stage = sim.u4Time >= 30 ? 3 : (sim.u4Time >= 15 ? 2 : 1);
+    const cols = ['#fb923c','#ef4444','#dc2626'];
+    ctx.fillStyle = cols[stage-1]; ctx.beginPath(); ctx.arc(W/2, H/2, 22 + stage*5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 13px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+    ctx.fillText(['小火龍','火恐龍','噴火龍'][stage-1], W/2, H/2+5); ctx.textAlign = 'left';
+    // Shield stroke
+    if (sim.u4Shield.length > 1) {
+      ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); sim.u4Shield.forEach((p,i)=> i===0?ctx.moveTo(W/2+p.x,H/2-p.y):ctx.lineTo(W/2+p.x,H/2-p.y)); ctx.stroke();
+    }
+    sim.u4Balls.forEach(b => {
+      ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(W/2+b.x, H/2-b.y, 9, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(W/2+b.x, H/2-b.y, 3, 0, Math.PI*2); ctx.fill();
+    });
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px "Microsoft JhengHei"';
+    ctx.fillText(`血量：${sim.u4Hp}   分數：${sim.u4Score}   生存：${Math.floor(sim.u4Time)}s${sim.u4Hp<0?' ❌ 跳過0變負血無敵！':''}`, 14, H-14);
+  }
+  else if (u === 4) {
+    // U5: +1 Tree Collector (Max 12 vs 300-clone flood!)
+    ctx.fillStyle = '#14532d'; ctx.fillRect(0,0,W,H);
+    const d = Math.hypot(sim.mx-sim.u5Px, sim.my-sim.u5Py);
+    if (d > 6) { sim.u5Px += (sim.mx-sim.u5Px)/d*4.5; sim.u5Py += (sim.my-sim.u5Py)/d*4.5; }
+    sim.u5Cd--;
+    if (state.mode === 'bad') {
+      if (sim.u5Trees.length < 300) {
+        for (let k=0;k<4;k++) sim.u5Trees.push({ x:(Math.random()-0.5)*440, y:(Math.random()-0.5)*320 });
+      }
+    } else if (sim.u5Cd <= 0 && sim.u5Trees.length < 12) {
+      sim.u5Trees.push({ x:(Math.random()-0.5)*420, y:(Math.random()-0.5)*300 });
+      sim.u5Cd = 24;
+    }
+    sim.u5Trees.forEach(tr => {
+      if (Math.hypot(tr.x-sim.u5Px, tr.y-sim.u5Py) < 24) {
+        tr.dead = true; sim.u5Score++; sim.u5Pop.push({ x:tr.x, y:tr.y, a:1 });
+      }
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(W/2+tr.x, H/2-tr.y, 12, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#78350f'; ctx.fillRect(W/2+tr.x-3, H/2-tr.y+8, 6, 10);
+    });
+    sim.u5Trees = sim.u5Trees.filter(tr => !tr.dead);
+    sim.u5Pop.forEach(p => {
+      p.y += 2.2; p.a -= 0.04;
+      ctx.fillStyle = `rgba(253,224,71,${p.a})`; ctx.font = '900 18px "Microsoft JhengHei"'; ctx.fillText('+1', W/2+p.x-10, H/2-p.y);
+    });
+    sim.u5Pop = sim.u5Pop.filter(p => p.a > 0);
+    ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(W/2+sim.u5Px, H/2-sim.u5Py, 13, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px "Microsoft JhengHei"';
+    ctx.fillText(`分數：${sim.u5Score}  ｜  場上樹分身：${sim.u5Trees.length}${state.mode==='bad'?' / 300 (❌ 瞬間爆屏！)':' / 12 (✅ 控管清爽)'}`, 14, H-14);
+  }
+  else if (u === 5) {
+    // U6: Independent HP Turret
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,W,H);
+    const ang = Math.atan2(sim.my - (-165), sim.mx);
+    if (sim.u6Cd > 0) sim.u6Cd--;
+    if (sim.down && sim.u6Cd === 0) {
+      for (let i=-2; i<=2; i++) {
+        const a = ang + i*0.09;
+        sim.u6Bullets.push({ x:0, y:-165, vx:Math.cos(a)*10, vy:Math.sin(a)*10 });
+      }
+      sim.u6Cd = 13;
+    }
+    sim.u6Bullets.forEach(b => { b.x += b.vx; b.y += b.vy; });
+    sim.u6Enemies.forEach(e => {
+      e.x += e.vx; e.y += e.vy;
+      if (Math.abs(e.x)>215) e.vx *= -1;
+      if (e.y>155 || e.y<-40) e.vy *= -1;
+      if (e.flash>0) e.flash--;
+      sim.u6Bullets.forEach(b => {
+        if (!b.dead && Math.hypot(b.x-e.x, b.y-e.y)<20) { b.dead = true; e.hp--; e.flash = 4; }
+      });
+      ctx.fillStyle = e.flash>0 ? '#fff' : e.col;
+      ctx.beginPath(); ctx.arc(W/2+e.x, H/2-e.y, 16, 0, Math.PI*2); ctx.fill();
+      // Independent HP bar below enemy
+      ctx.fillStyle = '#334155'; ctx.fillRect(W/2+e.x-18, H/2-e.y+19, 36, 5);
+      ctx.fillStyle = e.hp>4 ? '#34d399' : '#f43f5e'; ctx.fillRect(W/2+e.x-18, H/2-e.y+19, 36*(e.hp/10), 5);
+    });
+    const before = sim.u6Enemies.length;
+    sim.u6Enemies = sim.u6Enemies.filter(e => e.hp > 0);
+    sim.u6Score += (before - sim.u6Enemies.length);
+    if (sim.u6Enemies.length < 6 && Math.random()<0.03) {
+      sim.u6Enemies.push({ x:(Math.random()-0.5)*360, y:140, vx:(Math.random()-0.5)*3.4, vy:-1.8, hp:10, flash:0, col:'#38bdf8' });
+    }
+    sim.u6Bullets = sim.u6Bullets.filter(b => !b.dead && Math.abs(b.x)<250 && Math.abs(b.y)<190);
+    ctx.fillStyle = '#fde047'; sim.u6Bullets.forEach(b => { ctx.beginPath(); ctx.arc(W/2+b.x, H/2-b.y, 4, 0, Math.PI*2); ctx.fill(); });
+    // Turret
+    ctx.save(); ctx.translate(W/2, H-15); ctx.rotate(-ang);
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, -7, 36, 14);
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 13px "Microsoft JhengHei"';
+    ctx.fillText(`擊破分數：${sim.u6Score}  ｜  場上敵人：${sim.u6Enemies.length} / 10`, 14, H-14);
+  }
+  else if (u === 6) {
+    // U7: Plane + Molecular Explosion
+    ctx.fillStyle = '#020617'; ctx.fillRect(0,0,W,H);
+    if (keys['d']||keys['arrowright']) sim.u7Spd += 1.2;
+    if (keys['a']||keys['arrowleft']) sim.u7Spd -= 1.2;
+    sim.u7Spd *= 0.88; sim.u7Px = Math.max(-210, Math.min(210, sim.u7Px + sim.u7Spd));
+    if (sim.u7Cd > 0) sim.u7Cd--;
+    if ((sim.down || keys[' ']) && sim.u7Cd === 0) { sim.u7Bullets.push({ x:sim.u7Px, y:-125 }); sim.u7Cd = 12; }
+    sim.u7MCd--;
+    if (sim.u7MCd <= 0) { sim.u7Meteors.push({ x:(Math.random()-0.5)*380, y:185, col:['#f472b6','#fbbf24','#38bdf8','#a78bfa'][Math.floor(Math.random()*4)] }); sim.u7MCd = 38; }
+    sim.u7Bullets.forEach(b => b.y += 10);
+    sim.u7Meteors.forEach(m => {
+      m.y -= 3.2;
+      sim.u7Bullets.forEach(b => {
+        if (!b.dead && Math.hypot(b.x-m.x, b.y-m.y)<22) {
+          b.dead = true; m.dead = true; sim.u7Score++;
+          if (state.mode === 'good') {
+            for (let i=0; i<16; i++) {
+              const a = i * Math.PI * 2 / 16;
+              sim.u7Parts.push({ x:m.x, y:m.y, vx:Math.cos(a)*3.5, vy:Math.sin(a)*3.5, life:20, hue:i*22 });
+            }
+          }
+        }
+      });
+    });
+    sim.u7Bullets = sim.u7Bullets.filter(b => !b.dead && b.y < 190);
+    sim.u7Meteors = sim.u7Meteors.filter(m => !m.dead && m.y > -185);
+    sim.u7Parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.life--; p.hue = (p.hue+18)%360;
+      ctx.fillStyle = `hsla(${p.hue},90%,65%,${p.life/20})`;
+      ctx.beginPath(); ctx.arc(W/2+p.x, H/2-p.y, 4 + (20-p.life)*0.3, 0, Math.PI*2); ctx.fill();
+    });
+    sim.u7Parts = sim.u7Parts.filter(p => p.life > 0);
+    ctx.fillStyle = '#38bdf8'; sim.u7Bullets.forEach(b => ctx.fillRect(W/2+b.x-2, H/2-b.y-8, 4, 14));
+    sim.u7Meteors.forEach(m => { ctx.fillStyle = m.col; ctx.beginPath(); ctx.arc(W/2+m.x, H/2-m.y, 16, 0, Math.PI*2); ctx.fill(); });
+    ctx.save(); ctx.translate(W/2+sim.u7Px, H/2+135); ctx.rotate(sim.u7Spd*0.045);
+    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(0,-20); ctx.lineTo(-18,14); ctx.lineTo(18,14); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 13px "Microsoft JhengHei"';
+    ctx.fillText(`分數：${sim.u7Score}${state.mode==='bad'?' ｜ ❌ 原版爆炸分子未接廣播！':' ｜ ✅ 擊爆即觸發 360° 分子爆炸！'}`, 14, H-14);
+  }
+  else if (u === 7) {
+    // U8: Dynamic Maze
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,W,H);
+    if (state.mode === 'bad') {
+      ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 16px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText('❌ 原版 Bug：沒有綠旗事件頭，按綠旗一片空白！', W/2, H/2); ctx.textAlign = 'left';
+    } else {
+      ctx.fillStyle = '#334155';
+      for (let gx=1; gx<=15; gx++) for (let gy=1; gy<=11; gy++) {
+        if (gx===1||gx===15||gy===1||gy===11||(gx%2===1&&gy%2===1)) {
+          ctx.fillRect(W/2+(gx*30-240)-13, H/2-(gy*30-180)-13, 26, 26);
+        }
+      }
+      ctx.fillStyle = '#38bdf8';
+      sim.u8Walls.forEach(w => {
+        w.step += w.dir * 0.6;
+        if (w.step >= 30) w.dir = -1;
+        if (w.step <= 0) { w.dir = 1; w.ang = Math.floor(Math.random()*4)*90; }
+        const rad = w.ang * Math.PI / 180;
+        const wx = w.bx + Math.cos(rad)*w.step, wy = w.by + Math.sin(rad)*w.step;
+        ctx.fillRect(W/2+wx-11, H/2-wy-11, 22, 22);
+      });
+    }
+  }
+  else if (u === 8) {
+    // U9: Platformer with Hitbox & Coyote Time
+    const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#1e3a8a'); g.addColorStop(1,'#38bdf8');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    const hitPlat = (px, py) => U9_PLATS.some(p => px+12 > p[0] && px-12 < p[0]+p[2] && py+12 > p[1] && py-12 < p[1]+p[3]);
+    if (!sim.u9Win) {
+      if (keys['arrowright']||keys['d']) { sim.u9Dir=1; sim.u9Px+=5; if (hitPlat(sim.u9Px,sim.u9Py)) sim.u9Px-=5; }
+      if (keys['arrowleft']||keys['a']) { sim.u9Dir=-1; sim.u9Px-=5; if (hitPlat(sim.u9Px,sim.u9Py)) sim.u9Px+=5; }
+      sim.u9Yv -= 0.7; sim.u9Py += sim.u9Yv;
+      if (hitPlat(sim.u9Px, sim.u9Py)) {
+        while (hitPlat(sim.u9Px, sim.u9Py)) sim.u9Py += (sim.u9Yv > 0 ? -1 : 1);
+        if (sim.u9Yv <= 0) sim.u9Air = 0;
+        sim.u9Yv = 0;
+      } else sim.u9Air++;
+      if ((keys['arrowup']||keys['w']) && sim.u9Air < 5) { sim.u9Yv = 10.5; sim.u9Air = 5; }
+      if (sim.u9Py < -175) {
+        if (state.mode === 'good') { sim.u9Px=-195; sim.u9Py=-105; sim.u9Yv=0; }
+        else sim.u9Py = -175;
+      }
+      if (Math.hypot(sim.u9Px - 165, sim.u9Py - 115) < 26) sim.u9Win = true;
+    }
+    ctx.fillStyle = '#0f172a'; U9_PLATS.forEach(p => ctx.fillRect(W/2+p[0], H/2-(p[1]+p[3]), p[2], p[3]));
+    // Flag
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(W/2+160, H/2-135, 22, 16);
+    ctx.fillStyle = '#fff'; ctx.fillRect(W/2+158, H/2-135, 3, 42);
+    // Dog
+    ctx.fillStyle = '#fbbf24'; ctx.fillRect(W/2+sim.u9Px-12, H/2-sim.u9Py-12, 24, 24);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(W/2+sim.u9Px+(sim.u9Dir>0?4:-8), H/2-sim.u9Py-6, 4, 4);
+    if (sim.u9Win) {
+      sim.u9WinY += (0 - sim.u9WinY) / 5;
+      ctx.fillStyle = 'rgba(16,185,129,0.92)'; ctx.fillRect(90, H/2-30-sim.u9WinY, W-180, 60);
+      ctx.fillStyle = '#fff'; ctx.font = '900 22px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText('🏆 YOU WIN! 平台過關！', W/2, H/2+8-sim.u9WinY); ctx.textAlign = 'left';
+    }
+  }
+  else if (u === 9) {
+    // U10: Spider Clicker
+    ctx.fillStyle = '#18181b'; ctx.fillRect(0,0,W,H);
+    if (sim.u10Cd > 0) {
+      sim.u10Cd--;
+      ctx.fillStyle = '#fbbf24'; ctx.font = '900 54px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText(Math.ceil(sim.u10Cd/18), W/2, H/2+18); ctx.textAlign = 'left';
+    } else if (!sim.u10Over) {
+      const spd = 0.55 + sim.u10Lv * 0.25;
+      sim.u10Walls.forEach(w => {
+        w.x += w.dir * spd;
+        if (Math.abs(w.x) < 26) sim.u10Over = true;
+      });
+    }
+    sim.u10Walls.forEach(w => {
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(W/2 + w.x - 16, 40, 32, H-80);
+    });
+    // Spider player
+    ctx.save(); ctx.translate(W/2, H/2); ctx.rotate(sim.u10Rot);
+    ctx.fillStyle = sim.u10Over ? '#ef4444' : '#38bdf8';
+    ctx.fillRect(-16, -16, 32, 32);
+    ctx.fillStyle = '#fff'; ctx.fillRect(4, -8, 6, 6); ctx.fillRect(4, 2, 6, 6);
+    ctx.restore();
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13.5px "Microsoft JhengHei"';
+    ctx.fillText(`關卡 Lv.${sim.u10Lv}  ｜  點擊：${sim.u10Hits} / 10  ｜  場上牆壁：${sim.u10Walls.length} 面`, 14, H-14);
+    if (sim.u10Over) {
+      ctx.fillStyle = 'rgba(239,68,68,0.88)'; ctx.fillRect(70, H/2-26, W-140, 52);
+      ctx.fillStyle = '#fff'; ctx.font = '900 18px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText('💥 被牆壁夾扁了！點擊舞台重試', W/2, H/2+7); ctx.textAlign = 'left';
+    }
+  }
+  else if (u === 10) {
+    // U11: Pong in One Sprite
+    ctx.fillStyle = '#090d1a'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.setLineDash([8,8]);
+    ctx.beginPath(); ctx.moveTo(W/2, 16); ctx.lineTo(W/2, H-16); ctx.stroke(); ctx.setLineDash([]);
+    if (!sim.u11Playing) {
+      ctx.fillStyle = '#fff'; ctx.font = '900 32px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText('PONG IN ONE SPRITE', W/2, 130);
+      ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.roundRect(W/2-70, 175, 140, 48, 12); ctx.fill();
+      ctx.fillStyle = '#064e3b'; ctx.font = '900 22px "Microsoft JhengHei"'; ctx.fillText('▶ PLAY', W/2, 207); ctx.textAlign = 'left';
+    } else {
+      if (keys['w']) sim.u11P1y += 5;
+      if (keys['s']) sim.u11P1y -= 5;
+      if (state.mode === 'good') sim.u11P1y = Math.max(-135, Math.min(135, sim.u11P1y));
+      else if (keys['s']) sim.u11P1y = Math.max(-135, Math.min(135, sim.u11P1y)); // Bad bug: upward unclamped!
+      if (keys['arrowup']) sim.u11P2y = Math.min(135, sim.u11P2y + 5);
+      if (keys['arrowdown']) sim.u11P2y = Math.max(-135, sim.u11P2y - 5);
+
+      if (sim.u11Freeze > 0) sim.u11Freeze--;
+      else {
+        sim.u11Bx += sim.u11Vx; sim.u11By += sim.u11Vy;
+        if (Math.abs(sim.u11By) > 165) sim.u11Vy *= -1;
+        if (sim.u11Bx < -184 && Math.abs(sim.u11By - sim.u11P1y) < 42) {
+          sim.u11Vx = Math.abs(sim.u11Vx);
+          if (state.mode === 'bad') sim.u11Freeze = 60; // 1 second freeze bug!
+        }
+        if (sim.u11Bx > 184 && Math.abs(sim.u11By - sim.u11P2y) < 42) {
+          sim.u11Vx = -Math.abs(sim.u11Vx);
+          if (state.mode === 'bad') sim.u11Freeze = 60;
+        }
+        if (sim.u11Bx < -230) { sim.u11P2++; sim.u11Bx=0; sim.u11By=0; sim.u11Vx=4.5; }
+        if (sim.u11Bx > 230) { sim.u11P1++; sim.u11Bx=0; sim.u11By=0; sim.u11Vx=-4.5; }
+      }
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(W/2-200, H/2-sim.u11P1y-34, 12, 68);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(W/2+188, H/2-sim.u11P2y-34, 12, 68);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(W/2+sim.u11Bx, H/2-sim.u11By, 8, 0, Math.PI*2); ctx.fill();
+      ctx.font = '900 24px Consolas'; ctx.textAlign = 'center';
+      ctx.fillText(`${sim.u11P1}   :   ${sim.u11P2}`, W/2, 42); ctx.textAlign = 'left';
+      if (sim.u11Freeze > 0) {
+        ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 13px "Microsoft JhengHei"'; ctx.fillText('❌ 原版 Bug：撞拍後空中定格 1 秒！', 14, H-14);
+      }
+    }
+  }
+  requestAnimationFrame(renderFrame);
+}
+
+// ============================================================================
+// FLOWCHART, GALLERY, QUIZ, REFERENCES
+// ============================================================================
+function renderFlowchart(idx) {
+  const u = UNITS[idx];
+  document.getElementById('fcHeader').innerHTML = `<h3 style="font-size:18px;font-weight:900;">單元 ${u.num} 雙軌程式流程圖｜${u.title}</h3>
+    <p style="font-size:13px;color:var(--muted);">左軌（主控／舞台本尊）∥ 右軌（分身／物理自訂積木）協作流程。</p>`;
+  const lane = (items, xc, accent, title) => {
+    let s = `<rect x="${xc-175}" y="14" width="350" height="472" rx="16" fill="rgba(22,32,56,0.75)" stroke="${accent}" stroke-opacity="0.48" stroke-width="1.5"/>
+      <text x="${xc}" y="40" fill="${accent}" font-size="14" font-weight="900" text-anchor="middle">${title}</text>`;
+    const ys = [78,150,222,294,366,438];
+    items.forEach((txt, i) => {
+      const y = ys[i];
+      if (i > 0) s += `<line x1="${xc}" y1="${ys[i-1]+22}" x2="${xc}" y2="${y-22}" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>`;
+      const isCond = txt.includes('？') || txt.includes('判斷');
+      if (i === 0) s += `<rect x="${xc-142}" y="${y-20}" width="284" height="40" rx="20" fill="#065f46" stroke="#34d399" stroke-width="2"/>`;
+      else if (isCond) s += `<polygon points="${xc},${y-24} ${xc+144},${y} ${xc},${y+24} ${xc-144},${y}" fill="#78350f" stroke="#fbbf24" stroke-width="2"/>`;
+      else if (i === items.length-1 && (txt.includes('刪')||txt.includes('結束')||txt.includes('停'))) s += `<rect x="${xc-142}" y="${y-20}" width="284" height="40" rx="20" fill="#7f1d1d" stroke="#f87171" stroke-width="2"/>`;
+      else s += `<rect x="${xc-142}" y="${y-20}" width="284" height="40" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.8"/>`;
+      s += `<text x="${xc}" y="${y+5}" fill="#f8fafc" font-size="12.2" font-weight="800" text-anchor="middle">${txt}</text>`;
+    });
+    return s;
+  };
+  document.getElementById('fcStage').innerHTML = `<svg viewBox="0 0 820 500" width="820" height="500" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f472b6"/></marker></defs>
+    ${lane(u.flow.master, 200, '#38bdf8', '主控軌：舞台／本尊流程')}
+    ${lane(u.flow.sub, 620, '#f472b6', '副軌：分身／碰撞物理流程')}
+    <path d="M 342 222 C 395 222, 415 78, 474 78" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrP)"/>
+    <rect x="366" y="136" width="88" height="24" rx="12" fill="#4a044e" stroke="#f472b6"/>
+    <text x="410" y="152" fill="#fbcfe8" font-size="11" font-weight="800" text-anchor="middle">分身 / 廣播</text>
+  </svg>`;
+}
+
+let galList = [], lbIdx = -1;
+function renderGallery(cat = 'all') {
+  galList = UNITS.filter(u => cat === 'all' || u.cat === cat);
+  const g = document.getElementById('galleryGrid'); g.innerHTML = '';
+  galList.forEach((u, i) => {
+    const d = document.createElement('div'); d.className = 'gal-card';
+    d.innerHTML = `<img src="./images/unit_${u.num}.png" alt="${u.title}" loading="lazy"><div class="gal-cap"><h4>單元 ${u.num}｜${u.title}</h4><p>角色：${u.sprites} ｜ 快速鍵 ${u.key}</p></div>`;
+    d.onclick = () => openGalLb(i); g.appendChild(d);
+  });
+}
+document.querySelectorAll('.flt-btn').forEach(b => {
+  b.onclick = () => { document.querySelectorAll('.flt-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderGallery(b.dataset.cat); };
+});
+function openGalLb(i) {
+  lbIdx = i; const u = galList[i];
+  document.getElementById('lbImg').src = `./images/unit_${u.num}.png`;
+  document.getElementById('lbCap').textContent = `(${i+1}/${galList.length}) 單元 ${u.num}｜${u.title}`;
+  document.getElementById('lbPrev').style.display = 'inline-block'; document.getElementById('lbNext').style.display = 'inline-block';
+  document.getElementById('lightbox').classList.add('open');
+}
+window.openSingleLightbox = (src, cap) => {
+  lbIdx = -1; document.getElementById('lbImg').src = src; document.getElementById('lbCap').textContent = cap;
+  document.getElementById('lbPrev').style.display = 'none'; document.getElementById('lbNext').style.display = 'none';
+  document.getElementById('lightbox').classList.add('open');
+};
+window.stepLightbox = d => { if (lbIdx>=0 && galList.length) openGalLb((lbIdx+d+galList.length)%galList.length); };
+window.closeLightbox = () => document.getElementById('lightbox').classList.remove('open');
+
+const QUIZ = [
+  { u:'單元 01｜蝙蝠入侵', q:'射擊遊戲中子彈撞到敵人時，為什麼兩邊都要先「等待 0 秒」再刪除本分身？', opts:['讓遊戲變慢','等待 1 個繪圖幀確保雙方都完成碰到偵測，避免子彈先刪掉導致敵人沒扣血','播放背景音樂','省電'], ans:1, exp:'Scratch 等待 0 秒代表等待 1 幀，可讓子彈與敵人雙邊同步偵測到碰撞，不像等待 0.1 秒會發生穿怪！' },
+  { u:'單元 02｜變數裝雞蛋', q:'為什麼原版裝雞蛋在集滿 6 顆換盒期間連按空白鍵會卡死？', opts:['雞蛋太大','原版等待 [裝蛋數 = 6] 期間沒鎖定輸入，連按把裝蛋數加到 7、8 永遠不再等於 6','蛋盒不見了','背景顏色太亮'], ans:1, exp:'加上 [換盒鎖定] 並改用「裝蛋數 > 5」不等式判斷，就能徹底防連按破表！' },
+  { u:'單元 03｜進階大迷宮', q:'要讓迷宮主角斜向撞牆時能「沿著牆壁絲滑滑行」不卡死，該用哪種碰撞策略？', opts:['同時移動 X/Y 並反向彈回','X 軸先移動試探、撞牆只退回 X；再移 Y 軸試探、撞牆只退回 Y','把牆壁設為透明','加快滑鼠速度'], ans:1, exp:'X/Y 分離碰撞試探是 2D 遊戲防卡牆的標準演算法！' },
+  { u:'單元 04｜保護小火龍', q:'為什麼扣血判敗應該寫「血量 < 1」而不是「血量 = 0」？', opts:['字數較少','當連續受傷一次扣多滴血跳過 0 變成負數（如 -5）時，「= 0」永遠不成立會變無敵！','Scratch 不支援等號','會讓小火龍無法進化'], ans:1, exp:'血量、生命與倒數計時一律使用不等式（< 1 或 <= 0）最安全！' },
+  { u:'單元 05｜+1特效', q:'原版 +1 特效一按下綠旗不到 10 秒就塞爆螢幕且再也長不出新樹，原因是什麼？', opts:['樹木造型壞掉','重複無限次生樹完全沒有等待與上限，瞬間撞破 Scratch 300 分身上限！','主角跑太快','沒有加音效'], ans:1, exp:'建立 [場上樹木數 < 12] 上限與等待間隔，並在分身刪除時扣回計數即可保持流暢！' },
+  { u:'單元 06｜獨立血量', q:'在「多敵人各自跟隨獨立血條」架構中，敵人血量變數必須設為什麼範圍？', opts:['全域變數（適用所有角色）','僅適用當前角色（局部變數），每個分身才能擁有獨立血量','雲端變數','清單名稱'], ans:1, exp:'局部變數會隨每個分身獨立複製一份，再透過清單佇列把 (x, y, 血量) 傳給血條分身渲染！' },
+  { u:'單元 07｜校隊示範-1', q:'優化版「分子爆炸」粒子系統收到廣播時，為什麼要先判斷「如果 _為粒子 = 0」？', opts:['讓粒子變大','確保只有本尊移動到爆點建立 16 顆粒子，避免場上未消失的舊粒子也跟著再爆炸！','讓分數加倍','改變背景'], ans:1, exp:'這就是防分身風暴的第一鐵律：廣播建立分身必加本尊身分護欄！' },
+  { u:'單元 08｜動態迷宮', q:'要讓 15×11 動態迷宮在一開始 1 幀內瞬間蓋章繪製完成，自訂積木必須勾選哪個選項？', opts:['顯示變數','執行完畢前不更新畫面（warp=true）','左-右翻轉','碰到邊緣反彈'], ans:1, exp:'勾選「執行完畢前不更新畫面」能讓 165 次迴圈蓋章瞬間完成，零等待！' },
+  { u:'單元 09｜平台跳躍遊戲', q:'平台跳躍遊戲為什麼要在每幀開頭先切到矩形「hitbox」造型測碰撞，結尾再切回小狗外觀？', opts:['讓畫面變漂亮','避免角色耳朵、尾巴或跑步擺手卡進牆壁裡，確保碰撞箱穩定平滑','節省記憶體','讓小狗變大'], ans:1, exp:'Hitbox 碰撞箱分離搭配 in air < 4 土狼時間，是專業級平台跳躍遊戲的黃金技巧！' },
+  { u:'單元 10｜蜘蛛夾擊', q:'原版蜘蛛夾擊過關時竟然一次跳 2 級、牆壁從 2 面爆成 4→8 面，元兇是什麼？', opts:['音樂太快','左右兩面牆同時廣播了 2 次倒數，且建立牆壁時沒有檢查本尊護欄！','玩家點太慢','背景太黑'], ans:1, exp:'限定僅右牆 (_牆身分=1) 發送過關廣播，且僅本尊 (_牆身分=0) 建立左右牆，即徹底根治！' },
+  { u:'單元 11｜單角色 Pong', q:'原版 Pong in one sprite 為什麼按向上鍵時 P1 球拍會直接飛出螢幕外？', opts:['球太重','作者把「如果 y > 147 設 y=147」的邊界檢查誤塞進「如果按下向下鍵」裡面了！','沒有背景','W 鍵壞掉'], ans:1, exp:'邊界夾限應獨立放在上下鍵判斷外面，確保不管怎麼移動都不會飛出 [-142, 142]！' }
+];
+
+function renderQuiz() {
+  const box = document.getElementById('quizList'); box.innerHTML = '';
+  QUIZ.forEach((it, qi) => {
+    const c = document.createElement('div'); c.className = 'q-card';
+    c.innerHTML = `<div class="q-tag">第 ${qi+1} 題 · ${it.u}</div><div class="q-title">${it.q}</div>
+      <div class="q-opts">${it.opts.map((o,oi)=>`<button class="q-opt" data-q="${qi}" data-o="${oi}">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}</div>
+      <div class="q-exp" id="qexp-${qi}"></div>`;
+    box.appendChild(c);
+  });
+  box.querySelectorAll('.q-opt').forEach(btn => {
+    btn.onclick = () => {
+      const qi = +btn.dataset.q, oi = +btn.dataset.o, it = QUIZ[qi];
+      btn.parentElement.querySelectorAll('.q-opt').forEach((b,i)=>{
+        b.disabled = true; if (i===it.ans) b.classList.add('correct'); else if (i===oi) b.classList.add('wrong');
+      });
+      const e = document.getElementById('qexp-'+qi); e.style.display='block';
+      e.innerHTML = (oi===it.ans?'<strong style="color:#34d399;">✅ 答對了！+5 XP</strong> ':'<strong style="color:#f87171;">❌ 再看解析：</strong> ') + it.exp;
+      if (oi===it.ans) state.quizOk.add(qi);
+      document.getElementById('quizScore').textContent = `目前得分：${state.quizOk.size} / ${QUIZ.length}`;
+      updateQuest();
+    };
+  });
+}
+window.resetQuiz = () => { state.quizOk.clear(); document.getElementById('quizScore').textContent = '目前得分：0 / 11'; renderQuiz(); updateQuest(); };
+
+function renderRefs() {
+  const refs = [
+    ...UNITS.map(u => ({ k:`原版專案 #${u.num} (按鍵 ${u.key})`, t:u.orig, d:`作者：${u.author}｜${u.title}`, url:u.url, ext:true })),
+    { k:'官方技術百科', t:'Scratch Wiki — Hitbox（碰撞箱分離）', d:'平台與迷宮遊戲防卡牆核心技術', url:'https://en.scratch-wiki.info/wiki/Hitbox', ext:true },
+    { k:'官方技術百科', t:'Scratch Wiki — Cloning（分身與局部變數）', d:'獨立血量、本尊護欄與 300 分身上限解析', url:'https://en.scratch-wiki.info/wiki/Cloning', ext:true },
+    { k:'站內關聯教室', t:'遊戲封面・視差與選單 10 合 1 大全', d:'南崁小天使系列：10 個視覺特效與按鈕引擎整合', url:'../cover-ui-effects/index.html', ext:false },
+    { k:'站內關聯教室', t:'Scratch 10 大經典街機遊戲互動教室', d:'南崁小天使系列：10 款街機小遊戲十頁籤全攻略', url:'../scratch-10-games/index.html', ext:false },
+    { k:'站內關聯教室', t:'分身魔法互動教室 (clone-magic)', d:'南崁小天使系列：9 大分身粒子特效優化實戰', url:'../clone-magic/index.html', ext:false }
+  ];
+  document.getElementById('refsGrid').innerHTML = refs.map(r => `<a class="ref-card" href="${r.url}" ${r.ext?'target="_blank" rel="noopener"':''}><span class="ref-k">${r.k}</span><span class="ref-t">${r.t}</span><span class="ref-d">${r.d}</span></a>`).join('');
+}
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(); keys[k] = true;
+  if (document.getElementById('lightbox').classList.contains('open')) {
+    if (e.key==='Escape') closeLightbox(); if (e.key==='ArrowLeft') stepLightbox(-1); if (e.key==='ArrowRight') stepLightbox(1); return;
+  }
+  if (k >= '1' && k <= '9') selectUnit(parseInt(k,10)-1);
+  else if (k === '0') selectUnit(9);
+  else if (k === 'q') selectUnit(10);
+  else if (k === ' ' && document.getElementById('tab-sim').classList.contains('active')) {
+    e.preventDefault();
+    if (state.unit === 1) addEggU2();
+    else if (state.unit === 7) initU8Maze();
+  } else if (['arrowup','arrowdown','arrowleft','arrowright'].includes(k) && document.getElementById('tab-sim').classList.contains('active')) {
+    e.preventDefault();
+  }
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+buildUnitStrips(); selectUnit(0); renderGallery('all'); renderQuiz(); renderRefs(); updateQuest(); requestAnimationFrame(renderFrame);
+</script>
+</body>
+</html>
