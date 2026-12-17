@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440">
+  <defs>
+    <linearGradient id="bgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#7c2d12"/></linearGradient>
+  </defs>
+  <rect width="760" height="440" rx="20" fill="url(#bgB)"/>
+  <rect x="20" y="20" width="720" height="64" rx="14" fill="#f59e0b" fill-opacity="0.35" stroke="#facc15" stroke-width="2"/>
+  <text x="42" y="59" font-family="Microsoft JhengHei, sans-serif" font-size="24" font-weight="bold" fill="#ffffff">⚡ 角色圖卡 ②：雷射子彈（Bullet）本尊隱藏與「等 0 秒」神技</text>
+  <!-- Left visual -->
+  <rect x="24" y="102" width="240" height="314" rx="16" fill="#0f172a" stroke="#facc15" stroke-width="2"/>
+  <line x1="48" y1="215" x2="236" y2="215" stroke="#facc15" stroke-width="3" stroke-dasharray="8 6" opacity="0.5"/>
+  <rect x="82" y="203" width="84" height="24" rx="12" fill="#facc15" stroke="#fef08a" stroke-width="3"/>
+  <rect x="100" y="210" width="48" height="10" rx="5" fill="#ffffff"/>
+  <text x="144" y="295" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="bold" fill="#fde047">高速飛行：18 點/幀</text>
+  <text x="144" y="325" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" fill="#cbd5e1">先移動 22 點出砲口再顯示</text>
+  <text x="144" y="352" text-anchor="middle" font-family="Microsoft JhengHei, sans-serif" font-size="13" fill="#4ade80">出界或擊中必「刪除此分身」</text>
+  <!-- Right key points -->
+  <rect x="284" y="102" width="452" height="94" rx="14" fill="#ffffff" fill-opacity="0.95"/>
+  <text x="304" y="132" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="bold" fill="#b45309">法則 1｜本尊永遠隱藏，只讓分身出場</text>
+  <text x="304" y="158" font-family="Microsoft JhengHei, sans-serif" font-size="13.5" fill="#334155">當綠旗被點擊立刻「隱藏」本尊，避免畫面中央留下一顆不會動的假子彈。</text>
+  <text x="304" y="180" font-family="Microsoft JhengHei, sans-serif" font-size="12.5" fill="#15803d" font-weight="bold">✓ 分身一出生先移到太空船→朝滑鼠→前進 22 點出砲口→才顯示！</text>
+
+  <rect x="284" y="210" width="452" height="104" rx="14" fill="#fefce8" stroke="#eab308" stroke-width="2"/>
+  <text x="304" y="240" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="bold" fill="#a16207">法則 2｜為什麼一定要加「等待 0 秒」？（核心除錯！）</text>
+  <text x="304" y="266" font-family="Microsoft JhengHei, sans-serif" font-size="13.5" fill="#334155">原版子彈一碰到敵人就瞬間刪除，如果子彈比敵人先執行，敵人還沒偵測到就被刪了！</text>
+  <text x="304" y="292" font-family="Microsoft JhengHei, sans-serif" font-size="13" fill="#b91c1c" font-weight="bold">★ 加「等待 0 秒」= 讓出 1 幀 (1/30秒) 給敵人偵測，100% 告別打穿 Bug！</text>
+
+  <rect x="284" y="328" width="452" height="88" rx="14" fill="#ffffff" fill-opacity="0.95"/>
+  <text x="304" y="358" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="bold" fill="#1d4ed8">法則 3｜守住 300 分身上限：記得回收！</text>
+  <text x="304" y="385" font-family="Microsoft JhengHei, sans-serif" font-size="13.5" fill="#334155">Scratch 全場最多 300 個分身，碰到舞台邊緣或遊戲結束時務必「刪除此分身」。</text>
+</svg>
