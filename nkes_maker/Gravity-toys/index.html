@@ -311,6 +311,49 @@
     .grain-box { border-radius: 12px; padding: 12px; text-align: center; font-size: 0.83rem; }
     .grain-box.bad { background: var(--bad-soft); border: 1.5px solid #fca5a5; }
     .grain-box.good { background: var(--ok-soft); border: 1.5px solid #6ee7b7; }
+    /* ===== 五大教學升級模組樣式（遊戲闖關 / 雙軌流程圖 / 資訊圖表 / 角色圖庫 / 參考網頁） ===== */
+    .edu-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%);
+      color: #fff; border-radius: 16px; padding: 18px 22px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .edu-banner h2 { margin: 0; font-size: 1.18rem; }
+    .edu-banner p { margin: 4px 0 0; font-size: 0.86rem; color: #cbd5e1; }
+    .xp-box { min-width: 220px; background: rgba(255,255,255,0.12); padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.22); }
+    .xp-bar-bg { height: 10px; background: rgba(15,23,42,0.45); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .xp-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fbbf24, #34d399); transition: width 0.35s ease; }
+    .quest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .quest-card { background: var(--paper); border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; transition: all 0.2s; }
+    .quest-card.done { border-color: #10b981; background: #f0fdf4; }
+    .quest-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; }
+    .quest-badge { font-size: 0.74rem; padding: 3px 10px; border-radius: 999px; font-weight: 800; background: #fef3c7; color: #b45309; }
+    .quest-card.done .quest-badge { background: #10b981; color: #fff; }
+    .quest-btn { align-self: flex-start; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .quest-btn:hover { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .flow-wrap { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 14px; overflow-x: auto; }
+    .flow-wrap svg { width: 100%; min-width: 780px; height: auto; display: block; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .gal-card { background: var(--paper); border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.16s, box-shadow 0.16s; }
+    .gal-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(15,23,42,0.12); }
+    .gal-thumb { background: #f8fafc; aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: zoom-in; border-bottom: 1px solid var(--border); padding: 8px; }
+    .gal-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+    .gal-body { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .gal-body h4 { margin: 0; font-size: 0.94rem; color: var(--ink); }
+    .gal-body p { margin: 0; font-size: 0.81rem; color: var(--muted); }
+    .gal-actions { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .gal-actions a, .gal-actions button { font-size: 0.78rem; font-weight: 700; padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; text-decoration: none; cursor: pointer; }
+    .gal-actions a:hover, .gal-actions button:hover { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .ref-link-card { display: flex; flex-direction: column; gap: 4px; padding: 13px 15px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; text-decoration: none; color: var(--ink); transition: all 0.16s; }
+    .ref-link-card:hover { border-color: #2563eb; background: #eff6ff; transform: translateY(-2px); }
+    .ref-link-card strong { font-size: 0.9rem; color: #1d4ed8; }
+    .ref-link-card span { font-size: 0.78rem; color: var(--muted); }
+    .edu-lightbox { position: fixed; inset: 0; background: rgba(15,23,42,0.88); z-index: 9999; display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+    .edu-lightbox.open { display: flex; }
+    .edu-lightbox img { max-width: 92vw; max-height: 78vh; background: #fff; border-radius: 12px; padding: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+    .edu-lb-bar { margin-top: 12px; display: flex; align-items: center; gap: 12px; color: #fff; font-size: 0.9rem; flex-wrap: wrap; justify-content: center; }
+    .edu-lb-btn { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 700; }
+    .edu-lb-btn:hover { background: #fff; color: #0f172a; }
   </style>
 </head>
 <body>
@@ -328,8 +371,12 @@
       </div>
       <nav class="nav-tabs">
         <button class="nav-tab active" data-tab="lab">🧪 物理互動實驗室</button>
+        <button class="nav-tab" data-tab="quest">🎮 玩遊戲闖關學</button>
+        <button class="nav-tab" data-tab="flow">🔀 程式與物理流程圖</button>
         <button class="nav-tab" data-tab="blueprint">📐 圓規畫法與 60×50 規格表</button>
+        <button class="nav-tab" data-tab="gallery">🖼️ 資訊圖表・角色・參考</button>
         <button class="nav-tab" data-tab="quiz">🎯 工程師 Debug 挑戰</button>
+        <a class="nav-tab" href="../index.html" style="text-decoration:none;">🏠 回分類首頁</a>
       </nav>
     </div>
   </header>
@@ -593,7 +640,110 @@
       </div>
       <div class="quiz-grid" id="quizGrid"></div>
     </section>
+
+    <!-- ==================== TAB 4: GAMIFIED QUESTS ==================== -->
+    <section id="tab-quest" class="section-view">
+      <div class="edu-banner">
+        <div>
+          <h2>🎮 玩遊戲就學會：重心玩具創客特訓營</h2>
+          <p>親手到物理實驗室完成以下 4 道創客實作任務！每完成一項任務會自動解鎖徽章與經驗值，讓你從實作試錯中徹底搞懂重心、力臂與圓規安全弧。</p>
+        </div>
+        <div class="xp-box">
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;">
+            <span id="gtQuestTitle">🏅 新手創客學徒</span>
+            <span id="gtQuestStat">0 / 4 任務（0 XP）</span>
+          </div>
+          <div class="xp-bar-bg"><div class="xp-bar-fill" id="gtXpFill"></div></div>
+        </div>
+      </div>
+
+      <div class="quest-grid" id="gtQuestGrid"></div>
+
+      <div class="card">
+        <div class="card-title"><span>💡 創客老師過關秘訣</span><span class="pill pill-ok">黃金條件速記</span></div>
+        <p style="margin:0;font-size:0.86rem;color:#334155;">
+          記住三個必勝數字：統一背板斜邊 <strong>a = √(60² + 50²) = 78.1 mm</strong>、雙臂跨距 <strong>2X + Y ≥ 88 mm</strong>、下半身落在半徑 <strong>70 mm 雙圓規盾牌交集區</strong>內且重心低於腋下 <strong>10～18 mm</strong>，就能 100% 擺盪過關！
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: DUAL-TRACK SVG FLOWCHART ==================== -->
+    <section id="tab-flow" class="section-view">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">
+          <span>🔀 雙軌標準程式與物理運算流程圖（幾何設計 ∥ 剛體擺盪模擬）</span>
+          <span class="pill pill-info">純離線標準 SVG</span>
+        </div>
+        <p style="margin:0 0 12px;font-size:0.85rem;color:#475569;">
+          左軌呈現「學生設計公版與圓規安全檢核」的標準工程流程；右軌呈現本網頁背後「剛體重心積分、力矩計算與木釘碰撞換支點」的 1000Hz 物理模擬主迴圈。
+        </p>
+        <div class="flow-wrap" id="gtFlowHost"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: INFOGRAPHICS, CHARACTERS & REFERENCES ==================== -->
+    <section id="tab-gallery" class="section-view">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>🖼️ 重點整理資訊圖片（4 張教學核心圖表）</span>
+          <span class="pill pill-ok">點擊圖片開啟全螢幕燈箱</span>
+        </div>
+        <div class="gallery-grid" id="gtChartGallery"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>🧩 相關教學文件對應角色圖庫（5 款 100×100mm 必成功造型公版）</span>
+          <span class="pill pill-info">1:1 SVG 雷切／手繪公版</span>
+        </div>
+        <div class="gallery-grid" id="gtRoleGallery"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔗 相關參考網頁與延伸學習資源</span>
+          <span class="pill pill-info">延伸閱讀</span>
+        </div>
+        <div class="ref-grid">
+          <a class="ref-link-card" href="./腋下很痛_100x100mm優化教學指南.md" target="_blank" rel="noopener">
+            <strong>📄 本單元完整優化教學指南（Markdown）</strong>
+            <span>完整幾何推導、60×50 背板規格表與課堂排錯手冊。</span>
+          </a>
+          <a class="ref-link-card" href="../downhill-animals/index.html">
+            <strong>🐾 站內姊妹篇：下坡動物重心互動教室</strong>
+            <span>從「雙木釘腋下擺盪」延伸到「斜坡免電池被動走路」的重心物理！</span>
+          </a>
+          <a class="ref-link-card" href="https://zh.wikipedia.org/zh-tw/%E8%B3%AA%E5%BF%83" target="_blank" rel="noopener">
+            <strong>🌐 維基百科：質心與重心（Center of Mass）</strong>
+            <span>認識剛體質心座標計算與重力矩如何決定旋轉平衡。</span>
+          </a>
+          <a class="ref-link-card" href="https://zh.wikipedia.org/zh-tw/%E5%8A%9B%E7%9F%A9" target="_blank" rel="noopener">
+            <strong>🌐 維基百科：力矩（Torque = r × F）</strong>
+            <span>了解為何重心越低於支點、回復力矩越穩且不易翻覆。</span>
+          </a>
+          <a class="ref-link-card" href="https://phet.colorado.edu/zh_TW/simulations/balancing-act" target="_blank" rel="noopener">
+            <strong>🧪 PhET 互動物理模擬：平衡木與力矩</strong>
+            <span>科羅拉多大學免費互動模擬，進一步練習力臂與平衡實驗。</span>
+          </a>
+          <a class="ref-link-card" href="../index.html">
+            <strong>🛠️ 返回 nkes_maker 創客教學小站</strong>
+            <span>瀏覽更多創客物理、數學幾何與資訊素養互動教室。</span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <div class="edu-lightbox" id="gtLightbox" role="dialog" aria-modal="true">
+    <img id="gtLbImg" src="" alt="" />
+    <div class="edu-lb-bar">
+      <button class="edu-lb-btn" id="gtLbPrev">← 上一張</button>
+      <span id="gtLbCap"></span>
+      <button class="edu-lb-btn" id="gtLbNext">下一張 →</button>
+      <a class="edu-lb-btn" id="gtLbDl" download style="text-decoration:none;">⬇️ 下載圖片</a>
+      <button class="edu-lb-btn" id="gtLbClose">✕ 關閉 (Esc)</button>
+    </div>
+  </div>
 
   <script>
   (() => {
@@ -1818,6 +1968,231 @@
       requestAnimationFrame(animate);
     }
     requestAnimationFrame(animate);
+  })();
+  </script>
+  <script>
+  (() => {
+    // ==================== 1. 遊戲化實作闖關任務 ====================
+    const QUESTS = [
+      { id: 'q_switch', icon: '🧩', title: '任務 1：體驗不同角色公版', desc: '在物理實驗室切換任一款造型公版（小丑、長耳兔、蘑菇、貓頭鷹或火箭），觀察擺盪軌跡。', xp: 25, targetTab: 'lab' },
+      { id: 'q_hole', icon: '🕳️', title: '任務 2：親手挖洞／配重調重心', desc: '在實驗室「互動重心調整區」點擊畫布挖洞或加配重（或套用一鍵預設），觀察重心紅點移動！', xp: 25, targetTab: 'lab' },
+      { id: 'q_param', icon: '📐', title: '任務 3：微調 X / Y 幾何參數', desc: '拖動滑桿改變雙臂長 X、腋下間距 Y 或木釘直徑，親眼找出「卡釘 vs 順暢擺盪」的邊界。', xp: 25, targetTab: 'lab' },
+      { id: 'q_study', icon: '🖼️', title: '任務 4：研讀流程圖或資訊圖表', desc: '切換至「程式與物理流程圖」或開啟任一張重點資訊圖表燈箱放大檢視核心公式。', xp: 25, targetTab: 'gallery' }
+    ];
+    const doneSet = new Set();
+
+    function renderQuests() {
+      const grid = document.getElementById('gtQuestGrid');
+      if (!grid) return;
+      grid.innerHTML = QUESTS.map(q => {
+        const done = doneSet.has(q.id);
+        return `
+          <div class="quest-card ${done ? 'done' : ''}">
+            <div class="quest-head">
+              <span>${q.icon} ${q.title}</span>
+              <span class="quest-badge">${done ? '✅ 已完成 +' + q.xp + ' XP' : '未解鎖 · ' + q.xp + ' XP'}</span>
+            </div>
+            <p style="margin:0;font-size:0.84rem;color:#475569;">${q.desc}</p>
+            <button class="quest-btn" data-go="${q.targetTab}">${done ? '🔄 再玩一次' : '🚀 前往挑戰 →'}</button>
+          </div>`;
+      }).join('');
+      grid.querySelectorAll('.quest-btn').forEach(b => b.addEventListener('click', () => {
+        const tabBtn = document.querySelector(`.nav-tab[data-tab="${b.dataset.go}"]`);
+        if (tabBtn) tabBtn.click();
+      }));
+      const count = doneSet.size;
+      const xp = count * 25;
+      document.getElementById('gtQuestStat').textContent = `${count} / ${QUESTS.length} 任務（${xp} XP）`;
+      document.getElementById('gtXpFill').style.width = `${(count / QUESTS.length) * 100}%`;
+      const rank = count === 4 ? '🏆 黃金重心大工程師' : count >= 2 ? '⚙️ 進階創客調校師' : '🏅 新手創客學徒';
+      document.getElementById('gtQuestTitle').textContent = rank;
+    }
+    function completeQuest(id) {
+      if (!doneSet.has(id)) { doneSet.add(id); renderQuests(); }
+    }
+    renderQuests();
+
+    // 自動偵聽學生在原本實驗室中的真實操作來解鎖任務
+    document.getElementById('patternGrid')?.addEventListener('click', () => completeQuest('q_switch'));
+    document.getElementById('cgCanvas')?.addEventListener('pointerdown', () => completeQuest('q_hole'));
+    document.getElementById('cgHolePresets')?.addEventListener('click', () => completeQuest('q_hole'));
+    ['rngX', 'rngY', 'rngPegD', 'rngMu', 'rngNotch'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', () => completeQuest('q_param'));
+    });
+    document.querySelector('.nav-tab[data-tab="flow"]')?.addEventListener('click', () => completeQuest('q_study'));
+
+    // ==================== 2. 雙軌標準 SVG 程式與物理流程圖 ====================
+    function renderDualFlowchart() {
+      const host = document.getElementById('gtFlowHost');
+      if (!host) return;
+      host.innerHTML = `
+      <svg viewBox="0 0 1120 680" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">
+        <defs>
+          <marker id="gtArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="#475569"/>
+          </marker>
+          <marker id="gtArrPurp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="#7c3aed"/>
+          </marker>
+          <marker id="gtArrOrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="#ea580c"/>
+          </marker>
+        </defs>
+        <rect x="14" y="14" width="496" height="652" rx="18" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+        <text x="262" y="44" text-anchor="middle" font-size="16" font-weight="900" fill="#1e3a8a">左軌：100×100mm 圓規幾何設計與公版檢核</text>
+
+        <rect x="610" y="14" width="496" height="652" rx="18" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2"/>
+        <text x="858" y="44" text-anchor="middle" font-size="16" font-weight="900" fill="#5b21b6">右軌：1000Hz 剛體物理模擬與挖洞重心演算</text>
+
+        <!-- Left Track -->
+        <rect x="102" y="68" width="320" height="46" rx="23" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+        <text x="262" y="96" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">開始：選定統一 60×50 背板（a = 78.1mm）</text>
+        <line x1="262" y1="114" x2="262" y2="146" stroke="#475569" stroke-width="2.2" marker-end="url(#gtArr)"/>
+
+        <rect x="76" y="148" width="372" height="58" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="262" y="172" text-anchor="middle" font-size="14" font-weight="800" fill="#1e40af">標出腋下雙支點 A_L、A_R（間距 Y = 48~50mm）</text>
+        <text x="262" y="193" text-anchor="middle" font-size="12" fill="#334155">雙臂向外延伸 X = 20~21mm → 總寬 2X + Y ≥ 88mm</text>
+        <line x1="262" y1="206" x2="262" y2="238" stroke="#475569" stroke-width="2.2" marker-end="url(#gtArr)"/>
+
+        <rect x="76" y="240" width="372" height="58" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+        <text x="262" y="264" text-anchor="middle" font-size="14" font-weight="800" fill="#065f46">以 A_L、A_R 為圓心畫雙圓規安全弧（R = 70mm）</text>
+        <text x="262" y="285" text-anchor="middle" font-size="12" fill="#334155">下半身必須落在「盾牌交集區」內以防撞擊下一根木釘</text>
+        <line x1="262" y1="298" x2="262" y2="330" stroke="#475569" stroke-width="2.2" marker-end="url(#gtArr)"/>
+
+        <polygon points="262,332 448,370 262,408 76,370" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+        <text x="262" y="366" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">重心是否低於腋下 10~18mm</text>
+        <text x="262" y="384" text-anchor="middle" font-size="12" fill="#b45309">且無碰撞下一木釘？</text>
+        <line x1="262" y1="408" x2="262" y2="450" stroke="#16a34a" stroke-width="2.2" marker-end="url(#gtArr)"/>
+        <text x="280" y="434" font-size="12" font-weight="800" fill="#15803d">是（通過檢核）</text>
+
+        <!-- No loop back on left -->
+        <path d="M76,370 L38,370 L38,269 L72,269" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#gtArrOrg)"/>
+        <text x="44" y="325" font-size="11.5" font-weight="800" fill="#c2410c" transform="rotate(-90 44 325)">否：上部挖洞 / 底部配重</text>
+
+        <rect x="88" y="452" width="348" height="58" rx="10" fill="#f3e8FF" stroke="#9333ea" stroke-width="2.2"/>
+        <line x1="102" y1="452" x2="102" y2="510" stroke="#9333ea" stroke-width="2"/>
+        <line x1="422" y1="452" x2="422" y2="510" stroke="#9333ea" stroke-width="2"/>
+        <text x="262" y="477" text-anchor="middle" font-size="14" font-weight="800" fill="#6b21a8">送入 2D 網格質心積分器 & 啟動模擬</text>
+        <text x="262" y="497" text-anchor="middle" font-size="12" fill="#475569">計算質量 M、重心 (CGx, CGy) 與轉動慣量 I</text>
+        <line x1="262" y1="510" x2="262" y2="554" stroke="#475569" stroke-width="2.2" marker-end="url(#gtArr)"/>
+
+        <rect x="116" y="556" width="292" height="48" rx="24" fill="#1e293b"/>
+        <text x="262" y="585" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">匯出 1:1 SVG 雷切／列印公版</text>
+
+        <!-- Cross-track dashed arrow -->
+        <path d="M436,481 C520,481 530,91 690,91" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-dasharray="7,5" marker-end="url(#gtArrPurp)"/>
+        <rect x="498" y="274" width="124" height="28" rx="14" fill="#7c3aed"/>
+        <text x="560" y="293" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">剛體參數同步 ⇢</text>
+
+        <!-- Right Track -->
+        <rect x="692" y="68" width="332" height="46" rx="23" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+        <text x="858" y="96" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">觸發：投放於最上方木釘（dt = 0.001s）</text>
+        <line x1="858" y1="114" x2="858" y2="146" stroke="#475569" stroke-width="2.2" marker-end="url(#gtArr)"/>
+
+        <rect x="672" y="148" width="372" height="58" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="858" y="172" text-anchor="middle" font-size="14" font-weight="800" fill="#1e40af">計算重力加速度與力矩 τ = (r × mg)</text>
+        <text x="858" y="193" text-anchor="middle" font-size="12" fill="#334155">依當前掛載支點更新角速度 ω 與擺角 θ</text>
+        <line x1="858" y1="206" x2="858" y2="238" stroke="#475569" stroke-width="2.2" marker-end="url(#gtArr)"/>
+
+        <rect x="672" y="240" width="372" height="58" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="858" y="264" text-anchor="middle" font-size="14" font-weight="800" fill="#9a3412">剛體輪廓碰撞偵測（含摩擦係數 μ）</text>
+        <text x="858" y="285" text-anchor="middle" font-size="12" fill="#334155">檢測另一側腋下是否勾住下一根交錯木釘</text>
+        <line x1="858" y1="298" x2="858" y2="332" stroke="#475569" stroke-width="2.2" marker-end="url(#gtArr)"/>
+
+        <polygon points="858,334 1044,372 858,410 672,372" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+        <text x="858" y="368" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">是否成功換釘並擺完</text>
+        <text x="858" y="386" text-anchor="middle" font-size="12" fill="#b45309">全部 6 根交錯木釘？</text>
+        <line x1="858" y1="410" x2="858" y2="454" stroke="#16a34a" stroke-width="2.2" marker-end="url(#gtArr)"/>
+        <text x="874" y="436" font-size="12" font-weight="800" fill="#15803d">是：判定過關 / 異常結束</text>
+
+        <path d="M1044,372 L1086,372 L1086,177 L1048,177" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#gtArrOrg)"/>
+        <text x="1078" y="278" font-size="11.5" font-weight="800" fill="#c2410c" transform="rotate(-90 1078 278)">↺ 下一個 dt 物理步</text>
+
+        <rect x="688" y="456" width="340" height="56" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+        <text x="858" y="480" text-anchor="middle" font-size="14" font-weight="800" fill="#065f46">繪製遙測指標（重心 / 力臂 / 盾牌弧）</text>
+        <text x="858" y="500" text-anchor="middle" font-size="12" fill="#334155">回報 PASS / STUCK / FLIPPED 診斷結果</text>
+        <line x1="858" y1="512" x2="858" y2="554" stroke="#475569" stroke-width="2.2" marker-end="url(#gtArr)"/>
+
+        <rect x="722" y="556" width="272" height="48" rx="24" fill="#1e293b"/>
+        <text x="858" y="585" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">等待再次投放或參數調整</text>
+      </svg>`;
+    }
+    renderDualFlowchart();
+
+    // ==================== 3. 重點資訊圖表與 5 款角色公版圖庫＋全螢幕燈箱 ====================
+    const CHARTS = [
+      { src: './charts/01_compass_and_physics.png', title: '圖表 1：雙圓規畫法與 60×50 背板幾何物理原理', desc: '完整解析斜邊 a = 78.1mm、安全半徑 R = 70mm 與盾牌交集區推導。' },
+      { src: './charts/02_hole_positions_comparison.png', title: '圖表 2：挖洞位置與重心移動對照比較', desc: '比較在頭部、腹部或下擺挖洞對重心高度與擺盪穩定度的影響。' },
+      { src: './charts/03_five_patterns_showcase.png', title: '圖表 3：5 款 100×100mm 必成功造型公版總覽', desc: '經典小丑、長耳兔、蘑菇、貓頭鷹怪獸與火箭的重心位置一覽表。' },
+      { src: './charts/04_debug_and_cg_tuning.png', title: '圖表 4：常見失敗除錯與重心調校手冊', desc: '針對卡釘、倒栽蔥、滑落三大課堂常見失敗提供圖解急救解法。' }
+    ];
+    const ROLES = [
+      { idx: 0, src: './patterns/01_classic_clown_100x100mm.svg', title: '角色 01：經典小丑（Classic Clown）', desc: '最均衡入門款！雙臂外展 90mm，下半身寬厚自然壓低重心，容錯率最高。' },
+      { idx: 1, src: './patterns/02_bunny_100x100mm.svg', title: '角色 02：長耳兔（Bunny）', desc: '高耳造型易抬高重心，透過頂部減重與圓潤裙擺維持黃金低重心。' },
+      { idx: 2, src: './patterns/03_mushroom_100x100mm.svg', title: '角色 03：蘑菇精靈（Mushroom）', desc: '寬傘帽天然形成穩固腋下掛鉤，搭配厚實菌柄展現俐落節奏擺盪。' },
+      { idx: 3, src: './patterns/04_owl_monster_100x100mm.svg', title: '角色 04：貓頭鷹怪獸（Owl Monster）', desc: '展開雙翼與圓滾下腹形成絕佳慣性矩，擺幅大又不易翻覆。' },
+      { idx: 4, src: './patterns/05_rocket_100x100mm.svg', title: '角色 05：火箭探險家（Rocket）', desc: '流線尖頭降低上部質量，雙側尾翼完美貼合盾牌安全交集區。' }
+    ];
+    const ALL_IMGS = [...CHARTS, ...ROLES];
+    let lbIdx = 0;
+
+    function openLb(i) {
+      lbIdx = (i + ALL_IMGS.length) % ALL_IMGS.length;
+      const item = ALL_IMGS[lbIdx];
+      document.getElementById('gtLbImg').src = item.src;
+      document.getElementById('gtLbCap').textContent = `${lbIdx + 1}/${ALL_IMGS.length} · ${item.title}`;
+      document.getElementById('gtLbDl').href = item.src;
+      document.getElementById('gtLightbox').classList.add('open');
+      completeQuest('q_study');
+    }
+    function closeLb() { document.getElementById('gtLightbox').classList.remove('open'); }
+    document.getElementById('gtLbPrev').addEventListener('click', () => openLb(lbIdx - 1));
+    document.getElementById('gtLbNext').addEventListener('click', () => openLb(lbIdx + 1));
+    document.getElementById('gtLbClose').addEventListener('click', closeLb);
+    document.getElementById('gtLightbox').addEventListener('click', e => { if (e.target.id === 'gtLightbox') closeLb(); });
+    window.addEventListener('keydown', e => {
+      if (!document.getElementById('gtLightbox').classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      if (e.key === 'ArrowLeft') openLb(lbIdx - 1);
+      if (e.key === 'ArrowRight') openLb(lbIdx + 1);
+    });
+
+    const chartHost = document.getElementById('gtChartGallery');
+    chartHost.innerHTML = CHARTS.map((c, i) => `
+      <div class="gal-card">
+        <div class="gal-thumb" data-lb="${i}"><img src="${c.src}" alt="${c.title}" loading="lazy" /></div>
+        <div class="gal-body">
+          <h4>${c.title}</h4>
+          <p>${c.desc}</p>
+          <div class="gal-actions">
+            <button data-lb="${i}">🔍 放大檢視</button>
+            <a href="${c.src}" download>⬇️ 下載 PNG</a>
+          </div>
+        </div>
+      </div>`).join('');
+
+    const roleHost = document.getElementById('gtRoleGallery');
+    roleHost.innerHTML = ROLES.map((r, i) => `
+      <div class="gal-card">
+        <div class="gal-thumb" data-lb="${CHARTS.length + i}"><img src="${r.src}" alt="${r.title}" loading="lazy" /></div>
+        <div class="gal-body">
+          <h4>${r.title}</h4>
+          <p>${r.desc}</p>
+          <div class="gal-actions">
+            <button data-lb="${CHARTS.length + i}">🔍 放大檢視</button>
+            <a href="${r.src}" download>⬇️ 下載 1:1 SVG</a>
+            <button data-load-role="${r.idx}">⚡ 在實驗室載入</button>
+          </div>
+        </div>
+      </div>`).join('');
+
+    document.querySelectorAll('[data-lb]').forEach(el => el.addEventListener('click', () => openLb(Number(el.dataset.lb))));
+    document.querySelectorAll('[data-load-role]').forEach(el => el.addEventListener('click', () => {
+      const cards = document.querySelectorAll('#patternGrid .pattern-card');
+      const idx = Number(el.dataset.loadRole);
+      if (cards[idx]) cards[idx].click();
+      document.querySelector('.nav-tab[data-tab="lab"]')?.click();
+    }));
   })();
   </script>
 </body>

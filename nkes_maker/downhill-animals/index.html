@@ -388,6 +388,52 @@
     margin-bottom: 16px;
     font-weight: 800;
   }
+  .nav-home {
+    text-decoration: none; border: 2px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.14);
+    color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; transition: all 0.18s;
+  }
+  .nav-home:hover { background: #fff; color: #1d4ed8; }
+  .edu-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0d9488 100%);
+    color: #fff; border-radius: 16px; padding: 18px 22px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .edu-banner h2 { margin: 0; font-size: 1.16rem; }
+  .edu-banner p { margin: 4px 0 0; font-size: 0.86rem; color: #dbeafe; }
+  .xp-box { min-width: 220px; background: rgba(255,255,255,0.14); padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25); }
+  .xp-bar-bg { height: 10px; background: rgba(15,23,42,0.4); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .xp-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fde047, #4ade80); transition: width 0.35s ease; }
+  .quest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .quest-card { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+  .quest-card.done { border-color: #16a34a; background: #f0fdf4; }
+  .quest-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; font-size: 0.94rem; }
+  .quest-badge { font-size: 0.74rem; padding: 3px 10px; border-radius: 999px; font-weight: 800; background: #fef3c7; color: #b45309; }
+  .quest-card.done .quest-badge { background: #16a34a; color: #fff; }
+  .quest-btn { align-self: flex-start; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+  .quest-btn:hover { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+  .flow-wrap { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 14px; overflow-x: auto; }
+  .flow-wrap svg { width: 100%; min-width: 780px; height: auto; display: block; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .gal-card { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .gal-thumb { background: #f8fafc; aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: zoom-in; border-bottom: 1px solid var(--border); padding: 8px; }
+  .gal-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+  .gal-body { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .gal-body h4 { margin: 0; font-size: 0.94rem; }
+  .gal-body p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+  .gal-actions { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .gal-actions a, .gal-actions button { font-size: 0.78rem; font-weight: 700; padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; text-decoration: none; cursor: pointer; }
+  .gal-actions a:hover, .gal-actions button:hover { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .ref-link-card { display: flex; flex-direction: column; gap: 4px; padding: 13px 15px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; text-decoration: none; color: var(--ink); transition: all 0.16s; }
+  .ref-link-card:hover { border-color: #2563eb; background: #eff6ff; transform: translateY(-2px); }
+  .ref-link-card strong { font-size: 0.9rem; color: #1d4ed8; }
+  .ref-link-card span { font-size: 0.78rem; color: var(--muted); }
+  .edu-lightbox { position: fixed; inset: 0; background: rgba(15,23,42,0.88); z-index: 9999; display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+  .edu-lightbox.open { display: flex; }
+  .edu-lightbox img { max-width: 92vw; max-height: 78vh; background: #fff; border-radius: 12px; padding: 8px; }
+  .edu-lb-bar { margin-top: 12px; display: flex; align-items: center; gap: 10px; color: #fff; font-size: 0.88rem; flex-wrap: wrap; justify-content: center; }
+  .edu-lb-btn { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 700; text-decoration: none; }
+  .edu-lb-btn:hover { background: #fff; color: #0f172a; }
 </style>
 </head>
 <body>
@@ -400,9 +446,13 @@
     </div>
     <nav class="nav-tabs" role="tablist">
       <button class="nav-tab active" data-tab="sim">🎮 1. 斜坡走路模擬</button>
-      <button class="nav-tab" data-tab="trap">🎯 2. 重心陷阱實驗</button>
-      <button class="nav-tab" data-tab="steps">⚙️ 3. 四步走路分解</button>
-      <button class="nav-tab" data-tab="quiz">🏆 4. 工程師除錯闖關</button>
+      <button class="nav-tab" data-tab="quest">🏅 2. 玩遊戲闖關學</button>
+      <button class="nav-tab" data-tab="trap">🎯 3. 重心陷阱實驗</button>
+      <button class="nav-tab" data-tab="steps">⚙️ 4. 四步走路分解</button>
+      <button class="nav-tab" data-tab="flow">🔀 5. 程式與物理流程圖</button>
+      <button class="nav-tab" data-tab="gallery">🖼️ 6. 藍圖・角色・參考</button>
+      <button class="nav-tab" data-tab="quiz">🏆 7. 工程師除錯闖關</button>
+      <a class="nav-home" href="../index.html">🏠 回分類首頁</a>
     </nav>
   </div>
 </header>
@@ -765,7 +815,84 @@
       </div>
     </div>
   </section>
+
+  <!-- ==================== TAB: GAMIFIED QUESTS ==================== -->
+  <section id="tab-quest" class="tab-panel">
+    <div class="edu-banner">
+      <div>
+        <h2>🎮 玩遊戲就學會：黃金重心馴獸師闖關任務</h2>
+        <p>透過 4 道動手實作任務，從「讓失敗的柴犬復活走路」到「找出黃金斜坡角」，邊玩邊掌握免電池被動行走的物理秘密！</p>
+      </div>
+      <div class="xp-box">
+        <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;">
+          <span id="daQuestRank">🏅 實習創客工程師</span>
+          <span id="daQuestStat">0 / 4 任務（0 XP）</span>
+        </div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="daXpFill"></div></div>
+      </div>
+    </div>
+    <div class="quest-grid" id="daQuestGrid"></div>
+  </section>
+
+  <!-- ==================== TAB: DUAL-TRACK SVG FLOWCHART ==================== -->
+  <section id="tab-flow" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title"><span>🔀 雙軌標準程式與物理流程圖（黃金重心判別 ∥ 四步被動走路循環）</span></h2>
+      <p style="margin:0 0 12px;font-size:0.86rem;color:#475569;">左軌呈現下坡動物的「重心座標合成（本體＋曬衣夾配重）與黃金穩定區間檢查」；右軌呈現動物在斜坡上無需電池卻能輪流邁步的「四步重力擺盪循環」。</p>
+      <div class="flow-wrap" id="daFlowHost"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB: INFOGRAPHICS, ROLES & REFERENCES ==================== -->
+  <section id="tab-gallery" class="tab-panel">
+    <div class="card" style="margin-bottom:18px;">
+      <h2 class="card-title"><span>🖼️ 重點整理資訊圖片（工程藍圖與 5 款造型重心驗證）</span></h2>
+      <div class="gallery-grid" id="daInfoGallery"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <h2 class="card-title"><span>🐾 相關教學文件對應角色圖庫（黃金重心公版 5 款造型）</span></h2>
+      <div class="gallery-grid" id="daRoleGallery"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><span>🔗 相關參考網頁與延伸學習資源</span></h2>
+      <div class="ref-grid">
+        <a class="ref-link-card" href="../Gravity-toys/index.html">
+          <strong>⚖️ 站內姊妹篇：「腋下很痛」重心玩具實驗室</strong>
+          <span>一樣利用重力與重心位置，探索 60×50 雙木釘交替擺盪的物理秘密！</span>
+        </a>
+        <a class="ref-link-card" href="https://en.wikipedia.org/wiki/Passive_dynamics" target="_blank" rel="noopener">
+          <strong>🌐 Wikipedia：Passive Dynamics（被動動力行走）</strong>
+          <span>了解 MIT 與康乃爾大學如何研究「完全免馬達、僅靠重力走下斜坡」的雙足機器人。</span>
+        </a>
+        <a class="ref-link-card" href="https://zh.wikipedia.org/zh-tw/%E6%96%9C%E9%9D%A2" target="_blank" rel="noopener">
+          <strong>🌐 維基百科：斜面與重力分量（Inclined Plane）</strong>
+          <span>認識斜坡角度 θ 如何影響沿斜坡向下的重力分量 mg sinθ 與正向力。</span>
+        </a>
+        <a class="ref-link-card" href="https://phet.colorado.edu/zh_TW/simulations/forces-and-motion-basics" target="_blank" rel="noopener">
+          <strong>🧪 PhET 互動模擬：力與運動基礎</strong>
+          <span>透過免費互動模擬加深理解摩擦力、斜坡傾角與物體運動的關係。</span>
+        </a>
+        <a class="ref-link-card" href="../index.html">
+          <strong>🛠️ 返回 nkes_maker 創客教學小站</strong>
+          <span>瀏覽更多創客雷切公版、幾何視覺化與資訊素養互動教室。</span>
+        </a>
+      </div>
+    </div>
+  </section>
 </main>
+
+<div class="edu-lightbox" id="daLightbox" role="dialog" aria-modal="true">
+  <img id="daLbImg" src="" alt="" />
+  <div class="edu-lb-bar">
+    <button class="edu-lb-btn" id="daLbPrev">← 上一張</button>
+    <span id="daLbCap"></span>
+    <button class="edu-lb-btn" id="daLbNext">下一張 →</button>
+    <a class="edu-lb-btn" id="daLbDl" download>⬇️ 下載圖片</a>
+    <button class="edu-lb-btn" id="daLbClose">✕ 關閉 (Esc)</button>
+  </div>
+</div>
 
 <script>
 // ===================== TAB NAVIGATION =====================
@@ -1521,6 +1648,176 @@ document.getElementById('btnRetryQuiz').addEventListener('click', () => {
   document.querySelectorAll('.quiz-fb').forEach(f => { f.className = 'quiz-fb'; f.textContent = ''; });
   updateQuizScore();
 });
+</script>
+<script>
+(() => {
+  // 1. 遊戲化實作闖關任務
+  const QUESTS = [
+    { id: 'q_walk', icon: '🐾', title: '任務 1：啟動黃金公版下坡走路', desc: '在「斜坡走路模擬」挑選任一款黃金造型（如水豚、貓咪或恐龍），微調斜坡傾角觀察順暢走路。', xp: 25, go: 'sim' },
+    { id: 'q_rescue', icon: '📎', title: '任務 2：搶救失敗動物大作戰', desc: '切換到失敗案例（柴犬或大頭動物），利用曬衣夾配重或重心滑桿嘗試調整重心平衡！', xp: 25, go: 'sim' },
+    { id: 'q_trap', icon: '🎯', title: '任務 3：實測重心陷阱實驗', desc: '進入「重心陷阱實驗」分頁，動手測試前後插銷孔中點偏移對走路的影響。', xp: 25, go: 'trap' },
+    { id: 'q_blue', icon: '🖼️', title: '任務 4：研讀流程圖與工程藍圖', desc: '檢視「程式與物理流程圖」或點開高解析工程藍圖與 5 款公版造型放大檢視。', xp: 25, go: 'gallery' }
+  ];
+  const done = new Set();
+  function renderQuests() {
+    const g = document.getElementById('daQuestGrid');
+    if (!g) return;
+    g.innerHTML = QUESTS.map(q => {
+      const ok = done.has(q.id);
+      return `<div class="quest-card ${ok ? 'done' : ''}">
+        <div class="quest-head"><span>${q.icon} ${q.title}</span><span class="quest-badge">${ok ? '✅ 已完成 +' + q.xp + ' XP' : '未解鎖 · ' + q.xp + ' XP'}</span></div>
+        <p style="margin:0;font-size:0.84rem;color:#475569;">${q.desc}</p>
+        <button class="quest-btn" data-go="${q.go}">${ok ? '🔄 再玩一次' : '🚀 前往挑戰 →'}</button>
+      </div>`;
+    }).join('');
+    g.querySelectorAll('.quest-btn').forEach(b => b.addEventListener('click', () => {
+      document.querySelector(`.nav-tab[data-tab="${b.dataset.go}"]`)?.click();
+    }));
+    const n = done.size;
+    document.getElementById('daQuestStat').textContent = `${n} / ${QUESTS.length} 任務（${n * 25} XP）`;
+    document.getElementById('daXpFill').style.width = `${(n / QUESTS.length) * 100}%`;
+    document.getElementById('daQuestRank').textContent = n === 4 ? '🏆 黃金重心馴獸大師' : n >= 2 ? '⚙️ 進階斜坡調校師' : '🏅 實習創客工程師';
+  }
+  function unlock(id) { if (!done.has(id)) { done.add(id); renderQuests(); } }
+  renderQuests();
+
+  document.querySelectorAll('#tab-sim input[type="range"]').forEach(el => el.addEventListener('input', () => unlock('q_walk')));
+  document.querySelectorAll('#tab-sim button').forEach(el => el.addEventListener('click', () => {
+    if (/柴犬|大頭|曬衣夾|配重|clip|fail/i.test(el.textContent + ' ' + (el.dataset.preset || ''))) unlock('q_rescue');
+    else unlock('q_walk');
+  }));
+  document.querySelector('.nav-tab[data-tab="trap"]')?.addEventListener('click', () => unlock('q_trap'));
+  document.querySelector('.nav-tab[data-tab="flow"]')?.addEventListener('click', () => unlock('q_blue'));
+
+  // 2. 雙軌標準 SVG 流程圖
+  document.getElementById('daFlowHost').innerHTML = `
+  <svg viewBox="0 0 1120 660" xmlns="http://www.w3.org/2000/svg" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif">
+    <defs>
+      <marker id="daArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="daArrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#7c3aed"/></marker>
+      <marker id="daArrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#ea580c"/></marker>
+    </defs>
+    <rect x="14" y="14" width="496" height="632" rx="18" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+    <text x="262" y="44" text-anchor="middle" font-size="16" font-weight="900" fill="#1e3a8a">左軌：重心座標合成與黃金公版靜力判別</text>
+    <rect x="610" y="14" width="496" height="632" rx="18" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/>
+    <text x="858" y="44" text-anchor="middle" font-size="16" font-weight="900" fill="#065f46">右軌：斜坡免電池四步被動走路循環</text>
+
+    <rect x="92" y="68" width="340" height="46" rx="23" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+    <text x="262" y="96" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">開始：選擇動物造型、斜坡角度 θ 與配重</text>
+    <line x1="262" y1="114" x2="262" y2="148" stroke="#475569" stroke-width="2.2" marker-end="url(#daArr)"/>
+
+    <rect x="76" y="150" width="372" height="58" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="262" y="174" text-anchor="middle" font-size="14" font-weight="800" fill="#1e40af">計算合成有效重心（本體 ＋ 曬衣夾配重）</text>
+    <text x="262" y="195" text-anchor="middle" font-size="12" fill="#334155">有效 CoM_X = (m₁x₁ + m₂x₂) / (m₁ + m₂)</text>
+    <line x1="262" y1="208" x2="262" y2="244" stroke="#475569" stroke-width="2.2" marker-end="url(#daArr)"/>
+
+    <polygon points="262,246 446,286 262,326 78,286" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+    <text x="262" y="282" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">CoM_X 是否落在黃金區 (-3 ~ +4mm)</text>
+    <text x="262" y="301" text-anchor="middle" font-size="12" fill="#b45309">且斜坡角度 θ 介於 5° ~ 12°？</text>
+    <line x1="262" y1="326" x2="262" y2="372" stroke="#16a34a" stroke-width="2.2" marker-end="url(#daArr)"/>
+    <text x="278" y="354" font-size="12" font-weight="800" fill="#15803d">是：進入穩定走路狀態</text>
+
+    <path d="M78,286 L36,286 L36,179 L72,179" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#daArrO)"/>
+    <text x="44" y="236" font-size="11.5" font-weight="800" fill="#c2410c" transform="rotate(-90 44 236)">否：前翻/後仰→調配重</text>
+
+    <rect x="86" y="374" width="352" height="58" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.2"/>
+    <line x1="100" y1="374" x2="100" y2="432" stroke="#9333ea" stroke-width="2"/>
+    <line x1="424" y1="374" x2="424" y2="432" stroke="#9333ea" stroke-width="2"/>
+    <text x="262" y="399" text-anchor="middle" font-size="14" font-weight="800" fill="#6b21a8">輸出斜坡重力分量 mg·sinθ 至步態引擎</text>
+    <text x="262" y="419" text-anchor="middle" font-size="12" fill="#475569">同步更新狀態儀表板與前後足著地標記</text>
+    <line x1="262" y1="432" x2="262" y2="546" stroke="#475569" stroke-width="2.2" marker-end="url(#daArr)"/>
+
+    <rect x="112" y="548" width="300" height="48" rx="24" fill="#1e293b"/>
+    <text x="262" y="577" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">下載 1:1 黃金公版 SVG 實作驗證</text>
+
+    <path d="M438,403 C524,403 524,91 688,91" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-dasharray="7,5" marker-end="url(#daArrP)"/>
+    <rect x="498" y="235" width="124" height="28" rx="14" fill="#7c3aed"/>
+    <text x="560" y="254" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">驅動四步循環 ⇢</text>
+
+    <rect x="692" y="68" width="332" height="46" rx="23" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+    <text x="858" y="96" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">步驟 1：斜坡前傾，重力拉動身體向前</text>
+    <line x1="858" y1="114" x2="858" y2="148" stroke="#475569" stroke-width="2.2" marker-end="url(#daArr)"/>
+
+    <rect x="674" y="150" width="368" height="56" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="858" y="174" text-anchor="middle" font-size="14" font-weight="800" fill="#1e40af">步驟 2：身體越過前腳弧底，後腳離地擺盪</text>
+    <text x="858" y="194" text-anchor="middle" font-size="12" fill="#334155">後活動腳受重力垂直向下自然前擺跨出一步</text>
+    <line x1="858" y1="206" x2="858" y2="242" stroke="#475569" stroke-width="2.2" marker-end="url(#daArr)"/>
+
+    <rect x="674" y="244" width="368" height="56" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+    <text x="858" y="268" text-anchor="middle" font-size="14" font-weight="800" fill="#065f46">步驟 3：後腳著地煞車，身體慣性抬起前腳</text>
+    <text x="858" y="288" text-anchor="middle" font-size="12" fill="#334155">摩擦力阻止打滑，將動能轉換成前足擺動位能</text>
+    <line x1="858" y1="300" x2="858" y2="338" stroke="#475569" stroke-width="2.2" marker-end="url(#daArr)"/>
+
+    <polygon points="858,340 1042,378 858,416 674,378" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+    <text x="858" y="374" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">是否已走完斜坡終點？</text>
+    <text x="858" y="392" text-anchor="middle" font-size="12" fill="#b45309">或重心偏移導致跌倒停步？</text>
+    <line x1="858" y1="416" x2="858" y2="462" stroke="#16a34a" stroke-width="2.2" marker-end="url(#daArr)"/>
+    <text x="876" y="444" font-size="12" font-weight="800" fill="#15803d">是：到達終點！</text>
+
+    <path d="M1042,378 L1084,378 L1084,91 L1028,91" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#daArrO)"/>
+    <text x="1076" y="240" font-size="11.5" font-weight="800" fill="#c2410c" transform="rotate(-90 1076 240)">↺ 否：重力位能續航下一步</text>
+
+    <rect x="706" y="464" width="304" height="54" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+    <text x="858" y="488" text-anchor="middle" font-size="14" font-weight="800" fill="#9a3412">統計總步數與平均步速（mm/s）</text>
+    <text x="858" y="507" text-anchor="middle" font-size="12" fill="#475569">免電池純靠重力位能轉換完成全程</text>
+    <line x1="858" y1="518" x2="858" y2="546" stroke="#475569" stroke-width="2.2" marker-end="url(#daArr)"/>
+
+    <rect x="722" y="548" width="272" height="48" rx="24" fill="#1e293b"/>
+    <text x="858" y="577" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">回合結束・可重設或換角色</text>
+  </svg>`;
+
+  // 3. 資訊圖表＋角色公版圖庫＋燈箱
+  const INFOS = [
+    { src: './黃金重心下坡動物公版_工程藍圖.png', title: '重點圖表 1：黃金重心下坡動物工程藍圖', desc: '完整標註前後腳插銷孔位置、弧形腳底半徑與黃金重心偏移量（-3 ~ +4mm）。' },
+    { src: './黃金重心下坡動物公版_5款造型一覽與重心驗證.png', title: '重點圖表 2：5 款造型一覽與重心物理驗證', desc: '一次對照水豚、萌貓咪、小熊、小恐龍與 Q 版巴士的重心高度與水平誤差。' }
+  ];
+  const ROLES = [
+    { src: './黃金重心下坡動物公版.svg', preset: 'v1', title: '角色公版 1：單一黃金基礎公版（1:1 SVG）', desc: '課堂自由創作專用底板！只要外框不打破黃金重心區，就能畫出任何專屬動物。' },
+    { src: './黃金重心下坡動物公版_5款造型全集.svg', preset: 'v2', title: '角色公版 2：5 款黃金動物造型全集（1:1 SVG）', desc: '內含 V1 黃金水豚、V2 尖耳萌貓咪、V3 圓耳小熊、V4 背鰭小恐龍、V5 Q 版小巴士完整雷切向量。' }
+  ];
+  const ALL = [...INFOS, ...ROLES];
+  let idx = 0;
+  function openLb(i) {
+    idx = (i + ALL.length) % ALL.length;
+    const it = ALL[idx];
+    document.getElementById('daLbImg').src = it.src;
+    document.getElementById('daLbCap').textContent = `${idx + 1}/${ALL.length} · ${it.title}`;
+    document.getElementById('daLbDl').href = it.src;
+    document.getElementById('daLightbox').classList.add('open');
+    unlock('q_blue');
+  }
+  function closeLb() { document.getElementById('daLightbox').classList.remove('open'); }
+  document.getElementById('daLbPrev').addEventListener('click', () => openLb(idx - 1));
+  document.getElementById('daLbNext').addEventListener('click', () => openLb(idx + 1));
+  document.getElementById('daLbClose').addEventListener('click', closeLb);
+  document.getElementById('daLightbox').addEventListener('click', e => { if (e.target.id === 'daLightbox') closeLb(); });
+  window.addEventListener('keydown', e => {
+    if (!document.getElementById('daLightbox').classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') openLb(idx - 1);
+    if (e.key === 'ArrowRight') openLb(idx + 1);
+  });
+
+  document.getElementById('daInfoGallery').innerHTML = INFOS.map((c, i) => `
+    <div class="gal-card">
+      <div class="gal-thumb" data-dalb="${i}"><img src="${c.src}" alt="${c.title}" loading="lazy"/></div>
+      <div class="gal-body">
+        <h4>${c.title}</h4><p>${c.desc}</p>
+        <div class="gal-actions"><button data-dalb="${i}">🔍 放大檢視</button><a href="${c.src}" download>⬇️ 下載 PNG</a></div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('daRoleGallery').innerHTML = ROLES.map((r, i) => `
+    <div class="gal-card">
+      <div class="gal-thumb" data-dalb="${INFOS.length + i}"><img src="${r.src}" alt="${r.title}" loading="lazy"/></div>
+      <div class="gal-body">
+        <h4>${r.title}</h4><p>${r.desc}</p>
+        <div class="gal-actions"><button data-dalb="${INFOS.length + i}">🔍 放大檢視</button><a href="${r.src}" download>⬇️ 下載 SVG</a></div>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('[data-dalb]').forEach(el => el.addEventListener('click', () => openLb(Number(el.dataset.dalb))));
+})();
 </script>
 </body>
 </html>

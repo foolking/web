@@ -94,14 +94,47 @@
             color: #64748b;
             font-weight: bold;
         }
+        .edu-sec { width: 100%; max-width: 56rem; background: #fff; border-radius: 1rem; box-shadow: 0 10px 25px rgba(15,23,42,0.08); padding: 24px; margin-bottom: 24px; border: 1px solid #e2e8f0; }
+        .edu-title { font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .edu-sub { font-size: 0.88rem; color: #475569; margin-bottom: 16px; }
+        .poly-xp { background: linear-gradient(135deg, #0f172a, #1d4ed8, #7c3aed); color: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+        .poly-bar { height: 10px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; margin-top: 6px; width: 220px; }
+        .poly-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fde047, #34d399); transition: width 0.35s; }
+        .q-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+        .q-card { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
+        .q-card.done { border-color: #16a34a; background: #f0fdf4; }
+        .q-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+        .q-opt { border: 1px solid #94a3b8; background: #fff; padding: 4px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+        .q-opt:hover { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+        .q-opt.ok { background: #16a34a; color: #fff; border-color: #16a34a; }
+        .q-opt.bad { background: #ef4444; color: #fff; border-color: #ef4444; }
+        .flow-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; overflow-x: auto; }
+        .flow-box svg { width: 100%; min-width: 760px; height: auto; display: block; }
+        .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+        .role-card { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #fff; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; transition: transform 0.15s; }
+        .role-card:hover { transform: translateY(-2px); border-color: #38bdf8; }
+        .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+        .ref-card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1.5px solid #e2e8f0; border-radius: 12px; text-decoration: none; color: #0f172a; transition: all 0.15s; }
+        .ref-card:hover { border-color: #2563eb; background: #eff6ff; }
+        .ref-card strong { font-size: 0.9rem; color: #1d4ed8; }
+        .ref-card span { font-size: 0.78rem; color: #64748b; }
+        .poly-lb { position: fixed; inset: 0; background: rgba(15,23,42,0.88); z-index: 9999; display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+        .poly-lb.open { display: flex; }
+        .poly-lb img { max-width: 92vw; max-height: 80vh; border-radius: 12px; background: #fff; padding: 6px; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center py-8 px-4">
 
     <!-- Header -->
     <header class="text-center mb-6">
-        <h1 class="text-3xl font-bold text-slate-800 mb-2">多邊形外角實驗室</h1>
-        <p class="text-slate-600">選擇形狀，觀察外角與程式積木的關係</p>
+        <div style="margin-bottom:10px;">
+            <a href="./index.html" style="display:inline-block;background:#1d4ed8;color:#fff;padding:5px 14px;border-radius:999px;font-size:0.82rem;font-weight:700;text-decoration:none;margin-right:6px;">🏠 回 nkes_maker 首頁</a>
+            <a href="#poly-game" style="display:inline-block;background:#fff;color:#1d4ed8;border:1px solid #93c5fd;padding:5px 12px;border-radius:999px;font-size:0.82rem;font-weight:700;text-decoration:none;margin-right:6px;">🎮 闖關遊戲</a>
+            <a href="#poly-flow" style="display:inline-block;background:#fff;color:#6d28d9;border:1px solid #c4b5fd;padding:5px 12px;border-radius:999px;font-size:0.82rem;font-weight:700;text-decoration:none;margin-right:6px;">🔀 流程圖</a>
+            <a href="#poly-info" style="display:inline-block;background:#fff;color:#0f766e;border:1px solid #99f6e4;padding:5px 12px;border-radius:999px;font-size:0.82rem;font-weight:700;text-decoration:none;">🖼️ 資訊圖表與參考</a>
+        </div>
+        <h1 class="text-3xl font-bold text-slate-800 mb-2">📐 正多邊形外角互動教學實驗室</h1>
+        <p class="text-slate-600">玩互動遊戲、看雙軌流程圖與重點資訊圖表，一次搞懂 360° 外角與 Scratch 繪圖積木！</p>
     </header>
 
     <!-- Main Container (Single Shape) -->
@@ -244,6 +277,85 @@
             </div>
         </div>
     </section>
+
+    <!-- ==================== 1. 互動遊戲學習（小海龜幾何闖關） ==================== -->
+    <section class="edu-sec" id="poly-game">
+        <div class="poly-xp">
+            <div>
+                <div style="font-size:1.15rem;font-weight:900;">🎮 玩遊戲就學會：小海龜外角闖關挑戰（5 關）</div>
+                <div style="font-size:0.84rem;color:#dbeafe;margin-top:2px;">邊操作上方多邊形畫布邊破關！答對全部 5 關即可解鎖「幾何繪圖大師」徽章。</div>
+            </div>
+            <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:800;">
+                    <span id="polyRank">🏅 小海龜見習生</span>
+                    <span id="polyScore">0 / 5 關（0 XP）</span>
+                </div>
+                <div class="poly-bar"><div class="poly-fill" id="polyXpFill"></div></div>
+            </div>
+        </div>
+        <div class="q-grid" id="polyQuizGrid"></div>
+    </section>
+
+    <!-- ==================== 2. 雙軌標準 SVG 程式流程圖 ==================== -->
+    <section class="edu-sec" id="poly-flow">
+        <div class="edu-title"><span>🔀 Scratch 畫多邊形＆萬花筒花朵・雙軌標準程式流程圖</span><span style="font-size:0.78rem;background:#eff6ff;color:#1d4ed8;padding:3px 10px;border-radius:999px;">純離線標準 SVG</span></div>
+        <div class="edu-sub">左軌說明如何用「單層迴圈＋外角 360÷N」畫出任意正 N 邊形；右軌說明「外層 12 次迴圈」如何反覆呼叫左軌並每次右轉 30° 組成萬花筒花朵。</div>
+        <div class="flow-box" id="polyFlowHost"></div>
+    </section>
+
+    <!-- ==================== 3. 重點整理資訊圖片 ==================== -->
+    <section class="edu-sec" id="poly-info">
+        <div class="edu-title">
+            <span>🖼️ 重點整理資訊圖片（正多邊形外角與 Scratch 積木總覽）</span>
+            <a href="./assets/polygon_infographic.png" download style="font-size:0.8rem;background:#2563eb;color:#fff;padding:5px 12px;border-radius:999px;text-decoration:none;">⬇️ 下載高解析 PNG</a>
+        </div>
+        <div class="edu-sub">點擊下方資訊圖表可全螢幕放大檢視，方便課堂投影與筆記複習。</div>
+        <div style="text-align:center;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px;">
+            <img src="./assets/polygon_infographic.png" alt="正多邊形外角與 Scratch 幾何繪圖總覽資訊圖表" id="polyInfoImg" style="max-width:100%;border-radius:8px;cursor:zoom-in;" />
+        </div>
+    </section>
+
+    <!-- ==================== 4. 對應幾何角色圖解卡片 ==================== -->
+    <section class="edu-sec" id="poly-roles">
+        <div class="edu-title"><span>🧩 6 大經典幾何角色圖解卡（點擊立即在上方畫布繪製）</span></div>
+        <div class="edu-sub">一次對照 6 個最常考的正多邊形角色：觀察邊數 N 增加時，外角如何變小、內角如何趨近 180°！</div>
+        <div class="role-grid" id="polyRoleGrid"></div>
+    </section>
+
+    <!-- ==================== 5. 相關參考網頁 ==================== -->
+    <section class="edu-sec" id="poly-refs">
+        <div class="edu-title"><span>🔗 相關參考網頁與延伸學習資源</span></div>
+        <div class="ref-grid">
+            <a class="ref-card" href="https://en.scratch-wiki.info/wiki/Drawing_Polygons" target="_blank" rel="noopener">
+                <strong>🐱 Scratch Wiki：Drawing Polygons</strong>
+                <span>官方維基詳細解析如何在 Scratch 用畫筆積木畫正多邊形與星形。</span>
+            </a>
+            <a class="ref-card" href="https://www.geogebra.org/geometry" target="_blank" rel="noopener">
+                <strong>📐 GeoGebra 免費互動幾何畫板</strong>
+                <span>延伸測量任意多邊形內外角、垂直平分線與圓內接多邊形。</span>
+            </a>
+            <a class="ref-card" href="https://www.junyiacademy.org/" target="_blank" rel="noopener">
+                <strong>🎓 均一教育平台：多邊形內角與外角和</strong>
+                <span>配合國小高年級與國中幾何單元影片，強化數學證明觀念。</span>
+            </a>
+            <a class="ref-card" href="../nkes_angel/hello-scratch/index.html">
+                <strong>✨ 站內延伸：Scratch 五大角色積木優化教室</strong>
+                <span>把多邊形迴圈觀念帶進更多 Scratch 角色控制與分身特效專案！</span>
+            </a>
+            <a class="ref-card" href="./index.html">
+                <strong>🛠️ 返回 nkes_maker 創客教學小站</strong>
+                <span>探索重力玩具、下坡動物與更多創客互動教學網頁。</span>
+            </a>
+        </div>
+    </section>
+
+    <div class="poly-lb" id="polyLb" role="dialog" aria-modal="true">
+        <img src="./assets/polygon_infographic.png" alt="放大檢視資訊圖表" />
+        <div style="margin-top:12px;display:flex;gap:10px;">
+            <a href="./assets/polygon_infographic.png" download style="background:#2563eb;color:#fff;padding:7px 16px;border-radius:999px;text-decoration:none;font-weight:700;">⬇️ 下載高解析 PNG</a>
+            <button id="polyLbClose" style="background:#fff;color:#0f172a;padding:7px 16px;border-radius:999px;border:none;font-weight:800;cursor:pointer;">✕ 關閉 (Esc)</button>
+        </div>
+    </div>
 
     <script>
         // --- 共用設定 ---
@@ -748,6 +860,162 @@
         resizePatternCanvas();
         handleShapeChange(3); 
 
+    </script>
+    <script>
+    (() => {
+        // 1. 遊戲化 5 關挑戰
+        const QUIZ = [
+            { id: 'pq1', title: '關卡 1：正三角形的轉彎陷阱', q: '畫正三角形（內角 60°）時，Scratch 積木應該設定「右轉幾度」？', opts: ['60°', '90°', '120°'], ans: '120°', tip: '外角 = 360° ÷ 3 = 120°（轉 60° 會畫出正六邊形喔！）', demo: 3 },
+            { id: 'pq2', title: '關卡 2：蜜蜂的六角蜂巢', q: '要畫出一個正六邊形（6 邊），小海龜每畫完一邊要右轉幾度？', opts: ['45°', '60°', '72°'], ans: '60°', tip: '360° ÷ 6 = 60°，重複 6 次正好回到起點！', demo: 6 },
+            { id: 'pq3', title: '關卡 3：外角總和不變定律', q: '把正方形變成正十二邊形，所有「外角加起來」會變大嗎？', opts: ['會變 3 倍大', '不變，永遠是 360°', '會變小'], ans: '不變，永遠是 360°', tip: '不管幾邊形，小海龜繞一圈回到原方向永遠總共轉 360°！', demo: 12 },
+            { id: 'pq4', title: '關卡 4：反推邊數大挑戰', q: '如果小海龜每次右轉 45° 就剛好封口，它畫的是正幾邊形？', opts: ['正六邊形', '正八邊形', '正十邊形'], ans: '正八邊形', tip: '360° ÷ 45° = 8，正是正八邊形！', demo: 8 },
+            { id: 'pq5', title: '關卡 5：萬花筒花朵秘訣', q: '若想繞一圈畫出 12 瓣均勻分布的花朵，每畫完一瓣外層要轉幾度？', opts: ['15°', '30°', '36°'], ans: '30°', tip: '外層繞一圈 360° ÷ 12 瓣 = 30°！', demo: 5 }
+        ];
+        const solved = new Set();
+        function renderQuiz() {
+            const host = document.getElementById('polyQuizGrid');
+            host.innerHTML = QUIZ.map(item => {
+                const ok = solved.has(item.id);
+                return `<div class="q-card ${ok ? 'done' : ''}" data-qid="${item.id}">
+                    <div style="font-weight:800;font-size:0.9rem;color:#0f172a;">${ok ? '✅' : '🎯'} ${item.title}</div>
+                    <div style="font-size:0.83rem;color:#334155;">${item.q}</div>
+                    <div class="q-opts">${item.opts.map(o => `<button class="q-opt ${ok && o === item.ans ? 'ok' : ''}" data-v="${o}">${o}</button>`).join('')}</div>
+                    <div class="q-fb" style="font-size:0.78rem;color:${ok ? '#15803d' : '#64748b'};font-weight:700;">${ok ? '🎉 正確！' + item.tip : '點選答案驗證，答對會自動在上方畫布示範！'}</div>
+                </div>`;
+            }).join('');
+            host.querySelectorAll('.q-card').forEach(card => {
+                const item = QUIZ.find(x => x.id === card.dataset.qid);
+                card.querySelectorAll('.q-opt').forEach(btn => btn.addEventListener('click', () => {
+                    if (btn.dataset.v === item.ans) {
+                        solved.add(item.id);
+                        if (typeof handleShapeChange === 'function') handleShapeChange(item.demo);
+                        renderQuiz();
+                    } else {
+                        btn.classList.add('bad');
+                        card.querySelector('.q-fb').textContent = '❌ 再想想看：記住外角公式 360° ÷ 邊數 N！';
+                        card.querySelector('.q-fb').style.color = '#dc2626';
+                    }
+                }));
+            });
+            const n = solved.size;
+            document.getElementById('polyScore').textContent = `${n} / ${QUIZ.length} 關（${n * 20} XP）`;
+            document.getElementById('polyXpFill').style.width = `${(n / QUIZ.length) * 100}%`;
+            document.getElementById('polyRank').textContent = n === 5 ? '🏆 幾何繪圖大師' : n >= 3 ? '📐 進階外角探險家' : '🏅 小海龜見習生';
+        }
+        renderQuiz();
+
+        // 2. 雙軌標準 SVG 程式流程圖
+        document.getElementById('polyFlowHost').innerHTML = `
+        <svg viewBox="0 0 1120 560" xmlns="http://www.w3.org/2000/svg" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif">
+          <defs>
+            <marker id="pArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+            <marker id="pArrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#7c3aed"/></marker>
+            <marker id="pArrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#ea580c"/></marker>
+          </defs>
+          <rect x="14" y="14" width="496" height="532" rx="18" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+          <text x="262" y="44" text-anchor="middle" font-size="16" font-weight="900" fill="#1e3a8a">左軌：單層迴圈畫正 N 邊形（外角 = 360° ÷ N）</text>
+          <rect x="610" y="14" width="496" height="532" rx="18" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2"/>
+          <text x="858" y="44" text-anchor="middle" font-size="16" font-weight="900" fill="#5b21b6">右軌：雙層迴圈畫 12 瓣萬花筒花朵</text>
+
+          <rect x="106" y="66" width="312" height="44" rx="22" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+          <text x="262" y="93" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">開始：當綠旗被點擊（設定邊數 N）</text>
+          <line x1="262" y1="110" x2="262" y2="140" stroke="#475569" stroke-width="2.2" marker-end="url(#pArr)"/>
+
+          <rect x="84" y="142" width="356" height="54" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+          <text x="262" y="165" text-anchor="middle" font-size="14" font-weight="800" fill="#065f46">初始化：筆跡全部清除 → 定位 → 下筆</text>
+          <text x="262" y="185" text-anchor="middle" font-size="12" fill="#334155">計算單一外角 angle = 360 ÷ N，累計邊數 i = 0</text>
+          <line x1="262" y1="196" x2="262" y2="226" stroke="#475569" stroke-width="2.2" marker-end="url(#pArr)"/>
+
+          <rect x="84" y="228" width="356" height="54" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="262" y="251" text-anchor="middle" font-size="14" font-weight="800" fill="#1e40af">移動 [邊長] 點 → 右轉 [360 ÷ N] 度</text>
+          <text x="262" y="271" text-anchor="middle" font-size="12" fill="#334155">畫出一條邊並轉向下一邊（i = i + 1）</text>
+          <line x1="262" y1="282" x2="262" y2="314" stroke="#475569" stroke-width="2.2" marker-end="url(#pArr)"/>
+
+          <polygon points="262,316 440,354 262,392 84,354" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+          <text x="262" y="350" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">是否已重複畫滿 N 次？</text>
+          <text x="262" y="368" text-anchor="middle" font-size="12" fill="#b45309">（累計旋轉 = N × 360/N = 360°）</text>
+          <line x1="262" y1="392" x2="262" y2="452" stroke="#16a34a" stroke-width="2.2" marker-end="url(#pArr)"/>
+          <text x="278" y="426" font-size="12" font-weight="800" fill="#15803d">是：封口完成！</text>
+
+          <path d="M84,354 L40,354 L40,255 L80,255" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#pArrO)"/>
+          <text x="48" y="308" font-size="11.5" font-weight="800" fill="#c2410c" transform="rotate(-90 48 308)">↺ 否：畫下一邊</text>
+
+          <rect x="122" y="454" width="280" height="46" rx="23" fill="#1e293b"/>
+          <text x="262" y="482" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">停筆・完成正 N 邊形</text>
+
+          <path d="M684,255 C570,255 560,255 444,255" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-dasharray="7,5" marker-end="url(#pArrP)"/>
+          <rect x="498" y="220" width="124" height="28" rx="14" fill="#7c3aed"/>
+          <text x="560" y="239" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">⇠ 呼叫畫正 N 邊形</text>
+
+          <rect x="700" y="66" width="316" height="44" rx="22" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+          <text x="858" y="93" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">開始：點擊「開始繪製花朵」（M = 12）</text>
+          <line x1="858" y1="110" x2="858" y2="140" stroke="#475569" stroke-width="2.2" marker-end="url(#pArr)"/>
+
+          <rect x="684" y="142" width="348" height="54" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+          <text x="858" y="165" text-anchor="middle" font-size="14" font-weight="800" fill="#9a3412">清空花朵畫布並將角色歸位中心</text>
+          <text x="858" y="185" text-anchor="middle" font-size="12" fill="#334155">設定花瓣計數 k = 0、外層轉角 = 360 ÷ 12 = 30°</text>
+          <line x1="858" y1="196" x2="858" y2="226" stroke="#475569" stroke-width="2.2" marker-end="url(#pArr)"/>
+
+          <rect x="684" y="228" width="348" height="54" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.2"/>
+          <line x1="698" y1="228" x2="698" y2="282" stroke="#9333ea" stroke-width="2"/>
+          <line x1="1018" y1="228" x2="1018" y2="282" stroke="#9333ea" stroke-width="2"/>
+          <text x="858" y="251" text-anchor="middle" font-size="14" font-weight="800" fill="#6b21a8">子程序：繪製 1 個正 N 邊形 ＋ 右轉 30°</text>
+          <text x="858" y="271" text-anchor="middle" font-size="12" fill="#475569">變換彩虹筆色並推進 k = k + 1</text>
+          <line x1="858" y1="282" x2="858" y2="314" stroke="#475569" stroke-width="2.2" marker-end="url(#pArr)"/>
+
+          <polygon points="858,316 1036,354 858,392 680,354" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+          <text x="858" y="350" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">是否已畫滿 12 瓣？</text>
+          <text x="858" y="368" text-anchor="middle" font-size="12" fill="#b45309">（12 × 30° = 360° 完美對稱）</text>
+          <line x1="858" y1="392" x2="858" y2="452" stroke="#16a34a" stroke-width="2.2" marker-end="url(#pArr)"/>
+          <text x="876" y="426" font-size="12" font-weight="800" fill="#15803d">是：花朵盛開！</text>
+
+          <path d="M1036,354 L1080,354 L1080,255 L1036,255" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#pArrO)"/>
+          <text x="1072" y="308" font-size="11.5" font-weight="800" fill="#c2410c" transform="rotate(-90 1072 308)">↺ 否：下一瓣</text>
+
+          <rect x="718" y="454" width="280" height="46" rx="23" fill="#1e293b"/>
+          <text x="858" y="482" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">完成萬花筒幾何藝術！</text>
+        </svg>`;
+
+        // 3. 6 大經典幾何角色圖解卡
+        const ROLES = [
+            { n: 3, name: '正三角形', color: '#ef4444', note: '最尖銳的外角 120°！新手最常誤填內角 60°。' },
+            { n: 4, name: '正方形', color: '#f59e0b', note: '唯一內角＝外角＝90° 的正多邊形！' },
+            { n: 5, name: '正五邊形', color: '#10b981', note: '外角 72°、內角 108°，與黃金比例五角星息息相關。' },
+            { n: 6, name: '正六邊形', color: '#0284c7', note: '外角 60°、內角 120°，自然界蜜蜂最省材料的結構！' },
+            { n: 8, name: '正八邊形', color: '#7c3aed', note: '外角 45°、內角 135°，常見於道路「停 STOP」標誌。' },
+            { n: 12, name: '正十二邊形', color: '#db2777', note: '外角僅 30°、內角 150°，輪廓已非常接近圓形！' }
+        ];
+        function makePolySvg(n, color) {
+            const pts = [];
+            for (let i = 0; i < n; i++) {
+                const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+                pts.push(`${(60 + 42 * Math.cos(a)).toFixed(1)},${(60 + 42 * Math.sin(a)).toFixed(1)}`);
+            }
+            return `<svg viewBox="0 0 120 120" width="92" height="92"><polygon points="${pts.join(' ')}" fill="${color}22" stroke="${color}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="60" cy="60" r="3" fill="${color}"/></svg>`;
+        }
+        document.getElementById('polyRoleGrid').innerHTML = ROLES.map(r => {
+            const ext = (360 / r.n).toFixed(0);
+            const inn = 180 - ext;
+            return `<div class="role-card">
+                ${makePolySvg(r.n, r.color)}
+                <div style="font-weight:900;font-size:1rem;color:#0f172a;">${r.name}（N = ${r.n}）</div>
+                <div style="font-size:0.8rem;font-weight:800;color:${r.color};">外角 ${ext}° ｜ 內角 ${inn}°</div>
+                <div style="font-size:0.78rem;color:#475569;">${r.note}</div>
+                <button class="q-opt" style="margin-top:4px;" data-draw="${r.n}">⚡ 在上方畫布繪製</button>
+            </div>`;
+        }).join('');
+        document.querySelectorAll('[data-draw]').forEach(b => b.addEventListener('click', () => {
+            if (typeof handleShapeChange === 'function') handleShapeChange(Number(b.dataset.draw));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }));
+
+        // 4. 燈箱
+        const lb = document.getElementById('polyLb');
+        document.getElementById('polyInfoImg').addEventListener('click', () => lb.classList.add('open'));
+        document.getElementById('polyLbClose').addEventListener('click', () => lb.classList.remove('open'));
+        lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+        window.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+    })();
     </script>
 </body>
 </html>

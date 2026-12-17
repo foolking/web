@@ -287,6 +287,24 @@
   .q-exp { margin-top: 9px; padding: 8px 11px; border-radius: 8px; font-size: 0.83rem; display: none; }
   .q-exp.show { display: block; background: #eef2ff; border: 1px solid #c7d2fe; color: #1e1b4b; }
 
+  .cm-game-bar {
+    background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #7e22ce 100%);
+    color: #fff; border-radius: 16px; padding: 14px 18px; margin-bottom: 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    box-shadow: 0 8px 22px rgba(55,48,163,0.18);
+  }
+  .cm-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .cm-chip { font-size: 0.75rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.12); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; }
+  .cm-chip.lit { background: #10b981; color: #fff; border-color: #34d399; }
+  .cm-xp-bg { width: 210px; height: 9px; background: rgba(15,23,42,0.45); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .cm-xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fde047, #34d399); transition: width 0.35s; }
+  .cm-ref-sec { margin-top: 24px; background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .cm-ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+  .cm-ref-card { display: flex; flex-direction: column; gap: 4px; padding: 11px 13px; border-radius: 12px; border: 1.5px solid #e2e8f0; text-decoration: none; color: var(--ink); transition: all 0.15s; }
+  .cm-ref-card:hover { border-color: #7c3aed; background: #f5f3ff; transform: translateY(-2px); }
+  .cm-ref-card strong { font-size: 0.88rem; color: #5b21b6; }
+  .cm-ref-card span { font-size: 0.77rem; color: var(--muted); }
+
   footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--border); }
 </style>
 </head>
@@ -308,6 +326,7 @@
       <a class="h-btn" href="https://scratch.mit.edu/projects/1287312711/editor" target="_blank" rel="noopener">🧩 原版 Scratch</a>
       <a class="h-btn" href="https://docs.google.com/document/d/1dXvB5qeGXMyQyuv_1jqGLk3x9yiKHHZHAxMK7wadlDw/edit" target="_blank" rel="noopener">📄 原始 Google 文件</a>
       <a class="h-btn" href="./clone_infographic.png" download>🖼️ 下載總覽資訊圖表</a>
+      <a class="h-btn" href="../index.html">🏠 回分類首頁</a>
     </div>
   </div>
 </header>
@@ -317,6 +336,21 @@
 </nav>
 
 <main>
+  <!-- 玩遊戲就學會：九大特效特訓進度條 -->
+  <section class="cm-game-bar">
+    <div>
+      <div style="font-size:0.96rem;font-weight:900;">🎮 玩遊戲就學會：九大分身特效特訓挑戰（切換原版找 Bug ＋ 優化版驗證即可集滿 9 枚勳章！）</div>
+      <div class="cm-badges" id="cmQuestBadges"></div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;">
+        <span id="cmRank">🏅 分身實習魔法師</span>
+        <span id="cmXpText">0 / 9 特效</span>
+      </div>
+      <div class="cm-xp-bg"><div class="cm-xp-fill" id="cmXpFill"></div></div>
+    </div>
+  </section>
+
   <!-- Dynamic Unit Workspace (Units 1..9) -->
   <section id="unitWorkspace">
     <div class="unit-head">
@@ -422,6 +456,37 @@
       </div>
     </div>
     <div id="quizList"></div>
+  </section>
+
+  <!-- 相關參考網頁與延伸學習 -->
+  <section class="cm-ref-sec">
+    <div style="font-weight:900;font-size:1rem;color:#1e1b4b;">🔗 相關參考網頁與延伸學習資源</div>
+    <div class="cm-ref-grid">
+      <a class="cm-ref-card" href="https://scratch.mit.edu/projects/1287312711/editor" target="_blank" rel="noopener">
+        <strong>🧩 原版 Scratch 專案 #1287312711</strong>
+        <span>直接開啟官方 Scratch 編輯器對照 9 個角色原始積木。</span>
+      </a>
+      <a class="cm-ref-card" href="https://docs.google.com/document/d/1dXvB5qeGXMyQyuv_1jqGLk3x9yiKHHZHAxMK7wadlDw/edit" target="_blank" rel="noopener">
+        <strong>📄 本單元原始 Google 教學文件</strong>
+        <span>檢視完整文字解說、課堂任務與 44 張原版圖解來源。</span>
+      </a>
+      <a class="cm-ref-card" href="https://en.scratch-wiki.info/wiki/Cloning" target="_blank" rel="noopener">
+        <strong>🌐 Scratch Wiki：Cloning（分身機制）</strong>
+        <span>深入理解本尊與分身私有變數繼承、300 個分身上限與記憶體管理。</span>
+      </a>
+      <a class="cm-ref-card" href="https://en.scratch-wiki.info/wiki/Trigonometry" target="_blank" rel="noopener">
+        <strong>📐 Scratch Wiki：三角函數與正弦波特效</strong>
+        <span>搞懂單元 9 雪花正弦風場與圓周粒子擴散背後的 sin / cos 原理。</span>
+      </a>
+      <a class="cm-ref-card" href="../hello-scratch/index.html">
+        <strong>🐱 站內延伸：《hello scratch》五大角色優化教室</strong>
+        <span>練習滑鼠防抖、造型狀態機、雙軌旋渦與分身 _id 同步點名。</span>
+      </a>
+      <a class="cm-ref-card" href="../index.html">
+        <strong>👼 返回 nkes_angel 互動教學教室</strong>
+        <span>探索泡泡排序、角色動畫生成器與更多 Scratch 互動教材。</span>
+      </a>
+    </div>
   </section>
 </main>
 
@@ -1719,6 +1784,42 @@ function mainLoop() {
   requestAnimationFrame(mainLoop);
 }
 requestAnimationFrame(mainLoop);
+</script>
+<script>
+(() => {
+  const NAMES = ['1 腳印','2 泡泡','3 天燈','4 駭客','5 瀑布','6 流星','7 閃電','8 下雨','9 雪花'];
+  const cleared = new Set();
+  const seenBad = new Set();
+  function renderBadges() {
+    const host = document.getElementById('cmQuestBadges');
+    if (!host) return;
+    host.innerHTML = NAMES.map((nm, i) => `<button class="cm-chip ${cleared.has(i) ? 'lit' : ''}" data-go="${i}">${cleared.has(i) ? '✅ ' : '🎯 '}${nm}</button>`).join('');
+    host.querySelectorAll('.cm-chip').forEach(b => b.addEventListener('click', () => {
+      const idx = Number(b.dataset.go);
+      const navBtns = document.querySelectorAll('#navTabs button');
+      if (navBtns[idx]) navBtns[idx].click();
+    }));
+    const n = cleared.size;
+    document.getElementById('cmXpText').textContent = `${n} / 9 特效（${n * 10} XP）`;
+    document.getElementById('cmXpFill').style.width = `${(n / 9) * 100}%`;
+    document.getElementById('cmRank').textContent = n === 9 ? '🏆 九大分身特效宗師' : n >= 5 ? '✨ 進階粒子魔法師' : '🏅 分身實習魔法師';
+  }
+  function getCurIdx() {
+    const t = document.getElementById('uBadge')?.textContent || '';
+    const m = t.match(/\d+/);
+    return m ? Math.max(0, Math.min(8, Number(m[0]) - 1)) : 0;
+  }
+  document.getElementById('btnModeBad')?.addEventListener('click', () => {
+    const i = getCurIdx(); seenBad.add(i); cleared.add(i); renderBadges();
+  });
+  document.getElementById('btnModeGood')?.addEventListener('click', () => {
+    const i = getCurIdx(); cleared.add(i); renderBadges();
+  });
+  document.getElementById('stageCanvas')?.addEventListener('pointerdown', () => {
+    const i = getCurIdx(); cleared.add(i); renderBadges();
+  });
+  renderBadges();
+})();
 </script>
 </body>
 </html>
