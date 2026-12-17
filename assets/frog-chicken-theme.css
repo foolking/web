@@ -1,0 +1,433 @@
+/* ==========================================================================
+   可愛蛙雞手繪教育風格 (Frog-Chicken Hand-drawn EdTech Style) 全站共用主題
+   核心配色：暖和鵝黃 #FDF7E1 ｜ 程式事件黃 #FFD35E ｜ 動作邏輯藍 #6CA6FD
+   字型規範：Noto Sans TC（標題 Bold +2% 字距 / 內文 Regular 1.6 行高）
+   ========================================================================== */
+
+:root {
+  --fc-bg: #FDF7E1;
+  --fc-grid: rgba(108, 166, 253, 0.20);
+  --fc-grid-strong: rgba(108, 166, 253, 0.32);
+  --fc-yellow: #FFD35E;
+  --fc-yellow-deep: #F2B729;
+  --fc-yellow-soft: #FFF7D6;
+  --fc-blue: #6CA6FD;
+  --fc-blue-deep: #4A88EB;
+  --fc-blue-soft: #EAF3FF;
+  --fc-green: #69D18A;
+  --fc-coral: #FF8C6B;
+  --fc-purple: #B592FA;
+  --fc-ink: #3B2F2F;
+  --fc-ink-soft: #5D534A;
+  --fc-card: #FFFDF7;
+  --fc-border: #C5DDFC;
+  --fc-border-warm: #EED58B;
+  --fc-shadow: 0 7px 0 rgba(108, 166, 253, 0.16), 0 12px 26px rgba(92, 68, 30, 0.09);
+  --fc-shadow-hover: 0 10px 0 rgba(108, 166, 253, 0.24), 0 18px 34px rgba(92, 68, 30, 0.13);
+
+  /* Override legacy CSS variables cleanly across all existing pages */
+  --bg: #FDF7E1;
+  --card: #FFFDF7;
+  --ink: #3B2F2F;
+  --muted: #6E6259;
+  --primary: #4A88EB;
+  --primary-dark: #2E67C8;
+  --primary-soft: #EAF3FF;
+  --border: #C5DDFC;
+  --shadow: 0 7px 0 rgba(108, 166, 253, 0.16), 0 12px 26px rgba(92, 68, 30, 0.09);
+}
+
+/* 1. 全站暖和鵝黃＋淺藍微型方格紙底紋 + Noto Sans TC 字型規範 */
+html, body {
+  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif !important;
+  background-color: var(--fc-bg) !important;
+  background-image:
+    linear-gradient(to right, var(--fc-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--fc-grid) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+  color: var(--fc-ink) !important;
+  line-height: 1.6 !important;
+}
+
+h1, h2, h3, h4, .sec-title, .card-title, .hud-title {
+  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  color: var(--fc-ink);
+}
+
+/* 2. 中心焦點式蛙雞手繪 Header（統一取代原本深紫/高飽和漸層頂部） */
+header, .hero {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 211, 94, 0.38) 0%, rgba(253, 247, 225, 0.92) 56%, rgba(234, 243, 255, 0.90) 100%),
+    linear-gradient(to right, var(--fc-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--fc-grid) 1px, transparent 1px) !important;
+  background-size: auto, 24px 24px, 24px 24px !important;
+  color: var(--fc-ink) !important;
+  border-bottom: 4px dashed var(--fc-yellow-deep) !important;
+  box-shadow: 0 10px 26px rgba(108, 166, 253, 0.16) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+header::before, header::after, .hero::before, .hero::after {
+  display: none !important;
+}
+
+header h1, .hero h1 {
+  color: #3B2F2F !important;
+  text-shadow: 0 2px 0 #FFFDF7, 0 4px 12px rgba(255, 211, 94, 0.45);
+  font-weight: 900 !important;
+  letter-spacing: 0.02em !important;
+}
+
+header p, .hero p {
+  color: #5D534A !important;
+  font-weight: 500;
+}
+
+/* Header pills / tags / buttons */
+header .pill, header .hero-pill, .hero .pill, .hero .hero-pill {
+  background: var(--fc-yellow) !important;
+  color: #3B2F2F !important;
+  border: 2px solid #E5A91C !important;
+  box-shadow: 0 3px 0 rgba(229, 169, 28, 0.35);
+  font-weight: 700 !important;
+}
+
+header .stat-chip, .hero .stat-chip {
+  background: #FFFDF7 !important;
+  color: #2E5CA8 !important;
+  border: 2px solid var(--fc-blue) !important;
+  box-shadow: 0 3px 0 rgba(108, 166, 253, 0.24);
+}
+
+header .btn-glass, .hero .btn-glass, header .nav-btn, header .share-btn {
+  background: #FFFDF7 !important;
+  color: #2E5CA8 !important;
+  border: 2px solid var(--fc-blue) !important;
+  box-shadow: 0 4px 0 rgba(108, 166, 253, 0.28) !important;
+  font-weight: 700 !important;
+}
+header .btn-glass:hover, .hero .btn-glass:hover, header .nav-btn:hover, header .share-btn:hover {
+  background: var(--fc-blue) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-2px);
+}
+
+header .btn-gold, .hero .btn-gold {
+  background: var(--fc-yellow) !important;
+  color: #3B2F2F !important;
+  border: 2px solid #E5A91C !important;
+  box-shadow: 0 4px 0 #E5A91C !important;
+}
+header .btn-gold:hover, .hero .btn-gold:hover {
+  background: #FFE07D !important;
+  transform: translateY(-2px);
+}
+
+/* 3. 中心焦點式 IP 舞台（蛙雞居中＋環繞放射狀 Scratch 凹凸積木） */
+.fc-center-stage {
+  position: relative;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto 14px;
+  min-height: 215px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px 4px;
+}
+
+.fc-center-stage.compact {
+  min-height: 158px;
+  margin-bottom: 10px;
+}
+
+.fc-mascot-ring {
+  position: relative;
+  width: 174px;
+  height: 174px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFDF7 54%, rgba(255, 211, 94, 0.42) 100%);
+  border: 4px dashed var(--fc-yellow-deep);
+  box-shadow: 0 10px 26px rgba(242, 183, 41, 0.28), 0 0 0 8px rgba(255, 253, 247, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  animation: fcFloat 3.6s ease-in-out infinite;
+}
+
+.fc-center-stage.compact .fc-mascot-ring {
+  width: 132px;
+  height: 132px;
+}
+
+.fc-mascot-ring img {
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(92, 68, 30, 0.16));
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 放射狀環繞 Scratch 凹凸積木元件 */
+.fc-orbit-blocks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.fc-pblk {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 5px 0 rgba(59, 47, 47, 0.14), 0 8px 16px rgba(59, 47, 47, 0.08);
+  border: 2px solid rgba(59, 47, 47, 0.16);
+  white-space: nowrap;
+  animation: fcFloatSoft 4.2s ease-in-out infinite;
+}
+
+/* 凹凸接口裝飾 */
+.fc-pblk::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 16px;
+  width: 22px;
+  height: 5px;
+  border-radius: 4px 4px 0 0;
+  background: inherit;
+  border: 2px solid rgba(59, 47, 47, 0.14);
+  border-bottom: none;
+}
+.fc-pblk::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 18px;
+  width: 20px;
+  height: 6px;
+  border-radius: 0 0 5px 5px;
+  background: inherit;
+  border: 2px solid rgba(59, 47, 47, 0.14);
+  border-top: none;
+}
+
+.fc-pblk.hat::before {
+  top: -9px;
+  left: 8px;
+  width: 56px;
+  height: 10px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+.fc-pblk.yellow { background: var(--fc-yellow); color: #3B2F2F; }
+.fc-pblk.blue   { background: var(--fc-blue);   color: #FFFFFF; }
+.fc-pblk.coral  { background: #FFA575; color: #3B2F2F; }
+.fc-pblk.green  { background: #7DE09A; color: #1F4529; }
+.fc-pblk.purple { background: #C2A5FF; color: #2F1D57; }
+.fc-pblk.varbox {
+  background: #FFFDF7;
+  color: #3B2F2F;
+  border: 2.5px solid var(--fc-blue);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+.fc-pblk.varbox::before, .fc-pblk.varbox::after { display: none; }
+
+.fc-vpill {
+  background: var(--fc-yellow);
+  color: #3B2F2F;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  border: 1.5px solid #E5A91C;
+}
+
+/* 6 組放射座標 */
+.fc-pos-1 { top: 8px;   left: 6%;  transform: rotate(-5deg); animation-delay: 0s; }
+.fc-pos-2 { top: 82px;  left: 2%;  transform: rotate(3deg);  animation-delay: .5s; }
+.fc-pos-3 { bottom: 6px; left: 10%; transform: rotate(-3deg); animation-delay: 1s; }
+.fc-pos-4 { top: 8px;   right: 6%; transform: rotate(5deg);  animation-delay: .3s; }
+.fc-pos-5 { top: 82px;  right: 2%; transform: rotate(-4deg); animation-delay: .8s; }
+.fc-pos-6 { bottom: 6px; right: 10%; transform: rotate(3deg); animation-delay: 1.2s; }
+
+@media (max-width: 820px) {
+  .fc-pos-2, .fc-pos-5 { display: none; }
+  .fc-pblk { font-size: 0.72rem; padding: 5px 10px; }
+  .fc-pos-1 { left: 1%; top: 2px; }
+  .fc-pos-4 { right: 1%; top: 2px; }
+  .fc-pos-3 { left: 2%; bottom: 2px; }
+  .fc-pos-6 { right: 2%; bottom: 2px; }
+}
+@media (max-width: 540px) {
+  .fc-orbit-blocks { display: none; }
+}
+
+@keyframes fcFloat {
+  0%, 100% { transform: translateY(0px) rotate(-1deg); }
+  50% { transform: translateY(-7px) rotate(1.5deg); }
+}
+@keyframes fcFloatSoft {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+
+/* 4. 頁面卡片、HUD、頁籤與按鈕全面手繪圓潤化 */
+.sec, .hud, .card, .app-card, .guide-box, .ctrl-box, .q-card, .ref-card, .g-card, .panel, .box {
+  background: var(--fc-card);
+  border-color: var(--fc-border);
+}
+
+.sec, .hud, .app-card, .guide-box {
+  border: 2.5px solid var(--fc-border) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--fc-shadow) !important;
+}
+
+.app-card:hover {
+  box-shadow: var(--fc-shadow-hover) !important;
+  border-color: var(--fc-blue) !important;
+}
+
+/* 圓角矩形變量框風格分數與狀態徽章 */
+.sec-tag, .tag, .kbadge, .kb {
+  border-radius: 999px !important;
+}
+.sec-tag {
+  background: var(--fc-yellow-soft) !important;
+  color: #7A4F00 !important;
+  border: 1.8px solid var(--fc-yellow-deep) !important;
+}
+
+/* 頁籤與關卡按鈕 */
+.tab, .lvl-btn, .sc-btn, .fpill {
+  background: #FFFDF7 !important;
+  color: var(--fc-ink) !important;
+  border: 2px solid var(--fc-border) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 3px 0 rgba(108, 166, 253, 0.18);
+  font-weight: 700 !important;
+}
+.tab:hover, .lvl-btn:hover, .sc-btn:hover, .fpill:hover {
+  border-color: var(--fc-blue) !important;
+  background: var(--fc-blue-soft) !important;
+}
+.tab.active, .lvl-btn.active, .sc-btn.active, .fpill.active {
+  background: var(--fc-blue) !important;
+  color: #FFFFFF !important;
+  border-color: var(--fc-blue-deep) !important;
+  box-shadow: 0 4px 0 var(--fc-blue-deep) !important;
+}
+
+/* 啟動按鈕（程式事件黃 / 動作邏輯藍） */
+.launch-btn {
+  background: linear-gradient(180deg, #FFE07D 0%, #FFD35E 100%) !important;
+  color: #3B2F2F !important;
+  border: 2px solid #E5A91C !important;
+  box-shadow: 0 4px 0 #E5A91C !important;
+  border-radius: 14px !important;
+  font-weight: 900 !important;
+}
+.launch-btn:hover {
+  background: linear-gradient(180deg, #FFEA9E 0%, #FFD35E 100%) !important;
+  transform: translateY(-2px);
+}
+.launch-btn.blue {
+  background: linear-gradient(180deg, #84B8FF 0%, #6CA6FD 100%) !important;
+  color: #FFFFFF !important;
+  border: 2px solid #4A88EB !important;
+  box-shadow: 0 4px 0 #4A88EB !important;
+}
+.launch-btn.blue:hover {
+  background: linear-gradient(180deg, #9CC6FF 0%, #6CA6FD 100%) !important;
+}
+
+/* XP 進度條 */
+.xp-bar {
+  background: #FFF7D6 !important;
+  border: 2px solid var(--fc-yellow-deep) !important;
+}
+.xp-fill {
+  background: linear-gradient(90deg, #FFD35E, #6CA6FD, #69D18A) !important;
+}
+
+/* 子頁自動居中排版 */
+.hero-in, .hero-inner {
+  text-align: center;
+  justify-content: center !important;
+  flex-direction: column;
+  align-items: center !important;
+}
+.hero-top {
+  justify-content: center !important;
+  text-align: center;
+}
+.hero-text {
+  text-align: center;
+  margin: 0 auto;
+}
+.hero p, header p {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.res-bar, .hero-actions, .hero-stats {
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+/* 5. 右下角浮動「蛙雞學習小幫手」 */
+.fc-buddy-wrap {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.fc-buddy-bubble {
+  background: #FFFDF7;
+  color: #3B2F2F;
+  border: 2.5px solid var(--fc-blue);
+  border-radius: 18px 18px 4px 18px;
+  padding: 10px 14px;
+  max-width: 240px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.5;
+  box-shadow: 0 6px 0 rgba(108, 166, 253, 0.2), 0 10px 22px rgba(59, 47, 47, 0.14);
+  display: none;
+}
+.fc-buddy-bubble.open { display: block; }
+.fc-buddy-btn {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFDF7 55%, #FFD35E 100%);
+  border: 3px solid #E5A91C;
+  box-shadow: 0 5px 0 rgba(229, 169, 28, 0.45), 0 10px 20px rgba(59, 47, 47, 0.18);
+  cursor: pointer;
+  padding: 4px;
+  transition: transform 0.18s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fc-buddy-btn:hover { transform: scale(1.08) rotate(-4deg); }
+.fc-buddy-btn img { width: 100%; height: 100%; object-fit: contain; }
