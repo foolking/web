@@ -600,6 +600,32 @@
   .flow-canvas-wrap svg {
     width: 100%; min-width: 760px; height: auto; display: block; margin: 0 auto;
   }
+  .hs-game-bar {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #7c3aed 100%);
+    color: #fff; border-radius: 16px; padding: 14px 18px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .hs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .hs-chip { font-size: 0.76rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.24); cursor: pointer; }
+  .hs-chip.lit { background: #10b981; color: #fff; border-color: #34d399; }
+  .hs-xp-bg { width: 210px; height: 9px; background: rgba(15,23,42,0.45); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .hs-xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fde047, #34d399); transition: width 0.35s; }
+  .hs-role-sec { margin-top: 18px; background: #fff; border: 1.5px solid #cbd5e1; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 20px rgba(15,23,42,0.06); }
+  .hs-role-bar { background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 11px 16px; font-weight: 800; font-size: 0.92rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .hs-role-body { padding: 14px 16px; text-align: center; }
+  .hs-role-body img { max-width: 100%; max-height: 460px; border-radius: 12px; border: 1px solid #e2e8f0; cursor: zoom-in; box-shadow: 0 6px 18px rgba(15,23,42,0.08); }
+  .hs-ref-sec { margin-top: 24px; background: #fff; border: 1.5px solid #cbd5e1; border-radius: 16px; padding: 18px 20px; }
+  .hs-ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+  .hs-ref-card { display: flex; flex-direction: column; gap: 4px; padding: 11px 13px; border-radius: 12px; border: 1.5px solid #e2e8f0; text-decoration: none; color: #0f172a; transition: all 0.15s; }
+  .hs-ref-card:hover { border-color: #2563eb; background: #eff6ff; transform: translateY(-2px); }
+  .hs-ref-card strong { font-size: 0.88rem; color: #1d4ed8; }
+  .hs-ref-card span { font-size: 0.77rem; color: #64748b; }
+  .hs-lb { position: fixed; inset: 0; background: rgba(15,23,42,0.9); z-index: 9999; display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+  .hs-lb.open { display: flex; }
+  .hs-lb img { max-width: 92vw; max-height: 78vh; border-radius: 12px; background: #fff; padding: 6px; }
+  .hs-lb-bar { margin-top: 12px; display: flex; gap: 10px; align-items: center; color: #fff; flex-wrap: wrap; justify-content: center; }
+  .hs-lb-btn { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 700; text-decoration: none; }
+  .hs-lb-btn:hover { background: #fff; color: #0f172a; }
 </style>
 </head>
 <body>
@@ -620,6 +646,7 @@
       <a class="h-btn" href="https://scratch.mit.edu/projects/1304930854/editor" target="_blank" rel="noopener">🧩 原版 Scratch 專案</a>
       <a class="h-btn" href="https://docs.google.com/document/d/1x9jSJ0w9HGsdSw-09ymuKbXB8wYJryxUwxn1ccJEoMI/edit" target="_blank" rel="noopener">📄 Google 教學文件</a>
       <a class="h-btn" href="./hello_scratch_infographic.png" download>🖼️ 下載資訊圖表</a>
+      <a class="h-btn" href="../index.html">👼 回分類首頁</a>
     </div>
   </div>
 </header>
@@ -637,6 +664,20 @@
 </nav>
 
 <main>
+
+  <section class="hs-game-bar">
+    <div>
+      <div style="font-size:0.96rem;font-weight:900;">🎮 玩遊戲就學會：五大角色除錯特訓挑戰（動手操作各單元舞台即可點亮 5 枚勳章！）</div>
+      <div class="hs-chips" id="hsQuestChips"></div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;">
+        <span id="hsRank">🏅 Scratch 實習醫生</span>
+        <span id="hsXpText">0 / 5 單元</span>
+      </div>
+      <div class="hs-xp-bg"><div class="hs-xp-fill" id="hsXpFill"></div></div>
+    </div>
+  </section>
 
   <!-- ==================== UNIT 1 ==================== -->
   <section class="panel active" id="panel-u1">
@@ -1266,7 +1307,49 @@
     <div class="quiz-list" id="quizList"></div>
   </section>
 
+  <!-- 相關參考網頁與延伸學習 -->
+  <section class="hs-ref-sec">
+    <div style="font-weight:900;font-size:1rem;color:#0f172a;">🔗 相關參考網頁與延伸學習資源</div>
+    <div class="hs-ref-grid">
+      <a class="hs-ref-card" href="https://scratch.mit.edu/projects/1304930854/editor" target="_blank" rel="noopener">
+        <strong>🧩 原版 Scratch 專案 #1304930854</strong>
+        <span>開啟原專案對照 5 個角色的原始積木與常見新手地雷。</span>
+      </a>
+      <a class="hs-ref-card" href="https://docs.google.com/document/d/1x9jSJ0w9HGsdSw-09ymuKbXB8wYJryxUwxn1ccJEoMI/edit" target="_blank" rel="noopener">
+        <strong>📄 本單元 Google 教學文件</strong>
+        <span>查閱完整課堂教案、優化說明與課後延伸練習題。</span>
+      </a>
+      <a class="hs-ref-card" href="./hello_scratch_教學講義.md" target="_blank" rel="noopener">
+        <strong>📝 下載本單元 Markdown 教學講義</strong>
+        <span>完整文字版除錯對照表與教學重點整理。</span>
+      </a>
+      <a class="hs-ref-card" href="https://en.scratch-wiki.info/wiki/Broadcast" target="_blank" rel="noopener">
+        <strong>🌐 Scratch Wiki：Broadcast（廣播並等待機制）</strong>
+        <span>了解為何多角色對話接力應優先採用廣播並等待而非手算秒數。</span>
+      </a>
+      <a class="hs-ref-card" href="../clone-magic/index.html">
+        <strong>✨ 站內進階：《clone》九大分身粒子特效教室</strong>
+        <span>把分身 _id 與事件架構延伸應用在 9 種超炫粒子特效！</span>
+      </a>
+      <a class="hs-ref-card" href="../index.html">
+        <strong>👼 返回 nkes_angel 互動教學教室</strong>
+        <span>瀏覽泡泡排序、角色動畫生成器與更多 Scratch 互動教材。</span>
+      </a>
+    </div>
+  </section>
+
 </main>
+
+<div class="hs-lb" id="hsLb" role="dialog" aria-modal="true">
+  <img id="hsLbImg" src="" alt="" />
+  <div class="hs-lb-bar">
+    <button class="hs-lb-btn" id="hsLbPrev">← 上一張</button>
+    <span id="hsLbCap"></span>
+    <button class="hs-lb-btn" id="hsLbNext">下一張 →</button>
+    <a class="hs-lb-btn" id="hsLbDl" download>⬇️ 下載圖片</a>
+    <button class="hs-lb-btn" id="hsLbClose">✕ 關閉 (Esc)</button>
+  </div>
+</div>
 
 <footer>
   《hello scratch》Scratch 3.0 程式積木優化互動教室・專為資訊課與創客教學打造・純前端離線可用
@@ -2267,6 +2350,75 @@ function loop() {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+</script>
+<script>
+(() => {
+  const ROLES = [
+    { id: 'u1', label: '1 貓咪移動與防抖', img: './images/u1_cat.png', title: '角色圖解 1：Cat-a / Cat-b 基本移動與滑鼠防抖偵測' },
+    { id: 'u2', label: '2 造型狀態機', img: './images/u2_costume.png', title: '角色圖解 2：stop / play 造型名稱當開關' },
+    { id: 'u3', label: '3 資料驅動座標', img: './images/u3_data.png', title: '角色圖解 3：變數設為造型名稱（資料驅動滑行）' },
+    { id: 'u4', label: '4 旋渦雙軌平行', img: './images/u4_vortex.png', title: '角色圖解 4：旋渦吸入與私有狀態旗標同步' },
+    { id: 'u5', label: '5 雙鴨分身廣播', img: './images/u5_broadcast.png', title: '角色圖解 5：雙鴨分身 _id 隔離與廣播並等待' }
+  ];
+  const cleared = new Set();
+  function renderChips() {
+    const host = document.getElementById('hsQuestChips');
+    if (!host) return;
+    host.innerHTML = ROLES.map(r => `<button class="hs-chip ${cleared.has(r.id) ? 'lit' : ''}" data-go="${r.id}">${cleared.has(r.id) ? '✅ ' : '🎯 '}${r.label}</button>`).join('');
+    host.querySelectorAll('.hs-chip').forEach(b => b.addEventListener('click', () => {
+      document.querySelector(`#navTabs .tab-btn[data-tab="${b.dataset.go}"]`)?.click();
+    }));
+    const n = cleared.size;
+    document.getElementById('hsXpText').textContent = `${n} / 5 單元（${n * 20} XP）`;
+    document.getElementById('hsXpFill').style.width = `${(n / 5) * 100}%`;
+    document.getElementById('hsRank').textContent = n === 5 ? '🏆 五星程式除錯宗師' : n >= 3 ? '🩺 進階積木醫生' : '🏅 Scratch 實習醫生';
+  }
+  function unlock(id) { if (!cleared.has(id)) { cleared.add(id); renderChips(); } }
+
+  // 為 5 個單元自動掛載對應角色資訊圖解卡
+  let lbIdx = 0;
+  function openLb(i) {
+    lbIdx = (i + ROLES.length) % ROLES.length;
+    const it = ROLES[lbIdx];
+    document.getElementById('hsLbImg').src = it.img;
+    document.getElementById('hsLbCap').textContent = `${lbIdx + 1}/${ROLES.length} · ${it.title}`;
+    document.getElementById('hsLbDl').href = it.img;
+    document.getElementById('hsLb').classList.add('open');
+  }
+  function closeLb() { document.getElementById('hsLb').classList.remove('open'); }
+  document.getElementById('hsLbPrev').addEventListener('click', () => openLb(lbIdx - 1));
+  document.getElementById('hsLbNext').addEventListener('click', () => openLb(lbIdx + 1));
+  document.getElementById('hsLbClose').addEventListener('click', closeLb);
+  document.getElementById('hsLb').addEventListener('click', e => { if (e.target.id === 'hsLb') closeLb(); });
+  window.addEventListener('keydown', e => {
+    if (!document.getElementById('hsLb').classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') openLb(lbIdx - 1);
+    if (e.key === 'ArrowRight') openLb(lbIdx + 1);
+  });
+
+  ROLES.forEach((r, idx) => {
+    const panel = document.getElementById('panel-' + r.id);
+    if (!panel) return;
+    panel.addEventListener('click', () => unlock(r.id), { once: true });
+    const sec = document.createElement('section');
+    sec.className = 'hs-role-sec';
+    sec.innerHTML = `
+      <div class="hs-role-bar">
+        <span>📚 教學文件對應角色資訊圖片：${r.title}</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" data-hslb="${idx}" style="padding:4px 10px;font-size:0.78rem;">🔍 放大燈箱</button>
+          <a class="btn" href="${r.img}" download style="padding:4px 10px;font-size:0.78rem;text-decoration:none;">⬇️ 下載 PNG</a>
+        </div>
+      </div>
+      <div class="hs-role-body">
+        <img src="${r.img}" alt="${r.title}" data-hslb="${idx}" loading="lazy" />
+      </div>`;
+    panel.appendChild(sec);
+  });
+  document.querySelectorAll('[data-hslb]').forEach(el => el.addEventListener('click', () => openLb(Number(el.dataset.hslb))));
+  renderChips();
+})();
 </script>
 </body>
 </html>

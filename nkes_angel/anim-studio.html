@@ -571,6 +571,28 @@
     z-index: 99;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
+  .as-edu-sec { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 18px; padding: 18px 20px; margin-top: 18px; box-shadow: 0 8px 22px rgba(15,23,42,0.06); }
+  .as-edu-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .as-edu-head h3 { margin: 0; font-size: 1.06rem; font-weight: 900; color: #0f172a; }
+  .as-game-banner { background: linear-gradient(135deg, #ea580c 0%, #db2777 52%, #7c3aed 100%); color: #fff; border-radius: 14px; padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .as-xp-bg { width: 200px; height: 9px; background: rgba(15,23,42,0.35); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .as-xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fde047, #34d399); transition: width 0.35s; }
+  .as-q-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .as-q-card { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px; background: #f8fafc; font-size: 0.82rem; }
+  .as-q-card.done { border-color: #16a34a; background: #f0fdf4; }
+  .as-flow-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px; overflow-x: auto; }
+  .as-flow-box svg { width: 100%; min-width: 740px; height: auto; display: block; }
+  .as-role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+  .as-role-card { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px; background: #fff; cursor: pointer; transition: all 0.15s; text-align: left; }
+  .as-role-card:hover { border-color: #ec4899; background: #fdf2f8; transform: translateY(-2px); }
+  .as-ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .as-ref-card { display: flex; flex-direction: column; gap: 4px; padding: 11px 13px; border: 1.5px solid #e2e8f0; border-radius: 12px; text-decoration: none; color: #0f172a; transition: all 0.15s; }
+  .as-ref-card:hover { border-color: #7c3aed; background: #f5f3ff; }
+  .as-ref-card strong { font-size: 0.86rem; color: #6d28d9; }
+  .as-ref-card span { font-size: 0.76rem; color: #64748b; }
+  .as-lb { position: fixed; inset: 0; background: rgba(15,23,42,0.9); z-index: 9999; display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+  .as-lb.open { display: flex; }
+  .as-lb img { max-width: 92vw; max-height: 80vh; border-radius: 12px; background: #fff; padding: 6px; }
 </style>
 </head>
 <body>
@@ -585,6 +607,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <a class="btn btn-ghost-dark" href="./index.html" style="text-decoration:none;">👼 回分類首頁</a>
       <button class="btn btn-ghost-dark" id="btnExportPNG">🖼️ 匯出 6 格分解圖</button>
       <button class="btn btn-ghost-dark" id="btnPreviewExport">👀 新分頁預覽成品</button>
       <button class="btn btn-primary" id="btnDownloadHTML">✨ 生成並下載互動網頁 (.html)</button>
@@ -869,7 +892,86 @@
       </div>
       <button class="btn btn-primary" id="btnDownloadHTML2">💾 立即下載成品網頁</button>
     </div>
+
+    <!-- ==================== 五大教學設計升級區 ==================== -->
+    <section class="as-edu-sec" id="asEduGame">
+      <div class="as-game-banner">
+        <div>
+          <div style="font-size:1.06rem;font-weight:900;">🎮 玩遊戲就學會：小小動畫導演闖關挑戰（4 關）</div>
+          <div style="font-size:0.82rem;opacity:0.92;margin-top:2px;">動手在左側面板與舞台實作表情、閃身步、景別分鏡與重點圖表，邊玩邊解鎖導演稱號！</div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;">
+            <span id="asRank">🏅 實習動畫助理</span>
+            <span id="asXpTxt">0 / 4 任務</span>
+          </div>
+          <div class="as-xp-bg"><div class="as-xp-fill" id="asXpFill"></div></div>
+        </div>
+      </div>
+      <div class="as-q-grid" id="asQuestGrid"></div>
+    </section>
+
+    <section class="as-edu-sec">
+      <div class="as-edu-head">
+        <h3>🔀 角色動畫狀態機與三大景別跟拍・雙軌標準 SVG 程式流程圖</h3>
+        <span style="font-size:0.76rem;background:#f5f3ff;color:#6d28d9;padding:3px 10px;border-radius:999px;font-weight:800;">純離線標準 SVG</span>
+      </div>
+      <div class="as-flow-box" id="asFlowHost"></div>
+    </section>
+
+    <section class="as-edu-sec">
+      <div class="as-edu-head">
+        <h3>🖼️ 重點整理資訊圖片（4 表情 × 14 動作 × 3 景別總覽海報）</h3>
+        <a href="./assets/anim_studio_infographic.png" download style="font-size:0.8rem;background:#db2777;color:#fff;padding:5px 12px;border-radius:999px;text-decoration:none;font-weight:800;">⬇️ 下載高解析 PNG</a>
+      </div>
+      <div style="text-align:center;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px;">
+        <img src="./assets/anim_studio_infographic.png" alt="角色動畫互動網頁生成器總覽資訊圖表" id="asInfoImg" style="max-width:100%;border-radius:8px;cursor:zoom-in;" />
+      </div>
+    </section>
+
+    <section class="as-edu-sec">
+      <div class="as-edu-head">
+        <h3>🧩 對應角色表情與影視分鏡圖解卡（點擊立即在舞台預演）</h3>
+      </div>
+      <div class="as-role-grid" id="asRoleCards"></div>
+    </section>
+
+    <section class="as-edu-sec">
+      <div class="as-edu-head">
+        <h3>🔗 相關參考網頁與延伸學習資源</h3>
+      </div>
+      <div class="as-ref-grid">
+        <a class="as-ref-card" href="https://en.scratch-wiki.info/wiki/Animating_a_Sprite" target="_blank" rel="noopener">
+          <strong>🐱 Scratch Wiki：Animating a Sprite</strong>
+          <span>官方教學教你如何將多張關鍵影格造型匯入 Scratch 做出流暢動畫。</span>
+        </a>
+        <a class="as-ref-card" href="https://zh.wikipedia.org/zh-tw/%E5%8B%95%E7%95%AB%E7%9A%8412%E9%A0%85%E5%9F%BA%E6%9C%AC%E6%B3%95%E5%89%87" target="_blank" rel="noopener">
+          <strong>🎞️ 維基百科：迪士尼動畫 12 項基本法則</strong>
+          <span>學習「預備動作」「擠壓與伸展」「誇張」「跟隨動作」讓角色活起來！</span>
+        </a>
+        <a class="as-ref-card" href="https://zh.wikipedia.org/zh-tw/%E6%99%AF%E5%88%A5" target="_blank" rel="noopener">
+          <strong>🎥 維基百科：電影與動畫景別（中景／近景／特寫）</strong>
+          <span>了解不同鏡頭景別如何引導觀眾注意力與放大角色情緒張力。</span>
+        </a>
+        <a class="as-ref-card" href="./clone-magic/index.html">
+          <strong>✨ 站內延伸：《clone》九大分身粒子特效教室</strong>
+          <span>幫你的動畫角色加上腳印、流星、雪花與閃電粒子背景！</span>
+        </a>
+        <a class="as-ref-card" href="./index.html">
+          <strong>👼 返回 nkes_angel 互動教學教室</strong>
+          <span>瀏覽 Scratch 泡泡排序、五大角色除錯與更多互動教材。</span>
+        </a>
+      </div>
+    </section>
   </main>
+</div>
+
+<div class="as-lb" id="asLb" role="dialog" aria-modal="true">
+  <img src="./assets/anim_studio_infographic.png" alt="角色動畫重點資訊圖表放大預覽" />
+  <div style="margin-top:12px;display:flex;gap:10px;">
+    <a href="./assets/anim_studio_infographic.png" download style="background:#db2777;color:#fff;padding:7px 16px;border-radius:999px;text-decoration:none;font-weight:800;">⬇️ 下載 PNG</a>
+    <button id="asLbClose" style="background:#fff;color:#0f172a;padding:7px 16px;border-radius:999px;border:none;font-weight:800;cursor:pointer;">✕ 關閉 (Esc)</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -2994,6 +3096,147 @@ function mainLoop(ts) {
   requestAnimationFrame(mainLoop);
 }
 requestAnimationFrame(mainLoop);
+</script>
+<script>
+(() => {
+  // 1. 遊戲化導演任務
+  const QUESTS = [
+    { id: 'q_expr', icon: '😆', title: '任務 1：切換角色情緒表情', desc: '在左側或下方圖卡切換大笑、哭哭或生氣，觀察五官與情緒粒子變化！' },
+    { id: 'q_act', icon: '⚡', title: '任務 2：施展基礎動作或閃身步', desc: '切換走路、跳躍或任一招閃身步，觀察預備動作與殘影效果！' },
+    { id: 'q_shot', icon: '🎥', title: '任務 3：切換三大分鏡景別', desc: '點擊「中景 / 近景 / 特寫」任一景別卡，體驗鏡頭跟拍情緒張力！' },
+    { id: 'q_info', icon: '🖼️', title: '任務 4：研讀重點整理資訊海報', desc: '點擊下方總覽資訊圖表放大檢視動畫 12 原則與分鏡法則！' }
+  ];
+  const done = new Set();
+  function renderQ() {
+    const g = document.getElementById('asQuestGrid');
+    if (!g) return;
+    g.innerHTML = QUESTS.map(q => {
+      const ok = done.has(q.id);
+      return `<div class="as-q-card ${ok ? 'done' : ''}">
+        <div style="font-weight:900;display:flex;justify-content:space-between;gap:6px;">
+          <span>${q.icon} ${q.title}</span>
+          <span style="color:${ok ? '#15803d' : '#b45309'};">${ok ? '✅ +25 XP' : '未解鎖'}</span>
+        </div>
+        <div style="color:#475569;margin-top:4px;">${q.desc}</div>
+      </div>`;
+    }).join('');
+    const n = done.size;
+    document.getElementById('asXpTxt').textContent = `${n} / 4 任務（${n * 25} XP）`;
+    document.getElementById('asXpFill').style.width = `${(n / 4) * 100}%`;
+    document.getElementById('asRank').textContent = n === 4 ? '🏆 金獎小小動畫導演' : n >= 2 ? '🎬 進階分鏡指導' : '🏅 實習動畫助理';
+  }
+  function unlock(id) { if (!done.has(id)) { done.add(id); renderQ(); } }
+  renderQ();
+
+  document.querySelectorAll('.shot-mini-card').forEach(el => el.addEventListener('click', () => unlock('q_shot')));
+  document.querySelector('.sidebar')?.addEventListener('click', e => {
+    const t = e.target?.textContent || '';
+    if (/大笑|哭哭|生氣|正常/.test(t)) unlock('q_expr');
+    if (/走路|跌倒|跳|轉圈|閃身|滑步|殘影/.test(t)) unlock('q_act');
+    if (/中景|近景|特寫/.test(t)) unlock('q_shot');
+  });
+
+  // 2. 雙軌標準 SVG 流程圖
+  document.getElementById('asFlowHost').innerHTML = `
+  <svg viewBox="0 0 1120 560" xmlns="http://www.w3.org/2000/svg" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif">
+    <defs>
+      <marker id="asArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+      <marker id="asArrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#7c3aed"/></marker>
+      <marker id="asArrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#ea580c"/></marker>
+    </defs>
+    <rect x="14" y="14" width="496" height="532" rx="18" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/>
+    <text x="262" y="44" text-anchor="middle" font-size="16" font-weight="900" fill="#9a3412">左軌：角色匯入、動作選擇與獨立打包輸出</text>
+    <rect x="610" y="14" width="496" height="532" rx="18" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2"/>
+    <text x="858" y="44" text-anchor="middle" font-size="16" font-weight="900" fill="#5b21b6">右軌：60fps 骨架插值與三大分鏡自動跟拍</text>
+
+    <rect x="92" y="68" width="340" height="44" rx="22" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+    <text x="262" y="95" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">開始：上傳 PNG/SVG 或 Scratch .sprite3</text>
+    <line x1="262" y1="112" x2="262" y2="144" stroke="#475569" stroke-width="2.2" marker-end="url(#asArr)"/>
+
+    <rect x="80" y="146" width="364" height="54" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="262" y="169" text-anchor="middle" font-size="14" font-weight="800" fill="#1e40af">本機瀏覽器解析頭像與自動取色（0 上傳）</text>
+    <text x="262" y="189" text-anchor="middle" font-size="12" fill="#334155">解壓 .sprite3 內部造型並更新 charCfg 配色</text>
+    <line x1="262" y1="200" x2="262" y2="234" stroke="#475569" stroke-width="2.2" marker-end="url(#asArr)"/>
+
+    <rect x="80" y="236" width="364" height="56" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.2"/>
+    <line x1="94" y1="236" x2="94" y2="292" stroke="#9333ea" stroke-width="2"/>
+    <line x1="430" y1="236" x2="430" y2="292" stroke="#9333ea" stroke-width="2"/>
+    <text x="262" y="260" text-anchor="middle" font-size="14" font-weight="800" fill="#6b21a8">設定狀態機：表情 × 動作(含閃身步) × 景別</text>
+    <text x="262" y="280" text-anchor="middle" font-size="12" fill="#475569">即時寫入 app.expr / app.action / app.shot</text>
+    <line x1="262" y1="292" x2="262" y2="332" stroke="#475569" stroke-width="2.2" marker-end="url(#asArr)"/>
+
+    <polygon points="262,334 438,372 262,410 86,372" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+    <text x="262" y="368" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">使用者按下匯出成品？</text>
+    <text x="262" y="386" text-anchor="middle" font-size="12" fill="#b45309">（6 格分解圖 PNG 或獨立 HTML）</text>
+    <line x1="262" y1="410" x2="262" y2="458" stroke="#16a34a" stroke-width="2.2" marker-end="url(#asArr)"/>
+    <text x="278" y="438" font-size="12" font-weight="800" fill="#15803d">是：打包下載帶走</text>
+
+    <rect x="114" y="460" width="296" height="46" rx="23" fill="#1e293b"/>
+    <text x="262" y="488" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">產出離線互動 HTML / PNG 成品</text>
+
+    <path d="M444,264 C526,264 526,90 692,90" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-dasharray="7,5" marker-end="url(#asArrP)"/>
+    <rect x="500" y="164" width="120" height="28" rx="14" fill="#7c3aed"/>
+    <text x="560" y="183" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">即時狀態驅動 ⇢</text>
+
+    <rect x="696" y="68" width="324" height="44" rx="22" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+    <text x="858" y="95" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">每幀喚醒：requestAnimationFrame(ts)</text>
+    <line x1="858" y1="112" x2="858" y2="144" stroke="#475569" stroke-width="2.2" marker-end="url(#asArr)"/>
+
+    <rect x="680" y="146" width="356" height="54" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="858" y="169" text-anchor="middle" font-size="14" font-weight="800" fill="#1e40af">更新動作相位 phase = (phase + dt·speed) % 1</text>
+    <text x="858" y="189" text-anchor="middle" font-size="12" fill="#334155">依相位移算手腳關節角、擠壓伸展與閃身殘影</text>
+    <line x1="858" y1="200" x2="858" y2="234" stroke="#475569" stroke-width="2.2" marker-end="url(#asArr)"/>
+
+    <rect x="680" y="236" width="356" height="56" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+    <text x="858" y="260" text-anchor="middle" font-size="14" font-weight="800" fill="#065f46">計算鏡頭焦距與自動跟拍座標（景別矩陣）</text>
+    <text x="858" y="280" text-anchor="middle" font-size="12" fill="#334155">同步渲染主舞台 ＋ 中景／近景／特寫三連拍</text>
+    <line x1="858" y1="292" x2="858" y2="332" stroke="#475569" stroke-width="2.2" marker-end="url(#asArr)"/>
+
+    <polygon points="858,334 1034,372 858,410 682,372" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+    <text x="858" y="368" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">app.playing 是否為播放中？</text>
+    <text x="858" y="386" text-anchor="middle" font-size="12" fill="#b45309">（暫停時仍可拖曳時間軸逐格檢視）</text>
+    <line x1="858" y1="410" x2="858" y2="458" stroke="#16a34a" stroke-width="2.2" marker-end="url(#asArr)"/>
+    <text x="876" y="438" font-size="12" font-weight="800" fill="#15803d">暫停：鎖定關鍵影格</text>
+
+    <path d="M1034,372 L1080,372 L1080,90 L1024,90" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#asArrO)"/>
+    <text x="1072" y="234" font-size="11.5" font-weight="800" fill="#c2410c" transform="rotate(-90 1072 234)">↺ 播放中：60fps 循環</text>
+
+    <rect x="720" y="460" width="276" height="46" rx="23" fill="#1e293b"/>
+    <text x="858" y="488" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">定格觀察・支援洋蔥皮對照</text>
+  </svg>`;
+
+  // 3. 對應表情與分鏡圖解卡（點擊連動原 app 狀態！）
+  const CARDS = [
+    { icon: '😊', title: '表情 1：正常（Neutral）', desc: '定時自然眨眼與平穩呼吸，作為敘事開場基準。', type: 'expr', val: 'normal' },
+    { icon: '😆', title: '表情 2：大笑（Laugh）', desc: '彎月笑眼、張口與歡快跳動音符粒子！', type: 'expr', val: 'laugh' },
+    { icon: '😭', title: '表情 3：哭哭（Cry）', desc: '八字委屈眉與雙道瀑布淚水＋頭頂小雨雲。', type: 'expr', val: 'cry' },
+    { icon: '😠', title: '表情 4：生氣（Angry）', desc: '斜挑濃眉、十字青筋、白煙與怒氣微震！', type: 'expr', val: 'angry' },
+    { icon: '🎬', title: '景別 1：中景（Medium）', desc: '交代角色全身與地面位移，最適合看清閃身步。', type: 'shot', val: 'medium' },
+    { icon: '🎥', title: '景別 2：近景（MCU）', desc: '半身構圖兼顧手勢與臉部情緒對話交流。', type: 'shot', val: 'mcu' },
+    { icon: '🔍', title: '景別 3：特寫（Close-Up）', desc: '自動鎖定臉部放大情緒張力，製造戲劇高潮！', type: 'shot', val: 'closeup' }
+  ];
+  document.getElementById('asRoleCards').innerHTML = CARDS.map((c, i) => `
+    <button class="as-role-card" data-ci="${i}">
+      <div style="font-size:1.6rem;">${c.icon}</div>
+      <div style="font-weight:900;font-size:0.88rem;color:#0f172a;margin-top:4px;">${c.title}</div>
+      <div style="font-size:0.76rem;color:#475569;margin-top:3px;">${c.desc}</div>
+    </button>`).join('');
+  document.querySelectorAll('#asRoleCards .as-role-card').forEach(b => b.addEventListener('click', () => {
+    const c = CARDS[Number(b.dataset.ci)];
+    if (typeof app !== 'undefined') {
+      if (c.type === 'expr') { app.expr = c.val; unlock('q_expr'); }
+      if (c.type === 'shot') { app.shot = c.val; unlock('q_shot'); }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+
+  // 4. 燈箱
+  const lb = document.getElementById('asLb');
+  document.getElementById('asInfoImg').addEventListener('click', () => { lb.classList.add('open'); unlock('q_info'); });
+  document.getElementById('asLbClose').addEventListener('click', () => lb.classList.remove('open'));
+  lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+})();
 </script>
 </body>
 </html>
