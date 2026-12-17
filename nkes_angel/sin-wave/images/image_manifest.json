@@ -1,0 +1,172 @@
+{
+    "sec_01":  {
+                   "heading":  "晃晃打字機",
+                   "images":  [
+                                  {
+                                      "file":  "images/sec_01_1.jpg",
+                                      "id":  "kix.3pnfjxwtxuvc",
+                                      "kb":  228.5
+                                  },
+                                  {
+                                      "file":  "images/sec_01_2.jpg",
+                                      "id":  "kix.o87s5henet1j",
+                                      "kb":  200.8
+                                  },
+                                  {
+                                      "file":  "images/sec_01_3.jpg",
+                                      "id":  "kix.cpj7g5mac3dc",
+                                      "kb":  214.6
+                                  },
+                                  {
+                                      "file":  "images/sec_01_4.jpg",
+                                      "id":  "kix.74mwdn6otohf",
+                                      "kb":  206.1
+                                  }
+                              ]
+               },
+    "sec_02":  {
+                   "heading":  "基礎波浪與擺動",
+                   "images":  [
+                                  {
+                                      "file":  "images/sec_02_1.jpg",
+                                      "id":  "kix.vvvt6rmzisw",
+                                      "kb":  251.1
+                                  },
+                                  {
+                                      "file":  "images/sec_02_2.jpg",
+                                      "id":  "kix.jy47dxgf8tgq",
+                                      "kb":  200.5
+                                  },
+                                  {
+                                      "file":  "images/sec_02_3.jpg",
+                                      "id":  "kix.lelhksngqslk",
+                                      "kb":  241.4
+                                  }
+                              ]
+               },
+    "sec_03":  {
+                   "heading":  "黃金擺動公式",
+                   "images":  [
+                                  {
+                                      "file":  "images/sec_03_1.jpg",
+                                      "id":  "kix.fapthegm4r1",
+                                      "kb":  205.6
+                                  },
+                                  {
+                                      "file":  "images/sec_03_2.jpg",
+                                      "id":  "kix.ykjdc5q6j0f0",
+                                      "kb":  191.3
+                                  },
+                                  {
+                                      "file":  "images/sec_03_3.jpg",
+                                      "id":  "kix.qu4ofj2z99dt",
+                                      "kb":  192.3
+                                  },
+                                  {
+                                      "file":  "images/sec_03_4.jpg",
+                                      "id":  "kix.xim8f67wvcuh",
+                                      "kb":  139
+                                  }
+                              ]
+               },
+    "sec_04":  {
+                   "heading":  "角色呼吸動態律動",
+                   "images":  [
+                                  {
+                                      "file":  "images/sec_04_1.jpg",
+                                      "id":  "kix.12uuid95ajx0",
+                                      "kb":  37.1
+                                  },
+                                  {
+                                      "file":  "images/sec_04_2.jpg",
+                                      "id":  "kix.upbzreflrgqk",
+                                      "kb":  162.8
+                                  },
+                                  {
+                                      "file":  "images/sec_04_3.jpg",
+                                      "id":  "kix.p3jt3e6x1ni4",
+                                      "kb":  235.3
+                                  },
+                                  {
+                                      "file":  "images/sec_04_4.jpg",
+                                      "id":  "kix.wvdugvefnu1m",
+                                      "kb":  225
+                                  },
+                                  {
+                                      "file":  "images/sec_04_5.jpg",
+                                      "id":  "kix.dgjjpfigafrn",
+                                      "kb":  196.6
+                                  },
+                                  {
+                                      "file":  "images/sec_04_6.jpg",
+                                      "id":  "kix.7phrzill3avq",
+                                      "kb":  59.4
+                                  },
+                                  {
+                                      "file":  "images/sec_04_7.jpg",
+                                      "id":  "kix.38bj1yln17md",
+                                      "kb":  81.2
+                                  },
+                                  {
+                                      "file":  "images/sec_04_8.jpg",
+                                      "id":  "kix.fkmtr6g7gx95",
+                                      "kb":  59.4
+                                  },
+                                  {
+                                      "file":  "images/sec_04_9.jpg",
+                                      "id":  "kix.hay7w63ov8l1",
+                                      "kb":  59.3
+                                  },
+                                  {
+                                      "file":  "images/sec_04_10.jpg",
+                                      "id":  "kix.a0sigsoc4h9c",
+                                      "kb":  59.5
+                                  },
+                                  {
+                                      "file":  "images/sec_04_11.jpg",
+                                      "id":  "kix.8yw5509r0rns",
+                                      "kb":  59.5
+                                  },
+                                  {
+                                      "file":  "images/sec_04_12.jpg",
+                                      "id":  "kix.lbhch3d4kvax",
+                                      "kb":  152.9
+                                  },
+                                  {
+                                      "file":  "images/sec_04_13.jpg",
+                                      "id":  "kix.vwxvnflx63z6",
+                                      "kb":  20
+                                  }
+                              ]
+               },
+    "sec_05":  {
+                   "heading":  "ENGINE FOR ANIM",
+                   "images":  [
+                                  {
+                                      "file":  "images/sec_05_1.jpg",
+                                      "id":  "kix.9imyvnw7xyw3",
+                                      "kb":  20.7
+                                  },
+                                  {
+                                      "file":  "images/sec_05_2.jpg",
+                                      "id":  "kix.3024cpsauoj1",
+                                      "kb":  226.5
+                                  },
+                                  {
+                                      "file":  "images/sec_05_3.jpg",
+                                      "id":  "kix.d6kzt19prv4j",
+                                      "kb":  251.5
+                                  },
+                                  {
+                                      "file":  "images/sec_05_4.jpg",
+                                      "id":  "kix.8mjgajjq72rf",
+                                      "kb":  236.8
+                                  },
+                                  {
+                                      "file":  "images/sec_05_5.jpg",
+                                      "id":  "kix.6tvltfe12zep",
+                                      "kb":  82.7
+                                  }
+                              ]
+               }
+}
