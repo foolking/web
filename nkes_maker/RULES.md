@@ -26,6 +26,7 @@
   - **配色**：暖和鵝黃背景 `#FDF7E1` 搭配淺藍色微型方格底紋、程式事件黃 `#FFD35E` 為主色、動作邏輯藍 `#6CA6FD` 為輔助色。
   - **版面與 IP 焦點**：中心焦點式構圖，將水彩手繪質感「配戴雞頭套與皇冠的青蛙 IP 角色（`assets/frog-chicken-mascot.png`）」居中，搭配環繞放射狀浮動彩色拼接積木與圓角變量框。
   - **字型**：Google Fonts `Noto Sans TC`（標題 Bold 字距 `+2%`，內文 Regular 行高 `1.6`），並引入共用主題 `assets/frog-chicken-theme.css` 與 `assets/frog-chicken-theme.js`。
+- **加密管理員筆記頁籤**：透過共用 `frog-chicken-theme.js` 自動掛載 `assets/admin-notes.js`，每頁皆具備「本頁互動教材 ∥ 管理員筆記（支援 `Ctrl+V` 直接貼截圖與文字）」雙頁籤，採零明文 PBKDF2 雜湊驗證、AES-256-GCM 靜態加密、Closed Shadow DOM 與 F12 自動上鎖保護。
 
 ## 發佈與同步規範
 

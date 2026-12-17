@@ -51,7 +51,10 @@ design_specification:
 
 - **官方蛙雞皇冠 IP 主角插畫**：`web/assets/frog-chicken-mascot.png`
 - **全站共用蛙雞風格主題樣式表**：`web/assets/frog-chicken-theme.css`
-- **全站共用蛙雞浮動積木與 IP 強化腳本**：`web/assets/frog-chicken-theme.js`
+- **全站共用蛙雞浮動積木與 IP 強化腳本**：`web/assets/frog-chicken-theme.js`（自動載入 `admin-notes.js`）
+- **全站共用加密管理員頁籤模組**：`web/assets/admin-notes.js`
+  - 每頁自動掛載「`📑 本頁互動教材` ∥ `🔒 管理員筆記（貼圖／文字）`」頁籤列。
+  - 管理員解鎖後可直接按 `Ctrl+V` 貼上剪貼簿截圖、拖曳圖片或輸入文字筆記，所有內容以 **PBKDF2-SHA256（120,000 次加鹽雜湊，程式碼零明文帳密）＋ AES-256-GCM 靜態加密** 存放於 `IndexedDB`，並封裝於 **Closed Shadow DOM** 且具備 F12 / DevTools 偵測自動上鎖與加密備份匯出／匯入功能。
 
 新建網頁（依所在層級調整相對路徑 `./assets/`、`../assets/` 或 `../../assets/`）請於 `<head>` 引入：
 

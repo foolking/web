@@ -10,6 +10,14 @@
   const base = getAssetsBase();
   const mascotUrl = base + 'frog-chicken-mascot.png';
 
+  // 自動載入全站加密管理員頁籤模組（支援直接貼上截圖與文字）
+  if (!document.querySelector('script[src*="admin-notes.js"]')) {
+    const adminSc = document.createElement('script');
+    adminSc.src = base + 'admin-notes.js';
+    adminSc.defer = true;
+    document.head.appendChild(adminSc);
+  }
+
   function mountFrogChicken() {
     // 1. 若頁面的 header / .hero 尚未內建 .fc-center-stage，自動在頂部注入中心焦點蛙雞 IP 與環繞積木
     const hero = document.querySelector('header, .hero');
