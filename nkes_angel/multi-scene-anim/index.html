@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scratch 3.0 多幕動畫系統範本｜nkes_angel 互動教學教室</title>
+<style>
+  :root {
+    --bg: #f6f4ff;
+    --card: #ffffff;
+    --ink: #1e1b4b;
+    --muted: #64748b;
+    --primary: #7c3aed;
+    --primary-dark: #5b21b6;
+    --primary-soft: #f5f3ff;
+    --blue: #2563eb;
+    --pink: #ec4899;
+    --orange: #f59e0b;
+    --green: #16a34a;
+    --red: #dc2626;
+    --border: #e2e8f0;
+    --radius: 18px;
+    --shadow: 0 8px 24px rgba(30, 27, 75, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(rgba(124, 58, 237, 0.07) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  a { color: inherit; }
+
+  /* Header */
+  .hero {
+    background: linear-gradient(130deg, #3b0764 0%, #6d28d9 48%, #2563eb 100%);
+    color: #fff;
+    padding: 26px 20px 30px;
+    box-shadow: 0 10px 28px rgba(76, 29, 149, 0.25);
+  }
+  .hero-in { max-width: 1240px; margin: 0 auto; }
+  .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.34);
+    padding: 4px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; margin-bottom: 8px;
+  }
+  .hero h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2.05rem); font-weight: 900; line-height: 1.25; }
+  .hero p { margin: 6px 0 0; font-size: 0.94rem; color: #e0e7ff; max-width: 780px; }
+  .res-bar { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 15px; border-radius: 12px; font-size: 0.86rem; font-weight: 800;
+    text-decoration: none; cursor: pointer; border: 1.5px solid transparent; transition: all .16s ease;
+    font-family: inherit;
+  }
+  .btn-gold { background: #facc15; color: #1e1b4b; box-shadow: 0 4px 12px rgba(250,204,21,0.35); }
+  .btn-gold:hover { background: #fde047; transform: translateY(-1px); }
+  .btn-glass { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.35); }
+  .btn-glass:hover { background: rgba(255,255,255,0.25); transform: translateY(-1px); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-soft { background: #f1f5f9; color: var(--ink); border-color: #cbd5e1; }
+  .btn-soft:hover { background: #e2e8f0; }
+
+  .container { max-width: 1240px; margin: 0 auto; padding: 20px 18px 46px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* Gamified XP HUD */
+  .hud {
+    background: var(--card); border: 2px solid #ddd6fe; border-radius: var(--radius);
+    padding: 14px 18px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .hud-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .hud-title { font-weight: 900; font-size: 1rem; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
+  .xp-wrap { flex: 1; min-width: 220px; max-width: 420px; display: flex; align-items: center; gap: 10px; }
+  .xp-bar { flex: 1; height: 13px; background: #ede9fe; border-radius: 999px; overflow: hidden; border: 1px solid #c4b5fd; }
+  .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #7c3aed, #ec4899, #f59e0b); transition: width .35s ease; }
+  .xp-txt { font-size: 0.84rem; font-weight: 900; color: var(--primary-dark); white-space: nowrap; }
+  .missions { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
+  .m-item {
+    background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 11px; padding: 7px 10px;
+    font-size: 0.8rem; font-weight: 700; color: #475569; display: flex; align-items: center; gap: 7px; transition: all .2s;
+  }
+  .m-item.done { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  .m-dot { width: 18px; height: 18px; border-radius: 50%; background: #cbd5e1; color: #fff; font-size: 0.72rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .m-item.done .m-dot { background: #16a34a; }
+
+  /* Section Card */
+  .sec {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow);
+  }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .sec-title { margin: 0; font-size: 1.22rem; font-weight: 900; color: var(--ink); display: flex; align-items: center; gap: 9px; }
+  .sec-tag { font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); border: 1px solid #ddd6fe; }
+
+  /* Simulator Grid */
+  .sim-grid { display: grid; grid-template-columns: 500px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 1040px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  .stage-shell {
+    background: #0f172a; border-radius: 16px; padding: 10px; box-shadow: 0 10px 26px rgba(15,23,42,0.22);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .s-btn {
+    border: none; border-radius: 9px; padding: 6px 11px; font-size: 0.8rem; font-weight: 800;
+    cursor: pointer; font-family: inherit; transition: all .15s;
+  }
+  .s-flag { background: #22c55e; color: #fff; }
+  .s-flag:hover { background: #16a34a; }
+  .s-stop { background: #ef4444; color: #fff; }
+  .s-stop:hover { background: #dc2626; }
+  .s-mode-bad { background: #fef2f2; color: #b91c1c; border: 1.5px solid #fca5a5; }
+  .s-mode-bad.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .s-mode-ok { background: #f0fdf4; color: #15803d; border: 1.5px solid #86efac; }
+  .s-mode-ok.active { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+  canvas#stageCanvas {
+    width: 100%; max-width: 480px; aspect-ratio: 4 / 3; display: block; margin: 0 auto;
+    border-radius: 10px; background: #1e293b; cursor: crosshair; touch-action: none;
+  }
+  .stage-hint {
+    font-size: 0.78rem; color: #cbd5e1; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 0 4px;
+  }
+  .stage-hint b { color: #fde047; }
+
+  /* Controls & Log Panel */
+  .ctrl-panel { display: flex; flex-direction: column; gap: 12px; }
+  .ctrl-box { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 13px; padding: 12px 14px; }
+  .ctrl-box h4 { margin: 0 0 8px; font-size: 0.9rem; font-weight: 900; color: #334155; display: flex; justify-content: space-between; align-items: center; }
+  .scene-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .sc-btn {
+    padding: 8px 10px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff;
+    font-size: 0.82rem; font-weight: 800; color: #1e293b; cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 5px; transition: all .15s;
+  }
+  .sc-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .sc-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 10px rgba(124,58,237,0.28); }
+  .kbadge { font-size: 0.72rem; background: rgba(15,23,42,0.1); padding: 1px 6px; border-radius: 5px; font-weight: 900; }
+  .sc-btn.active .kbadge { background: rgba(255,255,255,0.26); color: #fff; }
+
+  .tool-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toggle-btn {
+    padding: 7px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff;
+    font-size: 0.82rem; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .toggle-btn.on { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .toggle-btn.rec { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+  .toggle-btn.play { background: #dcfce7; border-color: #22c55e; color: #166534; }
+
+  .bug-banner {
+    border-radius: 11px; padding: 10px 13px; font-size: 0.84rem; font-weight: 700; line-height: 1.48;
+  }
+  .bug-banner.bad { background: #fef2f2; border: 1.5px solid #fecaca; color: #991b1b; }
+  .bug-banner.ok { background: #f0fdf4; border: 1.5px solid #bbf7d0; color: #166534; }
+
+  .log-box {
+    background: #0f172a; color: #e2e8f0; border-radius: 11px; padding: 10px 12px;
+    font-family: "Consolas", "Microsoft JhengHei", monospace; font-size: 0.78rem;
+    height: 132px; overflow-y: auto; line-height: 1.5;
+  }
+  .log-line { margin-bottom: 2px; }
+  .log-t { color: #94a3b8; }
+  .log-bc { color: #fde047; font-weight: 700; }
+  .log-warn { color: #f87171; font-weight: 800; }
+  .log-ok { color: #4ade80; font-weight: 700; }
+
+  /* Unit Tabs */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab {
+    padding: 9px 14px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #fff;
+    font-size: 0.86rem; font-weight: 800; cursor: pointer; font-family: inherit; color: #334155; transition: all .15s;
+  }
+  .tab:hover { border-color: var(--primary); color: var(--primary); }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 5px 14px rgba(124,58,237,0.26); }
+
+  /* Scratch Blocks Comparison */
+  .blk-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .blk-wrap { grid-template-columns: 1fr; } }
+  .blk-col { border-radius: 14px; padding: 14px; border: 2px solid #e2e8f0; background: #f8fafc; }
+  .blk-col.bad { border-color: #fecaca; background: #fff5f5; }
+  .blk-col.good { border-color: #bbf7d0; background: #f2fdf5; }
+  .blk-col-hd { font-weight: 900; font-size: 0.95rem; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .blk-col.bad .blk-col-hd { color: #dc2626; }
+  .blk-col.good .blk-col-hd { color: #16a34a; }
+  .blk-note { margin-top: 10px; font-size: 0.83rem; font-weight: 700; line-height: 1.5; padding: 8px 10px; border-radius: 9px; background: rgba(255,255,255,0.85); }
+
+  /* Authentic Scratch 3.0 CSS Blocks */
+  .sb-stack { display: flex; flex-direction: column; gap: 3px; font-size: 0.82rem; font-weight: 800; }
+  .sb {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px;
+    padding: 5px 11px; border-radius: 6px; color: #fff; width: fit-content; max-width: 100%;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18);
+  }
+  .sb.hat { border-radius: 16px 16px 6px 6px; padding-top: 7px; }
+  .sb.indent1 { margin-left: 18px; }
+  .sb.indent2 { margin-left: 36px; }
+  .sb-ev   { background: #FFBF00; color: #3b2800; }
+  .sb-ct   { background: #FFAB19; color: #3b2400; }
+  .sb-mo   { background: #4C97FF; }
+  .sb-lk   { background: #9966FF; }
+  .sb-my   { background: #FF6680; }
+  .sb-va   { background: #FF8C1A; }
+  .sb-pn   { background: #0FBD8C; }
+  .sb-sn   { background: #5CB1D6; }
+  .sb-op   { background: #59C059; }
+  .sb-arg  { background: #fff; color: #1e293b; padding: 1px 7px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+  .sb-bug  { outline: 2.5px dashed #dc2626; outline-offset: 2px; }
+  .sb-fix  { outline: 2.5px solid #16a34a; outline-offset: 2px; }
+
+  /* Flowchart Container */
+  .fc-wrap {
+    width: 100%; overflow-x: auto; background: #fafafe; border: 1.5px solid #e2e8f0;
+    border-radius: 14px; padding: 10px;
+  }
+  .fc-wrap svg { display: block; margin: 0 auto; min-width: 760px; max-width: 100%; height: auto; }
+
+  /* Infographic & Gallery */
+  .info-card {
+    border-radius: 14px; overflow: hidden; border: 2px solid #ddd6fe; background: #fff;
+    cursor: zoom-in; transition: transform .18s;
+  }
+  .info-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(109,40,217,0.14); }
+  .info-card img { width: 100%; display: block; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; margin-top: 14px; }
+  .g-card {
+    background: #fff; border: 1.8px solid #e2e8f0; border-radius: 14px; overflow: hidden;
+    cursor: zoom-in; transition: all .18s; display: flex; flex-direction: column;
+  }
+  .g-card:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: 0 10px 22px rgba(124,58,237,0.14); }
+  .g-card.highlight { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124,58,237,0.2); }
+  .g-card img { width: 100%; aspect-ratio: 1200 / 680; object-fit: cover; display: block; background: #f1f5f9; }
+  .g-cap { padding: 10px 12px; font-size: 0.84rem; }
+  .g-cap b { display: block; color: var(--ink); font-size: 0.9rem; margin-bottom: 2px; }
+  .g-cap span { color: var(--muted); font-size: 0.78rem; font-weight: 700; }
+
+  /* Quiz */
+  .quiz-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .q-card { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
+  .q-card h4 { margin: 0; font-size: 0.94rem; color: var(--ink); line-height: 1.45; }
+  .q-opts { display: flex; flex-direction: column; gap: 6px; }
+  .q-opt {
+    text-align: left; padding: 8px 11px; border-radius: 9px; border: 1.5px solid #cbd5e1;
+    background: #fff; font-size: 0.84rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all .14s;
+  }
+  .q-opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+  .q-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .q-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+  .q-exp { font-size: 0.8rem; padding: 8px 10px; border-radius: 8px; background: #eef2ff; color: #312e81; font-weight: 700; display: none; }
+
+  /* Reference Links */
+  .refs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .ref-card {
+    background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 13px; padding: 13px 15px;
+    text-decoration: none; transition: all .16s; display: flex; flex-direction: column; gap: 4px;
+  }
+  .ref-card:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-2px); }
+  .ref-badge { font-size: 0.72rem; font-weight: 900; color: var(--primary); text-transform: uppercase; }
+  .ref-card b { font-size: 0.92rem; color: var(--ink); }
+  .ref-card span { font-size: 0.8rem; color: var(--muted); }
+
+  /* Lightbox */
+  .lb {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.9); z-index: 9999;
+    display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px; gap: 12px;
+  }
+  .lb.open { display: flex; }
+  .lb img { max-width: 94vw; max-height: 80vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); background: #fff; }
+  .lb-bar { display: flex; align-items: center; gap: 12px; color: #f8fafc; font-weight: 800; font-size: 0.92rem; flex-wrap: wrap; justify-content: center; }
+  .lb-btn { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 9px; padding: 7px 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .lb-btn:hover { background: rgba(255,255,255,0.28); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-top">
+      <div>
+        <div class="pill">nkes_angel 互動程式動畫教室 ｜ Scratch 3.0 專案 #1452211769 全面優化版</div>
+        <h1>多幕動畫系統範本：18 角色架構健檢與導演實驗室</h1>
+        <p>完整實作「兩段式清場轉場、廣播並等待對話接力、分身 _isClone 隔離、防死鎖緩動與路徑錄放」。支援即時對照原版地雷 vs 優化架構，純前端離線運作！</p>
+      </div>
+    </div>
+    <div class="res-bar">
+      <a class="btn btn-gold" href="./multi-scene-anim_optimized.sb3" download>⬇ 下載優化版 .sb3（18 角色 / 808 積木）</a>
+      <a class="btn btn-glass" href="https://scratch.mit.edu/projects/1452211769/editor/" target="_blank" rel="noopener">↗ 開啟原版 Scratch 專案</a>
+      <a class="btn btn-glass" href="https://docs.google.com/document/d/1G3sF-GZtFiUP1ZL02hgCRuj4CuAerBGYQAs3V8cznSA/edit" target="_blank" rel="noopener">📄 檢視 Google 教學講義</a>
+      <a class="btn btn-glass" href="./multi-scene-anim_infographic.png" download>🖼 下載總覽資訊圖表 PNG</a>
+      <a class="btn btn-glass" href="../index.html">← 返回 nkes_angel 首頁</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 1. Gamified Mission HUD -->
+  <section class="hud" aria-label="遊戲化學習進度">
+    <div class="hud-top">
+      <div class="hud-title">🎮 闖關學習任務（玩遊戲就學會）<span id="medalText" class="sec-tag">見習動畫師</span></div>
+      <div class="xp-wrap">
+        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+        <div class="xp-txt" id="xpTxt">0 / 600 XP</div>
+      </div>
+    </div>
+    <div class="missions" id="missionGrid">
+      <div class="m-item" data-m="scene"><span class="m-dot">1</span>按 0/C/1/2/3/E 跳幕體驗</div>
+      <div class="m-item" data-m="bug"><span class="m-dot">2</span>切換「原版問題」抓出地雷</div>
+      <div class="m-item" data-m="single"><span class="m-dot">3</span>按 T 鍵測試「單幕測試」</div>
+      <div class="m-item" data-m="path"><span class="m-dot">4</span>在舞台錄製並播放導演路徑</div>
+      <div class="m-item" data-m="flow"><span class="m-dot">5</span>檢視雙軌流程圖與角色圖卡</div>
+      <div class="m-item" data-m="quiz"><span class="m-dot">6</span>完成除錯闖關測驗（≥4 題）</div>
+    </div>
+  </section>
+
+  <!-- 2. Live 480x360 Interactive Simulator -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">🎬 480×360 即時互動模擬舞台（真實素材 1:1 還原）</h2>
+      <span class="sec-tag">支援鍵盤 0 / C / 1 / 2 / 3 / E 跳幕・T 單幕測試・R 錄路徑・P 播路徑</span>
+    </div>
+
+    <div class="sim-grid">
+      <!-- Left: Scratch Stage -->
+      <div class="stage-shell">
+        <div class="stage-bar">
+          <div style="display:flex;gap:6px;">
+            <button class="s-btn s-flag" id="btnFlag">▶ 綠旗從頭播</button>
+            <button class="s-btn s-stop" id="btnReplay">↻ 重播本幕</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="s-btn s-mode-bad" id="btnBugMode">❌ 模擬原版問題</button>
+            <button class="s-btn s-mode-ok active" id="btnFixMode">✅ 執行優化版本</button>
+          </div>
+        </div>
+        <canvas id="stageCanvas" width="480" height="360"></canvas>
+        <div class="stage-hint">
+          <span id="stageStatus">狀態：就緒（目前幕次 A0）</span>
+          <span>速度：<b id="spdLbl">1.0x</b></span>
+        </div>
+      </div>
+
+      <!-- Right: Controls & Event Console -->
+      <div class="ctrl-panel">
+        <div class="ctrl-box">
+          <h4>單鍵跳幕控制台（廣播 進入-X → 清場重置並等待 → 啟動-X）</h4>
+          <div class="scene-btns" id="sceneBtns">
+            <button class="sc-btn active" data-sc="A0"><span class="kbadge">0</span>A0 開頭動畫</button>
+            <button class="sc-btn" data-sc="C"><span class="kbadge">C</span>C 互動封面</button>
+            <button class="sc-btn" data-sc="A1"><span class="kbadge">1</span>A1 第 1 幕</button>
+            <button class="sc-btn" data-sc="A2"><span class="kbadge">2</span>A2 第 2 幕</button>
+            <button class="sc-btn" data-sc="A3"><span class="kbadge">3</span>A3 第 3 幕</button>
+            <button class="sc-btn" data-sc="E"><span class="kbadge">E</span>E 結尾幕</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <h4>開發模式 ＆ D 導演技能包實驗室</h4>
+          <div class="tool-row">
+            <button class="toggle-btn" id="btnSingle">T 單幕測試：關 (0)</button>
+            <button class="toggle-btn rec" id="btnRec">R 錄製路徑（拖曳舞台）</button>
+            <button class="toggle-btn play" id="btnPlay">P 播放路徑 (<span id="ptCnt">0</span>點)</button>
+            <button class="toggle-btn" id="btnGlideTest">測試 glide 旋轉/邊界</button>
+          </div>
+          <div class="tool-row" style="margin-top:9px;">
+            <label style="font-size:0.82rem;font-weight:800;color:#475569;display:flex;align-items:center;gap:8px;flex:1;">
+              播放倍率：
+              <input type="range" id="spdRange" min="0.5" max="2.0" step="0.25" value="1" style="flex:1;accent-color:#7c3aed;">
+            </label>
+          </div>
+        </div>
+
+        <div id="bugBanner" class="bug-banner ok">
+          ✅ <b>目前為「優化版本」</b>：切幕自動清除筆跡、對話用「廣播並等待」0 秒重疊、分身用 _isClone 隔離不閃爍、D 紅點已受清場管制。試著切換「❌ 模擬原版問題」抓出 6 大隱藏地雷！
+        </div>
+
+        <div class="ctrl-box" style="padding:10px 12px;">
+          <h4 style="margin-bottom:6px;">即時廣播與除錯監視器 <button class="btn btn-soft" id="btnClrLog" style="padding:2px 8px;font-size:0.74rem;">清除</button></h4>
+          <div class="log-box" id="logBox"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Unit Inspector: Scratch Colored Blocks + Dual-Track SVG Flowchart -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">🧩 6 大核心單元：Scratch 彩色積木對照 ＆ 雙軌標準 SVG 程式流程圖</h2>
+      <span class="sec-tag">點擊頁籤切換各幕與導演技能包</span>
+    </div>
+
+    <div class="tabs" id="unitTabs">
+      <button class="tab active" data-u="0">01 Stage 舞台總控</button>
+      <button class="tab" data-u="1">02 A0 開頭 ＆ C 封面</button>
+      <button class="tab" data-u="2">03 A1 雙角對話接力</button>
+      <button class="tab" data-u="3">04 A2 防死鎖與冒泡</button>
+      <button class="tab" data-u="4">05 A3 大合體 ＆ E 結尾</button>
+      <button class="tab" data-u="5">06 D 導演技能包除錯</button>
+    </div>
+
+    <div id="unitBlocks" class="blk-wrap"></div>
+
+    <div style="margin-top:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <h3 style="margin:0;font-size:1.05rem;font-weight:900;color:#4c1d95;" id="fcTitle">雙軌標準 SVG 程式流程圖</h3>
+        <span style="font-size:0.8rem;color:#64748b;font-weight:700;">左軌：本尊主控流程 ∥ 右軌：分身／平行接力軌（紫虛線＝跨軌觸發、橘虛線＝迴圈回跳）</span>
+      </div>
+      <div class="fc-wrap" id="fcContainer"></div>
+    </div>
+  </section>
+
+  <!-- 4. Infographic & Role-Mapped Diagram Gallery -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">🖼 重點整理總覽資訊圖表 ＆ 對應角色教學圖卡藝廊</h2>
+      <span class="sec-tag">點擊任意圖片開啟全螢幕燈箱（支援 ← / → / Esc 鍵盤翻頁）</span>
+    </div>
+
+    <div class="info-card" data-lb="0">
+      <img src="./multi-scene-anim_infographic.png" alt="Scratch 3.0 多幕動畫系統範本總覽資訊圖表">
+    </div>
+
+    <div class="gallery" id="cardGallery">
+      <div class="g-card highlight" data-lb="1" data-u="0">
+        <img src="./images/card_01_stage.png" alt="單元 01 Stage 舞台總控圖卡">
+        <div class="g-cap"><b>單元 01｜Stage 舞台總控</b><span>兩段式清場轉場、筆跡全清與 T 鍵單幕測試</span></div>
+      </div>
+      <div class="g-card" data-lb="2" data-u="1">
+        <img src="./images/card_02_a0_c.png" alt="單元 02 A0 開頭與 C 封面圖卡">
+        <div class="g-cap"><b>單元 02｜A0 開頭 ＆ C 封面</b><span>拔除殘留 _d、按鈕緩動防連點、C-狗狗零閃爍分身</span></div>
+      </div>
+      <div class="g-card" data-lb="3" data-u="2">
+        <img src="./images/card_03_a1.png" alt="單元 03 A1 第1幕圖卡">
+        <div class="g-cap"><b>單元 03｜A1 動畫第 1 幕</b><span>修正 0.5 秒搶話地雷！廣播並等待對話接力</span></div>
+      </div>
+      <div class="g-card" data-lb="4" data-u="3">
+        <img src="./images/card_04_a2.png" alt="單元 04 A2 第2幕圖卡">
+        <div class="g-cap"><b>單元 04｜A2 動畫第 2 幕</b><span>行為與對白解耦防死鎖，池塘泡泡 _isClone 隔離</span></div>
+      </div>
+      <div class="g-card" data-lb="5" data-u="4">
+        <img src="./images/card_05_a3_e.png" alt="單元 05 A3 與 E 結尾圖卡">
+        <div class="g-cap"><b>單元 05｜A3 大合體 ＆ E 結尾</b><span>串列接力喊口號 → 平行廣播同步狂歡與星光雨</span></div>
+      </div>
+      <div class="g-card" data-lb="6" data-u="5">
+        <img src="./images/card_06_director.png" alt="單元 06 D 導演技能包圖卡">
+        <div class="g-cap"><b>單元 06｜D 導演技能包</b><span>修復紅點幽靈、glide 最短角防死鎖、路徑首點飛線</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Interactive Debugging Quiz -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">🏆 互動除錯闖關測驗（答對 ≥ 4 題解鎖「多幕總導演」勳章）</h2>
+      <span class="sec-tag" id="quizScore">目前得分：0 / 6</span>
+    </div>
+    <div class="quiz-list" id="quizList"></div>
+  </section>
+
+  <!-- 6. Reference Links -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2 class="sec-title">🔗 相關參考網頁與延伸學習</h2>
+      <span class="sec-tag">官方百科・原版專案・站內關聯互動教室</span>
+    </div>
+    <div class="refs">
+      <a class="ref-card" href="https://scratch.mit.edu/projects/1452211769/editor/" target="_blank" rel="noopener">
+        <span class="ref-badge">Original Scratch</span>
+        <b>原版專案 #1452211769</b>
+        <span>查看 foolking105 原始「多幕動畫系統範本」積木並與優化版對照。</span>
+      </a>
+      <a class="ref-card" href="https://docs.google.com/document/d/1G3sF-GZtFiUP1ZL02hgCRuj4CuAerBGYQAs3V8cznSA/edit" target="_blank" rel="noopener">
+        <span class="ref-badge">Google Docs 講義</span>
+        <b>多幕動畫系統教學講義與排錯手冊</b>
+        <span>含 18 角色對照表、核心積木範本、45 分鐘課堂節奏與總覽圖表。</span>
+      </a>
+      <a class="ref-card" href="https://en.scratch-wiki.info/wiki/Broadcast" target="_blank" rel="noopener">
+        <span class="ref-badge">Scratch Wiki</span>
+        <b>廣播與廣播並等待（Broadcast）原理</b>
+        <span>深入理解「廣播」與「廣播並等待」在多角色同步與轉場清場的差異。</span>
+      </a>
+      <a class="ref-card" href="https://en.scratch-wiki.info/wiki/Cloning" target="_blank" rel="noopener">
+        <span class="ref-badge">Scratch Wiki</span>
+        <b>分身系統與私有變數（Cloning）指南</b>
+        <span>為何分身需要「僅適用於當前角色」的私有 _isClone / _id 變數隔離。</span>
+      </a>
+      <a class="ref-card" href="../clone-magic/index.html" target="_blank" rel="noopener">
+        <span class="ref-badge">站內關聯教室</span>
+        <b>分身魔法與粒子特效互動教室</b>
+        <span>延伸練習分身建立順序、300 上限節流與粒子漸隱數學公式。</span>
+      </a>
+      <a class="ref-card" href="../cover-ui-effects/index.html" target="_blank" rel="noopener">
+        <span class="ref-badge">站內關聯教室</span>
+        <b>封面按鈕與 UI 動態特效互動教室</b>
+        <span>延伸打造更具質感的遊戲封面、彈性懸停按鈕與過場轉場特效。</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<!-- Fullscreen Lightbox -->
+<div class="lb" id="lightbox" role="dialog" aria-modal="true">
+  <img id="lbImg" src="" alt="圖表預覽">
+  <div class="lb-bar">
+    <button class="lb-btn" id="lbPrev">← 上一張</button>
+    <span id="lbCap">1 / 7</span>
+    <button class="lb-btn" id="lbNext">下一張 →</button>
+    <a class="lb-btn" id="lbDl" href="#" download style="text-decoration:none;">⬇ 下載原圖</a>
+    <button class="lb-btn" id="lbClose">✕ 關閉 (Esc)</button>
+  </div>
+</div>
+
+<script>
+// === EMBEDDED AUTHENTIC SCRATCH SVG ASSETS ===
+const SVG_ASSETS = {"bg_A0":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgNDgwIDM2MCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMzhiZGY4Ij48L3N0b3A+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2JhZTZmZCI+PC9zdG9wPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjc2t5KSI+PC9yZWN0PgogIDxyZWN0IHk9IjI1NSIgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIxMDUiIGZpbGw9IiM0YWRlODAiPjwvcmVjdD4KICA8Y2lyY2xlIGN4PSI0MTAiIGN5PSI2NCIgcj0iMzQiIGZpbGw9IiNmZGUwNDciPjwvY2lyY2xlPgogIDxyZWN0IHg9IjE0IiB5PSIxMiIgd2lkdGg9IjE2OCIgaGVpZ2h0PSIyOCIgcng9IjE0IiBmaWxsPSJyZ2JhKDE1LDIzLDQyLDAuNzIpIj48L3JlY3Q+CiAgPHRleHQgeD0iOTgiIHk9IjMxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZkZTA0NyI+QTAg6ZaL5aeL5YuV55WrPC90ZXh0PgogIDx0ZXh0IHg9IjI0MCIgeT0iMzQ2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjg4KSI+5oyJIDAvQy8xLzIvMy9FIOmaqOaZgui3s+W5lSDvvZwg5oyJIFQg5YiH5o+b5Zau5bmV5ris6KmmPC90ZXh0Pgo8L3N2Zz4=","bg_C":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgNDgwIDM2MCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMGYxNzJhIj48L3N0b3A+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzFlM2E4YSI+PC9zdG9wPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjc2t5KSI+PC9yZWN0PgogIDxyZWN0IHk9IjI1NSIgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIxMDUiIGZpbGw9IiMxZTI5M2IiPjwvcmVjdD4KICA8dGV4dCB4PSIyNDAiIHk9IjExOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBKaGVuZ0hlaSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iI2ZkZTA0NyI+44CK5aSa5bmV5YuV55Wr57O757Wx56+E5pys44CLPC90ZXh0Pjx0ZXh0IHg9IjI0MCIgeT0iMTQ4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2JhZTZmZCI+5ZSv5LiA57i95bCO5ryUIO+8iyDmuIXloLTph43nva7ni4DmhYvmqZ88L3RleHQ+CiAgPHJlY3QgeD0iMTQiIHk9IjEyIiB3aWR0aD0iMTY4IiBoZWlnaHQ9IjI4IiByeD0iMTQiIGZpbGw9InJnYmEoMTUsMjMsNDIsMC43MikiPjwvcmVjdD4KICA8dGV4dCB4PSI5OCIgeT0iMzEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgSmhlbmdIZWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmRlMDQ3Ij5DIOWwgemdouW5lTwvdGV4dD4KICA8dGV4dCB4PSIyNDAiIHk9IjM0NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBKaGVuZ0hlaSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44OCkiPum7nuaTiiBb6ZaL5aeL5YuV55WrXSDpgLLlhaXnrKzkuIDluZXvvIzmiJbmjInpjbXnm6QgMC9DLzEvMi8zL0Ug5ris6KmmPC90ZXh0Pgo8L3N2Zz4=","bg_A1":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgNDgwIDM2MCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjN2RkM2ZjIj48L3N0b3A+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2UwZjJmZSI+PC9zdG9wPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjc2t5KSI+PC9yZWN0PgogIDxyZWN0IHk9IjI1NSIgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIxMDUiIGZpbGw9IiMyMmM1NWUiPjwvcmVjdD4KICA8Y2lyY2xlIGN4PSI3OCIgY3k9IjIxNSIgcj0iMzgiIGZpbGw9IiMxNTgwM2QiPjwvY2lyY2xlPjxyZWN0IHg9IjcwIiB5PSIyMzAiIHdpZHRoPSIxNiIgaGVpZ2h0PSIzNSIgZmlsbD0iIzc4MzUwZiI+PC9yZWN0PgogIDxyZWN0IHg9IjE0IiB5PSIxMiIgd2lkdGg9IjE2OCIgaGVpZ2h0PSIyOCIgcng9IjE0IiBmaWxsPSJyZ2JhKDE1LDIzLDQyLDAuNzIpIj48L3JlY3Q+CiAgPHRleHQgeD0iOTgiIHk9IjMxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZkZTA0NyI+QTEg56ys5LiA5bmVPC90ZXh0PgogIDx0ZXh0IHg9IjI0MCIgeT0iMzQ2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjg4KSI+56ys5LiA5bmV77ya5YWs5ZyS55u46YGH77yI5oyJIFQg6ZaL5ZWf5Zau5bmV5ris6Kmm5Y+v5YGc5Zyo5pys5bmV77yJPC90ZXh0Pgo8L3N2Zz4=","bg_A2":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgNDgwIDM2MCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNjBhNWZhIj48L3N0b3A+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2RiZWFmZSI+PC9zdG9wPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjc2t5KSI+PC9yZWN0PgogIDxyZWN0IHk9IjI1NSIgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIxMDUiIGZpbGw9IiMwMjg0YzciPjwvcmVjdD4KICA8ZWxsaXBzZSBjeD0iMzIwIiBjeT0iMjkyIiByeD0iMTM1IiByeT0iMzgiIGZpbGw9IiMzOGJkZjgiIGZpbGwtb3BhY2l0eT0iMC42Ij48L2VsbGlwc2U+CiAgPHJlY3QgeD0iMTQiIHk9IjEyIiB3aWR0aD0iMTY4IiBoZWlnaHQ9IjI4IiByeD0iMTQiIGZpbGw9InJnYmEoMTUsMjMsNDIsMC43MikiPjwvcmVjdD4KICA8dGV4dCB4PSI5OCIgeT0iMzEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgSmhlbmdIZWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmRlMDQ3Ij5BMiDnrKzkuozluZU8L3RleHQ+CiAgPHRleHQgeD0iMjQwIiB5PSIzNDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgSmhlbmdIZWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuODgpIj7nrKzkuozluZXvvJrmsaDloZjpgYfopovptKjptKjvvIjlhaflkKvmsLToirHliIbouqvvvIzliIfluZXnp5LmuIXpm7bvvIHvvIk8L3RleHQ+Cjwvc3ZnPg==","bg_A3":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgNDgwIDM2MCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjYTc4YmZhIj48L3N0b3A+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2Y1ZDBmZSI+PC9zdG9wPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjc2t5KSI+PC9yZWN0PgogIDxyZWN0IHk9IjI1NSIgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIxMDUiIGZpbGw9IiM0YWRlODAiPjwvcmVjdD4KICA8Y2lyY2xlIGN4PSIxMjAiIGN5PSI3MCIgcj0iMTAiIGZpbGw9IiNmZGUwNDciPjwvY2lyY2xlPjxjaXJjbGUgY3g9IjM2MCIgY3k9IjgwIiByPSIxMiIgZmlsbD0iI2ZiNzE4NSI+PC9jaXJjbGU+PGNpcmNsZSBjeD0iMjQwIiBjeT0iNTUiIHI9IjkiIGZpbGw9IiMzOGJkZjgiPjwvY2lyY2xlPgogIDxyZWN0IHg9IjE0IiB5PSIxMiIgd2lkdGg9IjE2OCIgaGVpZ2h0PSIyOCIgcng9IjE0IiBmaWxsPSJyZ2JhKDE1LDIzLDQyLDAuNzIpIj48L3JlY3Q+CiAgPHRleHQgeD0iOTgiIHk9IjMxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZkZTA0NyI+QTMg56ys5LiJ5bmVPC90ZXh0PgogIDx0ZXh0IHg9IjI0MCIgeT0iMzQ2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjg4KSI+56ys5LiJ5bmV77ya6LKT6LKT44CB54uX54uX44CB6bSo6bSo5aSn5ZCI6auU5rS+5bCN77yBPC90ZXh0Pgo8L3N2Zz4=","bg_E":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgNDgwIDM2MCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmI5MjNjIj48L3N0b3A+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZkZTY4YSI+PC9zdG9wPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjc2t5KSI+PC9yZWN0PgogIDxyZWN0IHk9IjI1NSIgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIxMDUiIGZpbGw9IiMxNTgwM2QiPjwvcmVjdD4KICA8cGF0aCBkPSJNNjAsMjU1IEExODAsMTUwIDAgMCwxIDQyMCwyNTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y0M2Y1ZSIgc3Ryb2tlLXdpZHRoPSIxMCIgb3BhY2l0eT0iMC41NSI+PC9wYXRoPjxwYXRoIGQ9Ik03NSwyNTUgQTE2NSwxMzUgMCAwLDEgNDA1LDI1NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmFjYzE1IiBzdHJva2Utd2lkdGg9IjEwIiBvcGFjaXR5PSIwLjU1Ij48L3BhdGg+PHBhdGggZD0iTTkwLDI1NSBBMTUwLDEyMCAwIDAsMSAzOTAsMjU1IiBmaWxsPSJub25lIiBzdHJva2U9IiMzOGJkZjgiIHN0cm9rZS13aWR0aD0iMTAiIG9wYWNpdHk9IjAuNTUiPjwvcGF0aD4KICA8cmVjdCB4PSIxNCIgeT0iMTIiIHdpZHRoPSIxNjgiIGhlaWdodD0iMjgiIHJ4PSIxNCIgZmlsbD0icmdiYSgxNSwyMyw0MiwwLjcyKSI+PC9yZWN0PgogIDx0ZXh0IHg9Ijk4IiB5PSIzMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBKaGVuZ0hlaSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNmZGUwNDciPkUg57WQ5bC+6Kyd5bmVPC90ZXh0PgogIDx0ZXh0IHg9IjI0MCIgeT0iMzQ2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjg4KSI+VEhFIEVORCDigJQg6Kyd6Kyd6KeA6LOe77yB5oyJIDAvQy8xLzIvMy9FIOiHqueUseWIh+aPm+WQhOW5lTwvdGV4dD4KPC9zdmc+","cat":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+CiAgPHBvbHlnb24gcG9pbnRzPSIyOCw0OCAzNiwxNiA1NiwzNiIgZmlsbD0iI2ZiOTIzYyIgc3Ryb2tlPSIjN2MyZDEyIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjwvcG9seWdvbj4KICA8cG9seWdvbiBwb2ludHM9IjkyLDQ4IDg0LDE2IDY0LDM2IiBmaWxsPSIjZmI5MjNjIiBzdHJva2U9IiM3YzJkMTIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PC9wb2x5Z29uPgogIDxwb2x5Z29uIHBvaW50cz0iMzQsNDIgMzksMjQgNTAsMzYiIGZpbGw9IiNmZWQ3YWEiPjwvcG9seWdvbj4KICA8cG9seWdvbiBwb2ludHM9Ijg2LDQyIDgxLDI0IDcwLDM2IiBmaWxsPSIjZmVkN2FhIj48L3BvbHlnb24+CiAgPGVsbGlwc2UgY3g9IjYwIiBjeT0iNjQiIHJ4PSIzNCIgcnk9IjMwIiBmaWxsPSIjZmI5MjNjIiBzdHJva2U9IiM3YzJkMTIiIHN0cm9rZS13aWR0aD0iMyI+PC9lbGxpcHNlPgogIDxlbGxpcHNlIGN4PSI2MCIgY3k9Ijc0IiByeD0iMjAiIHJ5PSIxNCIgZmlsbD0iI2ZmZWRkNSI+PC9lbGxpcHNlPgogIDxjaXJjbGUgY3g9IjQ2IiBjeT0iNTgiIHI9IjUiIGZpbGw9IiMwZjE3MmEiPjwvY2lyY2xlPgogIDxjaXJjbGUgY3g9Ijc0IiBjeT0iNTgiIHI9IjUiIGZpbGw9IiMwZjE3MmEiPjwvY2lyY2xlPgogIDxjaXJjbGUgY3g9IjQ4IiBjeT0iNTYiIHI9IjEuOCIgZmlsbD0iI2ZmZmZmZiI+PC9jaXJjbGU+CiAgPGNpcmNsZSBjeD0iNzYiIGN5PSI1NiIgcj0iMS44IiBmaWxsPSIjZmZmZmZmIj48L2NpcmNsZT4KICA8cG9seWdvbiBwb2ludHM9IjU2LDY2IDY0LDY2IDYwLDcxIiBmaWxsPSIjZjQzZjVlIj48L3BvbHlnb24+CiAgPHBhdGggZD0iTTUyLDc0IFE2MCw4MSA2OCw3NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2MyZDEyIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+CiAgPGxpbmUgeDE9IjIyIiB5MT0iNjQiIHgyPSIzNiIgeTI9IjY2IiBzdHJva2U9IiM3YzJkMTIiIHN0cm9rZS13aWR0aD0iMiI+PC9saW5lPgogIDxsaW5lIHgxPSIyMiIgeTE9IjcyIiB4Mj0iMzYiIHkyPSI3MSIgc3Ryb2tlPSIjN2MyZDEyIiBzdHJva2Utd2lkdGg9IjIiPjwvbGluZT4KICA8bGluZSB4MT0iODQiIHkxPSI2NiIgeDI9Ijk4IiB5Mj0iNjQiIHN0cm9rZT0iIzdjMmQxMiIgc3Ryb2tlLXdpZHRoPSIyIj48L2xpbmU+CiAgPGxpbmUgeDE9Ijg0IiB5MT0iNzEiIHgyPSI5OCIgeTI9IjcyIiBzdHJva2U9IiM3YzJkMTIiIHN0cm9rZS13aWR0aD0iMiI+PC9saW5lPgogIDxyZWN0IHg9IjI2IiB5PSI5NiIgd2lkdGg9IjY4IiBoZWlnaHQ9IjIwIiByeD0iMTAiIGZpbGw9IiMwZjE3MmEiPjwvcmVjdD4KICA8dGV4dCB4PSI2MCIgeT0iMTEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiI+QTAt6LKT6LKTPC90ZXh0Pgo8L3N2Zz4=","dog":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+CiAgPGVsbGlwc2UgY3g9IjI2IiBjeT0iNjAiIHJ4PSIxMiIgcnk9IjI0IiB0cmFuc2Zvcm09InJvdGF0ZSgxNCAyNiA2MCkiIGZpbGw9IiM3ODM1MGYiIHN0cm9rZT0iIzQ1MWEwMyIgc3Ryb2tlLXdpZHRoPSIzIj48L2VsbGlwc2U+CiAgPGVsbGlwc2UgY3g9Ijk0IiBjeT0iNjAiIHJ4PSIxMiIgcnk9IjI0IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTQgOTQgNjApIiBmaWxsPSIjNzgzNTBmIiBzdHJva2U9IiM0NTFhMDMiIHN0cm9rZS13aWR0aD0iMyI+PC9lbGxpcHNlPgogIDxlbGxpcHNlIGN4PSI2MCIgY3k9IjYyIiByeD0iMzMiIHJ5PSIzMCIgZmlsbD0iI2Q5NzcwNiIgc3Ryb2tlPSIjNDUxYTAzIiBzdHJva2Utd2lkdGg9IjMiPjwvZWxsaXBzZT4KICA8ZWxsaXBzZSBjeD0iNjAiIGN5PSI3MyIgcng9IjIxIiByeT0iMTUiIGZpbGw9IiNmZWYzYzciPjwvZWxsaXBzZT4KICA8Y2lyY2xlIGN4PSI0NyIgY3k9IjU2IiByPSI1IiBmaWxsPSIjMGYxNzJhIj48L2NpcmNsZT4KICA8Y2lyY2xlIGN4PSI3MyIgY3k9IjU2IiByPSI1IiBmaWxsPSIjMGYxNzJhIj48L2NpcmNsZT4KICA8Y2lyY2xlIGN4PSI0OSIgY3k9IjU0IiByPSIxLjgiIGZpbGw9IiNmZmZmZmYiPjwvY2lyY2xlPgogIDxjaXJjbGUgY3g9Ijc1IiBjeT0iNTQiIHI9IjEuOCIgZmlsbD0iI2ZmZmZmZiI+PC9jaXJjbGU+CiAgPGVsbGlwc2UgY3g9IjYwIiBjeT0iNjYiIHJ4PSI3IiByeT0iNSIgZmlsbD0iIzFlMjkzYiI+PC9lbGxpcHNlPgogIDxwYXRoIGQ9Ik01MSw3NSBRNjAsODQgNjksNzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzQ1MWEwMyIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PC9wYXRoPgogIDxlbGxpcHNlIGN4PSI2MCIgY3k9IjgwIiByeD0iNSIgcnk9IjYiIGZpbGw9IiNmYjcxODUiPjwvZWxsaXBzZT4KICA8cmVjdCB4PSIyNiIgeT0iOTYiIHdpZHRoPSI2OCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjMWUzYThhIj48L3JlY3Q+CiAgPHRleHQgeD0iNjAiIHk9IjExMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBKaGVuZ0hlaSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNmZmZmZmYiPkMt54uX54uXPC90ZXh0Pgo8L3N2Zz4=","duck":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+CiAgPGVsbGlwc2UgY3g9IjYwIiBjeT0iNjYiIHJ4PSIzNCIgcnk9IjI4IiBmaWxsPSIjZmFjYzE1IiBzdHJva2U9IiNhMTYyMDciIHN0cm9rZS13aWR0aD0iMyI+PC9lbGxpcHNlPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNDQiIHI9IjI0IiBmaWxsPSIjZmFjYzE1IiBzdHJva2U9IiNhMTYyMDciIHN0cm9rZS13aWR0aD0iMyI+PC9jaXJjbGU+CiAgPGNpcmNsZSBjeD0iNTAiIGN5PSI0MCIgcj0iNC41IiBmaWxsPSIjMGYxNzJhIj48L2NpcmNsZT4KICA8Y2lyY2xlIGN4PSI3MCIgY3k9IjQwIiByPSI0LjUiIGZpbGw9IiMwZjE3MmEiPjwvY2lyY2xlPgogIDxjaXJjbGUgY3g9IjUxLjUiIGN5PSIzOC41IiByPSIxLjYiIGZpbGw9IiNmZmZmZmYiPjwvY2lyY2xlPgogIDxjaXJjbGUgY3g9IjcxLjUiIGN5PSIzOC41IiByPSIxLjYiIGZpbGw9IiNmZmZmZmYiPjwvY2lyY2xlPgogIDxlbGxpcHNlIGN4PSI2MCIgY3k9IjUyIiByeD0iMTQiIHJ5PSI3IiBmaWxsPSIjZjk3MzE2IiBzdHJva2U9IiM5YTM0MTIiIHN0cm9rZS13aWR0aD0iMi4yIj48L2VsbGlwc2U+CiAgPHBhdGggZD0iTTM2LDY4IFEyNiw1NiAzOCw1MiIgZmlsbD0iI2ZkZTA0NyIgc3Ryb2tlPSIjYTE2MjA3IiBzdHJva2Utd2lkdGg9IjIuNSI+PC9wYXRoPgogIDxwYXRoIGQ9Ik04NCw2OCBROTQsNTYgODIsNTIiIGZpbGw9IiNmZGUwNDciIHN0cm9rZT0iI2ExNjIwNyIgc3Ryb2tlLXdpZHRoPSIyLjUiPjwvcGF0aD4KICA8cmVjdCB4PSIyNiIgeT0iOTYiIHdpZHRoPSI2OCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjMGY3NjZlIj48L3JlY3Q+CiAgPHRleHQgeD0iNjAiIHk9IjExMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBKaGVuZ0hlaSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNmZmZmZmYiPkEyLem0qOm0qDwvdGV4dD4KPC9zdmc+","btn":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iNjgiIHZpZXdCb3g9IjAgMCAxODAgNjgiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnYnRuIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmYmJmMjQiPjwvc3RvcD4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZWE1ODBjIj48L3N0b3A+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB4PSI0IiB5PSI2IiB3aWR0aD0iMTcyIiBoZWlnaHQ9IjU2IiByeD0iMjgiIGZpbGw9InVybCgjZ2J0bikiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI0Ij48L3JlY3Q+CiAgPHRleHQgeD0iOTAiIHk9IjQyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjZmZmZmZmIj7ilrYg6ZaL5aeL5YuV55WrPC90ZXh0Pgo8L3N2Zz4=","bubble":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj4KICA8Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIxNCIgZmlsbD0iIzM4YmRmOCIgZmlsbC1vcGFjaXR5PSIwLjcyIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMyI+PC9jaXJjbGU+CiAgPGNpcmNsZSBjeD0iMTUiIGN5PSIxNCIgcj0iNCIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjg1Ij48L2NpcmNsZT4KPC9zdmc+","star":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj4KICA8Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIxNCIgZmlsbD0iI2ZkZTA0NyIgZmlsbC1vcGFjaXR5PSIwLjcyIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMyI+PC9jaXJjbGU+CiAgPGNpcmNsZSBjeD0iMTUiIGN5PSIxNCIgcj0iNCIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjg1Ij48L2NpcmNsZT4KPC9zdmc+","sub_A0":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NDAiIGhlaWdodD0iNjYiIHZpZXdCb3g9IjAgMCA0NDAgNjYiPgogIDxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI0MzIiIGhlaWdodD0iNTgiIHJ4PSIxNiIgZmlsbD0icmdiYSgxNSwyMyw0MiwwLjg2KSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjMiPjwvcmVjdD4KICA8cmVjdCB4PSIxNCIgeT0iMTgiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzMCIgcng9IjEwIiBmaWxsPSIjMzhiZGY4Ij48L3JlY3Q+CiAgPHRleHQgeD0iNDUiIHk9IjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjMGYxNzJhIj5BMDwvdGV4dD4KICA8dGV4dCB4PSI5MCIgeT0iMzkiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgSmhlbmdIZWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmZmZmZmIj7plovlp4vli5XnlavvvJrmraHov47kvobliLDlpJrluZXli5XnlavkuJbnlYzvvIE8L3RleHQ+Cjwvc3ZnPg==","sub_A1":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NDAiIGhlaWdodD0iNjYiIHZpZXdCb3g9IjAgMCA0NDAgNjYiPgogIDxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI0MzIiIGhlaWdodD0iNTgiIHJ4PSIxNiIgZmlsbD0icmdiYSgxNSwyMyw0MiwwLjg2KSIgc3Ryb2tlPSIjNGFkZTgwIiBzdHJva2Utd2lkdGg9IjMiPjwvcmVjdD4KICA8cmVjdCB4PSIxNCIgeT0iMTgiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzMCIgcng9IjEwIiBmaWxsPSIjNGFkZTgwIj48L3JlY3Q+CiAgPHRleHQgeD0iNDUiIHk9IjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjMGYxNzJhIj5BMTwvdGV4dD4KICA8dGV4dCB4PSI5MCIgeT0iMzkiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgSmhlbmdIZWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmZmZmZmIj7nrKzkuIDluZXvvJrospPospPoiIfni5fni5flnKjpmb3lhYnlhazlnJLnm7jpgYc8L3RleHQ+Cjwvc3ZnPg==","sub_A2":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NDAiIGhlaWdodD0iNjYiIHZpZXdCb3g9IjAgMCA0NDAgNjYiPgogIDxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI0MzIiIGhlaWdodD0iNTgiIHJ4PSIxNiIgZmlsbD0icmdiYSgxNSwyMyw0MiwwLjg2KSIgc3Ryb2tlPSIjNjBhNWZhIiBzdHJva2Utd2lkdGg9IjMiPjwvcmVjdD4KICA8cmVjdCB4PSIxNCIgeT0iMTgiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzMCIgcng9IjEwIiBmaWxsPSIjNjBhNWZhIj48L3JlY3Q+CiAgPHRleHQgeD0iNDUiIHk9IjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjMGYxNzJhIj5BMjwvdGV4dD4KICA8dGV4dCB4PSI5MCIgeT0iMzkiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgSmhlbmdIZWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmZmZmZmIj7nrKzkuozluZXvvJrlnKjmsaDloZjpgYfopovlv6vmqILmuLjms7PnmoTptKjptKg8L3RleHQ+Cjwvc3ZnPg==","sub_A3":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NDAiIGhlaWdodD0iNjYiIHZpZXdCb3g9IjAgMCA0NDAgNjYiPgogIDxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI0MzIiIGhlaWdodD0iNTgiIHJ4PSIxNiIgZmlsbD0icmdiYSgxNSwyMyw0MiwwLjg2KSIgc3Ryb2tlPSIjZTg3OWY5IiBzdHJva2Utd2lkdGg9IjMiPjwvcmVjdD4KICA8cmVjdCB4PSIxNCIgeT0iMTgiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzMCIgcng9IjEwIiBmaWxsPSIjZTg3OWY5Ij48L3JlY3Q+CiAgPHRleHQgeD0iNDUiIHk9IjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IEpoZW5nSGVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjMGYxNzJhIj5BMzwvdGV4dD4KICA8dGV4dCB4PSI5MCIgeT0iMzkiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgSmhlbmdIZWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmZmZmZmIj7nrKzkuInluZXvvJrospPospPjgIHni5fni5foiIfptKjptKjnmoTlpKflkIjpq5TmtL7lsI08L3RleHQ+Cjwvc3ZnPg=="};
+
+// === GAMIFICATION / MISSIONS ===
+const missions = { scene: false, bug: false, single: false, path: false, flow: false, quiz: false };
+let quizCorrect = 0;
+function earnMission(key) {
+  if (missions[key]) return;
+  missions[key] = true;
+  const el = document.querySelector(`.m-item[data-m="${key}"]`);
+  if (el) { el.classList.add('done'); el.querySelector('.m-dot').textContent = '✓'; }
+  const count = Object.values(missions).filter(Boolean).length;
+  const xp = count * 100;
+  document.getElementById('xpFill').style.width = `${(count / 6) * 100}%`;
+  document.getElementById('xpTxt').textContent = `${xp} / 600 XP`;
+  const titles = ['見習動畫師', '場景切換手', '抓蟲偵探', '對話接力師', '分身工程師', '資深動畫導演', '🏆 多幕動畫總導演'];
+  document.getElementById('medalText').textContent = titles[count];
+}
+
+// === EVENT LOG ===
+const logBox = document.getElementById('logBox');
+function addLog(msg, cls = 'log-bc') {
+  const now = new Date();
+  const ts = `${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  const d = document.createElement('div');
+  d.className = 'log-line';
+  d.innerHTML = `<span class="log-t">[${ts}]</span> <span class="${cls}">${msg}</span>`;
+  logBox.appendChild(d);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('btnClrLog').onclick = () => { logBox.innerHTML = ''; };
+
+// === PRELOAD SVG IMAGES FOR 480x360 CANVAS ===
+const IMG = {};
+Object.keys(SVG_ASSETS).forEach(k => {
+  const im = new Image();
+  im.src = SVG_ASSETS[k];
+  IMG[k] = im;
+});
+
+// === 480x360 SCRATCH STAGE SIMULATOR ===
+const canvas = document.getElementById('stageCanvas');
+const ctx = canvas.getContext('2d');
+
+const sim = {
+  mode: 'fix', // 'fix' or 'bug'
+  scene: 'A0',
+  singleTest: 0,
+  speed: 1.0,
+  t: 0,          // seconds elapsed in current scene
+  lastTs: 0,
+  mouseX: 0, mouseY: 0, mouseDown: false,
+  btnScale: 100,
+  clones: [],
+  cloneTimer: 0,
+  // Director path lab
+  recording: false,
+  playingPath: false,
+  playIdx: 0,
+  pathPts: [], // {x, y, dir}
+  penStrokes: [], // persistent red pen strokes (stays across scenes in bug mode!)
+  dSprite: { visible: false, x: 0, y: 0, dir: 90, size: 100, say: '' },
+  glideDemo: null, // active glide simulation
+  loggedEvents: {}
+};
+
+function scratchToCanvas(sx, sy) { return [240 + sx, 180 - sy]; }
+function canvasToScratch(cx, cy) { return [cx - 240, 180 - cy]; }
+
+function enterScene(sc, isUserKey = false) {
+  if (isUserKey) earnMission('scene');
+  sim.scene = sc;
+  sim.t = 0;
+  sim.clones = [];
+  sim.cloneTimer = 0;
+  sim.loggedEvents = {};
+  sim.glideDemo = null;
+  sim.recording = false;
+  sim.playingPath = false;
+  document.getElementById('btnRec').classList.remove('on');
+
+  if (sim.mode === 'fix') {
+    sim.penStrokes = [];
+    sim.dSprite.visible = false;
+    sim.dSprite.say = '';
+    addLog(`廣播 [進入-${sc}] → 清場+第(${sc})幕（筆跡全清＋清場重置並等待）→ 換 bg_${sc} → 廣播 [啟動-${sc}]`, 'log-ok');
+  } else {
+    sim.dSprite.visible = true;
+    sim.dSprite.x = 0; sim.dSprite.y = 0; sim.dSprite.dir = 0; sim.dSprite.size = 100;
+    addLog(`廣播 [進入-${sc}] → 清場重置（⚠ 原版未清畫筆、D 紅點漏接清場留在 (0,0)）`, 'log-warn');
+  }
+
+  document.querySelectorAll('#sceneBtns .sc-btn').forEach(b => b.classList.toggle('active', b.dataset.sc === sc));
+  updateStatusBanner();
+}
+
+function updateStatusBanner() {
+  const b = document.getElementById('bugBanner');
+  if (sim.mode === 'bug') {
+    b.className = 'bug-banner bad';
+    const notes = {
+      A0: '❌ 原版 A0 問題：左上角殘留無用變數 [A0-貓貓: _d]，中央卡著漏接清場的 D 紅點，字幕淡入無節拍等待。',
+      C:  '❌ 原版 C 問題：C-狗狗每次生泡泡時本尊會瞬間閃成 bubble 造型！開始按鈕硬切 100↔115%，且 D 紅點擋在正中央。',
+      A1: '❌ 原版 A1 問題：手算秒數錯拍！貓貓說到 t=3.0s，狗狗在 t=2.5s 就提早插嘴，兩張對話框重疊搶話 0.5 秒！',
+      A2: '❌ 原版 A2 問題：貓貓與鴨鴨一進場同時開口疊話！鴨鴨本尊生泡泡時閃爍造型，且殘留 D 紅點。',
+      A3: '❌ 原版 A3 問題：貓(0s)/狗(0.6s)/鴨(1.2s)三方同時大亂鬥搶話，且 4.0 秒就切幕導致星星幾乎來不及撒！',
+      E:  '❌ 原版 E 問題：貓貓與狗狗同時說超長說明文互撞，且 E-狗狗本尊建星光分身時會造型閃爍！'
+    };
+    b.innerHTML = notes[sim.scene] || '';
+  } else {
+    b.className = 'bug-banner ok';
+    const notes = {
+      A0: '✅ 優化 A0：已移除無用 _d 監看器與 D 紅點幽靈，全角色完整初始化，字幕每步等待 0.03s 絲滑淡入淡出。',
+      C:  '✅ 優化 C：C-狗狗以私有 _isClone 隔離，本尊零閃爍；開始按鈕滑鼠移入絲滑緩動縮放＋點擊鎖防連點！',
+      A1: '✅ 優化 A1：貓貓講完台詞改用「廣播 [A1-狗狗接話] 並等待」，狗狗精準接棒，0 秒重疊永不錯拍！',
+      A2: '✅ 優化 A2：行為與對白解耦！鴨鴨背景游泳冒泡，收到「A2-鴨鴨接話」只說有限台詞即返還控制權，零死鎖！',
+      A3: '✅ 優化 A3：三人先串列接力喊口號，再廣播「A3-全體開跳」同步起舞＋滿天星光雨齊發，節奏滿分！',
+      E:  '✅ 優化 E：E-貓貓致謝完才交棒「E-狗狗接話」介紹 T 鍵與 R/P 導演鍵，星光分身全面 _isClone 隔離。'
+    };
+    b.innerHTML = notes[sim.scene] || '';
+  }
+}
+
+function logOnce(key, msg, cls = 'log-bc') {
+  if (!sim.loggedEvents[key]) { sim.loggedEvents[key] = true; addLog(msg, cls); }
+}
+
+function drawSprite(imgKey, sx, sy, scale = 100, ghost = 0, dir = 90, wHint = 86, hHint = 86) {
+  const im = IMG[imgKey];
+  if (!im || !im.complete) return;
+  const [cx, cy] = scratchToCanvas(sx, sy);
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, 1 - ghost / 100));
+  ctx.translate(cx, cy);
+  if (dir !== 90) ctx.rotate((dir - 90) * Math.PI / 180);
+  const s = scale / 100;
+  const w = (im.naturalWidth || wHint) * s;
+  const h = (im.naturalHeight || hHint) * s;
+  ctx.drawImage(im, -w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+
+function drawSpeech(sx, sy, text, warn = false) {
+  if (!text) return;
+  const [cx, cy] = scratchToCanvas(sx, sy);
+  ctx.save();
+  ctx.font = 'bold 12px "Microsoft JhengHei", sans-serif';
+  const padX = 10, padY = 6;
+  const tw = Math.min(200, ctx.measureText(text).width + padX * 2);
+  // simple wrap if > 180
+  const lines = [];
+  let cur = '';
+  for (const ch of text) {
+    if (ctx.measureText(cur + ch).width > 176) { lines.push(cur); cur = ch; }
+    else cur += ch;
+  }
+  if (cur) lines.push(cur);
+  const boxW = Math.max(...lines.map(l => ctx.measureText(l).width)) + padX * 2;
+  const boxH = lines.length * 16 + padY * 2;
+  let bx = Math.max(8, Math.min(472 - boxW, cx - boxW / 2));
+  let by = Math.max(8, cy - 52 - boxH);
+
+  ctx.fillStyle = warn ? '#fef2f2' : '#ffffff';
+  ctx.strokeStyle = warn ? '#dc2626' : '#94a3b8';
+  ctx.lineWidth = warn ? 2.5 : 1.8;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, boxW, boxH, 10);
+  ctx.fill(); ctx.stroke();
+
+  // tail
+  ctx.beginPath();
+  ctx.moveTo(Math.max(bx+10, Math.min(bx+boxW-16, cx-5)), by + boxH);
+  ctx.lineTo(Math.max(bx+14, Math.min(bx+boxW-10, cx+4)), by + boxH);
+  ctx.lineTo(Math.max(bx+8, Math.min(bx+boxW-12, cx-2)), by + boxH + 8);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = warn ? '#991b1b' : '#1e293b';
+  lines.forEach((l, i) => ctx.fillText(l, bx + padX, by + padY + 12 + i * 16));
+  ctx.restore();
+}
+
+function drawMonitor(x, y, label, val, isBugStray = false) {
+  ctx.save();
+  ctx.font = 'bold 11px "Microsoft JhengHei", sans-serif';
+  const lw = ctx.measureText(label).width;
+  const vw = Math.max(24, ctx.measureText(String(val)).width + 12);
+  const w = lw + vw + 18, h = 22;
+  ctx.fillStyle = isBugStray ? '#fee2e2' : '#e6f0ff';
+  ctx.strokeStyle = isBugStray ? '#dc2626' : '#cbd5e1';
+  ctx.lineWidth = isBugStray ? 1.8 : 1.2;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = isBugStray ? '#991b1b' : '#1e293b';
+  ctx.fillText(label, x + 7, y + 15);
+  ctx.fillStyle = isBugStray ? '#dc2626' : '#ff8c1a';
+  ctx.beginPath(); ctx.roundRect(x + lw + 12, y + 3, vw, h - 6, 4); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.fillText(String(val), x + lw + 18, y + 15);
+  ctx.restore();
+}
+
+function lerp(a, b, p) { return a + (b - a) * Math.max(0, Math.min(1, p)); }
+
+function stepAndRender(ts) {
+  if (!sim.lastTs) sim.lastTs = ts;
+  const rawDt = Math.min(0.05, (ts - sim.lastTs) / 1000);
+  sim.lastTs = ts;
+  const dt = rawDt * sim.speed;
+  sim.t += dt;
+
+  // 1. Background
+  const bgKey = 'bg_' + sim.scene;
+  ctx.clearRect(0, 0, 480, 360);
+  if (IMG[bgKey] && IMG[bgKey].complete) ctx.drawImage(IMG[bgKey], 0, 0, 480, 360);
+  else { ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 480, 360); }
+
+  // 2. Persistent pen strokes (from Director path recording)
+  if (sim.penStrokes.length > 0) {
+    ctx.save();
+    ctx.strokeStyle = '#ff3b30';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const seg of sim.penStrokes) {
+      if (seg.length < 2) continue;
+      ctx.beginPath();
+      seg.forEach((p, idx) => {
+        const [cx, cy] = scratchToCanvas(p.x, p.y);
+        if (idx === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+      });
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 3. Scene Logic
+  const t = sim.t;
+  let warnBanner = '';
+
+  // Update clones
+  for (let i = sim.clones.length - 1; i >= 0; i--) {
+    const cl = sim.clones[i];
+    cl.age += dt;
+    cl.x += cl.vx * dt;
+    cl.y += cl.vy * dt;
+    cl.ghost += cl.vGhost * dt;
+    drawSprite(cl.img, cl.x, cl.y, cl.size, cl.ghost, 90, 28, 28);
+    if (cl.age >= cl.life || cl.ghost >= 100) sim.clones.splice(i, 1);
+  }
+
+  if (sim.scene === 'A0') {
+    const subGhost = t < 0.35 ? lerp(100, 0, t / 0.35) : (t < 3.0 ? 0 : lerp(0, 100, (t - 3.0) / 0.35));
+    if (subGhost < 100) drawSprite('sub_A0', 0, 128, 100, subGhost, 90, 260, 40);
+    let cx = lerp(-200, 0, t / 1.2), cy = -70, say = '';
+    if (t >= 1.2 && t < 3.2) say = '嗨！我是 A0-貓貓，開始動畫囉！';
+    else if (t >= 3.2 && t < 3.8) {
+      const jt = (t - 3.2) % 0.3;
+      cy = jt < 0.15 ? -46 : -70;
+    }
+    drawSprite('cat', cx, cy, 100, 0);
+    drawSpeech(cx, cy, say);
+    if (t >= 4.4 && sim.singleTest === 0 && !sim.recording && !sim.playingPath && !sim.glideDemo) {
+      enterScene('C');
+    }
+  }
+  else if (sim.scene === 'C') {
+    // Start button hover
+    const overBtn = Math.abs(sim.mouseX - 0) < 76 && Math.abs(sim.mouseY - (-70)) < 28;
+    const targetS = overBtn ? 115 : 100;
+    if (sim.mode === 'fix') sim.btnScale += (targetS - sim.btnScale) * Math.min(1, dt * 14);
+    else sim.btnScale = targetS;
+    drawSprite('btn', 0, -70, sim.btnScale, 0, 90, 140, 48);
+
+    // Dog bobbing + bubbles
+    const phase = t % 1.0;
+    const dy = phase < 0.5 ? lerp(-60, -40, phase / 0.5) : lerp(-40, -60, (phase - 0.5) / 0.5);
+    sim.cloneTimer += dt;
+    let flickerBubble = false;
+    if (sim.cloneTimer >= 0.85) {
+      sim.cloneTimer = 0;
+      if (sim.mode === 'bug') flickerBubble = true;
+      sim.clones.push({
+        img: 'bubble', x: 110 + Math.random() * 70, y: -30,
+        vx: 0, vy: 110, size: 60, ghost: 0, vGhost: 95, age: 0, life: 1.05
+      });
+    }
+    if (sim.mode === 'bug' && sim.cloneTimer < 0.12) {
+      drawSprite('bubble', 145, dy, 100, 0, 90, 48, 48);
+      warnBanner = '⚠ 原版 Bug：C-狗狗本尊瞬間切換成 bubble 造型造成閃爍！';
+    } else {
+      drawSprite('dog', 145, dy, 100, 0);
+    }
+  }
+  else if (sim.scene === 'A1') {
+    const subGhost = t < 0.35 ? lerp(100, 0, t / 0.35) : (t < 3.0 ? 0 : lerp(0, 100, (t - 3.0) / 0.35));
+    if (subGhost < 100) drawSprite('sub_A1', 0, 128, 100, subGhost, 90, 260, 40);
+    const catX = lerp(-210, -85, t / 1.0);
+    const dogX = lerp(210, 90, t / 1.0);
+    drawSprite('cat', catX, -70, 100, 0);
+    drawSprite('dog', dogX, -70, 100, 0);
+
+    if (sim.mode === 'bug') {
+      const catSay = (t >= 1.0 && t < 3.0) ? '早安狗狗！第一幕開始囉！' : '';
+      const dogSay = (t >= 2.5 && t < 4.5) ? '汪！我們一起去第二幕找鴨鴨吧！' : '';
+      const overlap = !!(catSay && dogSay);
+      if (overlap) {
+        warnBanner = '⚠ 原版 Bug：手算秒數錯拍！貓與狗同時搶話重疊 0.5 秒！';
+        logOnce('a1_bug', '⚠ 偵測到搶話衝突：t=2.5~3.0s 貓貓與狗狗對話框重疊 0.5 秒！', 'log-warn');
+      }
+      drawSpeech(catX, -70, catSay, overlap);
+      drawSpeech(dogX, -70, dogSay, overlap);
+      if (t >= 5.0 && sim.singleTest === 0 && !sim.recording && !sim.playingPath) enterScene('A2');
+    } else {
+      const catSay = (t >= 1.0 && t < 3.0) ? '早安狗狗！第一幕開始囉！' : '';
+      if (t >= 3.0) logOnce('a1_rel', '廣播 [A1-狗狗接話] 並等待 → A1-狗狗接棒發言（0 重疊）', 'log-ok');
+      const dogSay = (t >= 3.0 && t < 5.0) ? '汪！我們一起去第二幕找鴨鴨吧！' : '';
+      drawSpeech(catX, -70, catSay);
+      drawSpeech(dogX, -70, dogSay);
+      if (t >= 5.5 && sim.singleTest === 0 && !sim.recording && !sim.playingPath) enterScene('A2');
+    }
+  }
+  else if (sim.scene === 'A2') {
+    const subGhost = t < 0.35 ? lerp(100, 0, t / 0.35) : (t < 3.0 ? 0 : lerp(0, 100, (t - 3.0) / 0.35));
+    if (subGhost < 100) drawSprite('sub_A2', 0, 128, 100, subGhost, 90, 260, 40);
+    drawSprite('cat', -110, -65, 100, 0);
+
+    let duckX = 95;
+    if (sim.mode === 'fix' || t >= 1.8) {
+      const st = (sim.mode === 'fix' ? t : t - 1.8) % 1.4;
+      duckX = st < 0.7 ? lerp(60, 140, st / 0.7) : lerp(140, 60, (st - 0.7) / 0.7);
+      sim.cloneTimer += dt;
+      if (sim.cloneTimer >= 0.7) {
+        sim.cloneTimer = 0;
+        sim.clones.push({
+          img: 'bubble', x: duckX, y: -57, vx: (Math.random()-0.5)*30, vy: 85,
+          size: 55, ghost: 0, vGhost: 95, age: 0, life: 1.05
+        });
+      }
+    }
+    if (sim.mode === 'bug' && t >= 1.8 && sim.cloneTimer < 0.1) {
+      drawSprite('bubble', duckX, -75, 100, 0, 90, 48, 48);
+    } else {
+      drawSprite('duck', duckX, -75, 100, 0);
+    }
+
+    if (sim.mode === 'bug') {
+      const catSay = t < 2.5 ? '第二幕真乾淨！完全沒殘留 A0/C/A1！' : '';
+      const duckSay = t < 1.8 ? '呱呱！歡迎來到第二幕池塘！' : '';
+      const ov = !!(catSay && duckSay);
+      if (ov) {
+        warnBanner = '⚠ 原版 Bug：A2 貓與鴨一開場就同時說話泡泡互撞！';
+        logOnce('a2_bug', '⚠ 偵測到疊話：A2-貓貓 與 A2-鴨鴨 同時於 t=0s 開口！', 'log-warn');
+      }
+      drawSpeech(-110, -65, catSay, ov);
+      drawSpeech(duckX, -75, duckSay, ov);
+      if (t >= 4.6 && sim.singleTest === 0 && !sim.recording && !sim.playingPath) enterScene('A3');
+    } else {
+      const catSay = t < 2.2 ? '第二幕真乾淨！完全沒殘留 A0/C/A1！' : '';
+      if (t >= 2.2) logOnce('a2_rel', '廣播 [A2-鴨鴨接話] 並等待（僅跑台詞不卡游泳，零死鎖）', 'log-ok');
+      const duckSay = (t >= 2.2 && t < 4.0) ? '呱呱！歡迎來到第二幕池塘！' : '';
+      drawSpeech(-110, -65, catSay);
+      drawSpeech(duckX, -75, duckSay);
+      if (t >= 5.6 && sim.singleTest === 0 && !sim.recording && !sim.playingPath) enterScene('A3');
+    }
+  }
+  else if (sim.scene === 'A3') {
+    const subGhost = t < 0.35 ? lerp(100, 0, t / 0.35) : (t < 3.0 ? 0 : lerp(0, 100, (t - 3.0) / 0.35));
+    if (subGhost < 100) drawSprite('sub_A3', 0, 128, 100, subGhost, 90, 260, 40);
+
+    if (sim.mode === 'bug') {
+      let cy = -65, dy = -65;
+      if (t >= 2.0 && t < 3.2) cy = ((t - 2.0) % 0.4 < 0.2) ? -43 : -65;
+      if (t >= 2.6) { const p = (t - 2.6) % 0.8; dy = p < 0.4 ? lerp(-65, -45, p/0.4) : lerp(-45, -65, (p-0.4)/0.4); }
+      if (t >= 3.2) {
+        sim.cloneTimer += dt;
+        if (sim.cloneTimer >= 0.45) {
+          sim.cloneTimer = 0;
+          sim.clones.push({ img: 'star', x: -180 + Math.random()*360, y: 150, vx: 0, vy: -120, size: 65, ghost: 0, vGhost: 70, age: 0, life: 1.4 });
+        }
+      }
+      drawSprite('cat', -135, cy, 100, 0);
+      drawSprite('dog', 0, dy, 100, 0);
+      drawSprite('duck', 135, -65, 100, 0);
+      const s1 = t < 2.0 ? '第三幕大合體！大家一起跳舞！' : '';
+      const s2 = (t >= 0.6 && t < 2.6) ? '汪汪！三個人一起好熱鬧！' : '';
+      const s3 = (t >= 1.2 && t < 3.2) ? '呱呱！派對星光撒起來！' : '';
+      const ov = ([s1,s2,s3].filter(Boolean).length >= 2);
+      if (ov) {
+        warnBanner = '⚠ 原版 Bug：三角色同時大亂鬥搶話！且 4 秒切幕星光根本來不及撒！';
+        logOnce('a3_bug', '⚠ 三方搶話衝突（t=0.6~2.6s），且 4.0s 就提早切去 E 幕！', 'log-warn');
+      }
+      drawSpeech(-135, cy, s1, ov); drawSpeech(0, dy, s2, ov); drawSpeech(135, -65, s3, ov);
+      if (t >= 4.0 && sim.singleTest === 0 && !sim.recording && !sim.playingPath) enterScene('E');
+    } else {
+      let cy = -65, dy = -65;
+      const party = t >= 5.4;
+      if (party) {
+        logOnce('a3_party', '廣播 [A3-全體開跳] → 三角同步跳舞＋滿天星光雨！', 'log-ok');
+        cy = ((t - 5.4) % 0.4 < 0.2) ? -43 : -65;
+        const p = (t - 5.4) % 0.8;
+        dy = p < 0.4 ? lerp(-65, -45, p/0.4) : lerp(-45, -65, (p-0.4)/0.4);
+        sim.cloneTimer += dt;
+        if (sim.cloneTimer >= 0.28) {
+          sim.cloneTimer = 0;
+          sim.clones.push({ img: 'star', x: -180 + Math.random()*360, y: 150, vx: 0, vy: -125, size: 65, ghost: 0, vGhost: 75, age: 0, life: 1.3 });
+        }
+      }
+      drawSprite('cat', -135, cy, 100, 0);
+      drawSprite('dog', 0, dy, 100, 0);
+      drawSprite('duck', 135, -65, 100, 0);
+      if (t < 1.8) drawSpeech(-135, cy, '第三幕大合體！大家一起跳舞！');
+      else if (t < 3.6) { logOnce('a3_d', '廣播 [A3-狗狗接話] 並等待', 'log-ok'); drawSpeech(0, dy, '汪汪！三個人一起好熱鬧！'); }
+      else if (t < 5.4) { logOnce('a3_k', '廣播 [A3-鴨鴨接話] 並等待', 'log-ok'); drawSpeech(135, -65, '呱呱！派對星光撒起來！'); }
+      if (t >= 8.2 && sim.singleTest === 0 && !sim.recording && !sim.playingPath) enterScene('E');
+    }
+  }
+  else if (sim.scene === 'E') {
+    const pC = t % 1.6;
+    const cy = (t >= 2.8) ? (pC < 0.8 ? lerp(-60,-45,pC/0.8) : lerp(-45,-60,(pC-0.8)/0.8)) : -60;
+    const pD = t % 1.4;
+    const dy = (t >= (sim.mode === 'fix' ? 6.0 : 3.5)) ? (pD < 0.7 ? lerp(-60,-40,pD/0.7) : lerp(-40,-60,(pD-0.7)/0.7)) : -60;
+
+    if (t >= (sim.mode === 'fix' ? 2.8 : 3.5)) {
+      sim.cloneTimer += dt;
+      if (sim.cloneTimer >= 0.55) {
+        sim.cloneTimer = 0;
+        sim.clones.push({ img: 'star', x: -170 + Math.random()*340, y: -90, vx: 0, vy: 135, size: 60, ghost: 0, vGhost: 85, age: 0, life: 1.15 });
+      }
+    }
+    drawSprite('cat', -90, cy, 105, 0);
+    drawSprite('dog', 90, dy, 105, 0);
+    if (sim.mode === 'bug') {
+      const s1 = t < 3.5 ? '謝謝收看！按 0/C/1/2/3/E 可重播任一幕～' : '';
+      const s2 = t < 3.5 ? '汪！按 T 鍵可以開關「單幕測試」喔！' : '';
+      if (s1 && s2) warnBanner = '⚠ 原版 Bug：結尾兩人同時講超長說明文互相干擾！';
+      drawSpeech(-90, cy, s1, true); drawSpeech(90, dy, s2, true);
+    } else {
+      if (t < 2.8) drawSpeech(-90, cy, '謝謝收看！按 0/C/1/2/3/E 可重播任一幕～');
+      else if (t < 6.0) {
+        logOnce('e_dog', '廣播 [E-狗狗接話] → 依序介紹 T / R / P 快捷鍵', 'log-ok');
+        drawSpeech(90, dy, '汪！按 T 鍵開關單幕測試，按 R/P 體驗導演路徑！');
+      }
+    }
+  }
+
+  // 4. Director Path Playback / Glide Demo / Stray Bug Dot
+  if (sim.playingPath && sim.pathPts.length > 0) {
+    sim.playIdx += dt * 24;
+    const idx = Math.floor(sim.playIdx);
+    if (idx >= sim.pathPts.length) {
+      sim.playingPath = false;
+      if (sim.mode === 'fix') sim.dSprite.visible = false;
+      addLog(`播放路徑完成（共 ${sim.pathPts.length} 個取樣點）`, 'log-ok');
+    } else {
+      const p = sim.pathPts[idx];
+      sim.dSprite.visible = true;
+      sim.dSprite.x = p.x; sim.dSprite.y = p.y; sim.dSprite.dir = p.dir; sim.dSprite.size = 120;
+    }
+  }
+
+  if (sim.glideDemo) {
+    const g = sim.glideDemo;
+    g.step++;
+    sim.dSprite.visible = true;
+    if (sim.mode === 'bug') {
+      // Simulate raw wrap-around spin & boundary deadlock!
+      sim.dSprite.x = Math.min(235, sim.dSprite.x + (g.tx - sim.dSprite.x) / 4);
+      sim.dSprite.y += (g.ty - sim.dSprite.y) / 4;
+      sim.dSprite.dir += (g.tdir - sim.dSprite.dir) / 3; // spins backwards 340 deg!
+      sim.dSprite.size = Math.min(160, sim.dSprite.size + (g.tsize - sim.dSprite.size) / 3);
+      warnBanner = `⚠ 原版 glide 死鎖中！第 ${g.step} 步：目標 x=280 被邊界夾在 235 永遠無法結束，且角度倒轉 340°！`;
+      if (g.step > 110) { sim.glideDemo = null; addLog('⚠ 模擬器強制中斷無窮迴圈（原版 Scratch 會卡死！）', 'log-warn'); }
+    } else {
+      sim.dSprite.x = Math.min(235, sim.dSprite.x + (g.tx - sim.dSprite.x) / 4);
+      sim.dSprite.y += (g.ty - sim.dSprite.y) / 4;
+      const dAng = ((((g.tdir - sim.dSprite.dir) + 180) % 360 + 360) % 360) - 180;
+      sim.dSprite.dir += dAng / 3;
+      sim.dSprite.size = Math.min(160, sim.dSprite.size + (g.tsize - sim.dSprite.size) / 3);
+      if (g.step >= 45) {
+        sim.glideDemo = null;
+        addLog('✅ 優化 glide 完成：採最短角差 +20° 旋轉，並於 45 步安全保底收斂（絕不死鎖）！', 'log-ok');
+      }
+    }
+  }
+
+  if (sim.dSprite.visible || sim.mode === 'bug') {
+    const [dx, dy] = scratchToCanvas(sim.dSprite.x, sim.dSprite.y);
+    ctx.save();
+    ctx.translate(dx, dy);
+    ctx.rotate((sim.dSprite.dir - 90) * Math.PI / 180);
+    // draw visible director arrow/dot
+    ctx.fillStyle = sim.mode === 'bug' ? '#ef4444' : '#7c3aed';
+    ctx.beginPath(); ctx.arc(0, 0, 7 * (sim.dSprite.size / 100), 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    // direction arrow
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(3, -5); ctx.lineTo(3, 5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    if (sim.mode === 'bug' && !sim.recording && !sim.playingPath && !sim.glideDemo) {
+      ctx.save();
+      ctx.font = 'bold 10px "Microsoft JhengHei", sans-serif';
+      ctx.fillStyle = 'rgba(220,38,38,0.92)';
+      ctx.fillText('D(漏接清場)', dx + 10, dy + 4);
+      ctx.restore();
+    }
+  }
+
+  // 5. Scratch Variable Monitors
+  drawMonitor(346, 8, '目前幕次', sim.scene);
+  drawMonitor(346, 36, '單幕測試', sim.singleTest);
+  if (sim.mode === 'bug') {
+    drawMonitor(8, 8, 'A0-貓貓: _d', 0, true);
+  }
+
+  // 6. Recording / Warning Overlay Bar
+  if (sim.recording) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(220,38,38,0.9)';
+    ctx.fillRect(0, 334, 480, 26);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`● 導演錄製中：請在舞台上按住滑鼠拖曳繪製路徑（已取樣 ${sim.pathPts.length} 點，按 P 播放）`, 12, 351);
+    ctx.restore();
+  } else if (warnBanner) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(185,28,28,0.92)';
+    ctx.fillRect(0, 334, 480, 26);
+    ctx.fillStyle = '#fef2f2';
+    ctx.font = 'bold 11.5px "Microsoft JhengHei", sans-serif';
+    ctx.fillText(warnBanner, 10, 351);
+    ctx.restore();
+  }
+
+  document.getElementById('stageStatus').textContent =
+    `狀態：${sim.mode === 'fix' ? '✅ 優化版' : '❌ 原版地雷'} ｜ 幕次 ${sim.scene} ｜ t=${sim.t.toFixed(1)}s ｜ 分身 ${sim.clones.length}`;
+  requestAnimationFrame(stepAndRender);
+}
+
+// Mouse / Touch Interaction on Stage (C button click + Director Path Recording)
+function getStagePos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  const cx = (clientX - rect.left) * (480 / rect.width);
+  const cy = (clientY - rect.top) * (360 / rect.height);
+  return canvasToScratch(cx, cy);
+}
+
+canvas.addEventListener('pointerdown', e => {
+  const [sx, sy] = getStagePos(e);
+  sim.mouseX = sx; sim.mouseY = sy; sim.mouseDown = true;
+
+  if (sim.recording) {
+    if (sim.mode === 'bug' && sim.pathPts.length === 0) {
+      // Simulate real Bug: first point pulls from (0,0)!
+      sim.penStrokes.push([{ x: 0, y: 0 }, { x: sx, y: sy }]);
+      sim.pathPts.push({ x: sx, y: sy, dir: Math.atan2(sx, sy) * 180 / Math.PI });
+      addLog('⚠ 原版錄路徑 Bug：首點讀取清單第 0 項回傳空值，強制從 (0,0) 拉出一條紅線！', 'log-warn');
+    } else {
+      sim.penStrokes.push([{ x: sx, y: sy }]);
+      sim.pathPts.push({ x: sx, y: sy, dir: 90 });
+    }
+    sim.dSprite.visible = true; sim.dSprite.x = sx; sim.dSprite.y = sy;
+    document.getElementById('ptCnt').textContent = sim.pathPts.length;
+    return;
+  }
+
+  if (sim.scene === 'C' && Math.abs(sx) < 76 && Math.abs(sy - (-70)) < 28) {
+    addLog('點擊 [C-開始按鈕] → 點擊鎖上鎖 → 廣播 [進入-A1]', 'log-ok');
+    enterScene('A1', true);
+  }
+});
+
+canvas.addEventListener('pointermove', e => {
+  const [sx, sy] = getStagePos(e);
+  sim.mouseX = sx; sim.mouseY = sy;
+  if (sim.recording && sim.mouseDown && sim.penStrokes.length > 0) {
+    const last = sim.pathPts[sim.pathPts.length - 1];
+    const dist = last ? Math.hypot(sx - last.x, sy - last.y) : 999;
+    const minDist = sim.mode === 'fix' ? 6 : 0; // bug mode spams duplicate points!
+    if (dist > minDist) {
+      const dir = last ? (Math.atan2(sx - last.x, sy - last.y) * 180 / Math.PI) : 90;
+      sim.pathPts.push({ x: sx, y: sy, dir });
+      sim.penStrokes[sim.penStrokes.length - 1].push({ x: sx, y: sy });
+      sim.dSprite.x = sx; sim.dSprite.y = sy; sim.dSprite.dir = dir;
+      document.getElementById('ptCnt').textContent = sim.pathPts.length;
+    }
+  }
+});
+window.addEventListener('pointerup', () => { sim.mouseDown = false; });
+
+// Control Buttons
+document.getElementById('btnFlag').onclick = () => {
+  sim.singleTest = 0;
+  document.getElementById('btnSingle').classList.remove('on');
+  document.getElementById('btnSingle').textContent = 'T 單幕測試：關 (0)';
+  enterScene('A0');
+};
+document.getElementById('btnReplay').onclick = () => enterScene(sim.scene);
+document.getElementById('btnBugMode').onclick = () => {
+  sim.mode = 'bug';
+  document.getElementById('btnBugMode').classList.add('active');
+  document.getElementById('btnFixMode').classList.remove('active');
+  earnMission('bug');
+  enterScene(sim.scene);
+};
+document.getElementById('btnFixMode').onclick = () => {
+  sim.mode = 'fix';
+  document.getElementById('btnFixMode').classList.add('active');
+  document.getElementById('btnBugMode').classList.remove('active');
+  enterScene(sim.scene);
+};
+document.querySelectorAll('#sceneBtns .sc-btn').forEach(b => {
+  b.onclick = () => enterScene(b.dataset.sc, true);
+});
+function toggleSingleTest() {
+  sim.singleTest = sim.singleTest ? 0 : 1;
+  const btn = document.getElementById('btnSingle');
+  btn.classList.toggle('on', sim.singleTest === 1);
+  btn.textContent = sim.singleTest ? 'T 單幕測試：開 (1)' : 'T 單幕測試：關 (0)';
+  addLog(`按下 T 鍵 → 變數 [單幕測試] 設為 ${sim.singleTest}`, 'log-bc');
+  earnMission('single');
+}
+document.getElementById('btnSingle').onclick = toggleSingleTest;
+
+function startRecord() {
+  sim.recording = !sim.recording;
+  const btn = document.getElementById('btnRec');
+  btn.classList.toggle('on', sim.recording);
+  if (sim.recording) {
+    sim.playingPath = false;
+    sim.pathPts = [];
+    sim.penStrokes = [];
+    document.getElementById('ptCnt').textContent = '0';
+    addLog(`廣播 [紀錄路徑] → 請在 480×360 舞台上按住滑鼠拖曳畫出軌跡！`, 'log-bc');
+  } else {
+    addLog(`錄製結束（共 ${sim.pathPts.length} 點），按 P 鍵播放！`, 'log-ok');
+  }
+}
+function playPath() {
+  sim.recording = false;
+  document.getElementById('btnRec').classList.remove('on');
+  if (sim.pathPts.length === 0) {
+    // Auto-create a demo arc if user didn't draw yet, or remind them
+    for (let i = 0; i <= 24; i++) {
+      const a = (i / 24) * Math.PI;
+      const x = -160 + (i / 24) * 320;
+      const y = -60 + Math.sin(a) * 140;
+      sim.pathPts.push({ x, y, dir: 90 - Math.cos(a) * 45 });
+    }
+    document.getElementById('ptCnt').textContent = sim.pathPts.length;
+    addLog('尚未手繪路徑 → 已自動載入示範弧線（25 點），也可按 R 鍵親自繪製！', 'log-bc');
+  }
+  sim.playingPath = true;
+  sim.playIdx = 0;
+  earnMission('path');
+  addLog(`廣播 [動畫start] → 依序播放 _x / _y / _dir 清單（${sim.pathPts.length} 點）`, 'log-ok');
+}
+document.getElementById('btnRec').onclick = startRecord;
+document.getElementById('btnPlay').onclick = playPath;
+
+document.getElementById('btnGlideTest').onclick = () => {
+  sim.recording = false; sim.playingPath = false;
+  sim.dSprite = { visible: true, x: -120, y: -60, dir: 170, size: 100, say: '' };
+  sim.glideDemo = { tx: 280, ty: 80, tdir: -170, tsize: 200, step: 0 };
+  addLog(`呼叫 glide(x=280, y=80, dir=-170°, size=200%) ｜ 起始 170°→目標 -170°（測試 ±180° 跳變與邊界防死鎖）`, 'log-bc');
+};
+
+document.getElementById('spdRange').oninput = e => {
+  sim.speed = parseFloat(e.target.value);
+  document.getElementById('spdLbl').textContent = sim.speed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+};
+
+// Keyboard Shortcuts
+window.addEventListener('keydown', e => {
+  if (document.getElementById('lightbox').classList.contains('open')) {
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') navLb(-1);
+    if (e.key === 'ArrowRight') navLb(1);
+    return;
+  }
+  const k = e.key.toLowerCase();
+  const map = { '0':'A0', 'c':'C', '1':'A1', '2':'A2', '3':'A3', 'e':'E' };
+  if (map[k]) enterScene(map[k], true);
+  else if (k === 't') toggleSingleTest();
+  else if (k === 'r') startRecord();
+  else if (k === 'p') playPath();
+});
+
+// === 6 UNITS: SCRATCH BLOCKS + DUAL-TRACK FLOWCHART DATA ===
+const UNITS = [
+  {
+    name: '01 Stage 舞台總控：兩段式清場轉場引擎',
+    badNote: '❌ 原版 Stage 的 [清場+第(幕)幕] 少了「筆跡全部清除」，導致 D 畫完紅線切幕後全場殘留；左上角還殘留無用變數 A0-貓貓:_d，且缺少 R/P 導演快捷鍵。',
+    goodNote: '✅ 優化版在清場積木加入 pen_clear 與全域「點擊鎖 = 0」，拔除無用 _d 監看器，所有路徑清單歸 D 私有，並接通 R/P 快捷鍵！',
+    badBlocks: [
+      { c:'sb-my hat', t:'定義 清場+第 <span class="sb-arg">幕</span> 幕' },
+      { c:'sb-ct', t:'停止 <span class="sb-arg">這個角色的其他程式</span>' },
+      { c:'sb-lk', t:'停播所有音效 ＋ 清除所有圖像效果' },
+      { c:'sb-va sb-bug', t:'⚠ 缺少「筆跡全部清除」與「點擊鎖重置」' },
+      { c:'sb-va', t:'變數 <span class="sb-arg">目前幕次</span> 設為 <span class="sb-arg">幕</span>' },
+      { c:'sb-ev', t:'廣播訊息 <span class="sb-arg">清場重置</span> 並等待' }
+    ],
+    goodBlocks: [
+      { c:'sb-my hat', t:'定義 清場+第 <span class="sb-arg">幕</span> 幕' },
+      { c:'sb-ct', t:'停止 <span class="sb-arg">這個角色的其他程式</span> ＋ 停播所有音效' },
+      { c:'sb-pn sb-fix', t:'筆跡全部清除（徹底清除跨幕殘留紅線）' },
+      { c:'sb-lk', t:'清除所有圖像效果' },
+      { c:'sb-va sb-fix', t:'變數 <span class="sb-arg">點擊鎖</span> 設為 <span class="sb-arg">0</span>' },
+      { c:'sb-va', t:'變數 <span class="sb-arg">目前幕次</span> 設為 <span class="sb-arg">幕</span>' },
+      { c:'sb-ev sb-fix', t:'廣播訊息 <span class="sb-arg">清場重置</span> 並等待 → 換背景 → 啟動-X' }
+    ],
+    fc: {
+      leftTitle: 'Stage 舞台總控主軌（唯一轉場指揮官）',
+      rightTitle: '全體 17 角色統一清場接收軌（含 D 導演）',
+      linkFrom: 3, linkTxt: '廣播清場並等待 ⇢',
+      left: [
+        { type:'start', t:'當收到 [進入-X]（或按 0/C/1/2/3/E）' },
+        { type:'proc', cat:'pen', t:'停舊程式・停音效・筆跡全部清除', s:'杜絕跨幕紅線與音效打架' },
+        { type:'proc', cat:'var', t:'點擊鎖 = 0 ｜ 目前幕次 = X', s:'更新全域狀態與按鈕鎖' },
+        { type:'spawn', t:'廣播訊息 [清場重置] 並等待', s:'強制等 17 角色清完才換幕' },
+        { type:'proc', cat:'looks', t:'背景換成 [bg_X]', s:'畫面已全淨空，安全切換' },
+        { type:'spawn', t:'廣播訊息 [啟動-X]', s:'喚醒該幕所屬角色登場' },
+        { type:'end', t:'轉場完成（等待下次觸發）' }
+      ],
+      right: [
+        { type:'start', t:'當收到訊息 [清場重置]' },
+        { type:'proc', cat:'var', t:'停止 [這個角色的其他程式]', s:'立刻中止進行中的滑行與對話' },
+        { type:'proc', cat:'looks', t:'隱藏 ＋ 清除所有圖像效果', s:'D 角色同步執行「停筆」' },
+        { type:'proc', cat:'var', t:'私有 _isClone / _id 歸零', s:'防止本尊身分被舊分身污染' },
+        { type:'end', t:'刪除這個分身（本尊略過並返回）' }
+      ]
+    }
+  },
+  {
+    name: '02 A0 開頭 ＆ C 封面：彈性緩動按鈕與零閃爍分身',
+    badNote: '❌ 原版 C-狗狗為了生泡泡竟讓本尊切造型 bubble → 建分身 → 切回狗狗，造成造型閃爍；按鈕縮放生硬跳變且沒防連點。',
+    goodNote: '✅ 優化版以私有 _isClone 鎖定本尊不切造型，分身獨立清效果並精準 25×4=100 漸隱；按鈕採緩動公式＋點擊鎖防重複轉場。',
+    badBlocks: [
+      { c:'sb-ct', t:'重複直到 <span class="sb-arg">不成立 (目前幕次 = C)</span>' },
+      { c:'sb-lk indent1 sb-bug', t:'造型換成 <span class="sb-arg">bubble</span>（⚠ 本尊瞬間變泡泡！）' },
+      { c:'sb-ct indent1', t:'建立 <span class="sb-arg">自己</span> 的分身' },
+      { c:'sb-lk indent1 sb-bug', t:'造型換成 <span class="sb-arg">C-狗狗</span>（⚠ 易閃爍且缺 _isClone）' },
+      { c:'sb-mo indent1', t:'滑行 0.5 秒到 (145,-40) → 滑行回 (145,-60)' }
+    ],
+    goodBlocks: [
+      { c:'sb-ct', t:'重複直到 <span class="sb-arg">不成立 (目前幕次 = C)</span>' },
+      { c:'sb-va indent1 sb-fix', t:'變數 <span class="sb-arg">_isClone</span> 設為 <span class="sb-arg">1</span>（私有隔離）' },
+      { c:'sb-ct indent1', t:'建立 <span class="sb-arg">自己</span> 的分身（本尊保持狗狗造型零閃爍！）' },
+      { c:'sb-va indent1 sb-fix', t:'變數 <span class="sb-arg">_isClone</span> 設為 <span class="sb-arg">0</span>' },
+      { c:'sb-mo indent1', t:'滑行 0.5 秒到 (145,-40) → 滑行回 (145,-60)' },
+      { c:'sb-lk sb-fix', t:'C-開始按鈕：尺寸改變 <span class="sb-arg">(目標尺寸 - 尺寸) / 4</span>' }
+    ],
+    fc: {
+      leftTitle: 'C-狗狗 本尊主控軌（只管搖擺與發射）',
+      rightTitle: 'C-狗狗 泡泡分身軌（獨立造型與生命週期）',
+      linkFrom: 3, linkTxt: '建立分身 ⇢',
+      left: [
+        { type:'start', t:'當收到 [啟動-C] 且 _isClone = 0' },
+        { type:'proc', cat:'looks', t:'清效果・切 C-狗狗・定位(145,-60)・顯示' },
+        { type:'dec', t:'目前幕次 = C ？', yesLbl:'是（繼續演出）' },
+        { type:'spawn', t:'_isClone=1 → 建分身 → _isClone=0', s:'本尊絕不切換造型' },
+        { type:'proc', cat:'motion', t:'上下柔和滑行 (-40 ↔ -60)', loopBack:2, loopTxt:'↺ 重複直到離開 C' },
+        { type:'end', t:'隱藏本尊結束' }
+      ],
+      right: [
+        { type:'start', t:'當分身產生' },
+        { type:'proc', cat:'looks', t:'清除圖像效果・換造型 [bubble]・尺寸 60%' },
+        { type:'proc', cat:'motion', t:'定位到 (隨機 110~180, -30) → 顯示' },
+        { type:'proc', cat:'motion', t:'重複 25 次：y 改變 +5 ＋ 幻影 +4', s:'25 × 4 = 100 精準全隱' },
+        { type:'end', t:'刪除這個分身（零殘留）' }
+      ]
+    }
+  },
+  {
+    name: '03 A1 第 1 幕：廣播並等待消滅 0.5 秒搶話地雷',
+    badNote: '❌ 原版貓貓滑行 1s 後講話 2s（t=1.0~3.0s），狗狗卻只等 1.5s 就開口（t=2.5~4.5s）→ 手算秒數錯拍，重疊搶話 0.5 秒！',
+    goodNote: '✅ 優化版徹底廢除手算等待！貓貓說完直接「廣播 [A1-狗狗接話] 並等待」，狗狗講完自動交棒，無論怎麼改台詞秒數都 0 重疊。',
+    badBlocks: [
+      { c:'sb-ev hat', t:'A1-狗狗：當收到 <span class="sb-arg">啟動-A1</span>' },
+      { c:'sb-mo', t:'滑行 <span class="sb-arg">1</span> 秒到 x:<span class="sb-arg">90</span> y:<span class="sb-arg">-70</span>' },
+      { c:'sb-ct sb-bug', t:'等待 <span class="sb-arg">1.5</span> 秒（⚠ 貓貓要講到 t=3.0s，提前 0.5s 搶話！）' },
+      { c:'sb-lk sb-bug', t:'說出 <span class="sb-arg">汪！我們一起去第二幕找鴨鴨吧！</span> 持續 2 秒' }
+    ],
+    goodBlocks: [
+      { c:'sb-ev hat', t:'A1-貓貓：當收到 <span class="sb-arg">啟動-A1</span>' },
+      { c:'sb-mo', t:'初始化 → 滑行 1 秒到 (-85,-70) → 說台詞 2 秒' },
+      { c:'sb-ev sb-fix', t:'廣播訊息 <span class="sb-arg">A1-狗狗接話</span> 並等待（精準交棒！）' },
+      { c:'sb-ct', t:'如果 <span class="sb-arg">目前幕次=A1 且 單幕測試=0</span> → 廣播 <span class="sb-arg">進入-A2</span>' },
+      { c:'sb-ev hat sb-fix', t:'A1-狗狗：當收到 <span class="sb-arg">A1-狗狗接話</span> → 確認 A1 說台詞 2 秒' }
+    ],
+    fc: {
+      leftTitle: 'A1-貓貓（第 1 幕劇情主控軌）',
+      rightTitle: 'A1-狗狗（進場定位 ∥ 接力發言軌）',
+      linkFrom: 2, linkTxt: '廣播並等待 ⇢',
+      left: [
+        { type:'start', t:'當收到 [啟動-A1]' },
+        { type:'proc', cat:'motion', t:'初始化 → 滑行 1s 到 (-85,-70) → 說話 2s' },
+        { type:'spawn', t:'廣播 [A1-狗狗接話] 並等待', s:'阻塞等待狗狗說完自動接回' },
+        { type:'dec', t:'目前幕次=A1 且 單幕測試=0？', yesLbl:'是（自動續播）' },
+        { type:'spawn', t:'廣播訊息 [進入-A2]', s:'交由 Stage 兩段式轉場' },
+        { type:'end', t:'第 1 幕演出結束' }
+      ],
+      right: [
+        { type:'start', t:'當收到 [A1-狗狗接話]' },
+        { type:'dec', t:'目前幕次 = A1？', yesLbl:'是（確認未切幕）' },
+        { type:'proc', cat:'looks', t:'說「汪！我們一起去第二幕找鴨鴨吧！」2s', s:'0 秒重疊，不搶話' },
+        { type:'end', t:'發言完畢 → 控制權自動交還貓貓' }
+      ]
+    }
+  },
+  {
+    name: '04 A2 第 2 幕：行為與對白解耦，防止接力死鎖',
+    badNote: '❌ 原版貓鴨一進場同時說話互撞；更隱蔽的坑是：若把鴨鴨「重複直到離開 A2」的游泳迴圈寫在廣播並等待接收端，會讓貓貓永遠死鎖卡在 A2！',
+    goodNote: '✅ 優化版將「游泳冒泡迴圈」放在啟動-A2 平行執行，「A2-鴨鴨接話」只跑 1.8 秒有限台詞就立刻返回，零疊話、零死鎖！',
+    badBlocks: [
+      { c:'sb-ev hat', t:'A2-鴨鴨：當收到 <span class="sb-arg">啟動-A2</span>' },
+      { c:'sb-lk sb-bug', t:'立刻說出 <span class="sb-arg">呱呱！歡迎來到第二幕池塘！</span>（⚠ 與貓同時撞話）' },
+      { c:'sb-ct', t:'重複直到 離開 A2：本尊切 bubble 建分身（⚠ 閃爍）' },
+      { c:'sb-lk sb-bug', t:'分身幻影 28 × 3.5 = 98（⚠ 沒完全消失）' }
+    ],
+    goodBlocks: [
+      { c:'sb-ev hat', t:'A2-鴨鴨：當收到 <span class="sb-arg">啟動-A2</span>（僅 _isClone = 0）' },
+      { c:'sb-mo sb-fix', t:'背景平行：重複直到離開 A2 → _isClone 冒泡 ＋ 左右泳動' },
+      { c:'sb-ev hat sb-fix', t:'A2-鴨鴨：當收到 <span class="sb-arg">A2-鴨鴨接話</span>（僅 _isClone = 0）' },
+      { c:'sb-lk sb-fix', t:'只執行有限台詞 1.8 秒即結束返回（絕不卡死貓貓！）' }
+    ],
+    fc: {
+      leftTitle: 'A2-貓貓 主控軌（對話接力與切幕）',
+      rightTitle: 'A2-鴨鴨 解耦雙事件（游泳 ∥ 接話）',
+      linkFrom: 2, linkTxt: '廣播並等待 ⇢',
+      left: [
+        { type:'start', t:'當收到 [啟動-A2]' },
+        { type:'proc', cat:'looks', t:'定位(-110,-65) → 說「第二幕真乾淨！」2.2s' },
+        { type:'spawn', t:'廣播 [A2-鴨鴨接話] 並等待', s:'僅等待 1.8s 台詞，絕不死鎖' },
+        { type:'proc', cat:'var', t:'等待 1.8s 欣賞鴨鴨泳動與泡泡' },
+        { type:'dec', t:'目前幕次=A2 且 單幕測試=0？', yesLbl:'是' },
+        { type:'end', t:'廣播 [進入-A3] 進入第 3 幕' }
+      ],
+      right: [
+        { type:'start', t:'當收到 [A2-鴨鴨接話]（限本尊）' },
+        { type:'proc', cat:'looks', t:'說「呱呱！歡迎來到第二幕池塘！」1.8s', s:'與 [啟動-A2] 泳動冒泡平行運作' },
+        { type:'end', t:'立即返回（解除貓貓等待）' }
+      ]
+    }
+  },
+  {
+    name: '05 A3 大合體 ＆ E 結尾幕：串列接力轉平行狂歡',
+    badNote: '❌ 原版 A3 三角各等 0s/0.6s/1.2s 三方同時搶話，且 4 秒就切去 E 導致鴨鴨才撒 1 顆星星就被清場；E 幕兩人也同時講長文。',
+    goodNote: '✅ 優化版 A3 先串列接力（貓→狗→鴨），再發「非阻塞廣播 [A3-全體開跳]」讓三人同步跳舞＋滿天星光雨；E 幕則依序致謝交棒。',
+    badBlocks: [
+      { c:'sb-ev hat', t:'A3-狗狗：等 0.6s 說話 ｜ A3-鴨鴨：等 1.2s 說話' },
+      { c:'sb-lk sb-bug', t:'⚠ 三個對話泡泡在 t=0.6~2.6s 全面疊在一起！' },
+      { c:'sb-ct sb-bug', t:'A3-貓貓 4.0s 就廣播進入-E → 鴨鴨星星剛要撒就被清場！' }
+    ],
+    goodBlocks: [
+      { c:'sb-ev hat', t:'A3-貓貓：說完台詞 → 依序串列接力' },
+      { c:'sb-ev sb-fix', t:'廣播 <span class="sb-arg">A3-狗狗接話</span> 並等待 → 廣播 <span class="sb-arg">A3-鴨鴨接話</span> 並等待' },
+      { c:'sb-ev sb-fix', t:'廣播 <span class="sb-arg">A3-全體開跳</span>（非阻塞！三人同步跳舞＋灑星）' },
+      { c:'sb-ct', t:'貓貓跳 4 下 ＋ 等 1.2s 充分享受星光雨 → 進入-E' }
+    ],
+    fc: {
+      leftTitle: 'A3-貓貓 主控軌（先串列、再平行）',
+      rightTitle: 'A3-狗狗 ＆ A3-鴨鴨（平行派對軌）',
+      linkFrom: 3, linkTxt: '非阻塞廣播 ⇢',
+      left: [
+        { type:'start', t:'當收到 [啟動-A3]' },
+        { type:'proc', cat:'looks', t:'貓貓先喊「第三幕大合體！」1.8s' },
+        { type:'spawn', t:'依序廣播並等待：狗狗接話 → 鴨鴨接話', s:'三人輪流發言 0 重疊' },
+        { type:'spawn', t:'廣播 [A3-全體開跳]（不等待）', s:'同時啟動全場派對' },
+        { type:'proc', cat:'motion', t:'貓貓連續跳躍 4 次 ＋ 停留 1.2s 賞星' },
+        { type:'end', t:'單幕測試=0 時廣播 [進入-E]' }
+      ],
+      right: [
+        { type:'start', t:'當收到 [A3-全體開跳]' },
+        { type:'proc', cat:'motion', t:'A3-狗狗：上下輕快滑行起舞', s:'直到離開 A3' },
+        { type:'spawn', t:'A3-鴨鴨：每 0.35s 建 star 分身', s:'_isClone 隔離不閃爍' },
+        { type:'proc', cat:'looks', t:'星光分身從 y=150 飄落漸隱', s:'32 步×幻影+3.2' },
+        { type:'end', t:'切幕清場重置 → 自動全數刪除' }
+      ]
+    }
+  },
+  {
+    name: '06 D 導演技能包：四大致命地雷全面工程重構',
+    badNote: '❌ 原版 D 漏接綠旗/清場紅點擋中央；浮空 ani 空參數 mod 0 變 NaN；glide 超邊界/尺寸上限死鎖且 ±180° 狂轉；錄路徑首點取第 0 項從 (0,0) 飛紅線！',
+    goodNote: '✅ 補齊清場與私有清單；ani 加 b>0 防呆；clone 建完即歸零；glide 加最短角差＋45 幀上限；錄路徑首點獨立寫入＋距離 > 6 節流＋R/P 快捷鍵。',
+    badBlocks: [
+      { c:'sb-ct sb-bug', t:'⚠ 無綠旗、無清場重置；浮空 重複無限次 { ani "" "" "" }' },
+      { c:'sb-mo sb-bug', t:'glide：右轉 <span class="sb-arg">(dir - 方向) / 3</span>（⚠ 170°→-170° 倒轉 340°＋無窮死鎖）' },
+      { c:'sb-va sb-bug', t:'紀錄路徑：定位到 <span class="sb-arg">_x 第 (長度 - 1) 項</span>（⚠ 首點第 0 項→從 (0,0) 飛紅線！）' }
+    ],
+    goodBlocks: [
+      { c:'sb-ev hat sb-fix', t:'補齊綠旗與 [清場重置]：停筆・隱藏・清效果・_id/clone 歸零' },
+      { c:'sb-my sb-fix', t:'glide：Δθ = <span class="sb-arg">((dir - 方向 + 180) mod 360) - 180</span> ＋ 步數上限 45' },
+      { c:'sb-my sb-fix', t:'clone(_id)：設 _id 與 _isClone=1 → 建分身 → 本尊立刻歸 0' },
+      { c:'sb-pn sb-fix', t:'紀錄路徑(R)：首點獨立寫入 → 距離 > 6 才取樣；播放(P) 先查長度 > 0' }
+    ],
+    fc: {
+      leftTitle: 'D 導演：紀錄路徑 (R) ＆ 播放路徑 (P)',
+      rightTitle: 'D 導演：glide 防死鎖＋最短角差演算法',
+      linkFrom: 4, linkTxt: 'R/P 整合於舞台 ⇢',
+      left: [
+        { type:'start', t:'當收到 [紀錄路徑]（按 R 鍵）' },
+        { type:'proc', cat:'pen', t:'清空私有 _x/_y/_dir・停筆・清畫筆・設紅筆' },
+        { type:'dec', t:'按住滑鼠且為第 1 點（長度=0）？', yesLbl:'首點直接定位並下筆（無 (0,0) 飛線）' },
+        { type:'dec', t:'後續點：距離滑鼠 > 6？', yesLbl:'面向滑鼠→移至滑鼠→寫入 _x/_y/_dir' },
+        { type:'spawn', t:'按 P 鍵廣播 [動畫start]', s:'檢查長度 > 0 → 定第 1 點 → 依序滑行' },
+        { type:'end', t:'停筆並隱藏（不干擾其他幕次）' }
+      ],
+      right: [
+        { type:'start', t:'定義 glide (x) (y) (dir) (size)' },
+        { type:'proc', cat:'var', t:'_step = 0 ｜ 計算正規化最短角差 Δθ', s:'範圍保證落在 -180° ~ +180°' },
+        { type:'dec', t:'_step > 45 或 座標/尺寸/角度誤差 < 1？', yesLbl:'到達或達安全上限（防邊界死鎖）' },
+        { type:'proc', cat:'motion', t:'x/y ÷4 逼近 ｜ 右轉 Δθ÷3 ｜ 尺寸 ÷3 ｜ _step+1', loopBack:2, loopTxt:'↺ 每幀絲滑緩動逼近' },
+        { type:'end', t:'精準吸附目標 (x, y, dir, size) 結束' }
+      ]
+    }
+  }
+];
+
+// === ZERO-DEPENDENCY DUAL-TRACK SVG FLOWCHART RENDERER ===
+function renderFlowchartSVG(fc) {
+  const rowH = 92, topY = 58;
+  const maxN = Math.max(fc.left.length, fc.right.length);
+  const H = topY + maxN * rowH + 34;
+  const lx = 262, rx = 858;
+  const catStyle = {
+    motion: { fill:'#EFF6FF', stroke:'#2563EB', ink:'#1E3A8A' },
+    looks:  { fill:'#FAF5FF', stroke:'#9333EA', ink:'#581C87' },
+    pen:    { fill:'#ECFDF5', stroke:'#059669', ink:'#065F46' },
+    var:    { fill:'#FFF7ED', stroke:'#EA580C', ink:'#7C2D12' }
+  };
+
+  let svg = `<svg viewBox="0 0 1120 ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft JhengHei, Noto Sans TC, sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker>
+    <marker id="arwP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#9333EA"/></marker>
+    <marker id="arwO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#EA580C"/></marker>
+  </defs>
+  <rect x="14" y="10" width="496" height="${H-20}" rx="16" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2"/>
+  <rect x="610" y="10" width="496" height="${H-20}" rx="16" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2"/>
+  <rect x="28" y="18" width="468" height="30" rx="8" fill="#F5F3FF"/>
+  <text x="${lx}" y="38" text-anchor="middle" font-size="14" font-weight="900" fill="#5B21B6">${fc.leftTitle}</text>
+  <rect x="624" y="18" width="468" height="30" rx="8" fill="#EFF6FF"/>
+  <text x="${rx}" y="38" text-anchor="middle" font-size="14" font-weight="900" fill="#1D4ED8">${fc.rightTitle}</text>`;
+
+  function drawTrack(nodes, cx) {
+    nodes.forEach((n, i) => {
+      const cy = topY + 34 + i * rowH;
+      // arrow to next
+      if (i < nodes.length - 1) {
+        const y1 = cy + (n.type === 'dec' ? 31 : 25);
+        const y2 = topY + 34 + (i + 1) * rowH - (nodes[i+1].type === 'dec' ? 32 : 26);
+        svg += `<line x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2}" stroke="#475569" stroke-width="2.2" marker-end="url(#arw)"/>`;
+        if (n.yesLbl) {
+          svg += `<text x="${cx + 10}" y="${(y1 + y2) / 2 + 4}" font-size="11.5" font-weight="800" fill="#15803D">${n.yesLbl}</text>`;
+        }
+      }
+      // loopBack
+      if (typeof n.loopBack === 'number') {
+        const ty = topY + 34 + n.loopBack * rowH;
+        const leftEdge = cx - 226;
+        svg += `<path d="M ${cx-180} ${cy} L ${leftEdge} ${cy} L ${leftEdge} ${ty} L ${cx-186} ${ty}" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arwO)"/>`;
+        svg += `<rect x="${leftEdge-4}" y="${(cy+ty)/2-11}" width="118" height="22" rx="6" fill="#FFF7ED" stroke="#FDBA74"/>`;
+        svg += `<text x="${leftEdge+55}" y="${(cy+ty)/2+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#C2410C">${n.loopTxt || '↺ 迴圈'}</text>`;
+      }
+      // node shape
+      if (n.type === 'start') {
+        svg += `<rect x="${cx-180}" y="${cy-23}" width="360" height="46" rx="23" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>`;
+        svg += `<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#78350F">${n.t}</text>`;
+      } else if (n.type === 'end') {
+        svg += `<rect x="${cx-172}" y="${cy-22}" width="344" height="44" rx="22" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>`;
+        svg += `<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#F8FAFC">${n.t}</text>`;
+      } else if (n.type === 'dec') {
+        svg += `<polygon points="${cx},${cy-31} ${cx+186},${cy} ${cx},${cy+31} ${cx-186},${cy}" fill="#FFFBEB" stroke="#D97706" stroke-width="2.2"/>`;
+        svg += `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#92400E">${n.t}</text>`;
+      } else if (n.type === 'spawn') {
+        svg += `<rect x="${cx-184}" y="${cy-25}" width="368" height="50" rx="10" fill="#F3E8FF" stroke="#9333EA" stroke-width="2.2"/>`;
+        svg += `<line x1="${cx-170}" y1="${cy-25}" x2="${cx-170}" y2="${cy+25}" stroke="#9333EA" stroke-width="2"/>`;
+        svg += `<line x1="${cx+170}" y1="${cy-25}" x2="${cx+170}" y2="${cy+25}" stroke="#9333EA" stroke-width="2"/>`;
+        svg += `<text x="${cx}" y="${n.s ? cy-3 : cy+5}" text-anchor="middle" font-size="13" font-weight="900" fill="#581C87">${n.t}</text>`;
+        if (n.s) svg += `<text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="11.2" font-weight="700" fill="#7E22CE">${n.s}</text>`;
+      } else {
+        const st = catStyle[n.cat] || catStyle.motion;
+        svg += `<rect x="${cx-184}" y="${cy-25}" width="368" height="50" rx="10" fill="${st.fill}" stroke="${st.stroke}" stroke-width="2"/>`;
+        svg += `<text x="${cx}" y="${n.s ? cy-3 : cy+5}" text-anchor="middle" font-size="13" font-weight="900" fill="${st.ink}">${n.t}</text>`;
+        if (n.s) svg += `<text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="11.2" font-weight="700" fill="#475569">${n.s}</text>`;
+      }
+    });
+  }
+
+  drawTrack(fc.left, lx);
+  drawTrack(fc.right, rx);
+
+  // Cross-track bezier trigger
+  const fromY = topY + 34 + fc.linkFrom * rowH;
+  const toY = topY + 34;
+  svg += `<path d="M 446 ${fromY} C 540 ${fromY}, 560 ${toY}, 678 ${toY}" fill="none" stroke="#9333EA" stroke-width="2.6" stroke-dasharray="7,5" marker-end="url(#arwP)"/>`;
+  const midY = (fromY + toY) / 2;
+  svg += `<rect x="492" y="${midY-14}" width="136" height="28" rx="14" fill="#9333EA"/>`;
+  svg += `<text x="560" y="${midY+4}" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">${fc.linkTxt}</text>`;
+  svg += `</svg>`;
+  return svg;
+}
+
+function selectUnit(idx) {
+  const u = UNITS[idx];
+  document.querySelectorAll('#unitTabs .tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('#cardGallery .g-card').forEach(c => c.classList.toggle('highlight', Number(c.dataset.u) === idx));
+
+  const renderStack = arr => arr.map(b => `<div class="sb ${b.c}">${b.t}</div>`).join('');
+  document.getElementById('unitBlocks').innerHTML = `
+    <div class="blk-col bad">
+      <div class="blk-col-hd"><span>❌ 優化前原版積木（隱藏地雷）</span></div>
+      <div class="sb-stack">${renderStack(u.badBlocks)}</div>
+      <div class="blk-note">${u.badNote}</div>
+    </div>
+    <div class="blk-col good">
+      <div class="blk-col-hd"><span>✅ 優化後標準積木（已打包入 .sb3）</span></div>
+      <div class="sb-stack">${renderStack(u.goodBlocks)}</div>
+      <div class="blk-note">${u.goodNote}</div>
+    </div>`;
+  document.getElementById('fcTitle').textContent = `雙軌標準 SVG 程式流程圖 — ${u.name}`;
+  document.getElementById('fcContainer').innerHTML = renderFlowchartSVG(u.fc);
+  if (idx > 0) earnMission('flow');
+}
+document.querySelectorAll('#unitTabs .tab').forEach(b => {
+  b.onclick = () => selectUnit(Number(b.dataset.u));
+});
+
+// === LIGHTBOX ===
+const LB_ITEMS = [
+  { src:'./multi-scene-anim_infographic.png', cap:'總覽資訊圖表｜18 角色全架構健檢與五大黃金法則' },
+  { src:'./images/card_01_stage.png', cap:'單元 01｜Stage 舞台總控：兩段式轉場與筆跡全清' },
+  { src:'./images/card_02_a0_c.png', cap:'單元 02｜A0 開頭 ＆ C 封面：按鈕緩動與零閃爍分身' },
+  { src:'./images/card_03_a1.png', cap:'單元 03｜A1 第 1 幕：廣播並等待消滅 0.5 秒搶話' },
+  { src:'./images/card_04_a2.png', cap:'單元 04｜A2 第 2 幕：行為與對白解耦防死鎖' },
+  { src:'./images/card_05_a3_e.png', cap:'單元 05｜A3 大合體 ＆ E 結尾：串列接力轉平行狂歡' },
+  { src:'./images/card_06_director.png', cap:'單元 06｜D 導演技能包：修復四大致命地雷' }
+];
+let lbIdx = 0;
+function openLb(i) {
+  lbIdx = (i + LB_ITEMS.length) % LB_ITEMS.length;
+  const it = LB_ITEMS[lbIdx];
+  document.getElementById('lbImg').src = it.src;
+  document.getElementById('lbCap').textContent = `${lbIdx + 1} / ${LB_ITEMS.length} — ${it.cap}`;
+  document.getElementById('lbDl').href = it.src;
+  document.getElementById('lightbox').classList.add('open');
+  earnMission('flow');
+}
+function closeLb() { document.getElementById('lightbox').classList.remove('open'); }
+function navLb(d) { openLb(lbIdx + d); }
+document.querySelectorAll('[data-lb]').forEach(el => { el.onclick = () => openLb(Number(el.dataset.lb)); });
+document.getElementById('lbPrev').onclick = () => navLb(-1);
+document.getElementById('lbNext').onclick = () => navLb(1);
+document.getElementById('lbClose').onclick = closeLb;
+document.getElementById('lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLb(); };
+
+// === INTERACTIVE DEBUGGING QUIZ ===
+const QUIZZES = [
+  {
+    q: '1. 為什麼在 Stage 切幕時必須使用「廣播 [清場重置] 並等待」，而不是一般的「廣播」？',
+    opts: [
+      'A. 為了讓動畫變慢比較有儀式感',
+      'B. 確保 17 個角色都停掉舊腳本、刪完舊分身並隱藏後，才換背景與啟動下一幕',
+      'C. 因為 Scratch 不允許連續放兩顆一般廣播'
+    ],
+    ans: 1,
+    exp: '解析：使用「並等待」能保證所有舊角色與舊分身完成清場，避免舊角滑行到一半或舊分身殘留在新幕次中！'
+  },
+  {
+    q: '2. 原版第 1 幕（A1）為什麼會出現貓貓與狗狗「重疊搶話 0.5 秒」的 Bug？',
+    opts: [
+      'A. 貓貓講到 t=3.0s，狗狗卻用手算等待 1.5s 於 t=2.5s 提早開口，應改用「廣播並等待」接力',
+      'B. 因為狗狗的座標 x 設成正數',
+      'C. 因為背景沒有換成 bg_A1'
+    ],
+    ans: 0,
+    exp: '解析：多角色對話最忌諱「手算等待秒數」，一旦算錯或日後改台詞就會全面錯拍；改用「廣播 [A1-狗狗接話] 並等待」就能永遠 0 重疊！'
+  },
+  {
+    q: '3. 在第 2 幕（A2）中，如果把鴨鴨「重複直到離開 A2」的游泳迴圈直接寫在 [A2-鴨鴨接話] 裡面，會發生什麼災難？',
+    opts: [
+      'A. 鴨鴨會游得更快',
+      'B. 貓貓的「廣播 [A2-鴨鴨接話] 並等待」永遠等不到鴨鴨結束，導致整部動畫卡死在 A2（死鎖）',
+      'C. 泡泡分身會變成星星'
+    ],
+    ans: 1,
+    exp: '解析：這是「廣播並等待」的經典死鎖陷阱！必須將「持續泳動迴圈（啟動-A2）」與「有限台詞（接話廣播）」解耦拆開。'
+  },
+  {
+    q: '4. 原版 C-狗狗 為了產生泡泡分身，先讓本尊「換造型 bubble → 建分身 → 換回 C-狗狗」，有什麼問題？',
+    opts: [
+      'A. 本尊可能瞬間閃爍成泡泡，且缺少私有 _isClone 變數保護，分身容易誤接廣播',
+      'B. 會造成背景圖片消失',
+      'C. 泡泡無法使用幻影效果'
+    ],
+    ans: 0,
+    exp: '解析：正確做法是設定私有變數 _isClone=1 → 建分身 → 立刻設回 0，本尊完全不切造型，由分身在「當分身產生」內再切換為 bubble！'
+  },
+  {
+    q: '5. 原版 D 導演技能包的 glide(x, y, dir, size) 為什麼在目標 x=280 或方向從 170° 轉到 -170° 時會出問題？',
+    opts: [
+      'A. 因為 Scratch 不支援負數角度',
+      'B. x=280 會被舞台邊界夾住導致重複直到無窮死鎖，且 (dir - 方向) 沒做 ±180° 最短角差會倒轉 340°',
+      'C. 因為 D 角色的聲音沒有 pop'
+    ],
+    ans: 1,
+    exp: '解析：加入 Δθ = ((dir - 方向 + 180) mod 360) - 180 最短旋轉角公式，並加上步數上限 45 幀保底，就能徹底消滅狂轉與死鎖！'
+  },
+  {
+    q: '6. 原版 D 導演「紀錄路徑」第一次點下滑鼠時，為什麼會從舞台正中央 (0,0) 莫名其妙拉出一條紅線？',
+    opts: [
+      'A. 因為紅色畫筆預設起點是 (0,0)',
+      'B. 清單還是空的（長度 0），卻直接讀取第「長度 - 1」項回傳空值，導致角色被定位到 (0,0) 再下筆',
+      'C. 因為沒有按住 T 鍵'
+    ],
+    ans: 1,
+    exp: '解析：錄製第一點時必須先判斷「長度 = 0」，直接移至滑鼠寫入起點才下筆，後續點則加「距離 > 6」門檻避免靜止時狂塞重複座標！'
+  }
+];
+
+const qBox = document.getElementById('quizList');
+QUIZZES.forEach((item, qi) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  card.innerHTML = `<h4>${item.q}</h4><div class="q-opts"></div><div class="q-exp">${item.exp}</div>`;
+  const optsEl = card.querySelector('.q-opts');
+  const expEl = card.querySelector('.q-exp');
+  item.opts.forEach((optTxt, oi) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-opt';
+    btn.textContent = optTxt;
+    btn.onclick = () => {
+      if (card.dataset.answered) return;
+      card.dataset.answered = '1';
+      optsEl.querySelectorAll('.q-opt').forEach((b, bi) => {
+        b.disabled = true;
+        if (bi === item.ans) b.classList.add('correct');
+        else if (bi === oi) b.classList.add('wrong');
+      });
+      if (oi === item.ans) {
+        quizCorrect++;
+        document.getElementById('quizScore').textContent = `目前得分：${quizCorrect} / ${QUIZZES.length}`;
+        if (quizCorrect >= 4) earnMission('quiz');
+      }
+      expEl.style.display = 'block';
+    };
+    optsEl.appendChild(btn);
+  });
+  qBox.appendChild(card);
+});
+
+// Init
+selectUnit(0);
+enterScene('A0');
+requestAnimationFrame(stepAndRender);
+</script>
+</body>
+</html>
