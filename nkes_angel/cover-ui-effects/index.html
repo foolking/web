@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>遊戲封面・視差・特效與選單 10 合 1 互動教室｜Scratch 3.0 南崁小天使</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg2: #11182d;
+    --card: #162038;
+    --card2: #1c2947;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --indigo: #818cf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --purple: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 15% 0%, #1e1b4b 0%, var(--bg) 45%, #070b16 100%);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .container { max-width: 1260px; margin: 0 auto; padding: 20px 18px 64px; }
+
+  /* Top Hero */
+  .hero {
+    background: linear-gradient(135deg, rgba(30,41,59,0.92), rgba(30,27,75,0.92));
+    border: 1.5px solid rgba(129,140,248,0.4);
+    border-radius: 24px;
+    padding: 24px 28px;
+    margin-bottom: 18px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.4);
+  }
+  .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .pill {
+    font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
+    background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4);
+  }
+  .pill.amber { background: rgba(251,191,36,0.16); color: #fde68a; border-color: rgba(251,191,36,0.4); }
+  .pill.green { background: rgba(52,211,153,0.16); color: #6ee7b7; border-color: rgba(52,211,153,0.4); }
+  h1 {
+    font-size: clamp(24px, 3vw, 34px); font-weight: 900;
+    background: linear-gradient(90deg, #fff 0%, #93c5fd 55%, #c4b5fd 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .hero-desc { color: #cbd5e1; font-size: 14.5px; max-width: 780px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 16px; border-radius: 12px; font-weight: 800; font-size: 13.5px;
+    border: 1.5px solid transparent; cursor: pointer; transition: 0.18s;
+    font-family: inherit;
+  }
+  .btn-primary { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #0b1020; }
+  .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); text-decoration: none; }
+  .btn-ghost { background: rgba(15,23,42,0.75); color: #e2e8f0; border-color: var(--border); }
+  .btn-ghost:hover { border-color: var(--cyan); color: #fff; text-decoration: none; }
+
+  /* Gamified XP & Badges Bar */
+  .quest-bar {
+    margin-top: 18px; padding-top: 16px;
+    border-top: 1px solid rgba(148,163,184,0.2);
+    display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
+  }
+  .xp-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .xp-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; }
+  .xp-track { height: 11px; background: rgba(2,6,23,0.7); border-radius: 999px; overflow: hidden; border: 1px solid rgba(148,163,184,0.2); }
+  .xp-fill { height: 100%; width: 10%; background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24); border-radius: 999px; transition: width 0.35s ease; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge-item {
+    font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 10px;
+    background: rgba(15,23,42,0.75); border: 1px solid rgba(148,163,184,0.22);
+    color: #64748b; transition: 0.25s;
+  }
+  .badge-item.unlocked {
+    background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.6); color: #fde68a;
+    box-shadow: 0 0 14px rgba(251,191,36,0.25);
+  }
+
+  /* Main Navigation Tabs */
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    background: rgba(15,23,42,0.85); border: 1px solid var(--border);
+    padding: 8px; border-radius: 16px; margin-bottom: 18px;
+    position: sticky; top: 8px; z-index: 40; backdrop-filter: blur(10px);
+  }
+  .tab-btn {
+    flex: 1; min-width: 135px; padding: 10px 14px; border-radius: 11px; border: none;
+    background: transparent; color: var(--muted); font-weight: 800; font-size: 14px;
+    cursor: pointer; transition: 0.18s; font-family: inherit;
+  }
+  .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.24), rgba(129,140,248,0.28));
+    color: #fff; border: 1px solid rgba(56,189,248,0.5);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Unit Selector Bar (10 keys) */
+  .unit-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px;
+  }
+  @media (max-width: 900px) { .unit-strip { grid-template-columns: repeat(2, 1fr); } }
+  .u-btn {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 13px;
+    padding: 9px 11px; text-align: left; color: var(--text); cursor: pointer;
+    display: flex; align-items: center; gap: 9px; transition: 0.16s; font-family: inherit;
+  }
+  .u-btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .u-btn.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(99,102,241,0.25));
+    border-color: var(--cyan); box-shadow: 0 0 18px rgba(56,189,248,0.22);
+  }
+  .u-btn.visited .u-dot { background: var(--emerald); }
+  .u-key {
+    width: 28px; height: 28px; border-radius: 8px; background: rgba(56,189,248,0.2);
+    color: #7dd3fc; font-weight: 900; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .u-btn.active .u-key { background: var(--cyan); color: #0b1020; }
+  .u-name { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+  .u-sub { font-size: 11px; color: var(--muted); }
+  .u-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(148,163,184,0.35); margin-left: auto; flex-shrink: 0; }
+
+  /* Simulator Workspace */
+  .sim-grid { display: grid; grid-template-columns: 510px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 1020px) { .sim-grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 18px;
+  }
+  .stage-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mode-switch {
+    display: inline-flex; background: #0b1120; border: 1px solid var(--border); border-radius: 10px; padding: 3px;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--muted); padding: 6px 12px;
+    border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .mode-btn.active-good { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+  .mode-btn.active-bad { background: rgba(239,68,68,0.25); color: #fca5a5; }
+  .stage-wrap {
+    position: relative; width: 480px; max-width: 100%; aspect-ratio: 4 / 3;
+    margin: 0 auto; border-radius: 14px; overflow: hidden;
+    border: 2px solid rgba(56,189,248,0.45); background: #fff;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+  }
+  #simCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .stage-hud {
+    position: absolute; left: 8px; top: 8px; pointer-events: none;
+    background: rgba(15,23,42,0.82); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 800;
+  }
+  .stage-controls {
+    margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: rgba(11,17,32,0.75); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+  }
+  .ctrl-grp { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #cbd5e1; }
+  .ctrl-grp input[type="range"] { accent-color: var(--cyan); width: 105px; }
+  .mini-btn {
+    background: rgba(56,189,248,0.18); border: 1px solid rgba(56,189,248,0.45); color: #7dd3fc;
+    padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .mini-btn:hover { background: rgba(56,189,248,0.32); color: #fff; }
+  .sim-tip { margin-top: 10px; font-size: 13px; color: #fde68a; background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3); border-radius: 10px; padding: 8px 12px; }
+
+  /* Scratch Block Comparison Column */
+  .detail-title { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
+  .detail-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .cmp-box { border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 13.5px; }
+  .cmp-bad { background: rgba(239,68,68,0.12); border: 1.5px solid rgba(248,113,113,0.4); color: #fecaca; }
+  .cmp-good { background: rgba(16,185,129,0.12); border: 1.5px solid rgba(52,211,153,0.4); color: #d1fae5; }
+  .cmp-box h4 { font-size: 13px; margin-bottom: 6px; letter-spacing: 0.3px; }
+  .cmp-bad h4 { color: #f87171; }
+  .cmp-good h4 { color: #34d399; }
+
+  /* Scratch Colored Pseudo-Blocks */
+  .sb-stack { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-family: "Microsoft JhengHei", sans-serif; }
+  .sb {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px;
+    padding: 5px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 800; color: #fff;
+    width: fit-content; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22);
+  }
+  .sb-evt { background: #eab308; color: #1e293b; border-radius: 14px 14px 6px 6px; }
+  .sb-ctl { background: #f59e0b; color: #1e293b; }
+  .sb-mot { background: #3b82f6; }
+  .sb-lks { background: #8b5cf6; }
+  .sb-var { background: #f97316; }
+  .sb-pen { background: #10b981; }
+  .sb-prc { background: #ec4899; }
+  .sb-in { background: rgba(255,255,255,0.92); color: #0f172a; padding: 1px 7px; border-radius: 999px; font-family: Consolas, monospace; font-size: 11.5px; }
+  .sb-ind { margin-left: 18px; }
+  .sb-ind2 { margin-left: 36px; }
+
+  /* Flowchart Panel */
+  .fc-legend {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    background: rgba(11,17,32,0.8); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px; font-weight: 700;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-sw { width: 18px; height: 12px; border-radius: 4px; display: inline-block; }
+  .fc-stage {
+    background: #0b1120; border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 16px; overflow-x: auto; text-align: center;
+  }
+  .fc-stage svg { max-width: 100%; height: auto; }
+
+  /* Infographic & Gallery */
+  .info-wrap { text-align: center; }
+  .info-img {
+    max-width: 100%; border-radius: 16px; border: 2px solid rgba(56,189,248,0.4);
+    cursor: zoom-in; box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+  }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .flt-btn {
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .flt-btn.active { background: var(--cyan); color: #0b1020; border-color: var(--cyan); }
+  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  .gal-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden;
+    cursor: pointer; transition: 0.2s;
+  }
+  .gal-card:hover { transform: translateY(-3px); border-color: var(--cyan); }
+  .gal-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .gal-cap { padding: 11px 13px; }
+  .gal-cap h4 { font-size: 14px; font-weight: 900; margin-bottom: 3px; }
+  .gal-cap p { font-size: 12px; color: var(--muted); }
+
+  /* Quiz Panel */
+  .quiz-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+  .q-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 16px;
+  }
+  .q-tag { font-size: 11.5px; font-weight: 900; color: var(--cyan); margin-bottom: 6px; }
+  .q-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; line-height: 1.5; }
+  .q-opts { display: flex; flex-direction: column; gap: 7px; }
+  .q-opt {
+    text-align: left; padding: 9px 12px; border-radius: 10px;
+    background: rgba(11,17,32,0.75); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.15s;
+  }
+  .q-opt:hover:not(:disabled) { border-color: var(--cyan); }
+  .q-opt.correct { background: rgba(16,185,129,0.22); border-color: #34d399; color: #a7f3d0; }
+  .q-opt.wrong { background: rgba(239,68,68,0.22); border-color: #f87171; color: #fecaca; }
+  .q-exp { margin-top: 9px; font-size: 12.5px; color: #cbd5e1; background: rgba(15,23,42,0.85); padding: 9px 11px; border-radius: 9px; display: none; }
+
+  /* References Section (Pillar 5) */
+  .refs-sec { margin-top: 28px; }
+  .sec-title { font-size: 20px; font-weight: 900; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .ref-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 13px 15px; display: flex; flex-direction: column; gap: 4px; transition: 0.18s;
+  }
+  .ref-card:hover { border-color: var(--cyan); transform: translateY(-2px); text-decoration: none; }
+  .ref-k { font-size: 11px; font-weight: 900; color: var(--amber); }
+  .ref-t { font-size: 14px; font-weight: 800; color: #f8fafc; }
+  .ref-d { font-size: 12px; color: var(--muted); }
+
+  /* Lightbox */
+  .lb {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 100;
+    display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px;
+  }
+  .lb.open { display: flex; }
+  .lb img { max-width: 94vw; max-height: 82vh; border-radius: 14px; border: 2px solid rgba(56,189,248,0.5); }
+  .lb-bar { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+  .lb-cap { color: #e2e8f0; font-size: 14px; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- HERO + GAMIFIED QUEST BAR -->
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="pill-row">
+          <span class="pill">Scratch 3.0 進階視覺與 UI 特效</span>
+          <span class="pill amber">10 個社群經典專案 10 合 1 整合</span>
+          <span class="pill green">100% 純前端離線互動教室</span>
+        </div>
+        <h1>遊戲封面・視差・特效與選單 10 合 1 大全</h1>
+        <p class="hero-desc">一頁玩遍 10 大 Scratch 封面視差、3D 雕刻、毛絨筆刷、彈簧按鈕、阻尼震動與遊戲選單引擎！可即時切換「原版 Bug 模擬 vs 優化完美版」、檢視雙軌 SVG 流程圖並下載整合版 .sb3。</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="./cover_ui_effects_optimized.sb3" download>⬇ 下載 10 合 1 優化版 .sb3</a>
+        <a class="btn btn-ghost" href="./cover_ui_effects_infographic.png" download>⬇ 下載總覽資訊圖表 PNG</a>
+        <a class="btn btn-ghost" href="../index.html">← 返回南崁小天使教室</a>
+      </div>
+    </div>
+
+    <div class="quest-bar">
+      <div class="xp-wrap">
+        <div class="xp-head">
+          <span id="xpLabel">學習探險進度：0 / 100 XP（點擊下方 10 單元與測驗解鎖全部勳章！）</span>
+          <span id="xpPct" style="color:var(--cyan);">0%</span>
+        </div>
+        <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+      </div>
+      <div class="badges">
+        <span class="badge-item" id="bdg-sim">★ 10 單元探險家</span>
+        <span class="badge-item" id="bdg-bug">★ 除錯顯微鏡</span>
+        <span class="badge-item" id="bdg-fc">★ 流程圖架構師</span>
+        <span class="badge-item" id="bdg-gal">★ 視覺圖卡達人</span>
+        <span class="badge-item" id="bdg-quiz">★ 測驗滿分大師</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="sim">🎮 10 單元即時模擬舞台</button>
+    <button class="tab-btn" data-tab="flow">🔀 雙軌 SVG 程式流程圖</button>
+    <button class="tab-btn" data-tab="info">🗺️ 重點整理總覽圖表</button>
+    <button class="tab-btn" data-tab="gallery">🖼️ 10 單元角色圖卡藝廊</button>
+    <button class="tab-btn" data-tab="quiz">🏆 除錯闖關測驗 (10 題)</button>
+  </nav>
+
+  <!-- TAB 1: LIVE SIMULATOR & BLOCK COMPARISON -->
+  <section class="panel active" id="tab-sim">
+    <div class="unit-strip" id="unitStrip"></div>
+    <div class="sim-grid">
+      <div class="card">
+        <div class="stage-bar">
+          <div style="font-weight:900;font-size:15px;">480×360 即時互動舞台</div>
+          <div class="mode-switch">
+            <button class="mode-btn active-good" id="btnModeGood">✅ 優化完美版</button>
+            <button class="mode-btn" id="btnModeBad">❌ 原版 Bug 模擬</button>
+          </div>
+        </div>
+        <div class="stage-wrap">
+          <canvas id="simCanvas" width="480" height="360"></canvas>
+          <div class="stage-hud" id="stageHud">目前單元：1. 封面透視視差＋軌跡播放</div>
+        </div>
+        <div class="stage-controls" id="stageControls"></div>
+        <div class="sim-tip" id="simTip"></div>
+      </div>
+
+      <div class="card" id="detailCard"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DUAL-LANE SVG FLOWCHARTS -->
+  <section class="panel" id="tab-flow">
+    <div class="unit-strip" id="fcUnitStrip"></div>
+    <div class="card">
+      <div class="fc-legend">
+        <span style="color:#fff;">標準流程圖圖例：</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#10b981;border-radius:999px;"></i>開始 / 事件觸發</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#3b82f6;"></i>處理 / 運算積木</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#f59e0b;transform:skewX(-18deg);"></i>條件判斷菱形</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#8b5cf6;"></i>分身 / 廣播協作</span>
+        <span class="leg-item"><i class="leg-sw" style="background:#ef4444;border-radius:999px;"></i>結束 / 刪除分身</span>
+      </div>
+      <div id="fcHeader" style="margin-bottom:12px;"></div>
+      <div class="fc-stage" id="fcStage"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: OVERVIEW INFOGRAPHIC -->
+  <section class="panel" id="tab-info">
+    <div class="card info-wrap">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;text-align:left;">
+        <div>
+          <h2 style="font-size:20px;font-weight:900;">10 合 1 重點整理高解析度總覽資訊圖表</h2>
+          <p style="font-size:13px;color:var(--muted);">點擊圖片可全螢幕放大檢視細節，包含舞台總控架構、10 大專案原版 vs 優化對照公式與 5 大黃金法則。</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" onclick="openSingleLightbox('./cover_ui_effects_infographic.png','遊戲封面・視差・特效與選單 10 合 1 總覽資訊圖表')">🔍 全螢幕放大</button>
+          <a class="btn btn-primary" href="./cover_ui_effects_infographic.png" download>⬇ 下載 PNG</a>
+        </div>
+      </div>
+      <img class="info-img" src="./cover_ui_effects_infographic.png" alt="10 合 1 總覽資訊圖表" onclick="openSingleLightbox(this.src,'遊戲封面・視差・特效與選單 10 合 1 總覽資訊圖表')">
+    </div>
+  </section>
+
+  <!-- TAB 4: 10 UNIT VISUAL GUIDE CARDS GALLERY -->
+  <section class="panel" id="tab-gallery">
+    <div class="card">
+      <div style="margin-bottom:12px;">
+        <h2 style="font-size:20px;font-weight:900;margin-bottom:4px;">10 單元角色對應教學圖卡藝廊（內嵌原版真實向量造型）</h2>
+        <p style="font-size:13px;color:var(--muted);">每張 16:9 教學圖卡皆收錄該單元的原版向量角色、原版問題診斷、優化對策與核心數學公式。點擊任一圖卡開啟全螢幕燈箱，並支援鍵盤 ← / → / Esc 翻頁！</p>
+      </div>
+      <div class="filter-bar" id="galFilters">
+        <button class="flt-btn active" data-cat="all">全部 10 張圖卡</button>
+        <button class="flt-btn" data-cat="parallax">視差與軌跡 (單元 1–2)</button>
+        <button class="flt-btn" data-cat="fx">視覺與文字特效 (單元 3–5)</button>
+        <button class="flt-btn" data-cat="btn">按鈕物理與震動 (單元 6–9)</button>
+        <button class="flt-btn" data-cat="menu">完整選單引擎 (單元 10)</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: 10-QUESTION DEBUGGING QUIZ -->
+  <section class="panel" id="tab-quiz">
+    <div class="card" style="margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <h2 style="font-size:20px;font-weight:900;">除錯實戰闖關測驗（10 題對應 10 單元真實 Bug）</h2>
+        <p style="font-size:13px;color:var(--muted);">每答對 1 題獲得 +5 XP，全對即可解鎖「測驗滿分大師」勳章！</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <strong id="quizScore" style="color:var(--emerald);font-size:16px;">目前得分：0 / 10</strong>
+        <button class="mini-btn" onclick="resetQuiz()">重新作答</button>
+      </div>
+    </div>
+    <div class="quiz-list" id="quizList"></div>
+  </section>
+
+  <!-- PILLAR 5: REFERENCES & RELATED LEARNING RESOURCES -->
+  <section class="refs-sec">
+    <div class="card">
+      <div class="sec-title">🔗 相關參考網頁與延伸學習資源</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">完整收錄本次整合之 10 個原版 Scratch 3.0 專案連結、Scratch 官方技術百科，以及南崁小天使站內關聯互動教室。</p>
+      <div class="ref-grid" id="refsGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- LIGHTBOX MODAL -->
+<div class="lb" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <img id="lbImg" src="" alt="燈箱預覽">
+  <div class="lb-bar">
+    <button class="mini-btn" id="lbPrev" onclick="stepLightbox(-1)">← 上一張</button>
+    <span class="lb-cap" id="lbCap"></span>
+    <button class="mini-btn" id="lbNext" onclick="stepLightbox(1)">下一張 →</button>
+    <button class="mini-btn" onclick="closeLightbox()">✕ 關閉 (Esc)</button>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. MASTER METADATA FOR ALL 10 INTEGRATED SCRATCH PROJECTS
+// ============================================================================
+const UNITS = [
+  {
+    idx: 0, key: '1', num: '01', cat: 'parallax',
+    short: '封面視差＋軌跡',
+    title: '封面 3D 透視視差 ＋ 滑鼠軌跡播放',
+    orig: 'cover (#1306754630)', author: 'foolking105',
+    url: 'https://scratch.mit.edu/projects/1306754630/editor/',
+    sprites: '01A_封面視差、01B_軌跡紀錄播放',
+    tip: '💡 移動滑鼠感受 4 層 3D 透視景深；按住滑鼠左鍵拖曳繪製路徑，放開即看蝙蝠振翅重播！按空白鍵清空。',
+    badSummary: '視差角色的綠旗積木與腳本完全斷開，按綠旗沒有任何反應；分身迴圈每幀都重複切換空白造型 0 重算縮放；軌跡錄播 3 段程式沒有事件頭。',
+    goodSummary: '統一由「單元01_啟動」觸發，用空白造型 0 突破縮放上限後一次計算 size；拖曳滑鼠自動錄製 _x/_y 清單，放開立刻沿路徑振翅飛行！',
+    formula: 'x = -0.5 * mouseX / _layer | size = 100 * _layer / (_layer - 0.5)',
+    badBlocks: [
+      ['sb-evt','當 綠旗 被點擊（下方斷開！）'],
+      ['sb-ctl sb-ind','重複無限次 → 每幀切空白造型0 → 設尺寸 → 切回造型（浪費效能）'],
+      ['sb-pen','清單錄製 / 軌跡播放（完全沒有帽子積木！）']
+    ],
+    goodBlocks: [
+      ['sb-evt','當收到訊息 [單元01_啟動]'],
+      ['sb-ctl','重複 4 次 → 建立分身 → 下一個造型'],
+      ['sb-lks sb-ind','分身啟動一次：造型0 → 尺寸設為 100*_layer/(_layer-0.5) → 切回 _layer'],
+      ['sb-ctl sb-ind','重複無限次 → x=-0.5*滑鼠x/_layer，y=-0.5*滑鼠y/_layer'],
+      ['sb-pen','滑鼠按住錄製 _x/_y 清單 → 放開立即沿清單播放 ani(1,4,0.35)']
+    ],
+    flow: {
+      master: ['當收到 [單元01_啟動]','隱藏本尊・造型換成第 1 層','重複 4 次：建立視差分身並換下一造型','軌跡角色偵測滑鼠按住？','是：錄入 _x/_y 清單並下筆畫線','放開：依 _x/_y 逐點移動並播蝙蝠動畫'],
+      sub: ['當視差分身產生','記住 _layer = 造型編號','切空白造型 0 突破尺寸上限','套用 100*_layer/(_layer-0.5) 一次','切回原造型並移至最底層','重複無限次依滑鼠反比例位移']
+    }
+  },
+  {
+    idx: 1, key: '2', num: '02', cat: 'parallax',
+    short: '三場景平滑視差',
+    title: '三場景平滑緩動風景視差',
+    orig: 'Landscapes parallax (#683538767)', author: 'Waleo',
+    url: 'https://scratch.mit.edu/projects/683538767/editor/',
+    sprites: '02A_風景視差引擎、02B_風景過場遮罩',
+    tip: '💡 緩慢移動滑鼠體驗平滑緩動山景，點擊下方「切換風景」或按空白鍵在 3 套風景之間無縫切換！',
+    badSummary: '3 個風景角色共寫 15 組複製貼上的 if 造型判斷；切換場景時舊分身不刪除只在背景隱藏空轉耗 CPU；含 2 個 0 積木廢棄角色。',
+    goodSummary: '將 3 套共 16 個風景圖層整合為單一分身引擎！改以數學公式 _深度除數 = -5 - 25*layer 計算每層深度，切換風景先刪除舊分身再重建！',
+    formula: 'dx = (mouseX / _深度除數 - x) / 4 | _深度除數 = -5 - 25 * layer',
+    badBlocks: [
+      ['sb-ctl','角色 1、2、3 各寫 5 組複製貼上「如果 造型名稱 = 2/3/4/5」'],
+      ['sb-ctl sb-ind','舊場景分身永遠不刪除，持續在背景跑重複無限次隱藏判斷！'],
+      ['sb-lks','check this、- 兩個 0 積木空角色；thumbnail 永久置頂搶滑鼠']
+    ],
+    goodBlocks: [
+      ['sb-evt','當收到訊息 [單元02_切換風景]'],
+      ['sb-ctl','如果 [_為分身 = 1] → 刪除本分身（零殘留！）'],
+      ['sb-ctl','重複 5~6 次 → 設 _深度除數 = -5 - 25*_圖層 → 建立分身'],
+      ['sb-mot sb-ind','所有分身共用 1 組平滑緩動：x += (mouseX/_深度除數 - x)/4'],
+      ['sb-lks','過場遮罩單次淡出 25 步後自動隱藏']
+    ],
+    flow: {
+      master: ['當收到 [單元02_啟動] / 空白鍵','廣播 [單元02_切換風景]','依場景編號選 1 / 2 / 3 組造型','迴圈 5~6 次算出 _深度除數','建立每層風景分身','過場遮罩幻影遞增至 100 後隱藏'],
+      sub: ['當風景分身產生','標記 _為分身 = 1 並移至最上層','重複無限次計算目標點 mouseX/_除數','以緩動公式 (目標-現值)/4 移動','若收到切換風景廣播？','是：立即刪除本分身釋放資源']
+    }
+  },
+  {
+    idx: 2, key: '3', num: '03', cat: 'fx',
+    short: '3D 雕刻浮雕',
+    title: '3D 光源雕刻浮雕特效',
+    orig: 'Engraved Effect (#964038271)', author: 'papipupepappa',
+    url: 'https://scratch.mit.edu/projects/964038271/editor/',
+    sprites: '03_雕刻浮雕特效',
+    tip: '💡 拖曳下方「雕刻深度」與「光源方向」滑桿即時感受 3D 凹凸光影！切到原版 Bug 模式可看見偏心旋轉漂移！',
+    badSummary: '本尊與高光、陰影分身各自原地旋轉，因分身已偏移 ±depth，自轉會導致浮雕逐漸脫節漂移；調整滑桿必須重新按綠旗才生效。',
+    goodSummary: '本尊置於最上層並同步「本尊角度」；高光(+1)與陰影(-1)分身每幀動態同步角度並用 sin/cos 即時重算光源偏移，拖滑桿秒更新！',
+    formula: 'offsetX = role * depth * sin(lightDir) | 高光 +20 / 陰影 -20',
+    badBlocks: [
+      ['sb-evt','當綠旗點擊 → 只算一次偏移建立高光與陰影分身'],
+      ['sb-mot sb-ind','當收到 [start] → 本尊與分身各自右轉 0.2 度（圓心不同會脫節！）'],
+      ['sb-var','調整 depth / light direction 變數完全不會即時更新']
+    ],
+    goodBlocks: [
+      ['sb-evt','當收到訊息 [單元03_啟動] → 建立高光(+1)與陰影(-1)分身'],
+      ['sb-lks','本尊移到最上層 → 每幀右轉 0.5° 並寫入全域 [本尊角度]'],
+      ['sb-mot sb-ind','分身移到最底層 → 每幀面朝 [本尊角度]'],
+      ['sb-mot sb-ind','每幀動態算 x = role*depth*sin(光向)、y = role*depth*cos(光向)'],
+      ['sb-lks sb-ind','即時套用高光亮度 (+20) 與陰影亮度 (-20)']
+    ],
+    flow: {
+      master: ['當收到 [單元03_啟動]','本尊定位 (0,0)・清除特效','設 _分身角色=1 建高光分身','設 _分身角色=-1 建陰影分身','本尊移到最上層','重複無限次旋轉並更新 [本尊角度]'],
+      sub: ['當光影分身產生','移到最底層避免遮住本尊','重複無限次：面朝 [本尊角度]','依 role*depth*sin/cos 計算座標','判斷 _分身角色 = 1？','是設高光亮度；否設陰影亮度']
+    }
+  },
+  {
+    idx: 3, key: '4', num: '04', cat: 'fx',
+    short: '蒙地卡羅毛絨',
+    title: '蒙地卡羅毛絨筆刷特效',
+    orig: 'Furry Effect (#622420105)', author: 'MonkeyBean2',
+    url: 'https://scratch.mit.edu/projects/622420105/editor/',
+    sprites: '04A_毛絨筆刷、04B_毛絨遮罩',
+    tip: '💡 觀看毛絨纖維如何在 1 秒內自動填滿輪廓並收工！點擊「切換輪廓」或按空白鍵輪流繪製 3 種可愛形狀！',
+    badSummary: '無限迴圈每幀狂跑 2000 次隨機蓋章永不停止，久了毛絨糊成一片色塊且風扇狂轉；遮罩角色的 3 種造型完全沒有切換機制。',
+    goodSummary: '保留「無螢幕更新 (warp=true)」＋「幻影=100 透明碰撞遮罩」精髓，改為 18 幀定額取樣自動停工，支援按空白鍵切換 3 種毛絨輪廓！',
+    formula: '重複 18 幀 → warp=true[隨機位置 → 碰到透明遮罩就蓋章] × 800 次',
+    badBlocks: [
+      ['sb-ctl','重複無限次 → 呼叫 frame (warp=true) 每幀 2000 次（永不停止！）'],
+      ['sb-lks','Sprite2 準備了 3 個造型卻永遠只畫第 1 個']
+    ],
+    goodBlocks: [
+      ['sb-evt','當收到訊息 [單元04_重繪毛絨] → 遮罩切換對應造型並設幻影 100'],
+      ['sb-ctl','重複 18 次 → 呼叫 [繪製毛絨一幀 (warp=true)]（自動收工！）'],
+      ['sb-prc sb-ind','每幀隨機位置與角度 → 若碰到 04B_毛絨遮罩 則蓋章'],
+      ['sb-evt','按空白鍵 → 輪廓編號 (mod 3)+1 → 清空並重繪新毛絨畫']
+    ],
+    flow: {
+      master: ['當收到 [單元04_啟動] / 空白鍵','更新輪廓編號 (1→2→3→1)','遮罩切換對應造型並設幻影=100','筆刷清除畫筆・設尺寸6・幻影30','重複 18 次呼叫 [繪製毛絨一幀]','完成後隱藏筆刷節省 CPU'],
+      sub: ['定義 [繪製毛絨一幀] (無螢幕更新)','重複 800 次隨機取樣','移到隨機位置＋隨機面朝 1~360°','短暫顯示並偵測是否碰到透明遮罩','有碰到？執行畫筆 [蓋章]','立即隱藏進入下一輪取樣']
+    }
+  },
+  {
+    idx: 4, key: '5', num: '05', cat: 'fx',
+    short: '賀圖多重特效',
+    title: 'Scratch Week 多重律動賀圖',
+    orig: 'Scratch Week 賀圖 (#1173229560)', author: 'wf1125201',
+    url: 'https://scratch.mit.edu/projects/1173229560/editor/',
+    sprites: '05A_賀圖像素文字、05B_賀圖波動文字、05C_賀圖大家角色',
+    tip: '💡 同時觀察 3 層動態：背景呼吸文字、7 字母相位差波浪扭曲、前景魚眼脈動！切原版可比較無相位差與空條件差異。',
+    badSummary: '3 個角色全誤用空白條件「重複直到 < >」充當無限迴圈；7 個字母同相位同步扭曲少了波浪層次；thumbnail 淡出後忘記隱藏。',
+    goodSummary: '全面改用正規重複無限次；為 7 個字母分身注入局部 _字母序號，套用 sin(計時器*360 + _idx*45) 形成真正的相位差波浪文字！',
+    formula: 'whirl = sin(timer*360 + _idx*45) * 12 | y = sin(timer*260 + _idx*42) * 14',
+    badBlocks: [
+      ['sb-ctl','重複直到 <空白條件>（不良寫法，易誤導初學者）'],
+      ['sb-lks sb-ind','7 個字母皆用 sin(計時器*1000)*7（全部一起扭，無波浪！）'],
+      ['sb-lks','thumbnail 幻影加到 100 後沒有隱藏，永遠蓋在最上層']
+    ],
+    goodBlocks: [
+      ['sb-evt','當收到訊息 [單元05_啟動] → 切換 Party 背景並播音樂'],
+      ['sb-ctl','重複 7 次：記錄局部 _字母X 與 _字母序號 → 建立分身'],
+      ['sb-lks sb-ind','分身重複無限次：y 與旋轉扭曲加入「+ _字母序號 * 45」相位差'],
+      ['sb-lks','像素文字正規亮度呼吸；大家角色正規 sin 魚眼脈動']
+    ],
+    flow: {
+      master: ['當收到 [單元05_啟動]','舞台切換 Party 背景並播配樂','像素文字啟動亮度 +7 / -7 呼吸燈','波動文字迴圈建立 7 個字母分身','大家角色啟動 sin 魚眼脈動','切單元時由重置全部一次停音清場'],
+      sub: ['當字母分身產生','繼承專屬 _字母X 與 _字母序號','套用顏色=119、亮度=20 發光感','重複無限次計算含相位差之 sin','更新 y 座標產生波浪上下跳動','更新旋轉扭曲 (WHIRL) 特效']
+    }
+  },
+  {
+    idx: 5, key: '6', num: '06', cat: 'btn',
+    short: '二階彈簧按鈕',
+    title: '二階阻尼彈簧按鈕',
+    orig: 'BUTTON EFFECT (#562805999)', author: 'CHaSTOBEY_TUTOR',
+    url: 'https://scratch.mit.edu/projects/562805999/editor/',
+    sprites: '06_彈簧按鈕',
+    tip: '💡 將滑鼠移入／移出按鈕感受 Q 彈過衝縮放，點擊按鈕會產生壓縮回彈！切原版會重現 TB 縮圖卡死問題。',
+    badSummary: 'TB 縮圖竟然寫成「重複無限次 [重複 10 次 幻影+10]」死迴圈永不隱藏；movement1 為全域變數且未歸零，多按鈕共用會互相干擾。',
+    goodSummary: '改用局部變數 _彈簧速度 並歸零初始化，移除死迴圈縮圖，並加入點擊瞬間負速度壓縮回彈與音效回饋！',
+    formula: 'v = v * 0.8 + (目標尺寸 - 尺寸) * 0.2 | size += v',
+    badBlocks: [
+      ['sb-ctl','TB 縮圖：等待 2 秒 → 重複無限次 [重複 10 次 幻影+10]（死迴圈！）'],
+      ['sb-var','全域變數 movement1 未初始化（原檔殘留 -2.9437）']
+    ],
+    goodBlocks: [
+      ['sb-evt','當收到訊息 [單元06_啟動] → 初始化 (0,0)、尺寸 100、_彈簧速度 0'],
+      ['sb-ctl','重複無限次：若碰到滑鼠 → 彈簧縮放至 140（亮度+20）否則 100'],
+      ['sb-prc sb-ind','v = v * 0.8 + (目標尺寸 - 尺寸) * 0.2；尺寸改變 v'],
+      ['sb-evt','當角色被點擊 → 播音效並讓 _彈簧速度 -12 製造按下回彈！']
+    ],
+    flow: {
+      master: ['當收到 [單元06_啟動]','定位 (0,0)・尺寸 100・速度歸零','重複無限次偵測碰到滑鼠？','是：呼叫 [彈簧縮放至 140]＋亮度20','否：呼叫 [彈簧縮放至 100]＋亮度0','點擊角色時觸發下壓回彈音效'],
+      sub: ['定義 [彈簧縮放至 目標尺寸]','讀取局部變數 _彈簧速度','速度乘 0.8 阻尼衰減','加上 (目標尺寸 - 尺寸) * 0.2 彈性力','執行 尺寸改變 _彈簧速度','呈現過衝與回彈的二階物理手感']
+    }
+  },
+  {
+    idx: 6, key: '7', num: '07', cat: 'btn',
+    short: '阻尼震動引擎',
+    title: '阻尼振盪鏡頭震動引擎',
+    orig: 'Free shake effect! (#531027580)', author: '0tt3rz',
+    url: 'https://scratch.mit.edu/projects/531027580/editor/',
+    sprites: '07_阻尼震動',
+    tip: '💡 點擊舞台上的貓咪或「觸發震動」按鈕反覆體驗！把阻尼參數拉大或切到原版輸入 amount=12 可親眼看到字串拼接 Bug！',
+    badSummary: '使用字串拼接 join("0.", amount) 計算阻尼，當輸入 >=10（如 12）竟變成 0.12（反而瞬間熄火！）；結束漏設角度與尺寸導致畫面歪斜殘留。',
+    goodSummary: '改用正規數值阻尼參數 damping (0.5~0.92)，震動完畢強制歸正 x、y、方向、尺寸 4 屬性零誤差，支援隨時點擊反覆觸發！',
+    formula: 'shake = (targetDir - dir)/5 + shake * damping | 結尾歸正 x, y, dir, size',
+    badBlocks: [
+      ['sb-var','shake = (dir - 方向)/5 + shake * 字串組合("0.", amount)（amount=12 變 0.12！）'],
+      ['sb-mot','迴圈結束只設 x, y，漏掉方向與尺寸（原檔殘留 90.13° 與 100.48%）']
+    ],
+    goodBlocks: [
+      ['sb-prc','定義 [阻尼震動 x y 角度 尺寸 阻尼 次數]（正規數值參數）'],
+      ['sb-ctl sb-ind','重複 次數：尺寸平滑收斂＋角度阻尼震盪＋xy 連動抖動'],
+      ['sb-mot','結束強制歸位：定位 (x,y)、面朝 dir、尺寸設為 size（零殘留！）'],
+      ['sb-evt','當角色被點擊 → 重新設定初始偏移並再次播放震動特效']
+    ],
+    flow: {
+      master: ['當收到 [單元07_啟動] 或點擊角色','設定初始衝擊：方向 45°、尺寸 200%','呼叫 6 參數 [阻尼震動] 積木','等待 45 幀震盪衰減完成','強制對齊 (0,0)、90°、100%','靜止待命可隨時再點觸發'],
+      sub: ['定義 [阻尼震動] 副程式','_震動速度歸零・重複 45 次','尺寸向目標值 1/4 平滑縮回','速度 = (目標角-現角)/5 + 速度*阻尼','座標與角度依速度產生連動晃動','迴圈完畢強制鎖定 4 項精準歸位']
+    }
+  },
+  {
+    idx: 7, key: '8', num: '08', cat: 'btn',
+    short: '碰撞反彈按鈕',
+    title: '碰撞反彈式 Start 按鈕',
+    orig: 'Start button effect (#1205375089)', author: '_Dinoclasher_',
+    url: 'https://scratch.mit.edu/projects/1205375089/editor/',
+    sprites: '08_反彈開始鍵',
+    tip: '💡 將滑鼠移到 START 按鈕上感受「加速撞牆再反彈」的獨特節奏，點擊按鈕會閃現高光回饋！',
+    badSummary: '全域 speed 未歸零初始化，重啟容易尺寸暴衝；高速邊界進出時反彈停止閾值偏大易卡頓；點擊 START 鍵無任何回饋效果。',
+    goodSummary: '改用局部 _反彈速度 並完整初始化 (0,0,200%)，調整碰撞反彈係數 -0.75 與靜止門檻 <3，點擊觸發亮光閃爍與音效！',
+    formula: 'v = v * 0.9 + force | 撞界時 v = -0.75 * v (|v| < 3 歸零停振)',
+    badBlocks: [
+      ['sb-var','全域變數 speed 未歸零初始化，按鈕尺寸亦未重置為 200'],
+      ['sb-evt','缺少點擊事件處理，點下去毫無互動反應']
+    ],
+    goodBlocks: [
+      ['sb-evt','當收到訊息 [單元08_啟動] → 初始化 (0,0)、尺寸 200、_反彈速度 0'],
+      ['sb-prc','定義 [碰撞反彈至 目標 推力] → v = v*0.9 + 推力；尺寸 += v'],
+      ['sb-ctl sb-ind','若越過目標邊界 → 鎖定目標尺寸並反向乘 -0.75（|v|<3 停振）'],
+      ['sb-evt','當角色被點擊 → 播音效＋亮度 35 閃光 0.12 秒後復原']
+    ],
+    flow: {
+      master: ['當收到 [單元08_啟動]','定位 (0,0)・尺寸 200・速度歸零','重複無限次偵測碰到滑鼠？','是：呼叫 [反彈至 280, 推力 +10]','否：呼叫 [反彈至 200, 推力 -10]','點擊按鈕觸發高光閃爍與音效'],
+      sub: ['定義 [碰撞反彈至 目標, 推力]','速度 = 速度 * 0.9 + 推力','尺寸改變速度','判斷是否撞過目標邊界？','是：鎖定目標值並反彈 v = -0.75*v','若 |v| < 3 則速度歸零平穩靜止']
+    }
+  },
+  {
+    idx: 8, key: '9', num: '09', cat: 'btn',
+    short: '彈性 vs 平滑對照',
+    title: '雙模式對照：彈性振盪 vs 指數平滑',
+    orig: 'Bounce and Smooth (#923755102)', author: '_trxt',
+    url: 'https://scratch.mit.edu/projects/923755102/editor/',
+    sprites: '09_彈性對照平滑',
+    tip: '💡 必玩對照！切換「❌ 原版 Bug 模擬」立刻目擊左按鈕因迴圈掉出 if 外面而瘋狂抽搐；切回優化版比較左(振盪) vs 右(平滑)！',
+    badSummary: '超經典縮排災難！造型 #2 的「重複無限次」掉在 if 外面，導致左按鈕（造型 #1）同時跑兩個衝突縮放迴圈瘋狂抽搐！Clone Reset 亦忘切回造型 1。',
+    goodSummary: '合併為單一「當分身產生」並用「如果 _按鈕編號 = 1 ... 否則 ...」徹底分流！左鍵純淨展示正負振盪彈跳，右鍵展示絲滑一階指數平滑。',
+    formula: '左 Bounce: size = (480 - size)/2 || 右 Smooth: size += (175 - size)/3',
+    badBlocks: [
+      ['sb-ctl','Script #4：如果 [造型編號=2] { 移到 x=100 }（if 在這裡結束了！）'],
+      ['sb-ctl sb-ind','重複無限次 { 尺寸改變 (160-尺寸)/2 } ← 掉在 if 外面，連造型 #1 都在跑！'],
+      ['sb-lks','Clone Reset 漏掉「造型換成 costume1」']
+    ],
+    goodBlocks: [
+      ['sb-evt','當收到 [單元09_啟動] → 強制切回 costume1 → 迴圈建 2 分身'],
+      ['sb-ctl','單一「當分身產生」→ 如果 [_按鈕編號 = 1] 走左軌，否則走右軌'],
+      ['sb-lks sb-ind','左鈕：size = (480 - size)/2（正負交錯振盪彈跳收斂至 160）'],
+      ['sb-lks sb-ind','右鈕：size += (175 - size)/3（純淨單調指數平滑緩動）']
+    ],
+    flow: {
+      master: ['當收到 [單元09_啟動]','隱藏本尊・強制切回造型 1','設局部 _按鈕編號 = 1','重複 2 次：建立分身','切換下一造型並讓 _按鈕編號 +1','兩按鈕同步 sin 上下漂浮搖擺'],
+      sub: ['單一入口：當分身產生','顯示並設初值尺寸 140%','判斷 _按鈕編號 = 1？','是(左)：定位 -110，用設尺寸振盪收斂','否(右)：定位 +110，用改尺寸指數平滑','絕不互相搶奪尺寸！']
+    }
+  },
+  {
+    idx: 9, key: '0', num: '10', cat: 'menu',
+    short: '遊戲選單引擎',
+    title: '完整分身遊戲選單引擎',
+    orig: 'Menu engine (#452827312)', author: 'Dasooperbobby',
+    url: 'https://scratch.mit.edu/projects/452827312/editor/',
+    sprites: '10_遊戲選單引擎',
+    tip: '💡 體驗完整選單：點「？」開/關說明面板、點喇叭切換靜音、點 PLAY 退場（按空白鍵重開）！切原版點「？」可重現分身大爆炸！',
+    badSummary: '最危險的分身風暴 Bug！收到「展開副鈕 / 開啟說明」廣播時沒檢查是否本尊，所有分身一起建立分身，點一次說明瞬間炸出 5 個重疊視窗！',
+    goodSummary: '導入「如果 _分身身分 = 0」本尊護欄徹底根治分身爆炸！修正音量=0（非 -100）、單次刪除分身，並支援按空白鍵重新滑入選單！',
+    formula: '當收到廣播 → 如果 [_分身身分 = 0] 才建分身 | SmoothGlide: x += (tx-x)/6',
+    badBlocks: [
+      ['sb-evt','當收到 [instructions] → 直接建立分身（4 個分身＋本尊共炸出 5 個視窗！）'],
+      ['sb-ctl','重複 10 次 [刪除本分身]（毫無意義）｜音量設為 -100（最小值是 0）'],
+      ['sb-var','tb 角色不斷呼叫 [計時器歸零]，會破壞其他單元的 sin(timer)']
+    ],
+    goodBlocks: [
+      ['sb-evt','當收到 [單元10_展開副鈕 / 開啟說明] → 必先判斷「如果 _分身身分 = 0」'],
+      ['sb-ctl sb-ind','只有本尊建立指定 ID 分身，完畢立刻將本尊 _分身身分歸回 0'],
+      ['sb-prc','平滑滑行積木：重複直到座標四捨五入吻合 → 每次逼近 1/6 距離'],
+      ['sb-evt','Play 退場單次刪除分身；按空白鍵可優雅重新滑入完整選單！']
+    ],
+    flow: {
+      master: ['當收到 [單元10_啟動]','本尊依序建分身 #1(標題)、#2(Play)','收到展開副鈕：檢查 _分身身分=0？','僅本尊建立 #3(說明)、#4(靜音)','收到開啟說明：僅本尊建 1 個 #5 視窗','空白鍵可清場重新滑入選單'],
+      sub: ['當選單分身產生（依 _分身身分 1~5）','執行 [平滑滑行] 進場動畫','按鈕 #2/#3/#4 懸停指數平滑放大','點說明：廣播開啟說明；點視窗滑出刪除','點靜音：切換圖示與音量 0 / 60','點 Play：廣播退場並單次刪除全部選單分身']
+    }
+  }
+];
+
+// ============================================================================
+// 2. GAMIFICATION & XP TRACKING
+// ============================================================================
+const state = {
+  unit: 0,
+  mode: 'good', // 'good' | 'bad'
+  visitedUnits: new Set([0]),
+  sawBadMode: false,
+  sawFlow: false,
+  sawGallery: false,
+  quizCorrect: new Set()
+};
+
+function updateQuest() {
+  let xp = 0;
+  xp += Math.min(state.visitedUnits.size, 10) * 3; // 30 XP
+  if (state.sawBadMode) xp += 10;
+  if (state.sawFlow) xp += 5;
+  if (state.sawGallery) xp += 5;
+  xp += state.quizCorrect.size * 5; // 50 XP -> Total 100 XP
+  const pct = Math.min(100, xp);
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('xpPct').textContent = pct + '%';
+  document.getElementById('xpLabel').textContent =
+    `學習探險進度：${xp} / 100 XP（已探索 ${state.visitedUnits.size}/10 單元・測驗答對 ${state.quizCorrect.size}/10 題）`;
+  document.getElementById('bdg-sim').classList.toggle('unlocked', state.visitedUnits.size >= 10);
+  document.getElementById('bdg-bug').classList.toggle('unlocked', state.sawBadMode);
+  document.getElementById('bdg-fc').classList.toggle('unlocked', state.sawFlow);
+  document.getElementById('bdg-gal').classList.toggle('unlocked', state.sawGallery);
+  document.getElementById('bdg-quiz').classList.toggle('unlocked', state.quizCorrect.size >= 10);
+}
+
+// ============================================================================
+// 3. TAB SWITCHING & UNIT SELECTORS
+// ============================================================================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.getElementById('tab-' + tab).classList.add('active');
+    if (tab === 'flow') { state.sawFlow = true; renderFlowchart(state.unit); updateQuest(); }
+    if (tab === 'gallery') { state.sawGallery = true; updateQuest(); }
+  });
+});
+
+function buildUnitStrips() {
+  const s1 = document.getElementById('unitStrip');
+  const s2 = document.getElementById('fcUnitStrip');
+  s1.innerHTML = ''; s2.innerHTML = '';
+  UNITS.forEach(u => {
+    const mk = (isFc) => {
+      const b = document.createElement('button');
+      b.className = 'u-btn' + (u.idx === state.unit ? ' active' : '') + (state.visitedUnits.has(u.idx) ? ' visited' : '');
+      b.innerHTML = `<span class="u-key">${u.key}</span><div><div class="u-name">${u.short}</div><div class="u-sub">單元 ${u.num}</div></div><span class="u-dot"></span>`;
+      b.onclick = () => { selectUnit(u.idx); if (isFc) renderFlowchart(u.idx); };
+      return b;
+    };
+    s1.appendChild(mk(false));
+    s2.appendChild(mk(true));
+  });
+}
+
+function selectUnit(idx) {
+  state.unit = idx;
+  state.visitedUnits.add(idx);
+  initUnitSim(idx);
+  renderDetail(idx);
+  renderFlowchart(idx);
+  buildUnitStrips();
+  updateQuest();
+}
+
+document.getElementById('btnModeGood').onclick = () => {
+  state.mode = 'good';
+  document.getElementById('btnModeGood').className = 'mode-btn active-good';
+  document.getElementById('btnModeBad').className = 'mode-btn';
+  initUnitSim(state.unit);
+};
+document.getElementById('btnModeBad').onclick = () => {
+  state.mode = 'bad';
+  state.sawBadMode = true;
+  document.getElementById('btnModeBad').className = 'mode-btn active-bad';
+  document.getElementById('btnModeGood').className = 'mode-btn';
+  initUnitSim(state.unit);
+  updateQuest();
+};
+
+function renderDetail(idx) {
+  const u = UNITS[idx];
+  const mkBlocks = arr => `<div class="sb-stack">${arr.map(x => `<div class="sb ${x[0]}">${x[1]}</div>`).join('')}</div>`;
+  document.getElementById('stageHud').textContent = `目前單元：${u.num}. ${u.short}（${state.mode==='good'?'✅ 優化版':'❌ 原版Bug模擬'}）`;
+  document.getElementById('simTip').textContent = u.tip;
+  document.getElementById('detailCard').innerHTML = `
+    <div class="detail-title">單元 ${u.num}｜${u.title}</div>
+    <div class="detail-meta">原專案：<a href="${u.url}" target="_blank" rel="noopener">${u.orig}</a> · by ${u.author} ｜ 整合角色：<strong>${u.sprites}</strong></div>
+    <div class="cmp-box cmp-bad">
+      <h4>❌ 原版程式診斷（為何要優化？）</h4>
+      <div>${u.badSummary}</div>
+      ${mkBlocks(u.badBlocks)}
+    </div>
+    <div class="cmp-box cmp-good">
+      <h4>✅ 優化整合策略（核心積木結構）</h4>
+      <div>${u.goodSummary}</div>
+      ${mkBlocks(u.goodBlocks)}
+    </div>
+    <div style="background:#020617;border:1px solid rgba(56,189,248,0.35);border-radius:11px;padding:10px 13px;font-family:Consolas,monospace;font-size:12.5px;color:#7dd3fc;">
+      <strong style="color:#fbbf24;font-family:inherit;">核心數學公式：</strong>${u.formula}
+    </div>
+  `;
+}
+
+// ============================================================================
+// 4. INTERACTIVE 480x360 LIVE SCRATCH SIMULATOR ENGINE (ALL 10 UNITS!)
+// ============================================================================
+const cvs = document.getElementById('simCanvas');
+const ctx = cvs.getContext('2d');
+const W = 480, H = 360;
+const sim = {
+  mx: 0, my: 0, down: false, hover: false, t: 0,
+  // Unit 1
+  u1Path: [], u1Playing: false, u1PlayIdx: 0, u1BatX: 0, u1BatY: 0, u1Frame: 0,
+  // Unit 2
+  u2Scene: 0, u2Layers: [], u2Fade: 1,
+  // Unit 3
+  u3Angle: 0, u3Depth: 4, u3Light: 45, u3BadDrift: 0,
+  // Unit 4
+  u4Mask: 0, u4Frame: 0, u4Buf: null, u4Ctx: null,
+  // Unit 6
+  u6Size: 100, u6Vel: 0, u6Flash: 0,
+  // Unit 7
+  u7Dir: 45, u7Size: 200, u7Shake: 0, u7Step: 0, u7Amt: 8, u7X: 0, u7Y: 0,
+  // Unit 8
+  u8Size: 200, u8Vel: 0, u8Flash: 0,
+  // Unit 9
+  u9L: 140, u9R: 140,
+  // Unit 10
+  u10Open: true, u10TitleY: 200, u10PlayY: 200, u10SubX: 0, u10SubShown: false,
+  u10PlaySz: 175, u10HelpSz: 145, u10MuteSz: 145, u10Muted: false, u10Popups: []
+};
+
+sim.u4Buf = document.createElement('canvas');
+sim.u4Buf.width = W; sim.u4Buf.height = H;
+sim.u4Ctx = sim.u4Buf.getContext('2d');
+
+function setCanvasMouse(e) {
+  const r = cvs.getBoundingClientRect();
+  const px = (e.clientX - r.left) * (W / r.width);
+  const py = (e.clientY - r.top) * (H / r.height);
+  sim.mx = px - W / 2;
+  sim.my = H / 2 - py; // Scratch Y-up
+}
+cvs.addEventListener('pointermove', e => {
+  sim.hover = true; setCanvasMouse(e);
+  if (state.unit === 0 && sim.down && state.mode === 'good') {
+    sim.u1Path.push({ x: sim.mx, y: sim.my });
+  }
+});
+cvs.addEventListener('pointerleave', () => { sim.hover = false; });
+cvs.addEventListener('pointerdown', e => {
+  setCanvasMouse(e); sim.down = true;
+  if (state.unit === 0 && state.mode === 'good') {
+    sim.u1Path = [{ x: sim.mx, y: sim.my }]; sim.u1Playing = false;
+  } else if (state.unit === 5) {
+    if (Math.hypot(sim.mx, sim.my) < 95) { sim.u6Vel -= 14; sim.u6Flash = 1; }
+  } else if (state.unit === 6) {
+    triggerShake();
+  } else if (state.unit === 7) {
+    if (Math.hypot(sim.mx, sim.my) < 95) { sim.u8Flash = 1; }
+  } else if (state.unit === 9) {
+    handleMenuClick();
+  }
+});
+window.addEventListener('pointerup', () => {
+  if (sim.down && state.unit === 0 && state.mode === 'good' && sim.u1Path.length > 2) {
+    sim.u1Playing = true; sim.u1PlayIdx = 0;
+  }
+  sim.down = false;
+});
+
+function triggerShake() {
+  sim.u7Dir = 45; sim.u7Size = 200; sim.u7Shake = 0; sim.u7Step = 45; sim.u7X = 0; sim.u7Y = 0;
+}
+
+function initUnitSim(idx) {
+  const ctrl = document.getElementById('stageControls');
+  ctrl.innerHTML = '';
+  document.getElementById('stageHud').textContent =
+    `目前單元：${UNITS[idx].num}. ${UNITS[idx].short}（${state.mode==='good'?'✅ 優化版':'❌ 原版Bug模擬'}）`;
+
+  if (idx === 0) {
+    sim.u1Path = []; sim.u1Playing = false; sim.u1BatX = 0; sim.u1BatY = 0;
+    ctrl.innerHTML = `<button class="mini-btn" onclick="sim.u1Path=[];sim.u1Playing=false;">清空軌跡 (空白鍵)</button>
+      <button class="mini-btn" onclick="demoU1Path()">自動示範飛行軌跡</button>`;
+  } else if (idx === 1) {
+    sim.u2Layers = [0,1,2,3,4].map(() => ({x:0,y:0})); sim.u2Fade = 1;
+    ctrl.innerHTML = `<button class="mini-btn" onclick="nextU2Scene()">切換風景 1→2→3 (空白鍵)</button>
+      <span class="ctrl-grp" id="u2SceneLbl">目前風景：場景 ${sim.u2Scene+1} / 3</span>`;
+  } else if (idx === 2) {
+    sim.u3Angle = 0; sim.u3BadDrift = 0;
+    ctrl.innerHTML = `<label class="ctrl-grp">深度 depth <input type="range" min="1" max="12" value="${sim.u3Depth}" oninput="sim.u3Depth=+this.value;this.nextElementSibling.textContent=this.value"><span>${sim.u3Depth}</span></label>
+      <label class="ctrl-grp">光源角度 <input type="range" min="0" max="360" value="${sim.u3Light}" oninput="sim.u3Light=+this.value;this.nextElementSibling.textContent=this.value+'°'"><span>${sim.u3Light}°</span></label>`;
+  } else if (idx === 3) {
+    restartFurry();
+    ctrl.innerHTML = `<button class="mini-btn" onclick="sim.u4Mask=(sim.u4Mask+1)%3;restartFurry();">切換毛絨輪廓 (空白鍵)</button>
+      <button class="mini-btn" onclick="restartFurry()">重新毛絨繪製</button>
+      <span class="ctrl-grp" id="u4Stat">取樣中...</span>`;
+  } else if (idx === 4) {
+    ctrl.innerHTML = `<span class="ctrl-grp">即時特效：呼吸亮度 ＋ 7 字母相位差波浪 ＋ 魚眼脈動（切原版可對照無相位差）</span>`;
+  } else if (idx === 5) {
+    sim.u6Size = 100; sim.u6Vel = state.mode === 'bad' ? -8 : 0; sim.u6Flash = 0;
+    ctrl.innerHTML = `<span class="ctrl-grp">將滑鼠移入/點擊按鈕感受二階阻尼彈簧：v = 0.8v + 0.2(target - size)</span>`;
+  } else if (idx === 6) {
+    triggerShake();
+    ctrl.innerHTML = `<button class="mini-btn" onclick="triggerShake()">⚡ 觸發阻尼震動</button>
+      <label class="ctrl-grp">強度 amount <input type="range" min="4" max="12" value="${sim.u7Amt}" oninput="sim.u7Amt=+this.value;this.nextElementSibling.textContent=this.value;triggerShake();"><span>${sim.u7Amt}</span></label>`;
+  } else if (idx === 7) {
+    sim.u8Size = 200; sim.u8Vel = 0; sim.u8Flash = 0;
+    ctrl.innerHTML = `<span class="ctrl-grp">滑鼠懸停 START 觀察撞牆反彈（v = 0.9v ± 10，越界反彈 -0.75v）</span>`;
+  } else if (idx === 8) {
+    sim.u9L = 140; sim.u9R = 140;
+    ctrl.innerHTML = `<span class="ctrl-grp">左鈕：振盪彈跳 Bounce ｜ 右鈕：指數平滑 Smooth（切原版見證迴圈外洩災難！）</span>`;
+  } else if (idx === 9) {
+    resetMenuSim();
+    ctrl.innerHTML = `<button class="mini-btn" onclick="resetMenuSim()">重新滑入選單 (空白鍵)</button>
+      <span class="ctrl-grp" id="u10Stat">分身數：4（點「？」試試原版分身風暴 vs 優化護欄！）</span>`;
+  }
+}
+
+window.demoU1Path = () => {
+  sim.u1Path = [];
+  for (let a = 0; a <= Math.PI * 2; a += 0.08) {
+    sim.u1Path.push({ x: Math.sin(a) * 140, y: Math.sin(a * 2) * 70 });
+  }
+  sim.u1Playing = true; sim.u1PlayIdx = 0;
+};
+window.nextU2Scene = () => {
+  sim.u2Scene = (sim.u2Scene + 1) % 3;
+  sim.u2Fade = 1;
+  const el = document.getElementById('u2SceneLbl');
+  if (el) el.textContent = `目前風景：場景 ${sim.u2Scene+1} / 3`;
+};
+window.restartFurry = () => {
+  sim.u4Frame = 0;
+  sim.u4Ctx.fillStyle = '#0f172a';
+  sim.u4Ctx.fillRect(0, 0, W, H);
+};
+window.resetMenuSim = () => {
+  sim.u10Open = true; sim.u10TitleY = 210; sim.u10PlayY = 210;
+  sim.u10SubX = 0; sim.u10SubShown = false; sim.u10Popups = [];
+};
+
+function handleMenuClick() {
+  if (!sim.u10Open) { resetMenuSim(); return; }
+  // Check top popup close
+  if (sim.u10Popups.length > 0) {
+    if (Math.abs(sim.mx) < 125 && Math.abs(sim.my) < 85) {
+      sim.u10Popups.pop();
+      return;
+    }
+  }
+  // Play button (0, -45)
+  if (Math.hypot(sim.mx - 0, sim.my - (-45)) < 46) {
+    sim.u10Open = false; sim.u10Popups = [];
+    return;
+  }
+  // Help button (-115, -45)
+  if (sim.u10SubShown && Math.hypot(sim.mx - (-115), sim.my - (-45)) < 36) {
+    if (state.mode === 'bad') {
+      // Simulate Clone Storm Bug: spawns 5 stacked popups at once!
+      for (let i = 0; i < 5; i++) sim.u10Popups.push({ y: -230 - i*12, ox: (i-2)*10, oy: (i-2)*8 });
+    } else {
+      if (sim.u10Popups.length === 0) sim.u10Popups.push({ y: -230, ox: 0, oy: 0 });
+    }
+    return;
+  }
+  // Mute button (115, -45)
+  if (sim.u10SubShown && Math.hypot(sim.mx - 115, sim.my - (-45)) < 36) {
+    sim.u10Muted = !sim.u10Muted;
+  }
+}
+
+function insideFurryMask(sx, sy, maskId) {
+  if (maskId === 0) { // Heart
+    const x = sx / 95, y = (sy + 10) / 95;
+    const a = x*x + y*y - 1;
+    return (a*a*a - x*x*y*y*y) < 0;
+  } else if (maskId === 1) { // 5-point Star
+    const r = Math.hypot(sx, sy), ang = Math.atan2(sy, sx);
+    const lim = 78 + 38 * Math.cos(5 * ang - Math.PI / 2);
+    return r < lim;
+  } else { // Flying Cat Silhouette
+    const head = Math.hypot(sx + 25, sy - 20) < 48;
+    const earL = sx > -65 && sx < -30 && sy > 40 && sy < 85 && (sy - 40) < (sx + 65) * 1.4;
+    const earR = sx > -20 && sx < 18 && sy > 40 && sy < 85 && (sy - 40) < (18 - sx) * 1.4;
+    const body = ((sx - 30)*(sx - 30))/(75*75) + ((sy + 15)*(sy + 15))/(42*42) < 1;
+    return head || earL || earR || body;
+  }
+}
+
+function drawBat(x, y, flap) {
+  ctx.save(); ctx.translate(W/2 + x, H/2 - y);
+  const wing = Math.sin(flap) * 16;
+  ctx.fillStyle = '#334155';
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.quadraticCurveTo(-24, -18 + wing, -34, 4 + wing); ctx.quadraticCurveTo(-16, 8, 0, 6);
+  ctx.moveTo(0, 0); ctx.quadraticCurveTo(24, -18 + wing, 34, 4 + wing); ctx.quadraticCurveTo(16, 8, 0, 6);
+  ctx.fill();
+  ctx.fillStyle = '#475569';
+  ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fb7185';
+  ctx.beginPath(); ctx.arc(-3, -2, 2, 0, Math.PI*2); ctx.arc(3, -2, 2, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function renderFrame() {
+  sim.t += 1 / 60;
+  ctx.clearRect(0, 0, W, H);
+  const u = state.unit;
+
+  if (u === 0) {
+    // UNIT 1: Cover Parallax + Path Record & Replay
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#0f172a'); sky.addColorStop(1, '#1e3a5f');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    if (state.mode === 'bad') {
+      ctx.fillStyle = 'rgba(239,68,68,0.16)'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 16px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText('❌ 原版 Bug：綠旗積木斷開，視差與軌跡完全不會啟動！', W/2, H/2 - 10);
+      ctx.font = '13px "Microsoft JhengHei"'; ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('（請切換上方「✅ 優化完美版」體驗 4 層 3D 視差與滑鼠軌跡錄播）', W/2, H/2 + 18);
+    } else {
+      // 4 parallax depth layers: layer 4 (far) -> 1 (near)
+      const layers = [
+        { l: 4, col: '#1e293b', yBase: 190, amp: 24, stars: true },
+        { l: 3, col: '#334155', yBase: 225, amp: 32 },
+        { l: 2, col: '#0f766e', yBase: 265, amp: 38 },
+        { l: 1, col: '#064e3b', yBase: 305, amp: 44 }
+      ];
+      layers.forEach(ly => {
+        const ox = (-0.5 * sim.mx) / ly.l;
+        const oy = (-0.5 * sim.my) / ly.l;
+        const sc = ly.l / (ly.l - 0.45);
+        ctx.save();
+        ctx.translate(W/2 + ox, H/2 - oy);
+        ctx.scale(sc, sc);
+        ctx.translate(-W/2, -H/2);
+        if (ly.stars) {
+          ctx.fillStyle = '#fef08a';
+          for (let i = 0; i < 18; i++) {
+            const sx = (i * 73 + 20) % W, sy = (i * 41 + 15) % 160;
+            ctx.beginPath(); ctx.arc(sx, sy, 1.8, 0, Math.PI*2); ctx.fill();
+          }
+        }
+        ctx.fillStyle = ly.col;
+        ctx.beginPath(); ctx.moveTo(-60, H+60);
+        for (let x = -60; x <= W + 60; x += 40) {
+          const y = ly.yBase + Math.sin(x * 0.015 + ly.l * 2.1) * ly.amp;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W+60, H+60); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
+      // Recorded path
+      if (sim.u1Path.length > 1) {
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath();
+        sim.u1Path.forEach((p, i) => {
+          if (i === 0) ctx.moveTo(W/2 + p.x, H/2 - p.y);
+          else ctx.lineTo(W/2 + p.x, H/2 - p.y);
+        });
+        ctx.stroke();
+      }
+      if (sim.u1Playing && sim.u1Path.length > 0) {
+        const p = sim.u1Path[Math.floor(sim.u1PlayIdx)];
+        sim.u1BatX = p.x; sim.u1BatY = p.y;
+        sim.u1PlayIdx += 0.85;
+        if (sim.u1PlayIdx >= sim.u1Path.length) sim.u1Playing = false;
+      }
+      sim.u1Frame += 0.25;
+      drawBat(sim.u1BatX, sim.u1BatY, sim.u1Frame);
+    }
+  }
+  else if (u === 1) {
+    // UNIT 2: 3 Landscapes Smooth Parallax
+    const palettes = [
+      ['#f97316','#fb923c','#9a3412','#7c2d12','#431407'], // Dawn valley
+      ['#38bdf8','#0284c7','#0369a1','#075985','#0c4a6e'], // Sky ocean
+      ['#312e81','#4338ca','#3730a3','#1e1b4b','#0f172a']  // Starry peaks
+    ];
+    const pal = palettes[sim.u2Scene];
+    const bg = ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0, pal[0]); bg.addColorStop(1, pal[1]);
+    ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+    // Sun / Moon
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath(); ctx.arc(W/2 - sim.mx/90, 95 + sim.my/90, 34, 0, Math.PI*2); ctx.fill();
+
+    for (let i = 0; i < 5; i++) {
+      const div = -5 - (5 - i) * 25; // far to near
+      const tx = sim.mx / div, ty = sim.my / div;
+      sim.u2Layers[i].x += (tx - sim.u2Layers[i].x) / 4;
+      sim.u2Layers[i].y += (ty - sim.u2Layers[i].y) / 4;
+      ctx.fillStyle = pal[i];
+      ctx.beginPath(); ctx.moveTo(-40, H+40);
+      for (let x = -40; x <= W+40; x += 28) {
+        const ridge = (160 + i*38) + Math.sin(x*0.012 + i*1.7 + sim.u2Scene*2) * (34 - i*3) + Math.cos(x*0.03 + i)*10;
+        ctx.lineTo(x + sim.u2Layers[i].x*4, ridge - sim.u2Layers[i].y*4);
+      }
+      ctx.lineTo(W+40, H+40); ctx.closePath(); ctx.fill();
+    }
+    if (sim.u2Fade > 0) {
+      ctx.fillStyle = `rgba(11,16,32,${sim.u2Fade})`;
+      ctx.fillRect(0,0,W,H);
+      sim.u2Fade = Math.max(0, sim.u2Fade - 0.04);
+    }
+    if (state.mode === 'bad') {
+      ctx.fillStyle = 'rgba(239,68,68,0.85)'; ctx.fillRect(10, H-32, W-20, 24);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText('❌ 原版背景殘留：13 個舊場景分身持續在背景空轉判斷！', W/2, H-16);
+    }
+  }
+  else if (u === 2) {
+    // UNIT 3: 3D Engraved Effect
+    ctx.fillStyle = '#64748b'; ctx.fillRect(0,0,W,H);
+    sim.u3Angle += 0.012;
+    const rad = sim.u3Light * Math.PI / 180;
+    const ox = sim.u3Depth * Math.sin(rad);
+    const oy = sim.u3Depth * Math.cos(rad);
+
+    const drawShape = (cx, cy, ang, color) => {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+      ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.roundRect(-85, -45, 170, 90, 20); ctx.stroke();
+      ctx.font = '900 34px "Microsoft JhengHei"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('SCRATCH', 0, 2);
+      ctx.restore();
+    };
+    if (state.mode === 'bad') {
+      sim.u3BadDrift += 0.012;
+      // Bad: offset clones rotate around their own shifted centers -> misaligned!
+      drawShape(W/2 + ox*2.2, H/2 - oy*2.2, sim.u3BadDrift * 1.15, '#94a3b8');
+      drawShape(W/2 - ox*2.2, H/2 + oy*2.2, sim.u3BadDrift * 0.85, '#334155');
+      drawShape(W/2, H/2, sim.u3Angle, '#64748b');
+      ctx.fillStyle = '#fecaca'; ctx.font = 'bold 13px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText('❌ 原版 Bug：高光與陰影偏移後各自旋轉，浮雕逐漸錯位漂移！', W/2, H - 18);
+    } else {
+      drawShape(W/2 - ox, H/2 + oy, sim.u3Angle, '#334155'); // shadow
+      drawShape(W/2 + ox, H/2 - oy, sim.u3Angle, '#94a3b8'); // highlight
+      drawShape(W/2, H/2, sim.u3Angle, '#64748b');           // master on top
+    }
+  }
+  else if (u === 3) {
+    // UNIT 4: Monte Carlo Furry Effect
+    const maxF = state.mode === 'bad' ? 99999 : 26;
+    if (sim.u4Frame < maxF) {
+      sim.u4Frame++;
+      const colors = [['#f472b6','#fb7185','#fda4af'],['#fbbf24','#f59e0b','#fde68a'],['#38bdf8','#818cf8','#bae6fd']][sim.u4Mask];
+      for (let i = 0; i < 240; i++) {
+        const sx = (Math.random() - 0.5) * 340;
+        const sy = (Math.random() - 0.5) * 260;
+        if (insideFurryMask(sx, sy, sim.u4Mask)) {
+          const ang = Math.random() * Math.PI * 2;
+          sim.u4Ctx.save();
+          sim.u4Ctx.translate(W/2 + sx, H/2 - sy);
+          sim.u4Ctx.rotate(ang);
+          sim.u4Ctx.strokeStyle = colors[i % colors.length];
+          sim.u4Ctx.globalAlpha = 0.45;
+          sim.u4Ctx.lineWidth = 2;
+          sim.u4Ctx.beginPath(); sim.u4Ctx.moveTo(-7, 0); sim.u4Ctx.lineTo(7, 0); sim.u4Ctx.stroke();
+          sim.u4Ctx.restore();
+        }
+      }
+      const el = document.getElementById('u4Stat');
+      if (el) el.textContent = state.mode === 'bad'
+        ? `❌ 原版永不停止：已狂繪 ${sim.u4Frame * 240} 筆（持續耗 CPU）`
+        : (sim.u4Frame >= maxF ? `✅ 完工停工！（共 ${maxF*240} 根毛絨纖維）` : `繪製中 ${Math.round(sim.u4Frame/maxF*100)}%`);
+    }
+    ctx.drawImage(sim.u4Buf, 0, 0);
+  }
+  else if (u === 4) {
+    // UNIT 5: Scratch Week Celebration
+    const bg = ctx.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,'#1e1b4b'); bg.addColorStop(1,'#312e81');
+    ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+    // Confetti
+    for (let i = 0; i < 20; i++) {
+      ctx.fillStyle = ['#38bdf8','#fbbf24','#f472b6','#34d399'][i%4];
+      const cx = (i*53 + sim.t*20) % W, cy = (i*37 + sim.t*45) % H;
+      ctx.fillRect(cx, cy, 6, 6);
+    }
+    // Breathing pixel text
+    const br = 0.6 + 0.4 * Math.sin(sim.t * 3);
+    ctx.fillStyle = `rgba(254, 240, 138, ${br})`;
+    ctx.font = '900 22px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+    ctx.fillText('★ SCRATCH WEEK CELEBRATION ★', W/2, 82);
+    // 7 letters S-C-R-A-T-C-H
+    const word = 'SCRATCH';
+    for (let i = 0; i < 7; i++) {
+      const phase = state.mode === 'bad' ? 0 : i * 0.65;
+      const ly = 180 + Math.sin(sim.t * 4.5 + phase) * 16;
+      const rot = Math.sin(sim.t * 6 + phase) * 0.16;
+      ctx.save(); ctx.translate(95 + i * 48, ly); ctx.rotate(rot);
+      ctx.fillStyle = '#38bdf8'; ctx.font = '900 44px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12;
+      ctx.fillText(word[i], 0, 0);
+      ctx.restore();
+    }
+    // Fisheye pulsing emblem
+    const fe = 1 + 0.08 * Math.sin(sim.t * 5);
+    ctx.save(); ctx.translate(W/2, 285); ctx.scale(fe, 2 - fe);
+    ctx.fillStyle = '#34d399'; ctx.font = '900 20px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+    ctx.fillText('みんな！一起慶祝 Scratch 週！', 0, 0);
+    ctx.restore();
+  }
+  else if (u === 5) {
+    // UNIT 6: Second-order Spring Button
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(0,0,W,H);
+    const hit = sim.hover && Math.abs(sim.mx) < 95 && Math.abs(sim.my) < 38;
+    const target = hit ? 140 : 100;
+    sim.u6Vel = sim.u6Vel * 0.8 + (target - sim.u6Size) * 0.2;
+    sim.u6Size += sim.u6Vel;
+    if (sim.u6Flash > 0) sim.u6Flash -= 0.08;
+
+    ctx.save(); ctx.translate(W/2, H/2);
+    const sc = sim.u6Size / 100;
+    ctx.scale(sc, sc);
+    const grad = ctx.createLinearGradient(-90,-30,90,30);
+    grad.addColorStop(0, hit ? '#60a5fa' : '#3b82f6');
+    grad.addColorStop(1, hit ? '#a78bfa' : '#6366f1');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.roundRect(-92, -32, 184, 64, 18); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '900 22px "Microsoft JhengHei"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('HOW TO PLAY', 0, 1);
+    ctx.restore();
+
+    if (state.mode === 'bad') {
+      ctx.fillStyle = 'rgba(239,68,68,0.18)'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 13px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText('❌ 原版 Bug：TB 縮圖卡在無限迴圈加幻影永不隱藏，且全域速度未歸零！', W/2, H-18);
+    } else {
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px Consolas'; ctx.textAlign = 'center';
+      ctx.fillText(`size = ${sim.u6Size.toFixed(1)}%   |   _彈簧速度 = ${sim.u6Vel.toFixed(2)}`, W/2, H-18);
+    }
+  }
+  else if (u === 6) {
+    // UNIT 7: Damped Shake Engine
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,W,H);
+    if (sim.u7Step > 0) {
+      sim.u7Step--;
+      const damp = state.mode === 'bad' ? parseFloat('0.' + sim.u7Amt) : Math.min(0.92, sim.u7Amt / 10);
+      sim.u7Size += (100 - sim.u7Size) / 4;
+      sim.u7Shake = (90 - sim.u7Dir) / 5 + sim.u7Shake * damp;
+      sim.u7Dir += sim.u7Shake;
+      sim.u7X = sim.u7Shake * 2.2;
+      sim.u7Y = sim.u7Shake * 1.8;
+      if (sim.u7Step === 0 && state.mode === 'good') {
+        sim.u7X = 0; sim.u7Y = 0; sim.u7Dir = 90; sim.u7Size = 100;
+      }
+    }
+    ctx.save();
+    ctx.translate(W/2 + sim.u7X, H/2 - sim.u7Y);
+    ctx.rotate((sim.u7Dir - 90) * Math.PI / 180);
+    const sc = sim.u7Size / 100;
+    ctx.scale(sc, sc);
+    // Cute Scratch Cat badge
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-36,-22); ctx.lineTo(-42,-54); ctx.lineTo(-10,-38); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(36,-22); ctx.lineTo(42,-54); ctx.lineTo(10,-38); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-15,-6,9,0,Math.PI*2); ctx.arc(15,-6,9,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-13,-6,4,0,Math.PI*2); ctx.arc(17,-6,4,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = state.mode==='bad' ? '#fca5a5' : '#7dd3fc';
+    ctx.font = '12.5px Consolas'; ctx.textAlign = 'center';
+    const dShow = state.mode==='bad' ? `join("0.",${sim.u7Amt}) = ${parseFloat('0.'+sim.u7Amt)}` : `damping = ${Math.min(0.92, sim.u7Amt/10).toFixed(2)}`;
+    ctx.fillText(`${dShow}  |  dir=${sim.u7Dir.toFixed(2)}°  size=${sim.u7Size.toFixed(2)}%`, W/2, H-18);
+  }
+  else if (u === 7) {
+    // UNIT 8: Start Button Wall-Bounce Physics
+    ctx.fillStyle = '#0b1120'; ctx.fillRect(0,0,W,H);
+    const hit = sim.hover && Math.abs(sim.mx) < 100 && Math.abs(sim.my) < 42;
+    const tgt = hit ? 280 : 200, force = hit ? 10 : -10;
+    sim.u8Vel = sim.u8Vel * 0.9 + force;
+    sim.u8Size += sim.u8Vel;
+    if ((sim.u8Size > tgt) === (force > 0)) {
+      sim.u8Size = tgt;
+      sim.u8Vel = -0.75 * sim.u8Vel;
+      if (Math.abs(sim.u8Vel) < 3) sim.u8Vel = 0;
+    }
+    if (sim.u8Flash > 0) sim.u8Flash -= 0.07;
+
+    ctx.save(); ctx.translate(W/2, H/2);
+    const sc = sim.u8Size / 200;
+    ctx.scale(sc, sc);
+    ctx.fillStyle = sim.u8Flash > 0 ? '#67e8f9' : '#10b981';
+    ctx.beginPath(); ctx.roundRect(-84, -32, 168, 64, 16); ctx.fill();
+    ctx.strokeStyle = '#a7f3d0'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#064e3b'; ctx.font = '900 28px "Microsoft JhengHei"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('START', 0, 1);
+    ctx.restore();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '12px Consolas'; ctx.textAlign = 'center';
+    ctx.fillText(`size = ${sim.u8Size.toFixed(1)}%   |   _反彈速度 = ${sim.u8Vel.toFixed(2)}`, W/2, H-18);
+  }
+  else if (u === 8) {
+    // UNIT 9: Bounce vs Smooth Side-by-Side Comparison!
+    ctx.fillStyle = '#111827'; ctx.fillRect(0,0,W,H);
+    const bob = Math.sin(sim.t * 3.2) * 10;
+    const tilt = Math.sin(sim.t * 3.2) * 0.12;
+    const hitL = sim.hover && Math.hypot(sim.mx - (-115), sim.my - bob) < 62;
+    const hitR = sim.hover && Math.hypot(sim.mx - 115, sim.my - bob) < 62;
+
+    if (state.mode === 'bad') {
+      // Simulate Script #4 leaked forever loop fighting Script #3 on Left Button!
+      sim.u9L = (hitL ? 480 - sim.u9L : 420 - sim.u9L) / 2;
+      sim.u9L += ((hitL ? 160 : 140) - sim.u9L) / 2 + (Math.random()-0.5)*42;
+    } else {
+      sim.u9L = (hitL ? 480 - sim.u9L : 420 - sim.u9L) / 2;
+    }
+    sim.u9R += ((hitR ? 175 : 140) - sim.u9R) / 3;
+
+    const drawBtn = (cx, sz, col, lbl, sub) => {
+      ctx.save(); ctx.translate(W/2 + cx, H/2 - bob); ctx.rotate(tilt);
+      const sc = sz / 140;
+      ctx.scale(sc, sc);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.roundRect(-58, -32, 116, 64, 16); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '900 18px "Microsoft JhengHei"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, 0, -4);
+      ctx.font = '700 11px "Microsoft JhengHei"'; ctx.fillText(sub, 0, 16);
+      ctx.restore();
+    };
+    drawBtn(-115, sim.u9L, '#ec4899', 'BOUNCE', '振盪彈跳');
+    drawBtn(115, sim.u9R, '#38bdf8', 'SMOOTH', '指數平滑');
+    ctx.fillStyle = state.mode==='bad' ? '#fca5a5' : '#94a3b8';
+    ctx.font = 'bold 12.5px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+    ctx.fillText(state.mode==='bad'
+      ? '❌ 原版 Bug：造型 #2 迴圈掉出 if 外面，害左鈕同時跑兩套公式瘋狂抽搐！'
+      : '滑鼠移到左／右按鈕，比較「振盪收斂」與「指數平滑」的手感差異', W/2, H-18);
+  }
+  else if (u === 9) {
+    // UNIT 10: Complete Clone Menu Engine
+    const bg = ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#1e293b'); bg.addColorStop(1,'#0f172a');
+    ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+
+    if (!sim.u10Open) {
+      ctx.fillStyle = '#34d399'; ctx.font = '900 22px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText('▶ 遊戲已開始！（選單分身已乾淨清除）', W/2, H/2 - 10);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '13px "Microsoft JhengHei"';
+      ctx.fillText('點擊舞台或按「重新滑入選單 / 空白鍵」叫回選單', W/2, H/2 + 20);
+    } else {
+      sim.u10TitleY += (65 - sim.u10TitleY) / 6;
+      sim.u10PlayY += (-45 - sim.u10PlayY) / 6;
+      if (Math.abs(sim.u10PlayY - (-45)) < 4) sim.u10SubShown = true;
+      if (sim.u10SubShown) sim.u10SubX += (115 - sim.u10SubX) / 6;
+
+      // Title
+      ctx.fillStyle = '#f8fafc'; ctx.font = '900 32px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+      ctx.fillText('SUPER MENU ENGINE', W/2, H/2 - sim.u10TitleY);
+
+      const drawCircleBtn = (cx, cy, r, sz, col, txt) => {
+        const hit = sim.hover && Math.hypot(sim.mx - cx, sim.my - cy) < r && sim.u10Popups.length === 0;
+        const nextSz = sz + (((hit ? 1.24 : 1.0) * 100) - sz) / 3;
+        ctx.save(); ctx.translate(W/2 + cx, H/2 - cy); ctx.scale(nextSz/100, nextSz/100);
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '900 18px "Microsoft JhengHei"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(txt, 0, 1);
+        ctx.restore();
+        return nextSz;
+      };
+      if (sim.u10SubShown) {
+        sim.u10HelpSz = drawCircleBtn(-sim.u10SubX, -45, 32, sim.u10HelpSz, '#8b5cf6', '？');
+        sim.u10MuteSz = drawCircleBtn(sim.u10SubX, -45, 32, sim.u10MuteSz, sim.u10Muted ? '#ef4444' : '#0ea5e9', sim.u10Muted ? '靜音' : '音樂');
+      }
+      sim.u10PlaySz = drawCircleBtn(0, sim.u10PlayY, 44, sim.u10PlaySz, '#10b981', 'PLAY');
+
+      // Popups
+      sim.u10Popups.forEach((p, idx) => {
+        p.y += (0 - p.y) / 6;
+        ctx.save(); ctx.translate(W/2 + p.ox, H/2 - p.y + p.oy);
+        ctx.fillStyle = 'rgba(15,23,42,0.96)';
+        ctx.beginPath(); ctx.roundRect(-130, -82, 260, 164, 16); ctx.fill();
+        ctx.strokeStyle = state.mode==='bad' ? '#f87171' : '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '900 16px "Microsoft JhengHei"'; ctx.textAlign = 'center';
+        ctx.fillText(`說明視窗分身 #${idx+1}`, 0, -40);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '13px "Microsoft JhengHei"';
+        ctx.fillText(state.mode==='bad' ? '❌ 原版分身爆炸！疊了 5 層！' : '✅ 僅本尊建立 1 層說明視窗', 0, -6);
+        ctx.fillStyle = '#7dd3fc'; ctx.fillText('（點擊視窗關閉）', 0, 38);
+        ctx.restore();
+      });
+
+      const el = document.getElementById('u10Stat');
+      if (el) el.textContent = `目前活躍分身：${4 + sim.u10Popups.length} 個 ｜ 音量：${sim.u10Muted ? '0% (靜音)' : '60% (播放中)'}`;
+    }
+  }
+  requestAnimationFrame(renderFrame);
+}
+
+// ============================================================================
+// 5. PURE-SVG DUAL-LANE FLOWCHART RENDERER (ALL 10 UNITS)
+// ============================================================================
+function renderFlowchart(idx) {
+  const u = UNITS[idx];
+  document.getElementById('fcHeader').innerHTML =
+    `<h3 style="font-size:18px;font-weight:900;">單元 ${u.num} 雙軌程式流程圖｜${u.title}</h3>
+     <p style="font-size:13px;color:var(--muted);">左軌（主控／舞台本尊）與右軌（分身／自訂積木）同步協作流程，清楚標示關鍵判斷與迴圈結構。</p>`;
+
+  const drawLane = (items, xCenter, accent, laneTitle) => {
+    let svg = `<rect x="${xCenter-175}" y="14" width="350" height="472" rx="16" fill="rgba(22,32,56,0.75)" stroke="${accent}" stroke-opacity="0.45" stroke-width="1.5"/>
+      <text x="${xCenter}" y="40" fill="${accent}" font-size="14" font-weight="900" text-anchor="middle">${laneTitle}</text>`;
+    const ys = [78, 150, 222, 294, 366, 438];
+    items.forEach((txt, i) => {
+      const y = ys[i];
+      if (i > 0) {
+        svg += `<line x1="${xCenter}" y1="${ys[i-1]+22}" x2="${xCenter}" y2="${y-22}" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>`;
+      }
+      const isStart = i === 0;
+      const isEnd = i === items.length - 1;
+      const isCond = txt.includes('？') || txt.includes('判斷');
+      if (isStart) {
+        svg += `<rect x="${xCenter-140}" y="${y-20}" width="280" height="40" rx="20" fill="#065f46" stroke="#34d399" stroke-width="2"/>`;
+      } else if (isCond) {
+        svg += `<polygon points="${xCenter},${y-24} ${xCenter+142},${y} ${xCenter},${y+24} ${xCenter-142},${y}" fill="#78350f" stroke="#fbbf24" stroke-width="2"/>`;
+      } else if (isEnd && (txt.includes('刪') || txt.includes('釋放') || txt.includes('靜止') || txt.includes('歸位'))) {
+        svg += `<rect x="${xCenter-140}" y="${y-20}" width="280" height="40" rx="20" fill="#7f1d1d" stroke="#f87171" stroke-width="2"/>`;
+      } else {
+        svg += `<rect x="${xCenter-140}" y="${y-20}" width="280" height="40" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.8"/>`;
+      }
+      svg += `<text x="${xCenter}" y="${y+5}" fill="#f8fafc" font-size="12.5" font-weight="800" text-anchor="middle">${txt}</text>`;
+    });
+    return svg;
+  };
+
+  const svg = `<svg viewBox="0 0 820 500" width="820" height="500" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+      </marker>
+      <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#c084fc"/>
+      </marker>
+    </defs>
+    ${drawLane(u.flow.master, 200, '#38bdf8', '主控軌：舞台／本尊流程')}
+    ${drawLane(u.flow.sub, 620, '#c084fc', '副軌：分身／自訂積木流程')}
+    <path d="M 340 222 C 395 222, 415 78, 476 78" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrP)"/>
+    <rect x="366" y="136" width="88" height="24" rx="12" fill="#3b0764" stroke="#c084fc"/>
+    <text x="410" y="152" fill="#e9d5ff" font-size="11" font-weight="800" text-anchor="middle">分身 / 呼叫</text>
+  </svg>`;
+  document.getElementById('fcStage').innerHTML = svg;
+}
+
+// ============================================================================
+// 6. GALLERY & FULLSCREEN LIGHTBOX (10 UNIT ROLE VISUAL CARDS)
+// ============================================================================
+let galList = [];
+let lbIdx = -1;
+
+function renderGallery(cat = 'all') {
+  galList = UNITS.filter(u => cat === 'all' || u.cat === cat);
+  const grid = document.getElementById('galleryGrid');
+  grid.innerHTML = '';
+  galList.forEach((u, i) => {
+    const div = document.createElement('div');
+    div.className = 'gal-card';
+    div.innerHTML = `<img src="./images/unit_${u.num}.png" alt="${u.title}" loading="lazy">
+      <div class="gal-cap"><h4>單元 ${u.num}｜${u.title}</h4><p>角色：${u.sprites} ｜ 快速鍵 ${u.key}</p></div>`;
+    div.onclick = () => openGalleryLightbox(i);
+    grid.appendChild(div);
+  });
+}
+
+document.querySelectorAll('.flt-btn').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.flt-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    renderGallery(b.dataset.cat);
+  };
+});
+
+function openGalleryLightbox(i) {
+  lbIdx = i;
+  const u = galList[i];
+  document.getElementById('lbImg').src = `./images/unit_${u.num}.png`;
+  document.getElementById('lbCap').textContent = `(${i+1}/${galList.length}) 單元 ${u.num}｜${u.title}`;
+  document.getElementById('lbPrev').style.display = 'inline-block';
+  document.getElementById('lbNext').style.display = 'inline-block';
+  document.getElementById('lightbox').classList.add('open');
+}
+window.openSingleLightbox = (src, cap) => {
+  lbIdx = -1;
+  document.getElementById('lbImg').src = src;
+  document.getElementById('lbCap').textContent = cap;
+  document.getElementById('lbPrev').style.display = 'none';
+  document.getElementById('lbNext').style.display = 'none';
+  document.getElementById('lightbox').classList.add('open');
+};
+window.stepLightbox = (d) => {
+  if (lbIdx < 0 || galList.length === 0) return;
+  openGalleryLightbox((lbIdx + d + galList.length) % galList.length);
+};
+window.closeLightbox = () => document.getElementById('lightbox').classList.remove('open');
+
+// ============================================================================
+// 7. 10-QUESTION DEBUGGING QUIZ (ONE PER UNIT)
+// ============================================================================
+const QUIZ = [
+  { u:'單元 01｜cover', q:'為什麼「視差」角色在放大圖層前要先切換到空白造型「0」？', opts:['為了讓舞台變暗','突破 Scratch 針對大尺寸造型的縮放上限（Size Hack 技巧）','讓分身自動刪除','加快音效播放'], ans:1, exp:'Scratch 會限制大型造型的最大尺寸，先切換到極小／空白造型「0」設定超高尺寸，再切回原本造型即可成功突破上限！' },
+  { u:'單元 02｜Landscapes parallax', q:'原版風景視差有 3 個場景角色，切換場景時最大的效能浪費是什麼？', opts:['沒有加背景音樂','舊場景分身沒被刪除，一直在背景執行重複無限次隱藏判斷','圖層太少','沒有使用畫筆擴展'], ans:1, exp:'優化版合併為單一引擎，每次切換風景先刪除舊分身再建立新場景分身，CPU 負擔降到最低！' },
+  { u:'單元 03｜Engraved Effect', q:'為什麼原版雕刻浮雕在旋轉一段時間後，高光與陰影會跟本尊逐漸「錯位漂移」？', opts:['因為顏色特效太亮','因為偏移後的分身各自繞自己的偏移中心原地自轉，未同步本尊角度與光源向量','因為沒有使用清單','因為尺寸設成 100'], ans:1, exp:'優化版讓雙分身每幀同步本尊角度，並以 sin/cos(光源方向) × depth 即時重算偏移座標，旋轉與調滑桿都零錯位！' },
+  { u:'單元 04｜Furry Effect', q:'Furry Effect 是如何做到「只在隱藏形狀內部」隨機蓋上毛絨筆觸的？', opts:['把遮罩隱藏起來偵測','把遮罩「顯示」但設為「幻影特效 = 100」，讓筆刷隨機移動並偵測碰到遮罩就蓋章','用滑鼠手動塗抹','把遮罩移到舞台外'], ans:1, exp:'Scratch 隱藏的角色無法被「碰到」偵測，但「顯示＋幻影 100」視覺全透明卻保有完整碰撞體！' },
+  { u:'單元 05｜Scratch Week 賀圖', q:'要讓 S-C-R-A-T-C-H 七個字母呈現依序起伏的「波浪感」，最關鍵的數學技巧是什麼？', opts:['把 7 個字母畫在同一個造型','在每個分身的 sin(...) 內加上局部變數「_字母序號 × 相位角」','改用空白條件的重複直到','把計時器不斷歸零'], ans:1, exp:'加入「+ _字母序號 × 45」的相位差後，7 個字母就會錯開節拍形成絲滑波浪！' },
+  { u:'單元 06｜BUTTON EFFECT', q:'「v = v * 0.8 + (目標 - 尺寸) * 0.2; 尺寸 += v」為何能做出 Q 彈過衝按鈕？', opts:['它是一階平滑公式','它保留了前一步的速度慣性（二階阻尼彈簧），衝過頭後會被拉回振盪','它使用了隨機數','它用了畫筆蓋章'], ans:1, exp:'阻尼係數 0.8 保留慣性、勁度 0.2 拉向目標，這就是遊戲開發最經典的二階彈簧（Spring Physics）！' },
+  { u:'單元 07｜Free shake effect!', q:'原版震動引擎用「字串組合("0.", amount)」計算衰減有什麼致命陷阱？', opts:['速度太快','當 amount 輸入 >= 10（如 12）時會變成 0.12，衰減反而比 amount=8 (0.8) 弱很多！','無法在電腦執行','會讓角色消失'], ans:1, exp:'數值運算應直接用正規浮點參數（如 damping = 0.8），且震動結束必強制對齊目標 x, y, 方向, 尺寸！' },
+  { u:'單元 08｜Start button effect', q:'Start 按鈕每次重啟時若忘記初始化全域 speed 變數會發生什麼事？', opts:['音效變大聲','殘留上次的速度值導致按鈕尺寸暴衝，且多按鈕無法共用','滑鼠游標會不見','背景會變黑'], ans:1, exp:'凡是按鈕動畫的速度與狀態變數，一律應設為「僅適用當前角色」並在啟動時歸零初始化！' },
+  { u:'單元 09｜Bounce and Smooth', q:'原版 Bounce and Smooth 左按鈕瘋狂抽搐閃爍的真正元兇是什麼？', opts:['sin 函式寫錯','造型 #2 的重複無限次積木掉在「如果 造型編號=2」外面，害左按鈕同時跑兩套矛盾縮放公式！','滑鼠感應壞掉','造型數量太多'], ans:1, exp:'合併為單一「當分身產生」並使用「如果 ... 否則 ...」即可 100% 根治此類縮排外洩 Bug！' },
+  { u:'單元 10｜Menu engine', q:'原版選單引擎點一次「說明按鈕」竟瞬間炸出 5 個重疊視窗，該如何根治？', opts:['把視窗縮小','為本尊與分身加上局部變數「_分身身分」，所有建分身廣播開頭都檢查「如果 _分身身分 = 0」','重複 10 次刪除本分身','把音量設成 -100'], ans:1, exp:'「廣播建立分身必加本尊身分護欄」是 Scratch 分身系統的第一鐵律，能完全防止 300 分身風暴！' }
+];
+
+function renderQuiz() {
+  const box = document.getElementById('quizList');
+  box.innerHTML = '';
+  QUIZ.forEach((item, qi) => {
+    const c = document.createElement('div');
+    c.className = 'q-card';
+    c.innerHTML = `<div class="q-tag">第 ${qi+1} 題 · ${item.u}</div>
+      <div class="q-title">${item.q}</div>
+      <div class="q-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}</div>
+      <div class="q-exp" id="qexp-${qi}"></div>`;
+    box.appendChild(c);
+  });
+  box.querySelectorAll('.q-opt').forEach(btn => {
+    btn.onclick = () => {
+      const qi = +btn.dataset.q, oi = +btn.dataset.o, item = QUIZ[qi];
+      const siblings = btn.parentElement.querySelectorAll('.q-opt');
+      siblings.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.ans) b.classList.add('correct');
+        else if (i === oi) b.classList.add('wrong');
+      });
+      const exp = document.getElementById('qexp-' + qi);
+      exp.style.display = 'block';
+      exp.innerHTML = (oi === item.ans ? '<strong style="color:#34d399;">✅ 答對了！+5 XP</strong> ' : '<strong style="color:#f87171;">❌ 再看看解析：</strong> ') + item.exp;
+      if (oi === item.ans) state.quizCorrect.add(qi);
+      document.getElementById('quizScore').textContent = `目前得分：${state.quizCorrect.size} / ${QUIZ.length}`;
+      updateQuest();
+    };
+  });
+}
+window.resetQuiz = () => {
+  state.quizCorrect.clear();
+  document.getElementById('quizScore').textContent = '目前得分：0 / 10';
+  renderQuiz(); updateQuest();
+};
+
+// ============================================================================
+// 8. REFERENCES SECTION (ALL 10 ORIGINAL PROJECTS + WIKI + SIBLING CLASSROOMS)
+// ============================================================================
+function renderRefs() {
+  const refs = [
+    ...UNITS.map(u => ({ k:`原版專案 #${u.num} (按鍵 ${u.key})`, t:`${u.orig}`, d:`作者：${u.author}｜${u.title}`, url:u.url, ext:true })),
+    { k:'官方技術百科', t:'Scratch Wiki — Cloning（分身系統）', d:'深入理解局部變數、本尊護欄與 300 分身上限', url:'https://en.scratch-wiki.info/wiki/Cloning', ext:true },
+    { k:'官方技術百科', t:'Scratch Wiki — Parallax（視差滾動）', d:'圖層深度比例與平滑緩動攝影機原理', url:'https://en.scratch-wiki.info/wiki/Parallax', ext:true },
+    { k:'站內關聯教室', t:'分身魔法互動教室 (clone-magic)', d:'南崁小天使系列：9 大分身模組優化實戰', url:'../clone-magic/index.html', ext:false },
+    { k:'站內關聯教室', t:'正弦波動畫實驗室 (sin-wave)', d:'南崁小天使系列：sin 函式漂浮、波浪與呼吸律動', url:'../sin-wave/index.html', ext:false },
+    { k:'站內關聯教室', t:'巢狀迴圈互動教室 (nested-loop)', d:'南崁小天使系列：圖樣排布與雙層迴圈演算法', url:'../nested-loop/index.html', ext:false },
+    { k:'站內關聯教室', t:'Hello Scratch 入門教室 (hello-scratch)', d:'南崁小天使系列：5 大角色積木健檢與總控設計', url:'../hello-scratch/index.html', ext:false }
+  ];
+  const grid = document.getElementById('refsGrid');
+  grid.innerHTML = refs.map(r => `<a class="ref-card" href="${r.url}" ${r.ext?'target="_blank" rel="noopener"':''}>
+    <span class="ref-k">${r.k}</span><span class="ref-t">${r.t}</span><span class="ref-d">${r.d}</span>
+  </a>`).join('');
+}
+
+// ============================================================================
+// 9. KEYBOARD SHORTCUTS (1~9, 0 SWITCH UNITS, SPACE ACTION, LIGHTBOX ARROWS)
+// ============================================================================
+window.addEventListener('keydown', e => {
+  if (document.getElementById('lightbox').classList.contains('open')) {
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'ArrowRight') stepLightbox(1);
+    return;
+  }
+  if (e.key >= '1' && e.key <= '9') { selectUnit(parseInt(e.key, 10) - 1); }
+  else if (e.key === '0') { selectUnit(9); }
+  else if (e.key === ' ' && document.getElementById('tab-sim').classList.contains('active')) {
+    e.preventDefault();
+    if (state.unit === 0) { sim.u1Path = []; sim.u1Playing = false; }
+    else if (state.unit === 1) nextU2Scene();
+    else if (state.unit === 3) { sim.u4Mask = (sim.u4Mask + 1) % 3; restartFurry(); }
+    else if (state.unit === 6) triggerShake();
+    else if (state.unit === 9) resetMenuSim();
+  }
+});
+
+// Boot!
+buildUnitStrips();
+selectUnit(0);
+renderGallery('all');
+renderQuiz();
+renderRefs();
+updateQuest();
+requestAnimationFrame(renderFrame);
+</script>
+</body>
+</html>
