@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3×3 世界地圖 × 5 大電影過場引擎｜二合一遊戲互動教室</title>
+<style>
+  :root{
+    --bg:#070c1a;--card:#111a33;--border:rgba(167,139,250,.28);--ink:#f1f5f9;--muted:#94a3b8;
+    --purple:#a78bfa;--cyan:#38bdf8;--pink:#f472b6;--gold:#fde047;--green:#34d399;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Microsoft JhengHei','Segoe UI',system-ui,sans-serif;background:radial-gradient(circle at 12% 0%,#261854 0%,var(--bg) 52%,#040711 100%);color:var(--ink);min-height:100vh;line-height:1.55}
+  .wrap{max-width:1280px;margin:0 auto;padding:20px 18px 56px}
+
+  .hero{background:linear-gradient(125deg,rgba(139,92,246,.24),rgba(56,189,248,.18),rgba(244,114,182,.16));border:1.5px solid rgba(167,139,250,.45);border-radius:22px;padding:22px 26px;margin-bottom:18px;box-shadow:0 16px 40px rgba(0,0,0,.38)}
+  .hero-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .hpill{font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;border:1px solid}
+  .hp1{background:rgba(167,139,250,.18);border-color:rgba(167,139,250,.5);color:#ddd6fe}
+  .hp2{background:rgba(250,204,21,.16);border-color:rgba(250,204,21,.45);color:#fde047}
+  .hp3{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.45);color:#7dd3fc}
+  .hero h1{font-size:clamp(1.45rem,2.7vw,2.14rem);font-weight:900;background:linear-gradient(90deg,#c4b5fd,#7dd3fc,#f9a8d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.25}
+  .hero p{color:#cbd5e1;font-size:.94rem;margin-top:6px;max-width:960px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:12px;font-weight:800;font-size:.88rem;text-decoration:none;cursor:pointer;border:1.5px solid transparent;font-family:inherit;transition:all .16s}
+  .btn-primary{background:linear-gradient(135deg,#8b5cf6,#38bdf8);color:#fff}
+  .btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn-ghost{background:rgba(15,23,42,.74);color:#e2e8f0;border-color:rgba(148,163,184,.35)}
+  .btn-ghost:hover{border-color:#c4b5fd;color:#c4b5fd}
+
+  .xp-box{margin-top:14px;background:rgba(7,12,26,.74);border:1px solid rgba(167,139,250,.3);border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+  .xp-left{flex:1;min-width:250px}
+  .xp-head{display:flex;justify-content:space-between;font-size:.82rem;font-weight:800;color:#cbd5e1;margin-bottom:5px}
+  .xp-track{height:10px;background:#0f172a;border-radius:999px;overflow:hidden;border:1px solid rgba(148,163,184,.22)}
+  .xp-fill{height:100%;width:0%;background:linear-gradient(90deg,#a78bfa,#38bdf8,#f472b6);transition:width .35s}
+  .badges{display:flex;flex-wrap:wrap;gap:6px}
+  .bdg{font-size:.75rem;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(30,41,59,.8);border:1px solid rgba(148,163,184,.25);color:#64748b;transition:all .25s}
+  .bdg.on{background:rgba(250,204,21,.16);border-color:rgba(250,204,21,.65);color:#fef08a;box-shadow:0 0 12px rgba(250,204,21,.22)}
+
+  .main-tabs{display:flex;flex-wrap:wrap;gap:8px;background:rgba(17,26,51,.86);border:1px solid var(--border);border-radius:16px;padding:8px;margin-bottom:18px}
+  .mtab{flex:1;min-width:150px;padding:10px 12px;border-radius:11px;border:1px solid transparent;background:transparent;color:#94a3b8;font-weight:800;font-size:.87rem;cursor:pointer;font-family:inherit}
+  .mtab:hover{color:#e2e8f0;background:rgba(255,255,255,.04)}
+  .mtab.active{background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(56,189,248,.22));border-color:rgba(167,139,250,.55);color:#fff}
+  .section{display:none}.section.active{display:block}
+
+  .mode-bar{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  @media(max-width:680px){.mode-bar{grid-template-columns:1fr}}
+  .mbtn{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:15px;background:var(--card);border:1.5px solid rgba(148,163,184,.25);color:#cbd5e1;cursor:pointer;text-align:left;font-family:inherit;transition:all .16s}
+  .mbtn:hover{border-color:rgba(167,139,250,.55);transform:translateY(-1px)}
+  .mbtn.active{background:linear-gradient(135deg,rgba(139,92,246,.26),rgba(56,189,248,.18));border-color:#a78bfa;color:#fff;box-shadow:0 0 18px rgba(167,139,250,.22)}
+  .mkey{width:34px;height:34px;border-radius:10px;background:rgba(167,139,250,.18);border:1px solid rgba(167,139,250,.5);display:grid;place-items:center;font-weight:900;color:#ddd6fe;flex-shrink:0}
+  .mbtn.active .mkey{background:#a78bfa;color:#1e1b4b;border-color:#ede9fe}
+  .mtitle{font-weight:900;font-size:.96rem}.msub{font-size:.77rem;color:#94a3b8;margin-top:2px}
+  .mdot{width:11px;height:11px;border-radius:50%;background:#334155;margin-left:auto;flex-shrink:0}
+  .mbtn.cleared .mdot{background:#4ade80;box-shadow:0 0 10px #4ade80}
+
+  .play-grid{display:grid;grid-template-columns:516px 1fr;gap:18px;align-items:start}
+  @media(max-width:1060px){.play-grid{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:16px}
+  .stage-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .stage-head h2{font-size:1rem;font-weight:900;color:#c4b5fd}
+  .ver-toggle{display:inline-flex;background:#070c1a;border:1px solid rgba(148,163,184,.28);border-radius:10px;padding:3px;gap:3px}
+  .vt{padding:5px 11px;border-radius:7px;border:0;background:transparent;color:#94a3b8;font-weight:800;font-size:.78rem;cursor:pointer;font-family:inherit}
+  .vt.opt.active{background:rgba(16,185,129,.28);color:#6ee7b7}
+  .vt.bug.active{background:rgba(239,68,68,.28);color:#fca5a5}
+
+  .mission-banner{background:linear-gradient(90deg,rgba(250,204,21,.14),rgba(139,92,246,.14));border:1px solid rgba(250,204,21,.4);border-radius:12px;padding:9px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.83rem;color:#fef08a;font-weight:700}
+  .mission-banner.done{background:rgba(16,185,129,.22);border-color:#34d399;color:#a7f3d0}
+  .mprog{background:rgba(2,6,23,.65);padding:3px 10px;border-radius:999px;font-weight:900;white-space:nowrap}
+
+  .canvas-box{position:relative;border-radius:14px;overflow:hidden;border:2px solid rgba(167,139,250,.48);background:#020617;aspect-ratio:4/3;width:100%}
+  canvas{display:block;width:100%;height:100%;cursor:pointer;touch-action:none}
+  .hud-pill{position:absolute;top:8px;left:8px;background:rgba(2,6,23,.82);border:1px solid rgba(148,163,184,.35);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;color:#e2e8f0;pointer-events:none}
+  .hud-stats{position:absolute;bottom:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+  .hstat{background:rgba(2,6,23,.82);border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:3px 8px;font-size:11.5px;font-family:Consolas,monospace;color:#7dd3fc;font-weight:700}
+  .hstat.warn{color:#fca5a5;border-color:rgba(248,113,113,.5)}
+
+  .fx-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .fxp{padding:5px 10px;border-radius:999px;border:1px solid rgba(148,163,184,.32);background:#070c1a;color:#cbd5e1;font-size:.76rem;font-weight:800;cursor:pointer;font-family:inherit}
+  .fxp.active{background:rgba(139,92,246,.32);border-color:#c4b5fd;color:#fff}
+  .ctrl-row{margin-top:9px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .dpad{display:flex;gap:5px;align-items:center}
+  .dkey{width:34px;height:30px;border-radius:8px;border:1px solid rgba(148,163,184,.38);background:#0f172a;color:#e2e8f0;font-weight:900;font-size:.82rem;cursor:pointer;user-select:none}
+  .dkey:active{background:#a78bfa;color:#1e1b4b}
+  .mini-btn{padding:6px 11px;border-radius:9px;border:1px solid rgba(167,139,250,.48);background:rgba(167,139,250,.16);color:#ddd6fe;font-weight:800;font-size:.78rem;cursor:pointer;font-family:inherit}
+  .mini-btn:hover{background:rgba(167,139,250,.3)}
+
+  .info-head h3{font-size:1.15rem;font-weight:900;color:#fff}
+  .info-meta{font-size:.79rem;color:#94a3b8;margin:4px 0 11px}
+  .info-meta a{color:#38bdf8;text-decoration:none}.info-meta a:hover{text-decoration:underline}
+  .cmp-box{border-radius:14px;padding:12px 14px;margin-bottom:11px}
+  .cmp-bad{background:rgba(239,68,68,.11);border:1px solid rgba(248,113,113,.38)}
+  .cmp-good{background:rgba(16,185,129,.11);border:1px solid rgba(52,211,153,.42)}
+  .cmp-box h4{font-size:.88rem;font-weight:900;margin-bottom:5px}.cmp-bad h4{color:#fca5a5}.cmp-good h4{color:#6ee7b7}
+  .cmp-box p{font-size:.84rem;color:#e2e8f0;margin-bottom:8px}
+  .sb-stack{display:flex;flex-direction:column;gap:4px}
+  .sb{display:inline-flex;align-items:center;padding:5px 11px;border-radius:7px;font-size:.77rem;font-weight:800;color:#fff;width:fit-content;max-width:100%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.22)}
+  .sb-ev{background:#eab308;color:#1c1917;border-radius:14px 14px 7px 7px}.sb-look{background:#8b5cf6}.sb-mot{background:#3b82f6}.sb-bad{background:#dc2626}
+  .formula-strip{background:#020617;border:1px solid rgba(56,189,248,.38);border-radius:11px;padding:9px 13px;font-family:Consolas,monospace;font-size:.8rem;color:#7dd3fc}
+
+  .fc-legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;font-size:.8rem;color:#cbd5e1}
+  .fcl{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid rgba(148,163,184,.25);padding:5px 11px;border-radius:999px;font-weight:700}
+  .fc-grid{display:grid;grid-template-columns:1fr;gap:15px}
+  .fc-card{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:16px}
+  .fc-card h3{font-size:1.02rem;font-weight:900;color:#c4b5fd;margin-bottom:4px}
+  .fc-card p{font-size:.83rem;color:#94a3b8;margin-bottom:10px}
+  .fc-svg-wrap{background:#070c1a;border:1px solid rgba(148,163,184,.25);border-radius:13px;padding:10px;overflow-x:auto}
+
+  .poster-wrap{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:18px;text-align:center}
+  .poster-wrap img{width:100%;max-width:1180px;border-radius:14px;border:1.5px solid rgba(167,139,250,.45);cursor:zoom-in}
+  .gal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:15px}
+  .gcard{background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .18s}
+  .gcard:hover{border-color:#c4b5fd;transform:translateY(-3px)}
+  .gcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+  .gcap{padding:10px 13px}.gcap h4{font-size:.92rem;font-weight:900;color:#fff}.gcap p{font-size:.79rem;color:#94a3b8;margin-top:3px}
+
+  .quiz-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+  .qcard{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:16px}
+  .qcard h4{font-size:.93rem;font-weight:900;color:#fde047;margin-bottom:10px;line-height:1.45}
+  .qopts{display:flex;flex-direction:column;gap:7px}
+  .qopt{padding:9px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:#070c1a;color:#e2e8f0;text-align:left;font-family:inherit;font-size:.83rem;font-weight:700;cursor:pointer}
+  .qopt:hover:not(:disabled){border-color:#a78bfa;background:rgba(139,92,246,.14)}
+  .qopt.correct{background:rgba(16,185,129,.25);border-color:#34d399;color:#a7f3d0}
+  .qopt.wrong{background:rgba(239,68,68,.24);border-color:#f87171;color:#fecaca}
+  .qexp{margin-top:9px;font-size:.8rem;color:#cbd5e1;background:rgba(2,6,23,.6);border-radius:9px;padding:8px 10px;display:none}
+  .qexp.show{display:block}
+
+  .refs-sec{margin-top:26px;background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:18px 20px}
+  .refs-sec h3{font-size:1.05rem;font-weight:900;color:#c4b5fd;margin-bottom:12px}
+  .ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:11px}
+  .rcard{display:block;text-decoration:none;background:#070c1a;border:1px solid rgba(148,163,184,.26);border-radius:13px;padding:11px 13px;color:var(--ink);transition:all .16s}
+  .rcard:hover{border-color:#a78bfa;transform:translateY(-2px)}
+  .rcard .rt{font-size:.88rem;font-weight:900;color:#7dd3fc}.rcard .rd{font-size:.77rem;color:#94a3b8;margin-top:3px}
+
+  .lb{position:fixed;inset:0;background:rgba(2,6,23,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:999;padding:20px}
+  .lb.open{display:flex}
+  .lb img{max-width:94vw;max-height:82vh;border-radius:12px;border:2px solid rgba(167,139,250,.55)}
+  .lb-bar{display:flex;gap:10px;align-items:center;color:#e2e8f0;font-weight:800;font-size:.9rem}
+  .lb-btn{padding:6px 14px;border-radius:999px;border:1px solid rgba(148,163,184,.45);background:rgba(15,23,42,.9);color:#fff;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-pills">
+      <span class="hpill hp1">u854007 經典教材二合一（SB3 ＋ SB2 無損升級）</span>
+      <span class="hpill hp2">3×3 環狀大地圖 × 5 大電影過場特效</span>
+      <span class="hpill hp3">無 BOM 嚴檢零錯 .sb3・純前端離線教室</span>
+    </div>
+    <h1>3×3 世界地圖 × 5 大電影過場引擎遊戲互動教室</h1>
+    <p>深度整併 #1009785482《世界地圖》與 #206056821《過場練習》！親手操控探險小貓跨越 9 宮格環狀世界收寶石、體驗真正「舊景淡出 → 巔峰換景 → 新景淡入」兩段式電影轉場，再一鍵揭露原版 10 大經典地雷！</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="./worldmap_transition_optimized.sb3" download>⬇ 下載二合一優化版 .sb3 (1.36 MB)</a>
+      <a class="btn btn-ghost" href="./worldmap_transition_infographic.png" download>⬇ 下載總覽資訊圖表 PNG</a>
+      <a class="btn btn-ghost" href="../index.html">← 返回南崁小天使教室</a>
+    </div>
+    <div class="xp-box">
+      <div class="xp-left">
+        <div class="xp-head">
+          <span id="xpText">探險進度：0 / 120 XP（已通關 0/2 關・測驗答對 0/6 題）</span>
+          <span id="xpPct">0%</span>
+        </div>
+        <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+      </div>
+      <div class="badges">
+        <span class="bdg" id="bdgM1">★ 九宮格探險王</span>
+        <span class="bdg" id="bdgM2">★ 五大轉場導演</span>
+        <span class="bdg" id="bdgBug">★ 原版 Bug 獵人</span>
+        <span class="bdg" id="bdgFlow">★ 流程圖架構師</span>
+        <span class="bdg" id="bdgQuiz">★ 滿分除錯王</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-tabs">
+    <button class="mtab active" data-tab="play">🎮 雙模式互動闖關</button>
+    <button class="mtab" data-tab="flow">🔀 4 組雙軌 SVG 流程圖</button>
+    <button class="mtab" data-tab="poster">🗺️ 重點整理總覽圖表</button>
+    <button class="mtab" data-tab="gallery">🖼️ 4 張角色美術圖解卡</button>
+    <button class="mtab" data-tab="quiz">🏆 架構除錯測驗 (6 題)</button>
+  </nav>
+
+  <!-- TAB 1: PLAYABLE STAGE -->
+  <section class="section active" id="tab-play">
+    <div class="mode-bar">
+      <button class="mbtn active" id="mbtn-1" data-mode="1"><div class="mkey">1</div><div><div class="mtitle">3×3 環狀世界地圖尋寶</div><div class="msub">關卡 01・9 宮格小地圖＋(y-1)*3+x 公式</div></div><div class="mdot"></div></button>
+      <button class="mbtn" id="mbtn-2" data-mode="2"><div class="mkey">2</div><div><div class="mtitle">6 幕風景 × 5 大電影過場</div><div class="msub">關卡 02・原版 6 風景＋兩段式轉場＋防漂移按鈕</div></div><div class="mdot"></div></button>
+    </div>
+
+    <div class="play-grid">
+      <div class="panel">
+        <div class="stage-head">
+          <h2>480×360 即時互動遊戲舞台</h2>
+          <div class="ver-toggle">
+            <button class="vt opt active" id="btnOpt">✅ 優化完美版</button>
+            <button class="vt bug" id="btnBug">❌ 原版 Bug 模擬</button>
+          </div>
+        </div>
+        <div class="mission-banner" id="missionBanner">
+          <span id="missionText">🎯 任務載入中…</span>
+          <span class="mprog" id="missionProg">0 / 5</span>
+        </div>
+        <div class="canvas-box">
+          <canvas id="stage" width="480" height="360"></canvas>
+          <div class="hud-pill" id="hudMode">關卡 01：3×3 世界地圖（✅ 優化版）</div>
+          <div class="hud-stats">
+            <span class="hstat" id="statL">座標：(2, 2)</span>
+            <span class="hstat" id="statM">圖塊：#5</span>
+            <span class="hstat" id="statR">過場：隨機</span>
+          </div>
+        </div>
+        <div class="fx-pills" id="fxPills">
+          <button class="fxp active" data-fx="0">🎲 隨機 (T)</button>
+          <button class="fxp" data-fx="1">🌈 色彩</button>
+          <button class="fxp" data-fx="2">👾 像素化</button>
+          <button class="fxp" data-fx="3">🧩 馬賽克</button>
+          <button class="fxp" data-fx="4">👻 幻影淡出</button>
+          <button class="fxp" data-fx="5">🌀 漩渦</button>
+        </div>
+        <div class="ctrl-row">
+          <div class="dpad">
+            <button class="dkey" data-hold="ArrowLeft">←</button>
+            <button class="dkey" data-hold="ArrowUp">↑</button>
+            <button class="dkey" data-hold="ArrowDown">↓</button>
+            <button class="dkey" data-hold="ArrowRight">→</button>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="mini-btn" id="btnNextScene" style="display:none">⏭ 點擊過場按鈕</button>
+            <button class="mini-btn" id="btnReset">🔄 重置本關</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="inspector"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 4 FLOWCHARTS -->
+  <section class="section" id="tab-flow">
+    <div class="fc-legend">
+      <span class="fcl"><span style="color:#fde047">●</span> 事件開始 / 結束膠囊</span>
+      <span class="fcl"><span style="color:#38bdf8">■</span> 動作 / 濾鏡處理矩形</span>
+      <span class="fcl"><span style="color:#f59e0b">◆</span> 邊界遲滯 / 鎖定判斷菱形</span>
+      <span class="fcl"><span style="color:#34d399">⤸</span> 主控軌 ∥ 舞台／地圖副軌跨軌觸發</span>
+    </div>
+    <div class="fc-grid" id="fcGrid"></div>
+  </section>
+
+  <!-- TAB 3: INFOGRAPHIC -->
+  <section class="section" id="tab-poster">
+    <div class="poster-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <h3 style="color:#c4b5fd;font-size:1.1rem">高解析度重點總覽資訊圖表（點擊全螢幕放大）</h3>
+        <div style="display:flex;gap:8px">
+          <a class="btn btn-primary" href="./worldmap_transition_infographic.png" download>⬇ 下載總覽圖表 PNG</a>
+          <a class="btn btn-ghost" href="./worldmap_transition_optimized.sb3" download>⬇ 下載二合一 .sb3</a>
+        </div>
+      </div>
+      <img src="./worldmap_transition_infographic.png" alt="3x3 世界地圖與電影過場總覽資訊圖表" id="posterImg">
+    </div>
+  </section>
+
+  <!-- TAB 4: 4 ROLE CARDS -->
+  <section class="section" id="tab-gallery">
+    <div style="margin-bottom:14px;color:#cbd5e1;font-size:.9rem">點擊任一張角色圖解卡開啟全螢幕燈箱，支援鍵盤 <b>← / →</b> 翻頁與 <b>Esc</b> 關閉。</div>
+    <div class="gal-grid" id="galGrid"></div>
+  </section>
+
+  <!-- TAB 5: 6-QUESTION QUIZ -->
+  <section class="section" id="tab-quiz">
+    <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div style="color:#cbd5e1;font-size:.92rem">完成 6 題世界地圖與電影轉場除錯測驗（每題 +10 XP），全對解鎖「<b>★ 滿分除錯王</b>」勳章！</div>
+      <div class="hpill hp2" id="quizScore">目前答對：0 / 6 題</div>
+    </div>
+    <div class="quiz-wrap" id="quizWrap"></div>
+  </section>
+
+  <!-- REFERENCES -->
+  <section class="refs-sec">
+    <h3>📚 相關參考網頁與延伸學習資源</h3>
+    <div class="ref-grid">
+      <a class="rcard" href="https://scratch.mit.edu/projects/1009785482/editor/" target="_blank" rel="noopener"><div class="rt">🗺️ 原專案 01：世界地圖 (#1009785482)</div><div class="rd">u854007 的 3×3 九宮格環狀世界地圖原檔。</div></a>
+      <a class="rcard" href="https://scratch.mit.edu/projects/206056821/editor/" target="_blank" rel="noopener"><div class="rt">🎬 原專案 02：過場練習 (#206056821 · SB2)</div><div class="rd">u854007 的 6 幕風景與 5 大圖像特效過場原檔。</div></a>
+      <a class="rcard" href="https://en.scratch-wiki.info/wiki/Graphic_Effect" target="_blank" rel="noopener"><div class="rt">📖 Scratch Wiki：Graphic Effects 圖像特效指南</div><div class="rd">深入掌握 color、pixelate、mosaic、ghost 與 whirl 轉場特效。</div></a>
+      <a class="rcard" href="../multi-scene-anim/index.html"><div class="rt">🎞️ 站內延伸：《多幕動畫系統範本》導演實驗室</div><div class="rd">學習多幕狀態機清場與廣播並等待接力架構。</div></a>
+      <a class="rcard" href="../cinema-camera/index.html"><div class="rt">🎥 站內延伸：《電影運鏡技能包》2D 攝影機</div><div class="rd">結合世界座標小地圖體驗 6 大電影運鏡！</div></a>
+      <a class="rcard" href="../index.html"><div class="rt">👼 返回 nkes_angel 互動教學教室總覽</div><div class="rd">探索更多 Scratch 3.0 除錯重構與互動遊戲教材。</div></a>
+    </div>
+  </section>
+</div>
+
+<div class="lb" id="lightbox">
+  <img id="lbImg" src="" alt="">
+  <div class="lb-bar">
+    <button class="lb-btn" id="lbPrev">← 上一張</button>
+    <span id="lbCap"></span>
+    <button class="lb-btn" id="lbNext">下一張 →</button>
+    <button class="lb-btn" id="lbClose">✕ 關閉 (Esc)</button>
+  </div>
+</div>
+
+<script>
+function mkIm(s){ const i=new Image(); i.src=s; return i; }
+const IM_CAT = [mkIm('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iOTUuMTc4OTgxMDE4MDY2NDEiIGhlaWdodD0iMTAwLjA0MTU2MDM2Mzc2OTUzIiB2aWV3Qm94PSIwLjMyMTAxNzE2OTk1MjM5MjYgMC4zMDAwMDAwMzU3NjI3ODY5IDk1LjE3ODk4MTAxODA2NjQxIDEwMC4wNDE1NjAzNjM3Njk1MyIgdmVyc2lvbj0iMS4xIiB4bWw6c3BhY2U9InByZXNlcnZlIj4KICA8IS0tIEdlbmVyYXRvcjogU2tldGNoIDUyLjUgKDY3NDY5KSAtIGh0dHA6Ly93d3cuYm9oZW1pYW5jb2RpbmcuY29tL3NrZXRjaCAtLT4KICA8Zz4KICAgIDx0aXRsZT5jb3N0dW1lMS4xPC90aXRsZT4KICAgIDxkZXNjPkNyZWF0ZWQgd2l0aCBTa2V0Y2guPC9kZXNjPgogICAgPGcgaWQ9IlBhZ2UtMSIgc3Ryb2tlPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPgogICAgICA8ZyBpZD0iY29zdHVtZTEiPgogICAgICAgIDxnIGlkPSJjb3N0dW1lMS4xIj4KICAgICAgICAgIDxnIGlkPSJ0YWlsIj4KICAgICAgICAgICAgPHBhdGggZD0iTSAyMS45IDczLjggQyAxOS41IDczLjMgMTYuNiA3Mi41IDE0LjIgNzAuMyBDIDguNyA2NS40IDcgNTcuMyAzLjIgNTkuNCBDIC0wLjcgNjEuNSAtMC42IDc0LjYgMTEuNiA3OC42IEMgMTUuOCA4MCAxOS42IDgwIDIyLjcgNzkuOSBDIDIzLjUgNzkuOSAzMC40IDc5LjIgMzIuOCA3NS44IEMgMzUuMiA3Mi40IDMzLjUgNzEuNSAzMi43IDcxLjEgQyAzMS44IDcwLjYgMjUuMyA3NC40IDIxLjkgNzMuOCBaICIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0iI0ZGQUIxOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0gMy44IDU5LjYgQyAxLjggNjAuMiAwLjggNjQuNCAxLjggNjcuOSBDIDIuOCA3MS40IDQuNCA3My4yIDUuNyA3NC41IEMgNS41IDczLjggNS4xIDcxLjYgNi44IDcwLjMgQyA4LjkgNjguNiAxMi42IDY5LjUgMTIuNiA2OS41IEMgMTIuNiA2OS41IDkuNSA2NS43IDcuOSA2MyBDIDYuMyA2MC43IDUuOCA1OS4yIDMuOCA1OS42IFogIiBpZD0iZGV0YWlsIiBmaWxsPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgICAgICAgIDwvZz4KICAgICAgICAgIDxwYXRoIGQ9Ik0zNy43LDgxLjUgQzM1LjksODIuNyAyOS43LDg3LjEgMjEuOCw4OS42IEwyMS40LDg5LjcgQzIxLDg5LjggMjAuOCw5MC4zIDIxLDkwLjcgQzIyLjcsOTMuMSAyNS44LDk3LjkgMjAuMyw5OS42IEMxNSwxMDEuMyA1LjEsODcuMiA5LjMsODMuNSBDMTEuMiw4Mi4xIDEyLjksODIuOCAxMy44LDgzLjIgQzE0LjMsODMuNCAxNC44LDgzLjQgMTUuMyw4My4zIEMxNi41LDgyLjkgMTguNyw4Mi4xIDIwLjQsODEuMiBDMjQuNyw3OSAyNS43LDc4LjEgMjcuNyw3Ni42IEMyOS43LDc1LjEgMzQuMyw3MS40IDM4LDc0LjYgQzQxLjIsNzcuMyAzOS40LDgwLjMgMzcuNyw4MS41IFoiIGlkPSJsZWciIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9IiNGRkFCMTkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICAgICAgPHBhdGggZD0iTTUzLjYsNjAuNyBDNTQuMSw2MS4xIDYwLjIsNjguMyA2Mi4yLDY2LjUgQzY0LjYsNjQuNCA2Ny45LDYwLjMgNzEuNSw2My42IEM3NS4xLDY2LjkgNjguMyw3Mi41IDY1LjQsNzQgQzU4LjUsNzcuMSA1Mi45LDcxLjIgNTEuNyw2OS42IEM1MC41LDY4IDQ4LjQsNjUuMyA0OC40LDYyLjcgQzQ4LjUsNTkuOSA1MS45LDU5LjIgNTMuNiw2MC43IFoiIGlkPSJhcm0iIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9IiNGRkFCMTkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICAgICAgPGcgaWQ9ImJvZHktYW5kLWxlZyI+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0gNDYuMiA3Ni43IEMgNDcuNCA3NS44IDQ4LjYgNzQuMyA1MC4yIDcyIEMgNTEuNSA3MC4xIDUyLjkgNjYuNCA1Mi45IDY2LjQgQyA1My44IDYzLjkgNTQuNCA1OS4xIDUxLjEgNTkuMiBDIDQ4LjkgNTkuMyA0Ni45IDU5IDQzLjUgNTguNSBDIDM3LjUgNTcuMyAzNi40IDU2LjUgMzMuOSA2MC42IEMgMzEuMiA2NS40IDI0LjMgNjguOSAzMi44IDc3LjIgQyAzMi44IDc3LjIgMzcuNyA4MSA0My42IDg2LjggQyA0Ny42IDkwLjcgNTMuOSA5Ni4zIDU2LjEgOTguMiBDIDU2LjYgOTguNiA1Ny4yIDk4LjggNTcuOCA5OC45IEMgNjcuNSA5OS44IDc0LjcgOTguOCA3NC43IDk0LjUgQyA3NC43IDg3LjMgNjAuNCA4OS44IDYwLjQgODkuOCBDIDYwLjQgODkuOCA1NS44IDg1LjkgNTMuNyA4NCBMIDQ2LjIgNzYuNyBaICIgaWQ9ImJvZHkiIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9IiNGRkFCMTkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICAgICAgICA8cGF0aCBkPSJNIDUwLjYgNzAgQyA1MC42IDcwIDUyLjUgNjcuNSA0OC4yIDY0LjggQyA0My43IDYxLjkgNDIgNjUuMSA0MC4yIDY3LjUgQyAzOC4yIDcwLjYgNDAuMiA3Mi4xIDQyLjIgNzMuOSBDIDQzLjggNzUuNCA0NS4zIDc2LjYgNDUuMyA3Ni42IEMgNDUuMyA3Ni42IDQ4LjQgNzQuNSA1MC42IDcwIFogIiBpZD0idHVtbXkiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICAgICAgPC9nPgogICAgICAgICAgPHBhdGggZD0iTTMwLjIsNjguNCBDMzIuNCw3MS4yIDM1LjgsNzQuNyAzMS41LDc3LjYgQzI1LjYsODAuOSAyMC43LDcwLjkgMTkuNyw2Ny40IEMxOC44LDY0LjMgMjEuNCw2Mi4zIDIzLjYsNjAuNiBDMjcuOSw1Ny41IDMxLjUsNTQuNyAzNS41LDU2LjIgQzQwLjUsNTggMzYuOSw2MiAzNC40LDYzLjggQzMyLjksNjQuOSAzMS40LDY2LjEgMzAuMyw2Ni44IEMzMCw2Ny4zIDI5LjksNjcuOSAzMC4yLDY4LjQgWiIgaWQ9ImFybSIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0iI0ZGQUIxOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICAgICAgICA8ZyBpZD0iaGVhZCI+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0gNTMuMSA5IEMgNTAuOCA4LjYgNDguNCA4LjQgNDUuNiA4LjYgQyA0MC45IDguOCAzNi40IDEwLjUgMzYuNCAxMC41IEwgMjQuMyAyLjYgQyAyMy45IDIuNCAyMy40IDIuNyAyMy41IDMuMSBMIDI1LjYgMjEgQyAyNi4yIDIwLjIgMTUgMzMuOCAyMi4xIDQ1LjIgQyAyOS4yIDU2LjYgNDQuMyA2MS43IDYzLjEgNTggQyA4MS45IDU0LjMgODYuMyA0My41IDg1LjEgMzcuOCBDIDgzLjkgMzIuMSA3Ni44IDMwIDc2LjggMzAgQyA3Ni44IDMwIDc2LjcgMjUuNSA3My41IDIwIEMgNzEuNiAxNi43IDY1LjIgMTIgNjUuMiAxMiBMIDYyLjYgMS4zIEMgNjIuNSAwLjkgNjIgMC44IDYxLjcgMSBMIDUzLjEgOSBaICIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0iI0ZGQUIxOSIvPgogICAgICAgICAgICA8cGF0aCBkPSJNIDc2LjUgMzAuNCBDIDc2LjUgMzAuNCA4My40IDMyLjIgODQuNiAzNy45IEMgODUuOCA0My42IDgxIDUzLjkgNjIuNCA1Ny41IEMgMzguMiA2Mi41IDI2LjcgNDguMSAzMy40IDM3LjUgQyA0MC4xIDI2LjggNTEuNiAzNS45IDYwIDM1LjMgQyA2Ny4yIDM0LjggNjggMjguNSA3Ni41IDMwLjQgWiAiIGlkPSJmYWNlIiBmaWxsPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgICAgICAgICAgPHBhdGggZD0iTSA0NSA0MS4xIEMgNDUgNDAuNyA0NS40IDQwLjQgNDUuOCA0MC41IEMgNDcuNyA0MS4yIDUzLjEgNDIuOCA1OS4xIDQzLjIgQyA2NC41IDQzLjUgNjcuNyA0My4yIDY5LjIgNDIuOSBDIDY5LjcgNDIuOCA3MC4xIDQzLjMgNjkuOSA0My44IEMgNjkgNDYuNSA2NS4yIDU0IDU0LjcgNTMuNCBDIDQ1LjYgNTIuNCA0NC43IDQ2IDQ1IDQxLjEgWiAiIGlkPSJtb3V0aCIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0gODMgMzUuNCBDIDgzIDM1LjQgOTAuMiAzNS4zIDk0LjkgMzEuNSAiIGlkPSJ3aGlza2VyIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgICAgICAgICAgPHBhdGggZD0iTSA4My40IDQxLjMgQyA4My40IDQxLjMgODcuMyA0My4yIDkzLjYgNDIuNyAiIGlkPSJ3aGlza2VyIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgICAgICAgICAgPHBhdGggZD0iTSA1OS42IDMyLjcgQyA2MS43IDMyLjcgNjMuOSAzMi45IDY0IDMzLjYgQyA2NC4xIDM1IDYyLjYgMzcuOCA2MSAzNy45IEMgNTkuMiAzOC4xIDU1IDM1LjYgNTUgMzQgQyA1NC45IDMyLjggNTcuNiAzMi43IDU5LjYgMzIuNyBaICIgaWQ9Im5vc2UiIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9IiMwMDEwMjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICAgICAgICA8cGF0aCBkPSJNIDE0LjYgMzEuMiBDIDE0LjYgMzEuMiAyMy4yIDM0IDI2LjcgMzcuMSAiIGlkPSJ3aGlza2VyIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgICAgICAgICAgPHBhdGggZD0iTSAxNS4zIDQxLjIgQyAxNS4zIDQxLjIgMjIuNyA0Mi4zIDI3IDQwLjYgIiBpZD0id2hpc2tlciIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIi8+CiAgICAgICAgICAgIDxnIGlkPSJleWUiPgogICAgICAgICAgICAgIDxwYXRoIGQ9Ik0gNzEuNCAyMSBDIDc0LjMgMjUuNSA3NC40IDMwLjYgNzEuNiAzMi40IEMgNjguOCAzNC4yIDY0LjIgMzIuMSA2MS4yIDI3LjYgQyA1OC4zIDIzLjEgNTguMiAxOCA2MSAxNi4yIEMgNjMuOCAxNC4zIDY4LjUgMTYuNSA3MS40IDIxIFogIiBpZD0icHVwaWwiIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICAgICAgICAgIDxwYXRoIGQ9Ik0gNzEgMjYuNyBDIDcxIDI3LjggNzAuMiAyOC43IDY5LjIgMjguNyBDIDY4LjIgMjguNyA2Ny40IDI3LjggNjcuNCAyNi43IEMgNjcuNCAyNS42IDY4LjIgMjQuNyA2OS4yIDI0LjcgQyA3MC4yIDI0LjcgNzEgMjUuNiA3MSAyNi43ICIgaWQ9InB1cGlsIiBmaWxsPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEiLz4KICAgICAgICAgICAgPC9nPgogICAgICAgICAgICA8ZyBpZD0iZXllIj4KICAgICAgICAgICAgICA8cGF0aCBkPSJNIDQ2LjYgMjMuOCBDIDQ5LjYgMjguMiA0OS40IDMzLjYgNDYuNyAzNS41IEMgNDMuNCAzNy40IDM5IDM2IDM2IDMxLjYgQyAzMi45IDI3LjIgMzIuNyAyMS41IDM1LjggMTkuMyBDIDM4LjkgMTcgNDMuNiAxOS40IDQ2LjYgMjMuOCBaICIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICAgICAgICAgICAgPHBhdGggZD0iTSA0NiAyOS42IEMgNDYgMzAuNyA0NS4yIDMxLjYgNDQuMiAzMS42IEMgNDMuMiAzMS42IDQyLjQgMzAuNyA0Mi40IDI5LjYgQyA0Mi40IDI4LjUgNDMuMiAyNy42IDQ0LjIgMjcuNiBDIDQ1LjIgMjcuNyA0NiAyOC41IDQ2IDI5LjYgIiBpZD0icHVwaWwiIGZpbGw9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICAgICAgICA8L2c+CiAgICAgICAgICA8L2c+CiAgICAgICAgPC9nPgogICAgICA8L2c+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4='), mkIm('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iOTEuOTA3ODA5NDQ4MjQyMTkiIGhlaWdodD0iMTA1LjIwOTA3ODk3OTQ5MjE5IiB2aWV3Qm94PSIwLjU5MjE5NDkzODY1OTY2OCAwLjMwMDAwMDAzNTc2Mjc4NjkgOTEuOTA3ODA5NDQ4MjQyMTkgMTA1LjIwOTA3ODk3OTQ5MjE5IiB2ZXJzaW9uPSIxLjEiIHhtbDpzcGFjZT0icHJlc2VydmUiPgogIDwhLS0gR2VuZXJhdG9yOiBTa2V0Y2ggNTIuNSAoNjc0NjkpIC0gaHR0cDovL3d3dy5ib2hlbWlhbmNvZGluZy5jb20vc2tldGNoIC0tPgogIDxnPgogICAgPHRpdGxlPmNvc3R1bWUyLjE8L3RpdGxlPgogICAgPGRlc2M+Q3JlYXRlZCB3aXRoIFNrZXRjaC48L2Rlc2M+CiAgICA8ZyBpZD0iUGFnZS0xIiBzdHJva2U9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+CiAgICAgIDxnIGlkPSJjb3RzdW1lMiI+CiAgICAgICAgPGcgaWQ9ImNvc3R1bWUyLjEiPgogICAgICAgICAgPGcgaWQ9InRhaWwiPgogICAgICAgICAgICA8cGF0aCBkPSJNIDEyLjI1IDY3LjMgQyA5LjE1IDU5LjUgMTAuODUgNTIuNSA2LjU1IDUyLjkgQyAyLjE1IDUzLjMgLTIuOTUgNjUgNi42NSA3My42IEMgMTUuNTUgODEuNSAyNC42NSA3OC42IDI4LjI1IDc2LjUgQyAzMS43NSA3NC4zIDI5LjA1IDczLjEgMjguNDUgNzIuMyBDIDI3Ljg1IDcxLjUgMTYuNjUgNzguNiAxMi4yNSA2Ny4zIFogIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBmaWxsPSIjRkZBQjE5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgICAgICAgICAgPHBhdGggZD0iTSA3LjA1IDUzLjQgQyA0LjU1IDUzIDIuMzUgNTYuNiAxLjg1IDYwLjEgQyAxLjY1IDYzLjcgMi4yNSA2NS44IDIuOTUgNjcuNSBDIDMuMDUgNjYuOCAzLjk1IDY0LjQgNi44NSA2My45IEMgOS4yNSA2My41IDEwLjg1IDY1LjUgMTAuODUgNjUuNSBDIDEwLjg1IDY1LjUgOS44NSA2Mi41IDkuMzUgNTguMSBDIDguOTUgNTUuNCA5LjA1IDUzLjggNy4wNSA1My40IFogIiBpZD0iZGV0YWlsIiBmaWxsPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgICAgICAgIDwvZz4KICAgICAgICAgIDxwYXRoIGQ9Ik0gMzMuMTUgODIuNyBDIDMyLjQ1IDgzLjYgMzAuNDUgODcuMSAyNS42NSA5MC4xIEMgMjIuMzUgOTIuMiAxMy44NSA4OC43IDEzLjg1IDg4LjcgQyAxNC43NSA5Ny45IDcuMjUgOTcuNyA1Ljg1IDk0LjcgQyA0Ljc1IDkyLjMgNC45NSA4MiA3LjE1IDgxLjIgQyAxMC41NSA4MCAxNS4xNSA4MiAxOS4yNSA4MiBDIDIwLjQ1IDgyIDIxLjc1IDc5LjQgMjQuNTUgNzYuNiBDIDI2LjU1IDc0LjYgMjkuMTUgNzAuOSAzMy4zNSA3My41IEMgMzYuOTUgNzUuOCAzNS4wNSA4MCAzMy4xNSA4Mi43IFogIiBpZD0ibGVnIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBmaWxsPSIjRkZBQjE5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgICAgICAgIDxwYXRoIGQ9Ik0gNTAuMzUgNjEuNSBDIDUwLjY1IDYzLjcgNTAuODUgNzIuMSA1My4yNSA3My40IEMgNTUuNTUgNzQuNiA2Mi41NSA3Mi42IDYyLjk1IDc3LjUgQyA2My4zNSA4Mi4zIDU2Ljg1IDgyLjQgNTEuNDUgODAuOSBDIDQ0LjQ1IDc5IDQxLjI1IDY4LjMgNDUuMjUgNjEuNyBDIDQ2Ljc1IDU5LjQgNTAuMDUgNTkuMiA1MC4zNSA2MS41IFogIiBpZD0iYXJtIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBmaWxsPSIjRkZBQjE5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgICAgICAgIDxnIGlkPSJib2R5LWFuZC1sZWciPgogICAgICAgICAgICA8cGF0aCBkPSJNIDQyLjQ1IDc3LjggQyA0My42NSA3Ni45IDQ1LjQ1IDc0LjUgNDcuMDUgNzIuMSBDIDQ4LjM1IDcwLjIgNDkuNzUgNjYuNSA0OS43NSA2Ni41IEMgNTAuNjUgNjQgNTEuMjUgNTkuMiA0Ny45NSA1OS4zIEMgNDUuNzUgNTkuNCA0My43NSA1OS4xIDQwLjM1IDU4LjYgQyAzNC4zNSA1Ny40IDMzLjE1IDU2LjIgMzAuNzUgNjAuNyBDIDI2LjI1IDY5IDIwLjI1IDc0LjkgMjguNDUgNzkuNyBDIDMwLjQ1IDgwLjkgMzMuNjUgODIuOSAzNi40NSA4NC45IEMgMzguNDUgODYuOCAzNS40NSA5MC45IDMzLjM1IDkzLjMgQyAzMi40NSA5NC40IDMyLjQ1IDk2IDMzLjU1IDk3LjEgQyA0MC44NSAxMDQuMiA0My4wNSAxMDYuNyA0NS44NSAxMDMuNiBDIDQ5LjY1IDk5LjQgNDMuNjUgOTUuMyA0My42NSA5NS4zIEMgNDMuNjUgOTUuMyA0OC40NSA4Ny44IDQ3Ljg1IDg0LjUgQyA0Ny4xNSA4MS4zIDQyLjQ1IDc3LjggNDIuNDUgNzcuOCBaICIgaWQ9ImJvZHkiIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9IiNGRkFCMTkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICAgICAgICA8cGF0aCBkPSJNIDQ2Ljk3ODQgNzEuMTAyOSBDIDQ2Ljk3ODQgNzEuMTAyOSA0OC44Nzg0IDY4LjYwMjkgNDQuNTc4NCA2NS45MDI5IEMgNDAuMDc4NCA2My4wMDI5IDM4LjM3ODQgNjYuMjAyOSAzNi41Nzg0IDY4LjYwMjkgQyAzNC41Nzg0IDcxLjcwMjkgMzYuNTc4NCA3My4yMDI5IDM4LjU3ODQgNzUuMDAyOSBDIDQwLjE3ODQgNzYuNTAyOSA0MS42Nzg0IDc3LjcwMjkgNDEuNjc4NCA3Ny43MDI5IEMgNDEuNjc4NCA3Ny43MDI5IDQ0Ljc3ODQgNzUuNjAyOSA0Ni45Nzg0IDcxLjEwMjkgWiAiIGlkPSJ0dW1teSIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgICAgICA8L2c+CiAgICAgICAgICA8cGF0aCBkPSJNIDMyLjU1IDY0LjcgQyAzMC4zNSA2NS43IDI2LjI1IDYzLjkgMjUuMTUgNjQuMSBDIDI0Ljg1IDY0LjIgMjMuMDUgNjkuNCAyMS45NSA3Mi41IEMgMjAuNDUgNzYuOSAxMy42NSA3NS42IDEzLjI1IDcxIEMgMTIuOTUgNjYuNyAxNi44NSA1OC40IDE4LjE1IDU2LjkgQyAyMS4wNSA1My40IDMwLjkwOTIgNTYuMjA4MyAzNy40OTYzIDU3Ljk1NjUgIiBpZD0iYXJtIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBmaWxsPSIjRkZBQjE5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgICAgICAgIDxnIGlkPSJoZWFkIj4KICAgICAgICAgICAgPHBhdGggZD0iTSA1MC4xIDkgQyA0Ny44IDguNiA0NS40IDguNCA0Mi42IDguNiBDIDM3LjkgOC44IDMzLjQgMTAuNSAzMy40IDEwLjUgTCAyMS4zIDIuNiBDIDIwLjkgMi40IDIwLjQgMi43IDIwLjUgMy4xIEwgMjIuNiAyMSBDIDIzLjIgMjAuMiAxMiAzMy44IDE5LjEgNDUuMiBDIDI2LjIgNTYuNiA0MS4zIDYxLjcgNjAuMSA1OCBDIDc4LjkgNTQuMyA4My4zIDQzLjUgODIuMSAzNy44IEMgODAuOSAzMi4xIDczLjggMzAgNzMuOCAzMCBDIDczLjggMzAgNzMuNyAyNS41IDcwLjUgMjAgQyA2OC42IDE2LjcgNjIuMiAxMiA2Mi4yIDEyIEwgNTkuNiAxLjMgQyA1OS41IDAuOSA1OSAwLjggNTguNyAxIEwgNTAuMSA5IFogIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBmaWxsPSIjRkZBQjE5Ii8+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0gNzMuNSAzMC40IEMgNzMuNSAzMC40IDgwLjQgMzIuMiA4MS42IDM3LjkgQyA4Mi44IDQzLjYgNzggNTMuOSA1OS40IDU3LjUgQyAzNS4yIDYyLjUgMjMuNyA0OC4xIDMwLjQgMzcuNSBDIDM3LjEgMjYuOCA0OC42IDM1LjkgNTcgMzUuMyBDIDY0LjIgMzQuOCA2NSAyOC41IDczLjUgMzAuNCBaICIgaWQ9ImZhY2UiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICAgICAgICA8cGF0aCBkPSJNIDQyIDQxLjEgQyA0MiA0MC43IDQyLjQgNDAuNCA0Mi44IDQwLjUgQyA0NC43IDQxLjIgNTAuMSA0Mi44IDU2LjEgNDMuMiBDIDYxLjUgNDMuNSA2NC43IDQzLjIgNjYuMiA0Mi45IEMgNjYuNyA0Mi44IDY3LjEgNDMuMyA2Ni45IDQzLjggQyA2NiA0Ni41IDYyLjIgNTQgNTEuNyA1My40IEMgNDIuNiA1Mi40IDQxLjcgNDYgNDIgNDEuMSBaICIgaWQ9Im1vdXRoIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBmaWxsPSIjRkZGRkZGIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgICAgICAgICAgPHBhdGggZD0iTSA4MCAzNS40IEMgODAgMzUuNCA4Ny4yIDM1LjMgOTEuOSAzMS41ICIgaWQ9IndoaXNrZXIiIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogICAgICAgICAgICA8cGF0aCBkPSJNIDgwLjQgNDEuMyBDIDgwLjQgNDEuMyA4NC4zIDQzLjIgOTAuNiA0Mi43ICIgaWQ9IndoaXNrZXIiIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogICAgICAgICAgICA8cGF0aCBkPSJNIDU2LjYgMzIuNyBDIDU4LjcgMzIuNyA2MC45IDMyLjkgNjEgMzMuNiBDIDYxLjEgMzUgNTkuNiAzNy44IDU4IDM3LjkgQyA1Ni4yIDM4LjEgNTIgMzUuNiA1MiAzNCBDIDUxLjkgMzIuOCA1NC42IDMyLjcgNTYuNiAzMi43IFogIiBpZD0ibm9zZSIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0iIzAwMTAyNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0gMTEuNiAzMS4yIEMgMTEuNiAzMS4yIDIwLjIgMzQgMjMuNyAzNy4xICIgaWQ9IndoaXNrZXIiIHN0cm9rZT0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogICAgICAgICAgICA8cGF0aCBkPSJNIDEyLjMgNDEuMiBDIDEyLjMgNDEuMiAxOS43IDQyLjMgMjQgNDAuNiAiIGlkPSJ3aGlza2VyIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgICAgICAgICAgPGcgaWQ9ImV5ZSI+CiAgICAgICAgICAgICAgPHBhdGggZD0iTSA2OC40IDIxIEMgNzEuMyAyNS41IDcxLjQgMzAuNiA2OC42IDMyLjQgQyA2NS44IDM0LjIgNjEuMiAzMi4xIDU4LjIgMjcuNiBDIDU1LjMgMjMuMSA1NS4yIDE4IDU4IDE2LjIgQyA2MC44IDE0LjMgNjUuNSAxNi41IDY4LjQgMjEgWiAiIGlkPSJwdXBpbCIgc3Ryb2tlPSIjMDAxMDI2IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICAgICAgICAgICAgPHBhdGggZD0iTSA2OCAyNi43IEMgNjggMjcuOCA2Ny4yIDI4LjcgNjYuMiAyOC43IEMgNjUuMiAyOC43IDY0LjQgMjcuOCA2NC40IDI2LjcgQyA2NC40IDI1LjYgNjUuMiAyNC43IDY2LjIgMjQuNyBDIDY3LjIgMjQuNyA2OCAyNS42IDY4IDI2LjcgIiBpZD0icHVwaWwiIGZpbGw9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICAgICAgICA8L2c+CiAgICAgICAgICAgIDxnIGlkPSJleWUiPgogICAgICAgICAgICAgIDxwYXRoIGQ9Ik0gNDMuNiAyMy44IEMgNDYuNiAyOC4yIDQ2LjQgMzMuNiA0My43IDM1LjUgQyA0MC40IDM3LjQgMzYgMzYgMzMgMzEuNiBDIDI5LjkgMjcuMiAyOS43IDIxLjUgMzIuOCAxOS4zIEMgMzUuOSAxNyA0MC42IDE5LjQgNDMuNiAyMy44IFogIiBzdHJva2U9IiMwMDEwMjYiIHN0cm9rZS13aWR0aD0iMS4yIiBmaWxsPSIjRkZGRkZGIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgICAgICAgICAgICA8cGF0aCBkPSJNIDQzIDI5LjYgQyA0MyAzMC43IDQyLjIgMzEuNiA0MS4yIDMxLjYgQyA0MC4yIDMxLjYgMzkuNCAzMC43IDM5LjQgMjkuNiBDIDM5LjQgMjguNSA0MC4yIDI3LjYgNDEuMiAyNy42IEMgNDIuMiAyNy43IDQzIDI4LjUgNDMgMjkuNiAiIGlkPSJwdXBpbCIgZmlsbD0iIzAwMTAyNiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgICAgICAgIDwvZz4KICAgICAgICAgIDwvZz4KICAgICAgICA8L2c+CiAgICAgIDwvZz4KICAgIDwvZz4KICA8L2c+Cjwvc3ZnPg==')];
+const IM_BTNA = mkIm('data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHdpZHRoPSIxMDMiIGhlaWdodD0iNzciIHZpZXdCb3g9IjMgNSAxMDMgNzciIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJncmFkXzEiIHgxPSIyNy4xNjk5IiB5MT0iNzUuODQzOCIgeDI9IjExOC4xNjk5IiB5Mj0iNzUuODQzOCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuMDEyIiBzdG9wLWNvbG9yPSIjQTdBOUFDIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzQxNDA0MiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZ3JhZF8yIiB4MT0iMzAuNTgzIiB5MT0iNzUuODQ0NyIgeDI9IjExNC43NTU5IiB5Mj0iNzUuODQ0NyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNEMUQyRDMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQTRBNUE4Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8IS0tIEV4cG9ydGVkIGJ5IFNjcmF0Y2ggLSBodHRwOi8vc2NyYXRjaC5taXQuZWR1LyAtLT4KICA8ZyBpZD0iSUQwLjE4NTY3NTAyNjM4MzI1MDk1IiB0cmFuc2Zvcm09Im1hdHJpeCgxLCAwLCAwLCAxLCAtMjcsIC00MCkiPgogICAgPHBhdGggaWQ9IklEMC44NDkxNDIxNjg2NDg1NDEiIGZpbGw9InVybCgjZ3JhZF8xKSIgZD0iTSAxMTguMTcwIDg2Ljg4NyBDIDExOC4xNzAgOTEuNjM5IDExNC4zMTYgOTUuNDkyIDEwOS41NjUgOTUuNDkyIEwgMzUuNzczIDk1LjQ5MiBDIDMxLjAyMSA5NS40OTIgMjcuMTY5IDkxLjYzOCAyNy4xNjkgODYuODg3IEwgMjcuMTY5IDQ5LjQyNCBDIDI3LjE2OSA0NC42NzIgMzEuMDIxIDQwLjgyMCAzNS43NzMgNDAuODIwIEwgMTA5LjU2NCA0MC44MjAgQyAxMTQuMzE4IDQwLjgyMCAxMTguMTY5IDQ0LjY3MiAxMTguMTY5IDQ5LjQyNCBMIDExOC4xNjkgODYuODg3IEwgMTE4LjE3MCA4Ni44ODcgWiAiLz4KICAgIDxwYXRoIGlkPSJJRDAuMTkwOTU5Mzc3Njc5OTczODQiIGZpbGw9InVybCgjZ3JhZF8yKSIgZD0iTSAxMDkuNTY0IDQ0LjIzMyBMIDM1Ljc3MyA0NC4yMzMgQyAzMi45MTIgNDQuMjMzIDMwLjU4MyA0Ni41NjEgMzAuNTgzIDQ5LjQyMyBMIDMwLjU4MyA4Ni44ODYgQyAzMC41ODMgODkuNzQ4IDMyLjkxMiA5Mi4wNzYgMzUuNzczIDkyLjA3NiBMIDEwOS41NjQgOTIuMDc2IEMgMTEyLjQyOCA5Mi4wNzYgMTE0Ljc1NSA4OS43NDggMTE0Ljc1NSA4Ni44ODYgTCAxMTQuNzU1IDQ5LjQyNCBDIDExNC43NTUgNDYuNTYyIDExMi40MjggNDQuMjMzIDEwOS41NjQgNDQuMjMzIFogIi8+CiAgPC9nPgogIDx0ZXh0IGlkPSJJRDAuMzU5ODk5NzYxNjIwOTA5IiBmaWxsPSIjMDAwMDAwIiB4PSIxNzEiIHk9IjY2LjI1IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJIZWx2ZXRpY2EiIGZvbnQtc2l6ZT0iMjIiIHRyYW5zZm9ybT0ibWF0cml4KDEsIDAsIDAsIDEsIDEzLCAxNC4wNSkiPk5FWFQ8L3RleHQ+Cjwvc3ZnPg=='), IM_BTNB = mkIm('data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHdpZHRoPSI5MyIgaGVpZ2h0PSI1NiIgdmlld0JveD0iLTEgLTEgOTMgNTYiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJncmFkXzEiIHgxPSIyNy4xNjk5IiB5MT0iNzUuODQzOCIgeDI9IjExOC4xNjk5IiB5Mj0iNzUuODQzOCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuMDEyIiBzdG9wLWNvbG9yPSIjNjZCM0UzIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFDNzVCQyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPCEtLSBFeHBvcnRlZCBieSBTY3JhdGNoIC0gaHR0cDovL3NjcmF0Y2gubWl0LmVkdS8gLS0+CiAgPGcgaWQ9IklEMC4yMzIxMDkwNjk4MjQyMTg3NSI+CiAgICA8cGF0aCBpZD0iSUQwLjUzNDExODg4NjEwNTcxNjIiIGZpbGw9InVybCgjZ3JhZF8xKSIgZD0iTSAxMTguMTcwIDg2Ljg4NyBDIDExOC4xNzAgOTEuNjM5IDExNC4zMTYgOTUuNDkyIDEwOS41NjUgOTUuNDkyIEwgMzUuNzczIDk1LjQ5MiBDIDMxLjAyMSA5NS40OTIgMjcuMTY5IDkxLjYzOCAyNy4xNjkgODYuODg3IEwgMjcuMTY5IDQ5LjQyNCBDIDI3LjE2OSA0NC42NzIgMzEuMDIxIDQwLjgyMCAzNS43NzMgNDAuODIwIEwgMTA5LjU2NCA0MC44MjAgQyAxMTQuMzE4IDQwLjgyMCAxMTguMTY5IDQ0LjY3MiAxMTguMTY5IDQ5LjQyNCBMIDExOC4xNjkgODYuODg3IEwgMTE4LjE3MCA4Ni44ODcgWiAiIHRyYW5zZm9ybT0ibWF0cml4KDEsIDAsIDAsIDEsIC0yNywgLTQwKSIvPgogICAgPHBhdGggaWQ9IklEMC4xODYwODMzNzMxNDc5OTQyOCIgZmlsbD0iIzI3QUFFMSIgZD0iTSAxMDkuNTY0IDQ0LjIzMyBMIDM1Ljc3MyA0NC4yMzMgQyAzMi45MTIgNDQuMjMzIDMwLjU4MyA0Ni41NjEgMzAuNTgzIDQ5LjQyMyBMIDMwLjU4MyA4Ni44ODYgQyAzMC41ODMgODkuNzQ4IDMyLjkxMiA5Mi4wNzYgMzUuNzczIDkyLjA3NiBMIDEwOS41NjQgOTIuMDc2IEMgMTEyLjQyOCA5Mi4wNzYgMTE0Ljc1NSA4OS43NDggMTE0Ljc1NSA4Ni44ODYgTCAxMTQuNzU1IDQ5LjQyNCBDIDExNC43NTUgNDYuNTYyIDExMi40MjggNDQuMjMzIDEwOS41NjQgNDQuMjMzIFogIiB0cmFuc2Zvcm09Im1hdHJpeCgxLCAwLCAwLCAxLCAtMjcsIC00MCkiLz4KICA8L2c+CiAgPHRleHQgaWQ9IklEMC40ODk4OTMxNjU4ODI2NzY4NCIgZmlsbD0iIzAwMDAwMCIgeD0iMjA3IiB5PSI4Ni4yNSIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0iSGVsdmV0aWNhIiBmb250LXNpemU9IjIyIiB0cmFuc2Zvcm09Im1hdHJpeCgxLCAwLCAwLCAxLCAxMCwgMTkuMTUpIj5ORVhUPC90ZXh0Pgo8L3N2Zz4=');
+const IM_SC = [1,2,3,4,5,6].map(n => mkIm(`./images/sc_${n}.png`));
+const SC_NAMES = ['','風景 1：溫馨臥室','風景 2：海景長椅','風景 3：紅磚街頭','風景 4：仙人掌沙漠','風景 5：古堡外觀','風景 6：古堡大門'];
+const FX_NAMES = ['隨機','色彩','像素化','馬賽克','幻影淡出','漩渦'];
+const TILE_COLORS = ['','#312e81','#1e3a8a','#155e75','#14532d','#4c1d95','#7c2d12','#701a75','#1e293b','#365314'];
+
+const S = {
+  mode:1, bug:false, bugTried:false, flowSeen:false,
+  cleared:{1:false, 2:false}, quiz:{}, keys:{}, mouse:{x:0,y:0,inside:false},
+  fxMode:0,
+  cat:{ x:240, y:180, face:1, step:0 },
+  // Mode 1: 3x3 world map
+  map:{ mx:2, my:2, visited:new Set(['2,2']), gems:[], got:0 },
+  // Mode 2: 6 scenes + button
+  sc:{ idx:1, visited:new Set([1]), fxUsed:new Set(), btnX:405, btnY:315, btnHover:false },
+  // Two-stage transition state
+  tr:{ active:false, phase:0, t:0, fx:4, pendingApply:null, hardCutBug:false }
+};
+
+function initM1(){
+  S.map.mx=2; S.map.my=2; S.map.visited=new Set(['2,2']); S.map.got=0;
+  S.cat.x=240; S.cat.y=180; S.cat.face=1;
+  S.map.gems=[
+    {mx:1,my:1,x:240,y:175,g:false}, {mx:3,my:1,x:260,y:150,g:false},
+    {mx:1,my:2,x:210,y:210,g:false}, {mx:3,my:3,x:280,y:190,g:false},
+    {mx:2,my:3,x:220,y:165,g:false}
+  ];
+}
+function initM2(){
+  S.sc.idx=1; S.sc.visited=new Set([1]); S.sc.fxUsed=new Set();
+  S.sc.btnX=405; S.sc.btnY=315; S.cat.x=115; S.cat.y=225; S.cat.face=1;
+}
+initM1(); initM2();
+
+function updateXP(){
+  const cl=(S.cleared[1]?1:0)+(S.cleared[2]?1:0);
+  const qOk=Object.values(S.quiz).filter(Boolean).length;
+  const xp=cl*30+qOk*10, pct=Math.round((xp/120)*100);
+  document.getElementById('xpText').textContent=`探險進度：${xp} / 120 XP（已通關 ${cl}/2 關・測驗答對 ${qOk}/6 題）`;
+  document.getElementById('xpPct').textContent=pct+'%';
+  document.getElementById('xpFill').style.width=pct+'%';
+  document.getElementById('bdgM1').classList.toggle('on', S.cleared[1]);
+  document.getElementById('bdgM2').classList.toggle('on', S.cleared[2]);
+  document.getElementById('bdgBug').classList.toggle('on', S.bugTried);
+  document.getElementById('bdgFlow').classList.toggle('on', S.flowSeen);
+  document.getElementById('bdgQuiz').classList.toggle('on', qOk===6);
+  document.getElementById('mbtn-1').classList.toggle('cleared', S.cleared[1]);
+  document.getElementById('mbtn-2').classList.toggle('cleared', S.cleared[2]);
+  document.getElementById('quizScore').textContent=`目前答對：${qOk} / 6 題`;
+}
+
+// ==================== INSPECTOR DATA ====================
+const META = {
+  1:{ t:'模式 01｜3×3 環狀世界地圖探險（#1009785482）', o:'世界地圖 (#1009785482) · by u854007', u:'https://scratch.mit.edu/projects/1009785482/editor/', r:'01_探險小貓 ＋ 02_九宮格世界地圖',
+      m:'🎯 任務：用 WASD / 方向鍵探索 3×3 九宮格世界，穿越邊界收集 5 顆閃耀寶石！（含第 1 區）',
+      bad:'原版用 x > 240 判斷換頁，撞上 Scratch 舞台圍欄容易卡邊或瞬移 -240 產生左右乒乓死循環；(1,1) 誤切至空白 costume1 讓數字 1 地圖消失；且每幀盲掃 9 個 if！',
+      badB:['如果 x > 240 設 x = -240（易撞舞台圍欄卡死或乒乓！）','如果 地圖編號 = 11 換成 [costume1]（全空白！漏用 backdrop1！）','重複無限次盲掃 9 個 if 判斷式且未在綠旗歸零座標'],
+      good:'改為安全遲滯區間（±228 → ∓215 / ±168 → ∓155），刪除空白造型並用 1 行公式 (y-1)*3 + x 取代 9 個 if，更整合 5 大電影過場特效！',
+      goodB:['x > 228 → 地圖X += 1, 設 x = -215 → 廣播 [執行過場] 並等待','圖塊序號 = (地圖Y - 1) × 3 + 地圖X → 1 行直接切換 1~9 造型！'],
+      fm:'跨區遲滯：|x|>228 → ∓215 ｜ 索引公式：tile = (y - 1) * 3 + x（1~9）' },
+  2:{ t:'模式 02｜6 幕風景 × 5 大電影過場引擎（#206056821 SB2 升級）', o:'過場練習 (#206056821 · SB2) · by u854007', u:'https://scratch.mit.edu/projects/206056821/editor/', r:'Stage ＋ 01_探險小貓 ＋ 03_過場切換按鈕',
+      m:'🎯 任務：走過左右邊界或點擊右下角藍鈕，瀏覽全部 6 張原版風景並體驗過場特效！',
+      bad:'原版舞台每幀套用分鏡，導致撞邊「先改分鏡再廣播過場」，畫面還沒轉場就硬切完成！分鏡無上限飆到 18；按鈕點擊漏廣播過場且懸停 x+5/wait/x-5 會永久漂移！',
+      badB:['舞台重複無限次換分鏡 → 還沒淡出就先硬切新背景！','Button3 點擊只寫 [分鏡 + 1]（完全忘記廣播過場！）','Button3 懸停 x+5 / wait 0.01 / x-5 → 滑開永久往右漂移！'],
+      good:'重構為真正「舊景淡出 → 巔峰換景 → 新景淡入」兩段式電影過場＋轉場鎖定！分鏡循環 1~6；按鈕錨定 (165,-135) 零漂移並正確廣播過場！',
+      goodB:['當收到 [執行過場]：鎖定 → 淡出舊景 10 步 → 巔峰換新景 → 淡入 10 步','03_過場切換按鈕錨定 (165,-135)，點擊觸發完整兩段式過場！'],
+      fm:'兩段式電影過場：Exit(0→Peak) → 巔峰換景(1..6 循環) → Enter(Peak→0)' }
+};
+
+function renderInspector(){
+  const m=META[S.mode];
+  document.getElementById('inspector').innerHTML=`
+    <div class="info-head"><h3>${m.t}</h3><div class="info-meta">原專案：<a href="${m.u}" target="_blank" rel="noopener">${m.o}</a> ｜ 整合角色：${m.r}</div></div>
+    <div class="cmp-box cmp-bad"><h4>❌ 原版程式診斷</h4><p>${m.bad}</p><div class="sb-stack">${m.badB.map(x=>`<div class="sb sb-bad">${x}</div>`).join('')}</div></div>
+    <div class="cmp-box cmp-good"><h4>✅ 優化整合方案</h4><p>${m.good}</p><div class="sb-stack">${m.goodB.map((x,i)=>`<div class="sb ${i===0?'sb-ev':'sb-look'}">${x}</div>`).join('')}</div></div>
+    <div class="formula-strip">${m.fm}</div>`;
+  document.getElementById('btnNextScene').style.display = S.mode===2 ? 'inline-flex' : 'none';
+  updateMissionUI();
+}
+
+function updateMissionUI(){
+  const b=document.getElementById('missionBanner'), t=document.getElementById('missionText'), p=document.getElementById('missionProg');
+  const ok=S.cleared[S.mode]; b.classList.toggle('done', ok);
+  if(S.mode===1){
+    const next = S.map.gems.find(g=>!g.g);
+    t.textContent = ok ? '🎉 關卡 01 通關！已稱霸 3×3 環狀世界地圖（+30 XP）' : `${META[1].m}${next?`（下一顆在 (${next.mx},${next.my}) #${(next.my-1)*3+next.mx}）`:''}`;
+    p.textContent = `${S.map.got} / 5`;
+  } else {
+    t.textContent = ok ? '🎉 關卡 02 通關！已走遍 6 幕風景並掌握兩段式電影過場（+30 XP）' : META[2].m;
+    p.textContent = `${S.sc.visited.size} / 6`;
+  }
+  document.getElementById('hudMode').textContent = `關卡 0${S.mode}：${S.mode===1?'3×3 世界地圖':'6 幕風景過場'}（${S.bug?'❌ 原版 Bug 模擬':'✅ 優化版'}）`;
+}
+
+// ==================== TWO-STAGE CINEMATIC TRANSITION ENGINE ====================
+function startTransition(applyFn){
+  if(S.tr.active) return;
+  const fx = S.fxMode===0 ? (1 + Math.floor(Math.random()*5)) : S.fxMode;
+  S.tr = { active:true, phase:1, t:0, fx, pendingApply:applyFn, hardCutBug:S.bug };
+  if(S.bug){
+    // Original Bug: switches scene IMMEDIATELY BEFORE transition starts!
+    applyFn();
+    S.tr.pendingApply = null;
+  }
+}
+
+const cv=document.getElementById('stage'), ctx=cv.getContext('2d');
+const off=document.createElement('canvas'); off.width=480; off.height=360;
+const octx=off.getContext('2d');
+const pix=document.createElement('canvas');
+
+function drawSceneBase(c){
+  if(S.mode===1){
+    const idx = (S.map.my-1)*3 + S.map.mx;
+    // Bug mode: tile (1,1) #1 shows BLANK WHITE (missing backdrop1 bug!)
+    if(S.bug && idx===1){
+      c.fillStyle='#f8fafc'; c.fillRect(0,0,480,360);
+      c.fillStyle='rgba(220,38,38,.9)'; c.fillRect(95,155,290,46);
+      c.fillStyle='#fff'; c.font='bold 14px Microsoft JhengHei,sans-serif'; c.textAlign='center';
+      c.fillText('BUG: 地圖編號 11 誤切至空白 costume1！',240,175);
+      c.fillText('紫色數字「1」(backdrop1) 整個消失！',240,194);
+    } else {
+      c.fillStyle = TILE_COLORS[idx] || '#1e293b';
+      c.fillRect(0,0,480,360);
+      // Grid decor
+      c.strokeStyle='rgba(255,255,255,.08)'; c.lineWidth=1;
+      for(let x=0;x<480;x+=40){ c.beginPath(); c.moveTo(x,0); c.lineTo(x,360); c.stroke(); }
+      for(let y=0;y<360;y+=40){ c.beginPath(); c.moveTo(0,y); c.lineTo(480,y); c.stroke(); }
+      // Big purple original-style sector number 1..9
+      c.fillStyle='rgba(196,181,253,0.42)'; c.font='900 170px Georgia,serif'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillText(String(idx), 240, 188);
+      c.textBaseline='alphabetic';
+    }
+    // Collectible gem on this tile
+    const pulse = 1 + Math.sin(performance.now()/180)*0.14;
+    for(const gm of S.map.gems){
+      if(!gm.g && gm.mx===S.map.mx && gm.my===S.map.my){
+        c.save(); c.translate(gm.x, gm.y); c.scale(pulse,pulse);
+        c.fillStyle='rgba(250,204,21,.3)'; c.beginPath(); c.arc(0,0,22,0,6.28); c.fill();
+        c.fillStyle='#facc15'; c.beginPath(); c.moveTo(0,-14); c.lineTo(12,0); c.lineTo(0,14); c.lineTo(-12,0); c.closePath(); c.fill();
+        c.strokeStyle='#fff'; c.lineWidth=2; c.stroke(); c.restore();
+      }
+    }
+    // Live 3x3 World Minimap (top-right)
+    c.fillStyle='rgba(2,6,23,.82)'; c.fillRect(378,10,92,92);
+    c.strokeStyle='rgba(167,139,250,.6)'; c.lineWidth=1.5; c.strokeRect(378,10,92,92);
+    for(let gy=1;gy<=3;gy++){
+      for(let gx=1;gx<=3;gx++){
+        const cx=384+(gx-1)*28, cy=16+(gy-1)*28;
+        const cur=(gx===S.map.mx && gy===S.map.my);
+        const vis=S.map.visited.has(`${gx},${gy}`);
+        const hasGem=S.map.gems.some(g=>!g.g && g.mx===gx && g.my===gy);
+        c.fillStyle = cur ? '#8b5cf6' : (vis ? '#334155' : '#0f172a');
+        c.fillRect(cx,cy,24,24);
+        c.fillStyle = cur ? '#fff' : '#94a3b8'; c.font='bold 11px sans-serif'; c.textAlign='center';
+        c.fillText(String((gy-1)*3+gx), cx+12, cy+16);
+        if(hasGem){ c.fillStyle='#facc15'; c.beginPath(); c.arc(cx+20,cy+5,3.5,0,6.28); c.fill(); }
+      }
+    }
+  } else {
+    // Mode 2: 6 Original Scenic PNG Backdrops!
+    const safeIdx = ((S.sc.idx - 1) % 6 + 6) % 6 + 1;
+    const im = IM_SC[safeIdx - 1];
+    if(im && im.complete && im.naturalWidth){ c.drawImage(im, 0, 0, 480, 360); }
+    else { c.fillStyle='#1e293b'; c.fillRect(0,0,480,360); }
+    // Scene badge top-right
+    c.fillStyle='rgba(2,6,23,.78)'; c.fillRect(306,10,164,26);
+    c.fillStyle='#fde047'; c.font='bold 12px Microsoft JhengHei,sans-serif'; c.textAlign='center';
+    c.fillText(S.bug && S.sc.idx>6 ? `分鏡溢位：#${S.sc.idx} (無上限!)` : SC_NAMES[safeIdx], 388, 27);
+  }
+}
+
+function drawFilteredScene(){
+  drawSceneBase(octx);
+  if(!S.tr.active){
+    ctx.drawImage(off, 0, 0);
+    return;
+  }
+  const p = S.tr.t; // 0..1 intensity
+  const fx = S.tr.fx;
+  ctx.save();
+  ctx.fillStyle='#020617'; ctx.fillRect(0,0,480,360);
+  if(fx===1){ // Color sweep
+    ctx.filter = `hue-rotate(${Math.round(p*260)}deg) saturate(${(1+p*2).toFixed(2)}) brightness(${(1-p*0.25).toFixed(2)})`;
+    ctx.drawImage(off,0,0);
+  } else if(fx===2){ // Pixelate
+    const block = Math.max(1, Math.round(1 + p*26));
+    const pw = Math.max(8, Math.floor(480/block)), ph = Math.max(6, Math.floor(360/block));
+    pix.width=pw; pix.height=ph;
+    const pctx=pix.getContext('2d'); pctx.imageSmoothingEnabled=false;
+    pctx.drawImage(off,0,0,pw,ph);
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(pix,0,0,pw,ph,0,0,480,360);
+  } else if(fx===3){ // Mosaic grid
+    const n = Math.max(1, Math.round(1 + p*4));
+    const tw = 480/n, th = 360/n;
+    for(let r=0;r<n;r++) for(let col=0;col<n;col++) ctx.drawImage(off, col*tw, r*th, tw, th);
+  } else if(fx===4){ // Ghost fade
+    ctx.globalAlpha = Math.max(0, 1 - p);
+    ctx.drawImage(off,0,0);
+  } else { // Whirl spin zoom
+    ctx.translate(240,180);
+    ctx.rotate(p * Math.PI * 1.4);
+    const sc = Math.max(0.08, 1 - p*0.75);
+    ctx.scale(sc, sc);
+    ctx.drawImage(off,-240,-180);
+  }
+  ctx.restore();
+  if(S.tr.hardCutBug){
+    ctx.fillStyle='rgba(220,38,38,.9)'; ctx.fillRect(92,160,296,34);
+    ctx.fillStyle='#fff'; ctx.font='bold 12px Microsoft JhengHei,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('BUG: 過場還沒開始就先硬切新背景了！',240,181);
+  }
+}
+
+function tick(){
+  // Advance transition
+  if(S.tr.active){
+    if(S.tr.phase===1){
+      S.tr.t += 0.085;
+      if(S.tr.t >= 1){
+        S.tr.t = 1; S.tr.phase = 2;
+        if(S.tr.pendingApply){ S.tr.pendingApply(); S.tr.pendingApply = null; }
+      }
+    } else {
+      S.tr.t -= 0.085;
+      if(S.tr.t <= 0){ S.tr.active = false; S.tr.t = 0; }
+    }
+  }
+
+  // Movement (locked during transition in Optimized mode)
+  if(!S.tr.active || S.bug){
+    const k=S.keys, spd=6.2;
+    let moved=false;
+    if(k['ArrowRight']||k['d']||k['D']){ S.cat.x+=spd; S.cat.face=1; moved=true; }
+    if(k['ArrowLeft']||k['a']||k['A']){ S.cat.x-=spd; S.cat.face=-1; moved=true; }
+    if(S.mode===1){
+      if(k['ArrowUp']||k['w']||k['W']){ S.cat.y-=spd; moved=true; }
+      if(k['ArrowDown']||k['s']||k['S']){ S.cat.y+=spd; moved=true; }
+    }
+    if(moved) S.cat.step += 0.25;
+
+    // Boundary crossing!
+    if(S.mode===1){
+      if(S.cat.x > 466){
+        S.cat.x = S.bug ? 8 : 26;
+        startTransition(()=>{ S.map.mx = S.map.mx>=3?1:S.map.mx+1; S.map.visited.add(`${S.map.mx},${S.map.my}`); updateMissionUI(); });
+      } else if(S.cat.x < 14){
+        S.cat.x = S.bug ? 472 : 454;
+        startTransition(()=>{ S.map.mx = S.map.mx<=1?3:S.map.mx-1; S.map.visited.add(`${S.map.mx},${S.map.my}`); updateMissionUI(); });
+      } else if(S.cat.y < 14){
+        S.cat.y = S.bug ? 352 : 334;
+        startTransition(()=>{ S.map.my = S.map.my<=1?3:S.map.my-1; S.map.visited.add(`${S.map.mx},${S.map.my}`); updateMissionUI(); });
+      } else if(S.cat.y > 346){
+        S.cat.y = S.bug ? 8 : 26;
+        startTransition(()=>{ S.map.my = S.map.my>=3?1:S.map.my+1; S.map.visited.add(`${S.map.mx},${S.map.my}`); updateMissionUI(); });
+      }
+      // Gem pickup
+      for(const gm of S.map.gems){
+        if(!gm.g && gm.mx===S.map.mx && gm.my===S.map.my && Math.hypot(S.cat.x-gm.x, S.cat.y-gm.y)<34){
+          gm.g=true; S.map.got++;
+          if(S.map.got>=5 && !S.cleared[1]){ S.cleared[1]=true; updateXP(); }
+          updateMissionUI();
+        }
+      }
+    } else {
+      if(S.cat.x > 466){
+        S.cat.x = 28;
+        startTransition(()=>{ S.sc.idx = S.bug ? S.sc.idx+1 : (S.sc.idx>=6?1:S.sc.idx+1); S.sc.visited.add(((S.sc.idx-1)%6+6)%6+1); if(S.sc.visited.size>=6&&!S.cleared[2]){S.cleared[2]=true;updateXP();} updateMissionUI(); });
+      } else if(S.cat.x < 14){
+        S.cat.x = 452;
+        startTransition(()=>{ S.sc.idx = S.bug ? S.sc.idx-1 : (S.sc.idx<=1?6:S.sc.idx-1); S.sc.visited.add(((S.sc.idx-1)%6+6)%6+1); if(S.sc.visited.size>=6&&!S.cleared[2]){S.cleared[2]=true;updateXP();} updateMissionUI(); });
+      }
+    }
+  }
+
+  drawFilteredScene();
+
+  // Draw Scratch Cat sprite
+  const cim = IM_CAT[Math.floor(S.cat.step)%2];
+  if(cim && cim.complete && cim.naturalWidth){
+    const sz = S.mode===1 ? 54 : 74;
+    ctx.save(); ctx.translate(S.cat.x, S.cat.y); ctx.scale(S.cat.face, 1);
+    ctx.drawImage(cim, -sz/2, -sz/2, sz, sz); ctx.restore();
+  }
+
+  // Draw Mode 2 Button3 (with authentic Hover Drift Bug in Bug mode!)
+  if(S.mode===2){
+    const hover = S.mouse.inside && Math.hypot(S.mouse.x - S.sc.btnX, S.mouse.y - S.sc.btnY) < 42;
+    if(hover){
+      if(S.bug) S.sc.btnX = Math.min(475, S.sc.btnX + 0.65); // Permanent drift bug!
+      else S.sc.btnX = 405 + (Math.random()*5 - 2.5);
+    } else if(!S.bug){
+      S.sc.btnX = 405;
+    }
+    const bim = hover ? IM_BTNB : IM_BTNA;
+    const bw = hover ? 92 : 76, bh = hover ? 46 : 38;
+    if(bim && bim.complete && bim.naturalWidth) ctx.drawImage(bim, S.sc.btnX-bw/2, S.sc.btnY-bh/2, bw, bh);
+    ctx.fillStyle = hover ? '#fff' : '#0f172a'; ctx.font='bold 12px Microsoft JhengHei,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('下一幕 ⏭', S.sc.btnX, S.sc.btnY+4);
+  }
+
+  // HUD stats
+  const lEl=document.getElementById('statL'), mEl=document.getElementById('statM'), rEl=document.getElementById('statR');
+  if(S.mode===1){
+    const idx=(S.map.my-1)*3+S.map.mx;
+    lEl.textContent=`座標：(${S.map.mx}, ${S.map.my})`; lEl.className='hstat';
+    mEl.textContent=(S.bug&&idx===1)?'BUG: 空白 costume1!':`圖塊公式：#${idx}`; mEl.className=(S.bug&&idx===1)?'hstat warn':'hstat';
+    rEl.textContent=`過場：${FX_NAMES[S.fxMode]}`; rEl.className='hstat';
+  } else {
+    lEl.textContent=`分鏡：#${S.sc.idx} / 6`; lEl.className=(S.bug&&S.sc.idx>6)?'hstat warn':'hstat';
+    mEl.textContent=S.bug?'時序：先切景再淡出(錯)':'時序：巔峰換景(正確)'; mEl.className=S.bug?'hstat warn':'hstat';
+    rEl.textContent=`過場：${FX_NAMES[S.fxMode]}`; rEl.className='hstat';
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// Trigger next scene via button
+function clickNextBtn(){
+  if(S.mode!==2) return;
+  if(S.bug){
+    // Original Bug: Button3 forgets to broadcast transition!
+    S.sc.idx++;
+    S.sc.visited.add(((S.sc.idx-1)%6+6)%6+1);
+    updateMissionUI();
+  } else {
+    startTransition(()=>{
+      S.sc.idx = S.sc.idx>=6?1:S.sc.idx+1;
+      S.sc.visited.add(S.sc.idx);
+      if(S.sc.visited.size>=6 && !S.cleared[2]){ S.cleared[2]=true; updateXP(); }
+      updateMissionUI();
+    });
+  }
+}
+
+cv.addEventListener('pointermove', e=>{ const r=cv.getBoundingClientRect(); S.mouse.x=(e.clientX-r.left)*(480/r.width); S.mouse.y=(e.clientY-r.top)*(360/r.height); S.mouse.inside=true; });
+cv.addEventListener('pointerleave', ()=>{ S.mouse.inside=false; });
+cv.addEventListener('pointerdown', e=>{
+  const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left)*(480/r.width), y=(e.clientY-r.top)*(360/r.height);
+  if(S.mode===2 && Math.hypot(x-S.sc.btnX, y-S.sc.btnY)<46) clickNextBtn();
+});
+
+document.getElementById('btnNextScene').onclick = clickNextBtn;
+document.getElementById('btnReset').onclick = ()=>{ if(S.mode===1) initM1(); else initM2(); updateMissionUI(); };
+document.querySelectorAll('[data-hold]').forEach(btn=>{
+  const k=btn.dataset.hold;
+  btn.addEventListener('pointerdown',()=>{S.keys[k]=true;});
+  btn.addEventListener('pointerup',()=>{S.keys[k]=false;});
+  btn.addEventListener('pointerleave',()=>{S.keys[k]=false;});
+});
+document.querySelectorAll('.fxp').forEach(p=>{
+  p.onclick=()=>{
+    S.fxMode=+p.dataset.fx;
+    document.querySelectorAll('.fxp').forEach(x=>x.classList.toggle('active', +x.dataset.fx===S.fxMode));
+  };
+});
+
+function setMode(m){ S.mode=m; document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('active',+b.dataset.mode===m)); renderInspector(); }
+document.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>setMode(+b.dataset.mode));
+document.getElementById('btnOpt').onclick=()=>{ S.bug=false; document.getElementById('btnOpt').classList.add('active'); document.getElementById('btnBug').classList.remove('active'); updateMissionUI(); };
+document.getElementById('btnBug').onclick=()=>{ S.bug=true; S.bugTried=true; document.getElementById('btnBug').classList.add('active'); document.getElementById('btnOpt').classList.remove('active'); updateMissionUI(); updateXP(); };
+document.querySelectorAll('.mtab').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active'); document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='flow'){ S.flowSeen=true; updateXP(); }
+  };
+});
+window.addEventListener('keydown', e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key) && document.getElementById('tab-play').classList.contains('active')) e.preventDefault();
+  S.keys[e.key]=true;
+  if(e.key==='1') setMode(1);
+  if(e.key==='2') setMode(2);
+  if(e.key==='t'||e.key==='T'){ S.fxMode=(S.fxMode+1)%6; document.querySelectorAll('.fxp').forEach(x=>x.classList.toggle('active', +x.dataset.fx===S.fxMode)); }
+  if(e.key==='Escape') closeLB();
+  if(document.getElementById('lightbox').classList.contains('open')){ if(e.key==='ArrowLeft') stepLB(-1); if(e.key==='ArrowRight') stepLB(1); }
+});
+window.addEventListener('keyup', e=>{ S.keys[e.key]=false; });
+
+// ==================== 4 DUAL-LANE SVG FLOWCHARTS ====================
+const FLOWS = [
+  { t:'流程圖 01｜Stage 兩段式電影過場時序（觸發鎖定軌 ∥ 淡出→巔峰換景→淡入）', d:'徹底根治原版「未過場就先硬切背景」的致命時序 Bug，並以轉場鎖定防連點疊加。',
+    l1:'當收到 [執行過場] → 轉場鎖定 = 1', l2:'決定特效：隨機抽 1..5 或用指定特效', l3:'第一段：舊景執行 10 步淡出 (0 → 巔峰)', l4:'鎖定期間禁止小貓與按鈕重複觸發',
+    r1:'巔峰時刻：模式1套地圖 / 模式2換分鏡', r2:'分鏡自動循環限幅 [1..6]（防飆到 18）', r3:'第二段：新景執行 10 步淡入 (巔峰 → 0)', r4:'清除所有圖像效果 → 轉場鎖定 = 0' },
+  { t:'流程圖 02｜01_探險小貓 邊界遲滯跨區（移動控制軌 ∥ 安全跨區廣播軌）', d:'用 ±228 → ∓215 與 ±168 → ∓155 遲滯邊距根治舞台圍欄卡死與左右乒乓死循環。',
+    l1:'收到啟動 → 設左右翻轉與初始座標', l2:'重複無限次：僅在轉場鎖定=0 時移動', l3:'同時監聽 WASD ＋ 方向鍵並切換走路造型', l4:'檢查是否跨過安全邊界 (±228 / ±168)',
+    r1:'右超 +228：地圖X/分鏡 += 1, x 設 -215', r2:'左超 -228：地圖X/分鏡 -= 1, x 設 +215', r3:'上下超 ±168：地圖Y ∓ 1, y 設 ∓155', r4:'呼叫 [廣播 執行過場 並等待] 同步換景' },
+  { t:'流程圖 03｜02_九宮格世界地圖 公式定址（廣播事件軌 ∥ 二維轉一維公式）', d:'移除空白 costume1 修復 (1,1) 消失 Bug，用 1 行公式取代原版每幀 9 個 if 輪詢！',
+    l1:'當收到 [單元01_世界地圖] → 移至最底層', l2:'當收到 [套用地圖圖塊]（事件驅動）', l3:'將 地圖X 與 地圖Y 皆於 [1..3] 環狀捲繞', l4:'組合顯示 地圖編號 = 字串組合(X, Y)',
+    r1:'核心公式：圖塊序號 = (Y - 1) × 3 + X', r2:'直接切換造型為 [圖塊序號]（1~9 完整！）', r3:'搭配 [地圖淡出] / [地圖淡入] 播 5 特效', r4:'收到 [重置全部] → 隱藏並清圖像效果' },
+  { t:'流程圖 04｜03_過場切換按鈕 錨定防漂移（懸停回饋軌 ∥ 點擊轉場軌）', d:'修復原版懸停漂移與點擊漏廣播過場，並清除游離 ghost=50 殘塊。',
+    l1:'當收到 [單元02_電影過場] → 定位 (165,-135)', l2:'重複無限次：判斷是否碰到滑鼠指標？', l3:'是：切 button3-b、尺寸 122、x=165±3', l4:'否：立刻歸位 (165,-135) 尺寸 100 清效果',
+    r1:'當角色被點擊 → 判斷 轉場鎖定 == 0？', r2:'播放清脆 pop 提示音效', r3:'分鏡編號 += 1（交由舞台循環 1..6）', r4:'執行 [廣播 執行過場 並等待] 切換下一幕' }
+];
+const fcGrid=document.getElementById('fcGrid');
+FLOWS.forEach(f=>{
+  const c=document.createElement('div'); c.className='fc-card';
+  c.innerHTML=`<h3>${f.t}</h3><p>${f.d}</p><div class="fc-svg-wrap"><svg viewBox="0 0 960 272" width="960" height="272" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft JhengHei,sans-serif">
+    <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 Z" fill="#64748b"/></marker>
+    <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 Z" fill="#34d399"/></marker></defs>
+    <rect x="8" y="8" width="452" height="256" rx="12" fill="#0b1528" stroke="#334155"/>
+    <rect x="500" y="8" width="452" height="256" rx="12" fill="#13142e" stroke="#4c1d95"/>
+    <rect x="44" y="20" width="380" height="35" rx="17" fill="#eab308"/><text x="234" y="42" fill="#1c1917" font-size="12.5" font-weight="900" text-anchor="middle">${f.l1}</text>
+    <line x1="234" y1="55" x2="234" y2="75" stroke="#64748b" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="44" y="75" width="380" height="37" rx="8" fill="#2563eb"/><text x="234" y="98" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">${f.l2}</text>
+    <line x1="234" y1="112" x2="234" y2="132" stroke="#64748b" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="44" y="132" width="380" height="38" rx="8" fill="#7c3aed"/><text x="234" y="156" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">${f.l3}</text>
+    <line x1="234" y1="170" x2="234" y2="190" stroke="#64748b" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="44" y="190" width="380" height="37" rx="8" fill="#0284c7"/><text x="234" y="213" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">${f.l4}</text>
+    <path d="M424 150 L534 38" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a2)"/>
+    <rect x="536" y="20" width="380" height="35" rx="17" fill="#db2777"/><text x="726" y="42" fill="#fff" font-size="12.5" font-weight="900" text-anchor="middle">${f.r1}</text>
+    <line x1="726" y1="55" x2="726" y2="75" stroke="#64748b" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="536" y="75" width="380" height="37" rx="8" fill="#d97706"/><text x="726" y="98" fill="#fff" font-size="12.5" font-weight="900" text-anchor="middle">${f.r2}</text>
+    <line x1="726" y1="112" x2="726" y2="132" stroke="#64748b" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="536" y="132" width="380" height="38" rx="8" fill="#0f766e"/><text x="726" y="156" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">${f.r3}</text>
+    <line x1="726" y1="170" x2="726" y2="190" stroke="#64748b" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="536" y="190" width="380" height="37" rx="18" fill="#1e293b" stroke="#34d399"/><text x="726" y="213" fill="#6ee7b7" font-size="12.5" font-weight="800" text-anchor="middle">${f.r4}</text>
+  </svg></div>`;
+  fcGrid.appendChild(c);
+});
+
+// ==================== GALLERY & LIGHTBOX ====================
+const GAL = [
+  {src:'./images/role_01.png', title:'角色 01｜Stage 舞台總控與兩段式過場引擎', desc:'保留 6 張原版風景 PNG，實作舊景淡出→巔峰換景→新景淡入'},
+  {src:'./images/role_02.png', title:'角色 02｜01_探險小貓', desc:'WASD＋方向鍵走路翻轉與 ±228/±168 安全遲滯跨區'},
+  {src:'./images/role_03.png', title:'角色 03｜02_九宮格世界地圖', desc:'修復 (1,1) 全空白 Bug，以 (Y-1)*3+X 取代 9 個 if'},
+  {src:'./images/role_04.png', title:'角色 04｜03_過場切換按鈕', desc:'錨定 (165,-135) 零漂移並於點擊正確廣播電影過場'}
+];
+const galGrid=document.getElementById('galGrid');
+GAL.forEach((g,idx)=>{
+  const d=document.createElement('div'); d.className='gcard';
+  d.innerHTML=`<img src="${g.src}" alt="${g.title}"><div class="gcap"><h4>${g.title}</h4><p>${g.desc}</p></div>`;
+  d.onclick=()=>openLB(idx); galGrid.appendChild(d);
+});
+let lbList=GAL, lbIdx=0;
+function openLB(i, custom=null){ lbList=custom||GAL; lbIdx=i; renderLB(); document.getElementById('lightbox').classList.add('open'); }
+function renderLB(){ const it=lbList[lbIdx]; document.getElementById('lbImg').src=it.src; document.getElementById('lbCap').textContent=`${it.title} (${lbIdx+1}/${lbList.length})`; }
+function stepLB(d){ lbIdx=(lbIdx+d+lbList.length)%lbList.length; renderLB(); }
+function closeLB(){ document.getElementById('lightbox').classList.remove('open'); }
+document.getElementById('lbPrev').onclick=()=>stepLB(-1);
+document.getElementById('lbNext').onclick=()=>stepLB(1);
+document.getElementById('lbClose').onclick=closeLB;
+document.getElementById('posterImg').onclick=()=>openLB(0,[{src:'./worldmap_transition_infographic.png',title:'3×3 世界地圖 × 5 大電影過場總覽資訊圖表'}]);
+
+// ==================== 6-QUESTION QUIZ ====================
+const QUIZ = [
+  { q:'1. 原版《過場練習》中，為什麼小貓走過邊界時畫面總會「先硬切到新風景，再自己變模糊又變清楚」？',
+    opts:['因為風景圖片太大','因為撞邊先改了分鏡變數（舞台每幀立刻換景），才廣播過場；正確應先淡出舊景、在特效巔峰時才換新景！','因為 Scratch 不支援過場特效','因為沒有按綠旗'],
+    ans:1, exp:'電影轉場的黃金時序是「舊景淡出(0→巔峰) → 巔峰瞬間換景 → 新景淡入(巔峰→0)」，才能絲滑隱藏畫面切換！' },
+  { q:'2. 原版《世界地圖》走到座標 (1, 1) 時，為什麼整張畫面一片空白、看不見紫色的「1」？',
+    opts:['因為電腦當機','程式把地圖編號 11 誤設成切換至空白的 costume1，漏掉了原本的 backdrop1！','因為數字 1 是透明色','因為小貓擋住了數字 1'],
+    ans:1, exp:'刪除空白多餘的 costume1，讓 9 個造型精準對齊 1~9，就能完整呈現九宮格每一區！' },
+  { q:'3. 在 3×3 九宮格地圖（x 與 y 皆為 1~3）中，哪一行數學公式可以直接取代原本冗長的 9 組 if 判斷式？',
+    opts:['x + y','(y - 1) × 3 + x','x × y','x × 10 + y'],
+    ans:1, exp:'二維座標轉一維造型序號公式「(y - 1) × 列寬 + x」在 x,y∈{1,2,3} 時精準對應 1~9，擴充到 10×10 地圖也依然只需 1 行！' },
+  { q:'4. 原版程式用「x > 240 則設 x = -240」做跨區，為什麼在 Scratch 容易卡邊或左右來回乒乓跳動？',
+    opts:['因為 240 不是偶數','Scratch 舞台圍欄會卡住邊界且落點 -240 緊貼左門檻；應改用安全遲滯區間（如 x > 228 → 設 x = -215）','因為小貓跑太慢','因為變數名稱叫 x'],
+    ans:1, exp:'觸發線設在圍欄內側（±228）且傳送落點再往內縮（∓215），就能徹底消滅卡邊與乒乓死循環！' },
+  { q:'5. 原版《過場練習》的 Button3 懸停寫成「x+5 → 等 0.01 秒 → x-5」，為什麼玩久了按鈕會越跑越右邊？',
+    opts:['因為按鈕太重','滑鼠在 wait 0.01 期間移開就會跳進 else，漏執行 x-5 造成永久向右漂移；應改用固定錨點 165 + 隨機(-3..3)！','因為背景在捲動','因為尺寸變 150'],
+    ans:1, exp:'凡做懸停抖動效果，一律以「固定錨點座標 + 偏移量」設定，離開時直接歸位錨點座標，永不漂移！' },
+  { q:'6. 為什麼點擊按鈕或跨區呼叫過場時，建議使用「廣播 [執行過場] 並等待」搭配「轉場鎖定 = 1」？',
+    opts:['為了讓電腦變慢','避免玩家在轉場中途連點或連撞邊界，導致多重濾鏡同時疊加錯亂與分鏡暴衝','為了關閉音效','為了隱藏小貓'],
+    ans:1, exp:'加上鎖定旗標並以「廣播並等待」同步執行，可保證每一次轉場完整跑完、清除效果後才接受下一次操作！' }
+];
+const qWrap=document.getElementById('quizWrap');
+QUIZ.forEach((item,qi)=>{
+  const c=document.createElement('div'); c.className='qcard';
+  c.innerHTML=`<h4>${item.q}</h4><div class="qopts"></div><div class="qexp" id="qe-${qi}">💡 ${item.exp}</div>`;
+  const box=c.querySelector('.qopts');
+  item.opts.forEach((op,oi)=>{
+    const b=document.createElement('button'); b.className='qopt'; b.textContent=String.fromCharCode(65+oi)+'. '+op;
+    b.onclick=()=>{
+      const all=box.querySelectorAll('.qopt'); all.forEach(x=>x.disabled=true);
+      if(oi===item.ans){ b.classList.add('correct'); S.quiz[qi]=true; }
+      else{ b.classList.add('wrong'); all[item.ans].classList.add('correct'); S.quiz[qi]=false; }
+      document.getElementById('qe-'+qi).classList.add('show'); updateXP();
+    };
+    box.appendChild(b);
+  });
+  qWrap.appendChild(c);
+});
+
+renderInspector(); updateXP();
+</script>
+</body>
+</html>
