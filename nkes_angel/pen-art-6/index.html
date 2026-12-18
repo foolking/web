@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100% 畫筆生成藝術 6 合 1｜遊戲互動教室（大樹・花瓣・蒸汽・瀑布・舞者・天空）</title>
+<style>
+  :root{
+    --bg:#060e1a;--card:#0f1d33;--border:rgba(56,189,248,.24);--ink:#f1f5f9;--muted:#94a3b8;
+    --green:#34d399;--cyan:#38bdf8;--yellow:#facc15;--pink:#f472b6;--purple:#a78bfa;--red:#f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Microsoft JhengHei','Segoe UI',system-ui,sans-serif;background:radial-gradient(circle at 12% 0%,#0f3042 0%,var(--bg) 52%,#030710 100%);color:var(--ink);min-height:100vh;line-height:1.55}
+  .wrap{max-width:1280px;margin:0 auto;padding:20px 18px 56px}
+
+  .hero{background:linear-gradient(125deg,rgba(52,211,153,.2),rgba(56,189,248,.18),rgba(167,139,250,.18));border:1.5px solid rgba(56,189,248,.4);border-radius:22px;padding:22px 26px;margin-bottom:18px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+  .hero-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .hpill{font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;border:1px solid}
+  .hp1{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.45);color:#6ee7b7}
+  .hp2{background:rgba(250,204,21,.16);border-color:rgba(250,204,21,.45);color:#fde047}
+  .hp3{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.45);color:#7dd3fc}
+  .hero h1{font-size:clamp(1.42rem,2.7vw,2.1rem);font-weight:900;background:linear-gradient(90deg,#6ee7b7,#7dd3fc,#f9a8d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.25}
+  .hero p{color:#cbd5e1;font-size:.94rem;margin-top:6px;max-width:960px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:12px;font-weight:800;font-size:.88rem;text-decoration:none;cursor:pointer;border:1.5px solid transparent;font-family:inherit;transition:all .16s}
+  .btn-primary{background:linear-gradient(135deg,#10b981,#38bdf8);color:#022c22}
+  .btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn-ghost{background:rgba(15,23,42,.74);color:#e2e8f0;border-color:rgba(148,163,184,.35)}
+  .btn-ghost:hover{border-color:#7dd3fc;color:#7dd3fc}
+
+  .xp-box{margin-top:14px;background:rgba(6,14,26,.72);border:1px solid rgba(56,189,248,.28);border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+  .xp-left{flex:1;min-width:250px}
+  .xp-head{display:flex;justify-content:space-between;font-size:.82rem;font-weight:800;color:#cbd5e1;margin-bottom:5px}
+  .xp-track{height:10px;background:#0f172a;border-radius:999px;overflow:hidden;border:1px solid rgba(148,163,184,.22)}
+  .xp-fill{height:100%;width:0%;background:linear-gradient(90deg,#34d399,#38bdf8,#f472b6);transition:width .35s}
+  .badges{display:flex;flex-wrap:wrap;gap:6px}
+  .bdg{font-size:.75rem;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(30,41,59,.8);border:1px solid rgba(148,163,184,.25);color:#64748b;transition:all .25s}
+  .bdg.on{background:rgba(250,204,21,.16);border-color:rgba(250,204,21,.65);color:#fef08a;box-shadow:0 0 12px rgba(250,204,21,.22)}
+
+  .main-tabs{display:flex;flex-wrap:wrap;gap:8px;background:rgba(15,29,51,.85);border:1px solid var(--border);border-radius:16px;padding:8px;margin-bottom:18px}
+  .mtab{flex:1;min-width:150px;padding:10px 12px;border-radius:11px;border:1px solid transparent;background:transparent;color:#94a3b8;font-weight:800;font-size:.87rem;cursor:pointer;font-family:inherit;transition:all .16s}
+  .mtab:hover{color:#e2e8f0;background:rgba(255,255,255,.04)}
+  .mtab.active{background:linear-gradient(135deg,rgba(16,185,129,.24),rgba(56,189,248,.22));border-color:rgba(56,189,248,.55);color:#fff}
+  .section{display:none}.section.active{display:block}
+
+  .mode-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  @media(max-width:860px){.mode-bar{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.mode-bar{grid-template-columns:1fr}}
+  .mbtn{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:14px;background:var(--card);border:1.5px solid rgba(148,163,184,.24);color:#cbd5e1;cursor:pointer;text-align:left;font-family:inherit;transition:all .16s}
+  .mbtn:hover{border-color:rgba(56,189,248,.55);transform:translateY(-1px)}
+  .mbtn.active{background:linear-gradient(135deg,rgba(16,185,129,.24),rgba(56,189,248,.18));border-color:#38bdf8;color:#fff;box-shadow:0 0 18px rgba(56,189,248,.18)}
+  .mkey{width:32px;height:32px;border-radius:9px;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.5);display:grid;place-items:center;font-weight:900;color:#7dd3fc;flex-shrink:0}
+  .mbtn.active .mkey{background:#38bdf8;color:#082f49;border-color:#bae6fd}
+  .mtitle{font-weight:900;font-size:.9rem}.msub{font-size:.74rem;color:#94a3b8;margin-top:1px}
+  .mdot{width:10px;height:10px;border-radius:50%;background:#334155;margin-left:auto;flex-shrink:0}
+  .mbtn.cleared .mdot{background:#4ade80;box-shadow:0 0 10px #4ade80}
+
+  .play-grid{display:grid;grid-template-columns:516px 1fr;gap:18px;align-items:start}
+  @media(max-width:1060px){.play-grid{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:16px}
+  .stage-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .stage-head h2{font-size:1rem;font-weight:900;color:#7dd3fc}
+  .ver-toggle{display:inline-flex;background:#060e1a;border:1px solid rgba(148,163,184,.28);border-radius:10px;padding:3px;gap:3px}
+  .vt{padding:5px 11px;border-radius:7px;border:0;background:transparent;color:#94a3b8;font-weight:800;font-size:.78rem;cursor:pointer;font-family:inherit}
+  .vt.opt.active{background:rgba(16,185,129,.28);color:#6ee7b7}
+  .vt.bug.active{background:rgba(239,68,68,.28);color:#fca5a5}
+
+  .mission-banner{background:linear-gradient(90deg,rgba(250,204,21,.14),rgba(56,189,248,.12));border:1px solid rgba(250,204,21,.4);border-radius:12px;padding:9px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.83rem;color:#fef08a;font-weight:700}
+  .mission-banner.done{background:rgba(16,185,129,.22);border-color:#34d399;color:#a7f3d0}
+  .mprog{background:rgba(2,6,23,.65);padding:3px 10px;border-radius:999px;font-weight:900;white-space:nowrap}
+
+  .canvas-box{position:relative;border-radius:14px;overflow:hidden;border:2px solid rgba(56,189,248,.42);background:#020617;aspect-ratio:4/3;width:100%}
+  canvas{display:block;width:100%;height:100%;cursor:pointer;touch-action:none}
+  .hud-pill{position:absolute;top:8px;left:8px;background:rgba(2,6,23,.8);border:1px solid rgba(148,163,184,.35);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;color:#e2e8f0;pointer-events:none}
+  .hud-stats{position:absolute;bottom:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+  .hstat{background:rgba(2,6,23,.8);border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:3px 9px;font-size:11.5px;font-family:Consolas,monospace;color:#7dd3fc;font-weight:700}
+  .hstat.warn{color:#fca5a5;border-color:rgba(248,113,113,.5)}
+
+  .ctrl-row{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .ctrl-group{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:.79rem;color:#cbd5e1}
+  .ctrl-group label{display:flex;align-items:center;gap:5px;background:rgba(6,14,26,.65);padding:5px 9px;border-radius:9px;border:1px solid rgba(148,163,184,.25);font-weight:700}
+  .ctrl-group input[type=range]{width:82px;accent-color:#38bdf8}
+  .mini-btn{padding:6px 11px;border-radius:9px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.14);color:#7dd3fc;font-weight:800;font-size:.78rem;cursor:pointer;font-family:inherit}
+  .mini-btn:hover{background:rgba(56,189,248,.28)}
+
+  .info-head h3{font-size:1.15rem;font-weight:900;color:#fff}
+  .info-meta{font-size:.79rem;color:#94a3b8;margin:4px 0 11px}
+  .info-meta a{color:#38bdf8;text-decoration:none}.info-meta a:hover{text-decoration:underline}
+  .cmp-box{border-radius:14px;padding:12px 14px;margin-bottom:11px}
+  .cmp-bad{background:rgba(239,68,68,.11);border:1px solid rgba(248,113,113,.38)}
+  .cmp-good{background:rgba(16,185,129,.11);border:1px solid rgba(52,211,153,.42)}
+  .cmp-box h4{font-size:.88rem;font-weight:900;margin-bottom:5px}
+  .cmp-bad h4{color:#fca5a5}.cmp-good h4{color:#6ee7b7}
+  .cmp-box p{font-size:.84rem;color:#e2e8f0;margin-bottom:8px}
+  .sb-stack{display:flex;flex-direction:column;gap:4px}
+  .sb{display:inline-flex;align-items:center;padding:5px 11px;border-radius:7px;font-size:.77rem;font-weight:800;color:#fff;width:fit-content;max-width:100%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.22)}
+  .sb-ev{background:#eab308;color:#1c1917;border-radius:14px 14px 7px 7px}
+  .sb-ctrl{background:#f59e0b;color:#1c1917}
+  .sb-mot{background:#3b82f6}.sb-pen{background:#059669}.sb-proc{background:#ec4899}.sb-bad{background:#dc2626}
+  .formula-strip{background:#020617;border:1px solid rgba(56,189,248,.38);border-radius:11px;padding:9px 13px;font-family:Consolas,monospace;font-size:.8rem;color:#7dd3fc}
+
+  .fc-legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;font-size:.8rem;color:#cbd5e1}
+  .fcl{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid rgba(148,163,184,.25);padding:5px 11px;border-radius:999px;font-weight:700}
+  .fc-grid{display:grid;grid-template-columns:1fr;gap:16px}
+  .fc-card{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:16px}
+  .fc-card h3{font-size:1.02rem;font-weight:900;color:#6ee7b7;margin-bottom:4px}
+  .fc-card p{font-size:.83rem;color:#94a3b8;margin-bottom:10px}
+  .fc-svg-wrap{background:#060e1a;border:1px solid rgba(148,163,184,.25);border-radius:13px;padding:10px;overflow-x:auto}
+
+  .poster-wrap{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:18px;text-align:center}
+  .poster-wrap img{width:100%;max-width:1180px;border-radius:14px;border:1.5px solid rgba(56,189,248,.4);cursor:zoom-in}
+  .gal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+  .gcard{background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .18s}
+  .gcard:hover{border-color:#7dd3fc;transform:translateY(-3px)}
+  .gcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+  .gcap{padding:11px 14px}
+  .gcap h4{font-size:.93rem;font-weight:900;color:#fff}.gcap p{font-size:.79rem;color:#94a3b8;margin-top:3px}
+
+  .quiz-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+  .qcard{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:16px}
+  .qcard h4{font-size:.93rem;font-weight:900;color:#fde047;margin-bottom:10px;line-height:1.45}
+  .qopts{display:flex;flex-direction:column;gap:7px}
+  .qopt{padding:9px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:#060e1a;color:#e2e8f0;text-align:left;font-family:inherit;font-size:.83rem;font-weight:700;cursor:pointer}
+  .qopt:hover:not(:disabled){border-color:#38bdf8;background:rgba(56,189,248,.12)}
+  .qopt.correct{background:rgba(16,185,129,.25);border-color:#34d399;color:#a7f3d0}
+  .qopt.wrong{background:rgba(239,68,68,.24);border-color:#f87171;color:#fecaca}
+  .qexp{margin-top:9px;font-size:.8rem;color:#cbd5e1;background:rgba(2,6,23,.6);border-radius:9px;padding:8px 10px;display:none}
+  .qexp.show{display:block}
+
+  .refs-sec{margin-top:26px;background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:18px 20px}
+  .refs-sec h3{font-size:1.05rem;font-weight:900;color:#6ee7b7;margin-bottom:12px}
+  .ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:11px}
+  .rcard{display:block;text-decoration:none;background:#060e1a;border:1px solid rgba(148,163,184,.26);border-radius:13px;padding:11px 13px;color:var(--ink);transition:all .16s}
+  .rcard:hover{border-color:#38bdf8;transform:translateY(-2px)}
+  .rcard .rt{font-size:.88rem;font-weight:900;color:#7dd3fc}.rcard .rd{font-size:.77rem;color:#94a3b8;margin-top:3px}
+  .note-404{margin-top:12px;font-size:.8rem;color:#fde047;background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.3);border-radius:10px;padding:8px 12px}
+
+  .lb{position:fixed;inset:0;background:rgba(2,6,23,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:999;padding:20px}
+  .lb.open{display:flex}
+  .lb img{max-width:94vw;max-height:82vh;border-radius:12px;border:2px solid rgba(56,189,248,.5)}
+  .lb-bar{display:flex;gap:10px;align-items:center;color:#e2e8f0;font-weight:800;font-size:.9rem}
+  .lb-btn{padding:6px 14px;border-radius:999px;border:1px solid rgba(148,163,184,.45);background:rgba(15,23,42,.9);color:#fff;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-pills">
+      <span class="hpill hp1">100% 畫筆生成藝術 6 合 1（含 2 款 SB2 升級 SB3）</span>
+      <span class="hpill hp2">6 大畫筆闖關遊戲・玩遊戲就學會</span>
+      <span class="hpill hp3">無 BOM 嚴檢零錯 .sb3・純前端離線教室</span>
+    </div>
+    <h1>100% 畫筆生成藝術引擎 6 合 1 遊戲互動教室</h1>
+    <p>一次收錄並深度重構 6 大經典 100% Pen 創作：零分身遞迴大樹、幾何花瓣萬花筒、百筆蒸汽絲帶、80 粒子瀑布水霧、迪斯可麵條舞者與晝夜永恆天空模擬！挑戰 6 關任務解鎖 180 XP 與 6 枚畫筆宗師勳章！</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="./pen_art_6_optimized.sb3" download>⬇ 下載六合一優化版 .sb3 (3.8 MB)</a>
+      <a class="btn btn-ghost" href="./pen_art_6_infographic.png" download>⬇ 下載總覽資訊圖表 PNG</a>
+      <a class="btn btn-ghost" href="../index.html">← 返回南崁小天使教室</a>
+    </div>
+    <div class="xp-box">
+      <div class="xp-left">
+        <div class="xp-head">
+          <span id="xpText">畫筆藝術探險：0 / 180 XP（已通關 0/6 關・測驗答對 0/6 題）</span>
+          <span id="xpPct">0%</span>
+        </div>
+        <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+      </div>
+      <div class="badges">
+        <span class="bdg" id="bdgAll">★ 6 關全破藝術家</span>
+        <span class="bdg" id="bdgBug">★ 原版 Bug 獵人</span>
+        <span class="bdg" id="bdgFlow">★ 流程圖工程師</span>
+        <span class="bdg" id="bdgGal">★ 圖卡鑑賞家</span>
+        <span class="bdg" id="bdgQuiz">★ 滿分除錯王</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-tabs">
+    <button class="mtab active" data-tab="play">🎮 6 大畫筆闖關遊戲</button>
+    <button class="mtab" data-tab="flow">🔀 6 組雙軌 SVG 流程圖</button>
+    <button class="mtab" data-tab="poster">🗺️ 重點整理總覽圖表</button>
+    <button class="mtab" data-tab="gallery">🖼️ 6 張單元視覺圖卡</button>
+    <button class="mtab" data-tab="quiz">🏆 畫筆除錯測驗 (6 題)</button>
+  </nav>
+
+  <!-- TAB 1: PLAYABLE STAGE -->
+  <section class="section active" id="tab-play">
+    <div class="mode-bar">
+      <button class="mbtn active" id="mbtn-1" data-mode="1"><div class="mkey">1</div><div><div class="mtitle">分形遞迴大樹</div><div class="msub">SB2 升級・0 分身四季樹</div></div><div class="mdot"></div></button>
+      <button class="mbtn" id="mbtn-2" data-mode="2"><div class="mkey">2</div><div><div class="mtitle">幾何花瓣萬花筒</div><div class="msub">點擊播種・極座標花瓣</div></div><div class="mdot"></div></button>
+      <button class="mbtn" id="mbtn-3" data-mode="3"><div class="mkey">3</div><div><div class="mtitle">百筆蒸汽藝術</div><div class="msub">100% PEN 正弦流體</div></div><div class="mdot"></div></button>
+      <button class="mbtn" id="mbtn-4" data-mode="4"><div class="mkey">4</div><div><div class="mtitle">百筆瀑布粒子</div><div class="msub">80 隱藏分身＋水霧白沫</div></div><div class="mdot"></div></button>
+      <button class="mbtn" id="mbtn-5" data-mode="5"><div class="mkey">5</div><div><div class="mtitle">瘋狂麵條舞者</div><div class="msub">原版頭身＋迪斯可閃燈</div></div><div class="mdot"></div></button>
+      <button class="mbtn" id="mbtn-6" data-mode="6"><div class="mkey">6</div><div><div class="mtitle">晝夜永恆天空模擬</div><div class="msub">SB2 升級・高速 RGB 日夜</div></div><div class="mdot"></div></button>
+    </div>
+
+    <div class="play-grid">
+      <div class="panel">
+        <div class="stage-head">
+          <h2>480×360 即時 100% 畫筆互動舞台</h2>
+          <div class="ver-toggle">
+            <button class="vt opt active" id="btnOpt">✅ 優化完美版</button>
+            <button class="vt bug" id="btnBug">❌ 原版 Bug 模擬</button>
+          </div>
+        </div>
+        <div class="mission-banner" id="missionBanner">
+          <span id="missionText">🎯 任務載入中…</span>
+          <span class="mprog" id="missionProg">0 / 3</span>
+        </div>
+        <div class="canvas-box">
+          <canvas id="stage" width="480" height="360"></canvas>
+          <div class="hud-pill" id="hudMode">關卡 01：分形遞迴大樹（✅ 優化版）</div>
+          <div class="hud-stats">
+            <span class="hstat" id="statL">分身：0 隻</span>
+            <span class="hstat" id="statM">深度：7 層</span>
+            <span class="hstat" id="statR">季節：夏綠</span>
+          </div>
+        </div>
+        <div class="ctrl-row" id="ctrlRow"></div>
+      </div>
+
+      <div class="panel" id="inspector"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 6 DUAL-LANE SVG FLOWCHARTS -->
+  <section class="section" id="tab-flow">
+    <div class="fc-legend">
+      <span class="fcl"><span style="color:#fde047">●</span> 事件開始 / 結束膠囊</span>
+      <span class="fcl"><span style="color:#38bdf8">■</span> 畫筆運算 / 渲染矩形</span>
+      <span class="fcl"><span style="color:#f59e0b">◆</span> 終止條件 / 狀態判斷菱形</span>
+      <span class="fcl"><span style="color:#34d399">⤸</span> 主控軌 ∥ 遞迴／副軌跨軌觸發</span>
+    </div>
+    <div class="fc-grid" id="fcGrid"></div>
+  </section>
+
+  <!-- TAB 3: INFOGRAPHIC -->
+  <section class="section" id="tab-poster">
+    <div class="poster-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <h3 style="color:#6ee7b7;font-size:1.1rem">高解析度重點總覽資訊圖表（點擊圖片全螢幕放大）</h3>
+        <div style="display:flex;gap:8px">
+          <a class="btn btn-primary" href="./pen_art_6_infographic.png" download>⬇ 下載總覽圖表 PNG</a>
+          <a class="btn btn-ghost" href="./pen_art_6_optimized.sb3" download>⬇ 下載六合一 .sb3</a>
+        </div>
+      </div>
+      <img src="./pen_art_6_infographic.png" alt="100% 畫筆生成藝術 6 合 1 總覽資訊圖表" id="posterImg">
+    </div>
+  </section>
+
+  <!-- TAB 4: 6 UNIT VISUAL CARDS -->
+  <section class="section" id="tab-gallery">
+    <div style="margin-bottom:14px;color:#cbd5e1;font-size:.9rem">點擊任一張單元圖解卡開啟全螢幕燈箱，支援鍵盤 <b>← / →</b> 翻頁與 <b>Esc</b> 關閉。</div>
+    <div class="gal-grid" id="galGrid"></div>
+  </section>
+
+  <!-- TAB 5: 6-QUESTION QUIZ -->
+  <section class="section" id="tab-quiz">
+    <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div style="color:#cbd5e1;font-size:.92rem">完成 6 題 100% 畫筆除錯挑戰（每題 +10 XP），全對解鎖「<b>★ 滿分除錯王</b>」勳章！</div>
+      <div class="hpill hp2" id="quizScore">目前答對：0 / 6 題</div>
+    </div>
+    <div class="quiz-wrap" id="quizWrap"></div>
+  </section>
+
+  <!-- REFERENCES -->
+  <section class="refs-sec">
+    <h3>📚 相關參考網頁與延伸學習資源</h3>
+    <div class="ref-grid">
+      <a class="rcard" href="https://scratch.mit.edu/projects/16133003/editor/" target="_blank" rel="noopener"><div class="rt">🌳 原專案 01：Tree generator (#16133003 · SB2)</div><div class="rd">sticku 的早期 SB2 分形遞迴樹原檔。</div></a>
+      <a class="rcard" href="https://scratch.mit.edu/projects/770997861/editor/" target="_blank" rel="noopener"><div class="rt">🌸 原專案 02：畫花 (#770997861)</div><div class="rd">estea 的幾何多瓣花朵筆寬外擴原檔。</div></a>
+      <a class="rcard" href="https://scratch.mit.edu/projects/558851281/editor/" target="_blank" rel="noopener"><div class="rt">💨 原專案 03：ゆげが芸術 (#558851281)</div><div class="rd">gamepg 的 100% PEN 正弦蒸汽絲帶藝術。</div></a>
+      <a class="rcard" href="https://scratch.mit.edu/projects/467200372/editor/" target="_blank" rel="noopener"><div class="rt">💧 原專案 04：Waterfall 100% pen (#467200372)</div><div class="rd">L_I_am_awesome 的純畫筆瀑布與白沫水霧原檔。</div></a>
+      <a class="rcard" href="https://scratch.mit.edu/projects/456878867/editor/" target="_blank" rel="noopener"><div class="rt">🕺 原專案 05：What have I done.... #Epic (#456878867)</div><div class="rd">Chr_Avila_07663 的麵條舞者與迪斯可閃燈原檔。</div></a>
+      <a class="rcard" href="https://scratch.mit.edu/projects/97052464/editor/" target="_blank" rel="noopener"><div class="rt">🌌 原專案 06：Perpetual Sky (#97052464 · SB2)</div><div class="rd">CANSLP 的 100% Pen 日夜天空與 3D 雲朵模擬。</div></a>
+      <a class="rcard" href="../stamp-3d-lab/index.html"><div class="rt">🚕 站內延伸：畫筆蓋章 × 3D 層疊引擎教室</div><div class="rd">體驗 3D 層疊計程車、零分身白幕殘影與 300 株草海！</div></a>
+      <a class="rcard" href="../index.html"><div class="rt">👼 返回 nkes_angel 互動教學教室總覽</div><div class="rd">探索更多 Scratch 3.0 除錯重構與互動遊戲教材。</div></a>
+    </div>
+    <div class="note-404">⚠️ 備註：原清單第 7 個網址 <code>#1245804032</code> 經 Scratch 官方 API 查詢回傳 <b>404 NotFound</b>（尚未公開分享或已刪除），本整合包完整收錄上述 6 個公開專案；若該專案後續公開分享可隨時增補為第 7 關。</div>
+  </section>
+</div>
+
+<div class="lb" id="lightbox">
+  <img id="lbImg" src="" alt="">
+  <div class="lb-bar">
+    <button class="lb-btn" id="lbPrev">← 上一張</button>
+    <span id="lbCap"></span>
+    <button class="lb-btn" id="lbNext">下一張 →</button>
+    <button class="lb-btn" id="lbClose">✕ 關閉 (Esc)</button>
+  </div>
+</div>
+
+<script>
+// Embedded original SVGs for Unit 5 Disco Dancer
+function mkImg(s){ const i=new Image(); i.src=s; return i; }
+const IM_HEAD = mkImg('data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSI0OC43NzQ0NSIgaGVpZ2h0PSI0Ny44Mzg1NyIgdmlld0JveD0iMCwwLDQ4Ljc3NDQ1LDQ3LjgzODU3Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjA4LjczOTY5LC0xNTkuNzY3MzMpIj48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpc1BhaW50aW5nTGF5ZXImcXVvdDs6dHJ1ZX0iIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1kYXNoYXJyYXk9IiIgc3Ryb2tlLWRhc2hvZmZzZXQ9IjAiIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTogbm9ybWFsIj48cGF0aCBkPSJNMjU3LjUxNDEzLDE4My42OTA2OWMwLDEzLjIwOCAtMTAuOTE4NTMsMjMuOTE1MjEgLTI0LjM4NzIyLDIzLjkxNTIxYy0xMy40Njg2OSwwIC0yNC4zODcyMiwtMTAuNzA3MiAtMjQuMzg3MjIsLTIzLjkxNTIxYzAsLTEzLjIwOCAxMC45MTg1MywtMjMuOTE1MjEgMjQuMzg3MjIsLTIzLjkxNTIxYzEzLjQ2ODY5LDAgMjQuMzg3MjIsMTAuNzA3MiAyNC4zODcyMiwyMy45MTUyMXoiIGZpbGw9IiNmZmVmY2MiLz48cGF0aCBkPSJNMjQ2LjA4NDQ5LDIwMy42MjUwOGMtNC4wNTMyMSwyLjUyMDk3IC04LjIxODgzLDMuODIyODIgLTEwLjE1MzUsMy44MjI4MmMtNC4zODc5MywwIC03Ljk0NTA0LC02LjU0NDYyIC03Ljk0NTA0LC0xNC42MTc4M2MwLC04LjA3MzIgLTAuMTgwMTYsLTE4LjA3OTczIDQuMjA3NzcsLTE4LjA3OTczYzAuMjUyODIsMCA0Ljk5MzAzLDIuODkxOSA2LjAwNTU0LDIuMzYwNjJjMC4zOTc4NywtMC4yMDg3NiAwLjMwNDgxLC0wLjU2Njk3IDAuNzgyNTUsLTAuNTY4MDJjMC43NjkyNCwtMC4wMDE2OCAxLjgzMDM5LDAuNTgzMzggMi42ODU5MSwwLjkyNzA4YzEuMzUyMzUsMC41NDMzIDIuNDU1MjYsLTAuMDMxNSAzLjE2MzM4LDAuNDA1MzJjMC4yNTg3LDAuMTU5NTkgMS4wNDk2MSwtMS4xMjM3OCAyLjUzNjE2LC0xLjcyNjM0YzMuMDMyNDcsLTEuMjI5MTkgNy45NDMwNSwtMS4xOTg2NCA5LjA1NjgzLDAuMDQzNzdjMC41MjExOCwwLjU4MTM3IDEuMzEzNTMsNC40MjA4MSAxLjAxNTk2LDguNjgyOWMtMC4yNTk5NCwzLjcyMzA1IC0xLjQ2NTEyLDcuNzQwMjIgLTIuOTI1MTEsMTAuNTYwOThjLTIuMDYyNDEsMy45ODQ2OSAtNi4zODk1Miw2LjkxOTAyIC04LjQzMDQ0LDguMTg4NDJ6IiBmaWxsPSIjZmZlOWJiIi8+PHBhdGggZD0iTTI1Ny4yNzM1NywxODcuMzkwNTljMCw4LjAzMDE4IC0xMS4yMTA4NSwxNy42NTU2MyAtMTQuMTUwNDcsMTcuNjU1NjNjLTIuOTM5NjIsMCAtNS4zMjI2NiwtNi41MDk3NSAtNS4zMjI2NiwtMTQuNTM5OTNjMCwtOC4wMzAxOCAyLjM4MzA0LC0xNC41Mzk5MyA1LjMyMjY2LC0xNC41Mzk5M2MxLjk5MDc4LDAgOC42ODM4MSwtNi4xMDI4IDEyLjIxMDQyLC0yLjYwMzc0YzAuODgxOSwwLjg3NTAxIDEuNjY0NTUsMy44ODI3NSAxLjkzMTYzLDcuMDExMjVjMC4yNDE5NSwyLjgzNDEgMC4wMDg0Miw1Ljc4NDc1IDAuMDA4NDIsNy4wMTY3M3oiIGZpbGw9IiNmZmU1YWMiLz48cGF0aCBkPSJNMjQ3Ljk1ODI4LDE2NC43NDQ5M2M1LjkwMTI2LDQuMDg3MDEgNy4xNTI3LDguMDEyMjQgNy4xNTI3LDkuMjcxOTdjMCwwLjQ1ODMgMy4wODI2NSwzLjAxODkgLTIuNzcwOTUsMy44MDM1NmMtMS42ODQzMiwwLjIyNTc4IC0xLjk0MjI2LC0wLjk1MDAxIC00Ljk4OTA0LC0xLjAyOTk3Yy0xLjYwMDcxLC0wLjA0MjAxIC0wLjQ1NTQ2LDEuNDQwMDggLTIuMzk0MDgsMS41MDY0MWMtMi4xNzAxOSwwLjA3NDI1IC0yLjUyMzk3LC0xLjk1Mjg5IC01LjE3NDE3LC0yLjE3Mjg3Yy0xLjUyNjU4LC0wLjEyNjcyIC0xLjcxMjA5LDEuNjA3MjUgLTMuNTI3MTEsMS45MzcyNmMtMS45NzYsMC4zNTkyNyAtNC42MTgzOSwtMS45OTUzOSAtNS4xNTAxNywtMS45OTUzOWMtMS4yMjI3MSwwIC0wLjcyMTgsMS45ODM5MyAtMS45MTI2NywyLjIyMjg3Yy0xLjQyNjUzLDAuMjg2MjMgLTQuNTkzODMsLTEuMTQwMzQgLTYuMDMzODksLTAuNjQ3NjJjLTEuNDE2MjcsMC40ODQ1OCAtMS4xODY1OCwyLjAxNzk1IC0yLjQ1NTM3LDIuNjc4MTZjLTEuNDY5NzUsMC43NjQ3NyAtNC4yMzc4MSwtMC4wMzk2NyAtNS41OTExNiwwLjY1OTE1Yy00LjI1MTg2LDIuMTk1NTMgLTYuMjM2MSw1LjE5MzM2IC02LjIzNjEsMi45NzMyN2MwLC0yLjMwMiAwLjUyNTg0LC04LjU2MzkxIDQuMjUxNzIsLTE0LjA1OTljMS4yOTk5LC0xLjkxNzQ2IDQuMzcxOCwtNS4xNDE1NCA4LjY3MDk5LC03LjMxMzk4YzIuNTA4ODYsLTEuMjY3NzYgNS42MDk1OSwtMi4yODY3NCA4LjU2MTY3LC0yLjY1NDAxYzMuMTYyOTcsLTAuMzkzNTEgNi43MDg4MSwtMC4wMTg0NCA5LjY4MTM0LDAuODI2ODFjMy41NDQ4MiwxLjAwNzk5IDYuMzU5ODYsMi45MTYzNiA3LjkxNjI4LDMuOTk0Mjd6IiBmaWxsPSIjYTI3MzBlIi8+PHBhdGggZD0iTTI1Ny4yNzM1NywxODYuNTYyOThjMCw1Ljc1Mzc3IC00LjExNTMsMTIuODUyMjcgLTYuNjY5NTUsMTIuODUyMjdjLTIuNTU0MjQsMCAtNC40MzAxNCwtNS41NDA2NCAtNC40MzAxNCwtMTEuMjk0NDJjMCwtNS43NTM3NyAxLjI5MTcsLTEyLjQ2MjggMy44NDU5NCwtMTIuNDYyOGMxLjYxNjE1LDAgNC4yMDc5MywtNC42NTU5NiA1Ljc1MDY0LC0xLjY4MzYzYzAuMjI4NjMsMC40NDA0OSAxLjE3ODk0LDMuMDQwNDcgMS40OTI2LDUuODkyOTJjMC4zMjU2MSwyLjk2MTIyIDAuMDEwNSw2LjE3OTQxIDAuMDEwNSw2LjY5NTY2eiIgZmlsbD0iI2ZmZTA5ZSIvPjxwYXRoIGQ9Ik0yNTUuNTc0NTUsMTc2LjYyNDYyYy0wLjUyMTcxLDAuMjc5NDcgLTIuMTI2MjYsMS40OTQ0MSAtMy41Mjc5LDEuMzU4NjhjLTIuMTIxMjksLTAuMjA1NDIgLTQuNDQ3MTEsLTEuNjQ3MjUgLTUuMjU4MjQsLTEuMjg5MjZjLTEuMTM1ODYsMC41MDEzMSAtMC4xMjEyNywxLjQ4NTkgLTEuMjMzODQsMS41NzE4MmMtMC41OTMwMywwLjA0NTggLTEuMzU0NTQsMC4wMTgyOCAtMS45NjMxMywtMC4yNTc1Yy0wLjcxNDg0LC0wLjMyMzkzIC0xLjQxNjc5LC0xLjE4OTAxIC0yLjIxMzc3LC0xLjQyNDQ5Yy0xLjM1NDE5LC0wLjQwMDEzIC0yLjcxNTUsLTAuMDUxNTkgLTIuOTQwNjcsMC4wOTc3OGMtMC44NjU0NywwLjU3NDE0IC0xLjQyNjg0LDEuNDA5NjEgLTIuOTMyMjQsMS40MDk2MWMtMS41ODYwOSwwIC0zLjMwMTgsLTEuNjgyOTUgLTQuNjQyMjMsLTIuMTgwMDZjLTMuMzk4NDYsLTEuMjYwMzIgLTUuNTM3NjQsLTIuNTg1MjkgLTUuNTM3NjQsLTYuMjE0ODljMCwtNS4wNjEyIDEuMzEwMjgsLTkuOTEzNzMgNi45MTc2NCwtOS45MTM3M2MyLjEwMTUzLDAgNi4xMTk5NCwwLjIzNjIgOS43OTE5NSwxLjY4MzQzYzMuMDQ3NzcsMS4yMDEyIDguMDA4MzIsNC4yMDg1MiAxMC43OTM5Miw3LjYxNDYzYzIuODEzMTksMy40Mzk4NiAzLjY0NDU0LDcuMDYyNzMgMi43NDYxNiw3LjU0Mzk4eiIgZmlsbD0iIzliNmUwZSIvPjxwYXRoIGQ9Ik0yNTIuNzQzMDIsMTc3Ljk3MDI2Yy0wLjUxNTIsMC4xMDcxOSAtMS43ODg5OCwwLjAzODYyIC0yLjY5NjA1LC0wLjI4ODM5Yy0xLjA3NjA2LC0wLjM4NzkzIC0xLjgwOTExLC0xLjA1MzAyIC0yLjU4ODg2LC0wLjk5OTEzYy0wLjQ0ODQ0LDAuMDMwOTkgLTAuNzM0MjEsMS4xNTM5NSAtMS4zODQ3MSwxLjYxMzYzYy0wLjUwNjgyLDAuMzU4MTQgLTEuNDAxOTksMC4wOTEwNSAtMS42ODMzMiwwLjAzNzM4Yy0yLjU1NjcsLTAuNDg3NjkgLTQuNjI2NCwtMS45MDQ2NCAtNS40NzI0OSwtMS45MDQ2NGMtMC4yODg3MiwwIC0wLjcxNDgsMC42MDQ0NyAtMS4yOTk2OSwxLjAwNjM3Yy0wLjY4ODk0LDAuNDczMzggLTEuNTQzMzUsMC43NDgwMyAtMS44NTIxOSwwLjYyNDIzYy0yLjUwMTA5LC0xLjAwMjU1IC01LjMxMDA3LC02LjAxNTAxIC01LjMxMDA3LC05LjU5Njg4YzAsLTIuNDEwODQgMS40MzU1NiwtNi45NTE2NiAzLjc2NzExLC04LjIwMzc0YzAuOTM5NDIsLTAuNTA0NDggMy4zMzc5MSwtMC4yMDMzMiA1LjUzNjU0LDAuNDUzNjljMi4zMDI5NiwwLjY4ODE5IDQuNDAwNCwxLjc1MzAzIDQuOTk0NTUsMi4wNjg4OWMxLjI5NzI0LDAuNjg5NjIgNC44ODgzNSwyLjY3NzcxIDcuNDAxNzEsNS41MDczYzEuNjU3MTIsMS44NjU2MSAzLjc1ODMxLDUuMDMyNCAzLjc2OTM1LDcuMjE5MDFjMC4wMDE5OSwwLjM5MzY3IC0wLjAyNzU3LDAuNzYxNjQgLTAuMzc5NiwxLjA4NzA0Yy0wLjg1MDc3LDAuNzg2NCAtMi41NTY2NywxLjMyNDE2IC0yLjgwMjI4LDEuMzc1MjV6IiBmaWxsPSIjOTI2ODBkIi8+PHBhdGggZD0iTTI1MS44MjU1NSwxNzcuOTYyOTNjLTEuOTEwMTQsLTAuMTA5ODcgLTMuODMyODIsLTEuNTg5NzkgLTQuNjYxNTcsLTEuMTMyNzFjLTAuMTMzOTgsMC4wNzM4OSAtMC4xODY1MywwLjI1OTUyIC0wLjI2OTgsMC4zNDYwN2MtMC41MTk4NSwwLjU0MDM0IC0wLjI2NDY5LDEuMTYzMDEgLTEuMTQyNiwxLjMxODcyYy0wLjY1NDg0LDAuMTE2MTUgLTIuMjU1NiwtMC4yNzgyNCAtMy45NjM4MiwtMC45NjU2MmMtMS4xODAyMiwtMC40NzQ5MiAtMi43MTY2MywtMS4xMzkyNyAtMy41ODMyMiwtMS45ODk4MmMtMS45MDc5OSwtMS44NzI2NyAtMi4yOTYzNSwtNC43NDY5NCAtMi4yOTYzNSwtNi43OTM0OWMwLC00LjMyMTQ0IDEuOTAyMiwtNy44MjQ2NSA0LjI0ODY5LC03LjgyNDY1YzEuMjU5ODMsMCA3LjI0NDU3LDIuNTIxMDMgMTEuMTU4NjYsNi40ODA2N2MxLjkxMjUsMS45MzQ3NiAzLjU4NzQ1LDQuMTg5NDcgNC4yODAwNCw1Ljk4ODUzYzAuMzMxMjYsMC44NjA0OSAwLjUxMzQxLDIuNDA2MTkgMC4yNzkwMiwzLjEyNDg4Yy0wLjEwMDEyLDAuMzA2OTggLTEuNjU1MDQsMS4wOTU1MyAtMi44NzM1OCwxLjQxMzc5Yy0wLjQ5MjksMC4xMjg3MyAtMC44ODczMywwLjA1MDIyIC0xLjE3NTQ2LDAuMDMzNjR6IiBmaWxsPSIjODU1ZTBjIi8+PHBhdGggZD0iTTI1NS45Njk4LDE3Ni4zNTg5OGMwLDAuNjM5ODMgLTMuMDkxODgsMS44ODYxNSAtNC43OTg2OCwxLjU5NDM1Yy0xLjk0MDU0LC0wLjMzMTc3IC0zLjg0NzE3LC0xLjM4ODMzIC00LjI0NTQ0LC0wLjk0ODQyYy0wLjIzOTM2LDAuMjY0NCAtMC41MjMyNCwxLjIyOTM0IC0wLjgzMjI3LDEuNDM2MDJjLTAuNDg0NTUsMC4zMjQwNSAtMS4wMzEsLTAuMTczMyAtMS41NjQ5MSwtMC4xNzMzYy0xLjAyNjM5LDAgLTMuMDI5MTIsLTIuMDE5NTMgLTMuODMxNzQsLTQuNTc2NTZjLTAuNzEzOTIsLTIuMjc0NDQgLTAuMzAxODksLTUuMDQyMDEgLTAuMTExNTIsLTYuMTUyMzVjMC40ODU1NCwtMi44MzE5NyAyLjMwMDE3LC01LjI0MzExIDMuMzU4MjcsLTUuMjQzMTFjMS4xNDgxNywwIDYuMDYyMTMsMy4xNDY1OSA5LjEzNzk4LDYuOTczMTVjMS4xNjcwMiwxLjQ1MTg2IDIuMTg0NTYsMy4wODE1MSAyLjYyOTczLDQuNDgwOTdjMC4zNjMzMywxLjE0MjE4IDAuMjU4NiwyLjE1Mjc0IDAuMjU4NiwyLjYwOTI0eiIgZmlsbD0iIzc1NTMwYiIvPjxwYXRoIGQ9Ik0yNTUuOTI3NjEsMTc1LjEyMjY3YzAsMC42ODcgMC4yNDYzNCwxLjI5NDkzIC0wLjIwMzcsMS42MjA1OWMtMC43ODkxNSwwLjU3MTA1IC0yLjQyMTU5LDEuMzYyNDIgLTMuODg3NDQsMS4yNzQzMWMtMS43ODIzNCwtMC4xMDcxMyAtMy42MDY2OSwtMS4xNzI0NSAtNC4zNTg2NiwtMS4xNzI0NWMtMS43MjMwOCwwIC0yLjkyNDkzLC0yLjcyMDkzIC0yLjkyNDkzLC02LjA3NzM1YzAsLTMuMzU2NDMgMS4zOTY4NCwtNi4wNzczNSAzLjExOTkzLC02LjA3NzM1YzEuNzIzMDgsMCA4LjI1NDgsNy4wNzU4MiA4LjI1NDgsMTAuNDMyMjV6IiBmaWxsPSIjNmI0YzBhIi8+PHBhdGggZD0iTTI1NS45OTI2MiwxNzUuMjUyNjZjMCwwLjUyOTkgMC4xMzQyMSwwLjk1MTU0IC0wLjA3OTk2LDEuMjg2ODRjLTAuNjIwMDYsMC45NzA3NyAtMi4xNTkyNSwxLjQ3NzkxIC0zLjQzMDI1LDEuNTMzNzdjLTAuNjU0MzMsMC4wMjg3NiAtMS4xODk4MSwtMC4yNTMxNyAtMS41OTIxNiwtMC4yNTMxN2MtMS40NTM4NiwwIC0yLjYzMjQ0LC0yLjMxMzUxIC0yLjYzMjQ0LC01LjE2NzM3YzAsLTIuODUzODcgMS4xNzg1OCwtNS4xNjczNyAyLjYzMjQ0LC01LjE2NzM3YzEuNDUzODYsMCA1LjEwMjM4LDQuOTEzNDUgNS4xMDIzOCw3Ljc2NzMxeiIgZmlsbD0iIzVmNDQwOSIvPjxwYXRoIGQ9Ik0yMjcuODk2OTksMTg3Ljg2MzQ5YzAsMi45NDk4NiAtMS43MTA5NCwyLjg2MjggLTMuNjQ2NzksMi44NjI4Yy0xLjkzNTg1LDAgLTMuMzYzNTQsMC4wODcwNyAtMy4zNjM1NCwtMi44NjI4YzAsLTIuOTQ5ODYgMS41NjkzMiwtNS4zNDEyMSAzLjUwNTE2LC01LjM0MTIxYzEuOTM1ODUsMCAzLjUwNTE2LDIuMzkxMzQgMy41MDUxNiw1LjM0MTIxeiIgZmlsbD0iIzJiMmIyYiIvPjxwYXRoIGQ9Ik0yNDIuNTg1MywxODcuNzUyMjNjMCwyLjk0OTg2IC0xLjQ5ODUsMi43OTIgLTMuNDM0MzUsMi43OTJjLTEuOTM1ODUsMCAtMy41NzU5OCwwLjE1Nzg4IC0zLjU3NTk4LC0yLjc5MmMwLC0yLjk0OTg2IDEuNTY5MzIsLTUuMzQxMjEgMy41MDUxNiwtNS4zNDEyMWMxLjkzNTg1LDAgMy41MDUxNiwyLjM5MTM0IDMuNTA1MTYsNS4zNDEyMXoiIGZpbGw9IiMyYjJiMmIiLz48cGF0aCBkPSJNMjQwLjI0MjQ0LDE4Ny43NjE3MmMwLDIuNjgwNDEgLTEuNDg1MzksMi41MTY1MyAtMi4xNDcyMiwyLjUxNjUzYy0wLjY2MTgzLDAgLTIuNTM4MzEsMC4yMjM3OSAtMi41MzgzMSwtMi40NTY2MWMwLC0yLjY4MDQxIDEuNTc5MDgsLTQuODYxMyAyLjI0MDkxLC00Ljg2MTNjMC42NjE4MywwIDIuNDQ0NjMsMi4xMjA5NyAyLjQ0NDYzLDQuODAxMzh6IiBmaWxsPSIjMjIyMjIyIi8+PHBhdGggZD0iTTIyOC4xMDU4NSwxODcuNzk1YzAsMi42ODA0MSAtMi40MDU5NCwyLjk0MTM5IC0zLjA2Nzc3LDIuOTQxMzljLTAuNjYxODMsMCAtMS42MTc3NywtMC4yMDEwNiAtMS42MTc3NywtMi44ODE0N2MwLC0yLjY4MDQxIDEuNTc5MDgsLTQuODYxMyAyLjI0MDkxLC00Ljg2MTNjMC42NjE4MywwIDIuNDQ0NjMsMi4xMjA5NyAyLjQ0NDYzLDQuODAxMzh6IiBmaWxsPSIjMjIyMjIyIi8+PHBhdGggZD0iTTIzNS42MzA1LDE5Ny4xMTQ3NWMwLDAuNTgyMjUgLTAuMjcyNDUsMi4wMjUyOCAtMS4xOTk1NCwyLjg4NjQ4Yy0xLjA4MjQ2LDEuMDA1NTQgLTEuODYyNTcsMS4zOTQ3NCAtMy4zMjQyMywxLjM5NDc0Yy0xLjE1NDA0LDAgLTIuNDgwODMsLTAuMjQ5ODQgLTMuMjg4OTYsLTAuOTEzODhjLTEuMDkyMDEsLTAuODk3MzEgLTEuNDc4MjEsLTIuMzQ5OTEgLTEuNDc4MjEsLTMuMDc1MjRjMCwtMS4yNjIwOSAyLjM5NDQ2LDAuNDQxMDEgNS4xMDc5NSwwLjQ0MTAxYzIuNzEzNSwwIDQuMTgyOTgsLTEuOTk1MiA0LjE4Mjk4LC0wLjczMzExeiIgZmlsbD0iIzRkNGQ0ZCIvPjxwYXRoIGQ9Ik0yMzUuNTc5ODgsMTk2LjkzNjA3YzAsMC40MjM3IC0wLjAzOTQ4LDEuNTQxNDUgLTAuNjE5OTIsMi40MDMzM2MtMC42ODY2MSwxLjAxOTUyIC0xLjk1MzkzLDEuNzYzOTIgLTIuMjg4MDcsMS43NjM5MmMtMC4yODYzMSwwIC0wLjg5NDI4LC0wLjg1MTk1IC0wLjk1NjY5LC0xLjYyNTU5Yy0wLjA3MiwtMC44OTI1MiAwLjQ0NDY0LC0xLjcyMzc4IDAuNzc0OTQsLTEuNzIzNzhjMC4yODgwNywwIDEuMjAzNywtMC4yOTExNiAxLjg0ODYyLC0wLjU5MDEyYzAuNzM1NTIsLTAuMzQwOTUgMS4yNDExMiwtMC43MjA1NSAxLjI0MTEyLC0wLjIyNzc2eiIgZmlsbD0iIzQxNDE0MSIvPjxwYXRoIGQ9Ik0yMzUuNjgzNzQsMTk2Ljk4OGMwLDAuNDE1MjYgLTAuMTc1MjUsMS4yOTc2NiAtMC41ODM3LDIuMDQ1NTVjLTAuNDAyNTQsMC43MzcwOCAtMS4wMzY4LDEuMzQyNzcgLTEuMjQ2NzgsMS4zNDI3N2MtMC4yMTU3OSwwIC0wLjc3NzQ2LC0wLjc0NDIzIC0wLjgxMjgyLC0xLjQ5ODg2Yy0wLjAzMzk1LC0wLjcyNDczIDAuNDQ5OCwtMS40NjEwNSAwLjY1NzAzLC0xLjQ2MTA1YzAuNDIzMDIsMCAxLjk4NjI2LC0xLjI1Mjk0IDEuOTg2MjYsLTAuNDI4NDF6IiBmaWxsPSIjMzEzMTMxIi8+PHBhdGggZD0iTTIzNS42NTE3OSwxOTYuNzc1M2MwLDAuMjc3MDQgLTAuMDUyMTYsMS4wMjcwMiAtMC4xOTYzNywxLjQ4NDAyYy0wLjE5MTcsMC42MDc0NSAtMC41MDM0NSwxLjE3NTIzIC0wLjY5NTc1LDEuMTc1MjNjLTAuMDkzOTEsMCAtMC42MDA1OCwtMC4yNDYwMyAtMC43MTk0OSwtMC44MjcwNWMtMC4wODEyMSwtMC4zOTY4IDAuMTY3NjQsLTEuMTA5NyAwLjI2NDE3LC0xLjM3N2MwLjEyMDU1LC0wLjMzMzgyIDEuMzQ3NDUsLTAuNjQ0NDcgMS4zNDc0NSwtMC40NTUyeiIgZmlsbD0iIzJiMmIyYiIvPjwvZz48L2c+PC9zdmc+');
+const IM_BODY = mkImg('data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIyOS4wMjY2NSIgaGVpZ2h0PSIyOS42NTI5NCIgdmlld0JveD0iMCwwLDI5LjAyNjY1LDI5LjY1Mjk0Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjI5LjA3NTQ4LC0xNjMuNzk4MikiPjxnIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2lzUGFpbnRpbmdMYXllciZxdW90Ozp0cnVlfSIgZmlsbC1ydWxlPSJub256ZXJvIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWRhc2hhcnJheT0iIiBzdHJva2UtZGFzaG9mZnNldD0iMCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOiBub3JtYWwiPjxwYXRoIGQ9Ik0yMjkuNDczMDEsMTY4LjE5NjQ1YzIuMTY4NzksLTUuNDg1ODQgOC44NTExNCwtMy43NjMxMyAxMy40MDUyNCwtMy43NjMxM2M0LjU0NTcsMCAxMS41NTkyLC0yLjYzNjE1IDEzLjczMDY3LDIuODMyOTFjMC4zNTU3MiwwLjg5NTkxIDEuMDQxNiw1LjEyMzcxIDEuMjA2MDUsMTAuMTMxODFjMC4wOTkxMSwzLjAxODMgMC4zMDcyNyw2LjI2MDM0IC0wLjcwNDUzLDkuMzk2MDZjLTAuNDY3MjQsMS40NDgwNiAtNi4wMjU5Miw1Ljk2ODQzIC0xMi4yNTMwNCw2LjU3MTQ4Yy03LjQ1MDE5LDAuNzIxNDkgLTE1LjczNTg3LC0zLjM1NTA4IC0xNS43NTY5LC0zLjQyMDY0YzAsMCAtMC4xNjkyNywtMjAuMzc4MTEgMC4zNzI1MSwtMjEuNzQ4NDl6IiBmaWxsPSIjNjljM2ZmIi8+PHBhdGggZD0iTTI1OC4xMDIxMiwxNzcuMzkzMTFjMCwzLjI2MzI1IC0wLjE1MDg4LDcuMTQ2NDggLTEuMzE4MjIsOS41MTQ0N2MtMS41MjE5OSwzLjA4NzQ0IC00LjI0MDQ3LDQuMjA2NDIgLTUuMTg5NzIsNC4yMDY0MmMtMS42NzczMSwwIC0zLjAzNzA0LC02LjA5NDQ5IC0zLjAzNzA0LC0xMy42MTI0M2MwLC03LjUxNzk0IDEuMzU5NzMsLTEzLjYxMjQzIDMuMDM3MDQsLTEzLjYxMjQzYzAuOTEwNjcsMCAzLjcyNzA2LC0wLjE4NzgzIDUuMjE5LDIuNjI4NDFjMS4yNTU5NywyLjM3MDgzIDEuMjg4OTQsNy40MzkzNyAxLjI4ODk0LDEwLjg3NTU2eiIgZmlsbD0iIzVjYmVmZiIvPjxwYXRoIGQ9Ik0yNTguMTAyMTIsMTc3LjE1Mzg4YzAsMy41NDMyIC0wLjExMDg5LDcuNjk5MDUgLTAuOTQ3MzEsOS45ODkzOGMtMC44MzIyMywyLjI3ODg3IC0yLjM4ODE2LDIuNzAxMDkgLTMuMTIwMTUsMi43MDEwOWMtMS40Njc2NSwwIC0yLjY1NzQxLC01LjczMDI5IC0yLjY1NzQxLC0xMi43OTg5NGMwLC03LjA2ODY2IDEuMTg5NzYsLTEyLjc5ODk0IDIuNjU3NDEsLTEyLjc5ODk0YzAuNzMxMzIsMCAyLjI4NjEsMC45MDc0MyAzLjExNzkxLDMuMjM2NzJjMC44Mzc1LDIuMzQ1MiAwLjk0OTU1LDYuMTI0MzMgMC45NDk1NSw5LjY3MDY5eiIgZmlsbD0iIzUzYmFmZiIvPjxwYXRoIGQ9Ik0yNDIuMDQxMDMsMTcyLjYxNzE4YzAsMCAtMi43NTAyNywtMi4yOTA1NSAtMy45NjY3MSwtMy42Mzk2MWMtMS4yNTYwNywtMS4zOTMwMSAtMy40NTQ2NCwtNC41OTA4MiAtMy40NTQ2NCwtNC41OTA4MmwxLjg2MzAyLC0wLjMxNTMxbDIuMjEzNTIsMC41ODcxNGMwLDAgMC4xNDExNSwwLjk2MTY1IDAuNTg1MDQsMS42MTAwOWMwLjI4OTY2LDAuNDIzMTQgMC44NTA3NywxLjA2ODg3IDEuNjI5NDYsMS42NTM5NGMxLjUwNjIsMS4xMzE2OSAzLjUxNTA1LDIuMTQ1MjQgMy41MTUwNSwyLjE0NTI0eiIgZmlsbD0iIzYzYjhmMSIvPjxwYXRoIGQ9Ik0yNDAuNjE4OTksMTcxLjM0ODljMCwwIDIuNTcxMjksLTIuNTc1OSA0LjA3NzQ5LC0zLjcwNzU5YzAuMDU4MjEsLTAuMDQzNzMgMS4zMTQ5NCwtMS4xOTIwMyAxLjU2Njk3LC0xLjU2MDJjMC40NDM4OSwtMC42NDg0NCAwLjY3ODc4LC0xLjY0MTM0IDAuNjc4NzgsLTEuNjQxMzRsMS45MDEwNSwtMC41ODcxNGwyLjI2OTIzLC0wLjAyODRjMCwwIC0yLjI5MjMxLDMuNTQxNTMgLTMuNTQ4MzgsNC45MzQ1M2MtMS4yMTY0NCwxLjM0OTA1IC00Ljg0MTYzLDQuMzU4MjggLTQuODQxNjMsNC4zNTgyOHoiIGRhdGEtcGFwZXItZGF0YT0ieyZxdW90O2luZGV4JnF1b3Q7Om51bGx9IiBmaWxsPSIjNTdhMmQ0Ii8+PHBhdGggZD0iTTIzNi4wNDY3NCwxNzkuMDA3MjZjMCwtMS43OTQzOSAxLjY1ODMyLC0zLjgzNTU3IDMuNTIzMDgsLTMuODM1NTdjMC44NDk5MSwwIDIuNTczNTgsLTAuNDU1OCAzLjEzMzk1LDAuMTc1NjFjMC4xNzAwMywwLjE5MTU4IDAuMDg1NjUsMS41NDgyOCAtMC40NjQxNywxLjc1Mjc2Yy0wLjgxNjM1LDAuMzAzNjEgLTIuMzY0NDEsLTAuNTE5ODUgLTMuMjQ2MjUsLTAuMDI5ODFjLTAuODYxNTQsMC40Nzg3NiAtMC44MzcxNiwxLjM4MTU0IC0wLjgzNzE2LDEuNzQxNWMwLDAuMzQ4NjUgMC4yNjksMS43NDU0NyAxLjE4MTU0LDIuMzg0NTFjMC42NjQyMiwwLjQ2NTE0IDEuODk5MiwwLjM2NzkyIDIuNDk0ODMsLTAuMDM5OTFjMC44MzE3NCwtMC41Njk0OSAwLjkyMjI2LC0zLjI2NTI5IDEuMzMxMDYsLTQuNTg4NTZjMC4xMjc3NiwtMC40MTM1NCAwLjYxMDI2LC0wLjg4MjY2IDEuMjE2NzIsLTEuMjQzMTdjMC42NjI3NywtMC4zOTM5OSAxLjQ3MzYsLTAuNjU4MjYgMi4xMzEyNiwtMC41Nzg1MmMwLjU3NDM1LDAuMDY5NjMgMi4zMDU4NiwwLjgzNTI3IDIuODUwMzYsMi43NDEyM2MwLjY0MjkyLDIuMjUwNDkgMC4wNTQ4Miw1LjcwNTQ3IDAuMDY3NzYsNS45MjI3YzAuMDExMDQsMC4xODUzOCAtMS4zMzExNCwxLjA2NjM1IC0xLjczNTA1LDAuMDgwNjljLTAuMTI3NzQsLTAuMzExNzQgMC41NzY2MSwtMi4wNzI1MiAtMC4wNzY1MiwtMi43MDY3NWMtMC42MTM2MywtMC41OTU4OCAtMi41OTE3OCwtMC4wNTQwNCAtMi41NjQyOCwtMC43MDkxOGMwLjAxNTA3LC0wLjM1ODgxIC0wLjA0MzU2LC0wLjgxNjA4IDAuNTgyMzcsLTEuMTQ1MTljMC4zNjU2NSwtMC4xOTIyNSAwLjY5ODg3LDAuMDk2MDQgMS4xMzA5OSwtMC4wNDI0MWMwLjM0NDQ3LC0wLjExMDM2IDAuODQwODgsLTAuNjUyMjcgMC44MTkzNSwtMC43NTk4M2MtMC4zMjg1NiwtMS42NDEyOSAtMS40NjA1OCwtMS40NTMzMiAtMS44NzM3NSwtMS4xNjljLTAuNDc1NjEsMC4zMjcyOSAtMS4wNTY2OCwwLjczOTIxIC0xLjI0MjQxLDEuMzU4NzFjLTAuMzY3NDUsMS4yMjU2OSAtMC4wNDIwNCwyLjgzNjYyIC0wLjI3NDE1LDMuMjIwNDZjLTEuMTExMzUsMS44Mzc4MiAtNC40NDI1NywxLjc0NTIyIC00Ljc3MzEsMS43NDUyMmMtMS44NjQ3NiwwIC0zLjM3NjQ0LC0yLjQ4MTA5IC0zLjM3NjQ0LC00LjI3NTQ4eiIgZmlsbD0iI2ZmZmZmZiIvPjwvZz48L2c+PC9zdmc+');
+const IM_LON  = mkImg('data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSI2MiIgaGVpZ2h0PSI2MiIgdmlld0JveD0iMCwwLDYyLDYyIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjA5LC0xNDkpIj48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpc1BhaW50aW5nTGF5ZXImcXVvdDs6dHJ1ZX0iIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtZGFzaGFycmF5PSIiIHN0cm9rZS1kYXNob2Zmc2V0PSIwIiBzdHlsZT0ibWl4LWJsZW5kLW1vZGU6IG5vcm1hbCI+PHBhdGggZD0iTTIxMCwxODBjMCwtMTYuNTY4NTQgMTMuNDMxNDYsLTMwIDMwLC0zMGMxNi41Njg1NCwwIDMwLDEzLjQzMTQ2IDMwLDMwYzAsMTYuNTY4NTQgLTEzLjQzMTQ2LDMwIC0zMCwzMGMtMTYuNTY4NTQsMCAtMzAsLTEzLjQzMTQ2IC0zMCwtMzB6IiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMjQ0LjA4MDksMTg4LjIwOTA2bC03Ljk1ODMzLC0yLjE2NjY3YzAsMCAwLjExMTQ1LC0yLjkzNTk3IC0wLjYyNSwtNC40NTgzM2MtMC43MzY0NSwtMS41MjIzNiAtNC45ODg1NCwtMy4zNDEzMiAtNS4wODMzMywtOC4yMDgzM2MtMC4wOTA1NCwtNC42NDg4NCAzLjkyNTQ0LC05LjA0MzcyIDkuNTgzMzMsLTkuMTI1YzUuNjc1NjgsLTAuMDgxNTQgOS40MDU2MywzLjI3NzQ3IDkuNTgzMzMsOC43MDgzM2MwLjE3OTcyLDUuNDkyMyAtMy40OTU4NSw2Ljg4NDk4IC00LjQ1ODMzLDguMzMzMzNjLTEuMTQyNTQsMS43MTkzMSAtMSwzLjEyNSAtMSwzLjEyNSIvPjxwYXRoIGQ9Ik0yMzUuNzg5MjMsMTg5LjkxNzM5bDguMDgzMzMsMi4yOTE2NyIvPjxwYXRoIGQ9Ik0yMzguMDM5MjMsMTk0LjYyNTczbDMuNzUsMS4xMjUiLz48L2c+PHBhdGggZD0iTTI0OS42ODc1LDE3My4zNzVjMCwyLjgwMTQyIC0xLjc4MzMzLDYuODE2OTUgLTQuMDM0NDQsOC40MDU1OWMtMC43MzAxLDAuNTE1MjQgLTAuNjg1NzQsNi41MjAzNCAtMC42ODU3NCw2LjUyMDM0bC04LjUxMTk2LC0zLjA3NzcyYzAsMCAwLjU4MzQsLTMuNTMyMzcgLTAuNzUyMywtNC4xODc2MmMtMi45ODUzNiwtMS40NjQ1MiAtNS4wMTU1NiwtNC4zNDU3NSAtNS4wMTU1NiwtNy42NjA2YzAsLTQuNzk3OTcgNC4yNTMyOSwtOC42ODc1IDkuNSwtOC42ODc1YzUuMjQ2NzEsMCA5LjUsMy44ODk1MyA5LjUsOC42ODc1eiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PC9nPjwvZz48L3N2Zz4=');
+const IM_LOFF = mkImg('data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSI2MiIgaGVpZ2h0PSI2MiIgdmlld0JveD0iMCwwLDYyLDYyIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjA5LC0xNDkpIj48ZyBkYXRhLXBhcGVyLWRhdGE9InsmcXVvdDtpc1BhaW50aW5nTGF5ZXImcXVvdDs6dHJ1ZX0iIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWRhc2hhcnJheT0iIiBzdHJva2UtZGFzaG9mZnNldD0iMCIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOiBub3JtYWwiPjxwYXRoIGQ9Ik0yMTAsMTgwYzAsLTE2LjU2ODU0IDEzLjQzMTQ2LC0zMCAzMCwtMzBjMTYuNTY4NTQsMCAzMCwxMy40MzE0NiAzMCwzMGMwLDE2LjU2ODU0IC0xMy40MzE0NiwzMCAtMzAsMzBjLTE2LjU2ODU0LDAgLTMwLC0xMy40MzE0NiAtMzAsLTMweiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48ZyBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yNDQuMDgwOSwxODguMjA5MDZsLTcuOTU4MzMsLTIuMTY2NjdjMCwwIDAuMTExNDUsLTIuOTM1OTcgLTAuNjI1LC00LjQ1ODMzYy0wLjczNjQ1LC0xLjUyMjM2IC00Ljk4ODU0LC0zLjM0MTMyIC01LjA4MzMzLC04LjIwODMzYy0wLjA5MDU0LC00LjY0ODg0IDMuOTI1NDQsLTkuMDQzNzIgOS41ODMzMywtOS4xMjVjNS42NzU2OCwtMC4wODE1NCA5LjQwNTYzLDMuMjc3NDcgOS41ODMzMyw4LjcwODMzYzAuMTc5NzIsNS40OTIzIC0zLjQ5NTg1LDYuODg0OTggLTQuNDU4MzMsOC4zMzMzM2MtMS4xNDI1NCwxLjcxOTMxIC0xLDMuMTI1IC0xLDMuMTI1Ii8+PHBhdGggZD0iTTIzNS43ODkyMywxODkuOTE3MzlsOC4wODMzMywyLjI5MTY3Ii8+PHBhdGggZD0iTTIzOC4wMzkyMywxOTQuNjI1NzNsMy43NSwxLjEyNSIvPjwvZz48L2c+PC9nPjwvc3ZnPg==');
+
+const S = {
+  mode:1, bug:false, bugTried:false, flowSeen:false, galSeen:false,
+  cleared:{1:false,2:false,3:false,4:false,5:false,6:false},
+  quiz:{},
+  // 1: Tree
+  tree:{ dep:7, season:0, seed:42, seasonsDone:new Set([0]) },
+  // 2: Flower
+  flw:{ petals:6, items:[], planted:0 },
+  // 3: Steam
+  stm:{ ph:0, spd:3, amp:0.9, rings:[], hit:0 },
+  // 4: Waterfall
+  wf:{ spread:24, drops:[], buckets:[], filled:0, off:null, octx:null },
+  // 5: Disco Dancer
+  dan:{ idx:0, spd:22, armAng:30, lightOn:true, beatT:0, hue:0, bright:20, stars:[], hit:0 },
+  // 6: Sky
+  sky:{ time:215, spd:0.75, smov:0, stars:[], clouds:[], meteors:[], caught:0 }
+};
+
+S.wf.off = document.createElement('canvas'); S.wf.off.width=480; S.wf.off.height=360;
+S.wf.octx = S.wf.off.getContext('2d');
+
+function initM1(){ S.tree.seed = Math.floor(Math.random()*9999)+1; }
+function initM2(){
+  S.flw.planted = 0;
+  S.flw.items = [
+    {x:240,y:105,sz:3.5,pet:6,wid:3,hue:0},
+    {x:385,y:195,sz:3.2,pet:5,wid:3,hue:80},
+    {x:95,y:115,sz:3.2,pet:8,wid:2.4,hue:180},
+    {x:105,y:260,sz:3.0,pet:4,wid:3.5,hue:270}
+  ];
+}
+function initM3(){
+  S.stm.hit=0;
+  S.stm.rings=[
+    {x:175,y:235,got:false},{x:310,y:185,got:false},{x:145,y:135,got:false},{x:325,y:95,got:false}
+  ];
+}
+function initM4(){
+  S.wf.filled=0; S.wf.drops=[];
+  S.wf.octx.fillStyle='#334155'; S.wf.octx.fillRect(0,0,480,360);
+  for(let i=0;i<90;i++) S.wf.drops.push(mkDrop(true));
+  S.wf.buckets=[{x:195,fill:0},{x:240,fill:0},{x:285,fill:0}];
+}
+function mkDrop(randY){
+  const sp = S.wf.spread;
+  const dx = (Math.random()*2-1)*sp;
+  return { x:240+dx, y:randY?(75+Math.random()*210):75, vx:dx*0.035, vy:4.5+Math.random()*2.5, splash:false, life:0 };
+}
+function initM5(){
+  S.dan.hit=0;
+  S.dan.stars=[
+    {x:135,y:165,got:false},{x:345,y:165,got:false},{x:115,y:215,got:false},{x:365,y:215,got:false},{x:155,y:135,got:false}
+  ];
+}
+function initM6(){
+  S.sky.caught=0; S.sky.time=215; S.sky.stars=[]; S.sky.clouds=[]; S.sky.meteors=[];
+  for(let i=0;i<70;i++) S.sky.stars.push({x:Math.random()*480, yAng:Math.random()*360, z:1.2+Math.random()*3.3});
+  for(let i=0;i<7;i++) S.sky.clouds.push({x:Math.random()*480, y:35+Math.random()*135, z:1.3+Math.random()*3});
+  for(let i=0;i<3;i++) S.sky.meteors.push({x:70+i*150, y:55+i*35, vx:1.6+i*0.3, got:false});
+}
+initM1(); initM2(); initM3(); initM4(); initM5(); initM6();
+
+function updateXP(){
+  const cl = Object.values(S.cleared).filter(Boolean).length;
+  const qOk = Object.values(S.quiz).filter(Boolean).length;
+  const xp = cl*20 + qOk*10;
+  const pct = Math.round((xp/180)*100);
+  document.getElementById('xpText').textContent = `畫筆藝術探險：${xp} / 180 XP（已通關 ${cl}/6 關・測驗答對 ${qOk}/6 題）`;
+  document.getElementById('xpPct').textContent = pct+'%';
+  document.getElementById('xpFill').style.width = pct+'%';
+  document.getElementById('bdgAll').classList.toggle('on', cl===6);
+  document.getElementById('bdgBug').classList.toggle('on', S.bugTried);
+  document.getElementById('bdgFlow').classList.toggle('on', S.flowSeen);
+  document.getElementById('bdgGal').classList.toggle('on', S.galSeen);
+  document.getElementById('bdgQuiz').classList.toggle('on', qOk===6);
+  for(let m=1;m<=6;m++) document.getElementById('mbtn-'+m).classList.toggle('cleared', S.cleared[m]);
+  document.getElementById('quizScore').textContent = `目前答對：${qOk} / 6 題`;
+}
+
+// ==================== UNIT INSPECTOR DATA ====================
+const META = {
+  1:{ title:'單元 01｜零分身遞迴大樹（SB2 無損升級 SB3）', orig:'Tree generator (#16133003) · sticku', url:'https://scratch.mit.edu/projects/16133003/editor/', role:'01_分形遞迴大樹',
+      mission:'🎯 任務：按「C 鍵」或下方按鈕切換並種出全部 3 種季節分形樹（夏綠 / 春櫻 / 秋楓）！',
+      bad:'原版 SB2 用分身做二元樹遞迴（2^n 爆炸），深度 9 需 512 隻分身直接撞爆 Scratch 300 上限斷頭；綠旗不畫樹、重按空白鍵舊分身打架。',
+      badB:['直到 n=0 { 建立分身 }（2^n 爆炸，深度 9 直接撞爆 300 上限！）','綠旗僅設背景色效 25，畫面空白需手動按空白鍵'],
+      good:'改寫為 0 分身純遞迴自訂積木「畫樹枝（畫面不更新）」，呼叫堆疊自動記住分岔座標，0.02 秒瞬間繪製整棵樹並支援春櫻/夏綠/秋楓三季！',
+      goodB:['當收到 [單元01_啟動] → 重繪分形樹（0 分身！）','定義 畫樹枝(dep, len, x, y, ang)：dep>0 畫枝遞迴左右子樹，dep=0 畫四季葉'],
+      formula:'畫樹枝(dep-1, len*rand(0.68..0.82), tipX, tipY, ang ± rand(16..34)) ｜ 0 分身永不爆上限' },
+  2:{ title:'單元 02｜幾何花瓣萬花筒（點擊隨處種花）', orig:'畫花 (#770997861) · estea', url:'https://scratch.mit.edu/projects/770997861/editor/', role:'02_幾何花瓣萬花筒',
+      mission:'🎯 任務：調整花瓣數並在舞台任意處點擊種下 5 朵彩色幾何花！',
+      bad:'原版自訂積木殘留 2 個已刪除的 null 壞參數洞＋2 顆懸空 x/y 殘塊；未初始化色相，結尾顯示本尊擋住花心，無法互動種花。',
+      badB:['花 [3][6][null][null][3][0][90]（2 個殘留 null 壞參數洞）','畫完執行 [顯示] 讓貓咪擋在最後一朵花上'],
+      good:'重建純淨 5 參數「畫花（畫面不更新）」、補上金黃色中心花蕊，開局畫出四花庭園，並開放滑鼠點擊隨處種花＋上下鍵調花瓣數（3~12）！',
+      goodB:['當收到 [單元02_啟動] → 隱藏＋繪製四花庭園＋監聽滑鼠點擊','重複 [幾瓣] 次：右轉 360/幾瓣 → 10 步外擴 penSize+=瓣寬 → 金黃花蕊'],
+      formula:'轉角 = 360 / 幾瓣 ｜ 每瓣 10 步：move(大小), penSize += 瓣寬 ｜ 色相 += 16' },
+  3:{ title:'單元 03｜百筆蒸汽藝術（100% PEN 正弦流體）', orig:'ゆげが芸術 / 100%PEN (#558851281) · gamepg', url:'https://scratch.mit.edu/projects/558851281/editor/', role:'03_百筆蒸汽藝術',
+      mission:'🎯 任務：調整「蒸汽擺幅」與「流速」滑桿，讓上升蒸汽掃過全部 4 個發光熱氣環！',
+      bad:'原版竟用 penSize = 10,021,021,210（一百億像素！）每幀硬塗黑底；相位 x 飆至 84,522 無 mod 360 防溢位；無互動風速控制。',
+      badB:['畫筆尺寸設為 [10021021210] → 下筆 → 停筆（百億筆寬硬塗黑底！）','x 持續累增（已達 84,522）從未取 mod 360'],
+      good:'改由舞台切換專用暗夜向量背景徹底消滅百億筆寬地雷；相位嚴格 ph mod 360 永不溢位；支援左/右鍵調流速與上/下鍵調正弦擺幅！',
+      goodB:['舞台切換 [暗夜蒸汽畫布] → 每幀 pen_clear 僅重繪蒸汽絲帶','重複 110 次：x = cos(b)*a*擺幅, y += 2.2, 筆寬與透明度漸增'],
+      formula:'x = cos(b) * a * 擺幅 ｜ y += 2.2 ｜ size = 8 + a/4.5 ｜ transparency = 42 + a/4.2' },
+  4:{ title:'單元 04｜百筆瀑布粒子 × 水霧白沫引擎', orig:'Waterfall (100% pen) (#467200372) · L_I_am_awesome', url:'https://scratch.mit.edu/projects/467200372/editor/', role:'04A_百筆瀑布粒子 ＋ 04B_瀑布殘影遮罩',
+      mission:'🎯 任務：調寬「瀑布寬度」滑桿讓水流灌滿底部全部 3 座發光水力渦輪桶！',
+      bad:'原版一口氣建滿 300 隻分身吃光全專案額度且全設顯示＋幻影 100 徒耗合成；遮罩每幀切廢棄造型 10 次；random(50,30) 上下限寫反。',
+      badB:['Create Clones [300]（吃光 100% 全專案分身額度！）','每幀重複 10 次切換「(Delete This)」造型蓋章'],
+      good:'精簡為 80 隻隱藏畫筆分身（分身省 73%、免精靈合成）＋單次幻影 88 水霧遮罩蓋章，水柱收斂與底部白沫更絲滑並保留水流聲！',
+      goodB:['建立 80 隻隱藏畫筆分身 → 水柱收斂下落 ＋ 底部白沫隨機噴濺','04B 單次 pen_stamp(幻影=88) 達成流暢水流運動模糊'],
+      formula:'水柱收斂：dir = 180 + (dir - 180)*0.9 ｜ 80 隱藏分身(-73%) ＋ 幻影 88 遮罩' },
+  5:{ title:'單元 05｜瘋狂麵條舞者 × 迪斯可節拍燈光', orig:'What have I done.... #Epic (#456878867) · Chr_Avila', url:'https://scratch.mit.edu/projects/456878867/editor/', role:'05A_瘋狂舞者畫筆 ＋ 05B_迪斯可燈光鈕',
+      mission:'🎯 任務：調大「手臂擺幅」與「舞步速度」，讓麵條雙手掃擊 5 顆迪斯可節拍星！（可點右上燈泡開關閃燈）',
+      bad:'原版每幀呼叫完全空白的死積木 draw tail；舞台燈光 40 幀(1.33s) 淡出超過 0.48s 節拍導致亮度打架閃爆；_animation index 永不取餘數。',
+      badB:['每幀呼叫空自訂積木 [draw tail]（0 顆積木！）','燈光淡出 repeat 40 (1.33s) > 0.48s 節拍間隔導致重疊打架'],
+      good:'移除死積木、燈光淡出精準壓在 14 幀(0.46s) 踩點！完整保留原版頭身 SVG、可點擊燈泡開關與 popdance BGM，並支援即興調舞速與擺臂！',
+      goodB:['05A 繪製舞者影格：40 節 sin 麵條手臂(深藍外框 19.8 + 填色 15) + 蓋章頭身','舞台燈光每拍變色並精準 14 幀淡出；右上 05B 燈泡鈕可隨時切換'],
+      formula:'麵條手臂：dir = 基準角 + sin(sidx + animIdx)*手臂擺幅 ｜ animIdx = (animIdx + 舞速) mod 360' },
+  6:{ title:'單元 06｜晝夜永恆天空模擬（SB2 無損升級 SB3）', orig:'Perpetual Sky Simulation (#97052464) · CANSLP', url:'https://scratch.mit.edu/projects/97052464/editor/', role:'06_晝夜永恆天空模擬',
+      mission:'🎯 任務：點擊捕捉夜空劃過的 3 顆發光流星（可調「日夜流速」快轉到滿天星斗的夜晚）！',
+      bad:'原版 SB2 的 set pen rgb 關閉「畫面不更新」且自我遞迴 5 層夾值（每幀呼叫 120+ 次極慢）；生雲計時器 r 未對齊 timer，切模式後每幀狂噴雲朵塞爆！',
+      badB:['set pen rgb (warp=false) 自我遞迴 5 層夾值 → 每幀呼叫 120+ 次卡頓','Setup 設 r = rand(0,5.5) 未加 timer → 執行 10 秒後每幀大塞雲！'],
+      good:'升級為原生 SB3 非遞迴「設畫筆RGB（畫面不更新）」高速渲染（提速 10 倍！），修正 timer+rand 生雲節奏並設 14 朵上限，支援日夜縮時調速！',
+      goodB:['設畫筆RGB (warp=true)：線性 6 個 if 夾值 [0..255] + 原生透明度參數','生雲條件：timer > nextC 且 雲朵數 < 14 → 新增 3D 深度 Z 雲朵'],
+      formula:'RGB = r*65536 + g*256 + b ｜ 太陽 (-180*cos T, 150*sin T) ｜ 3D 雲速 = 6 / Z' }
+};
+
+function renderInspector(){
+  const m = META[S.mode];
+  document.getElementById('inspector').innerHTML = `
+    <div class="info-head">
+      <h3>${m.title}</h3>
+      <div class="info-meta">原專案：<a href="${m.url}" target="_blank" rel="noopener">${m.orig}</a> ｜ 整合角色：${m.role}</div>
+    </div>
+    <div class="cmp-box cmp-bad">
+      <h4>❌ 原版程式診斷</h4>
+      <p>${m.bad}</p>
+      <div class="sb-stack">${m.badB.map(t=>`<div class="sb sb-bad">${t}</div>`).join('')}</div>
+    </div>
+    <div class="cmp-box cmp-good">
+      <h4>✅ 優化整合方案</h4>
+      <p>${m.good}</p>
+      <div class="sb-stack">${m.goodB.map((t,i)=>`<div class="sb ${i===0?'sb-ev':'sb-pen'}">${t}</div>`).join('')}</div>
+    </div>
+    <div class="formula-strip">${m.formula}</div>
+  `;
+  renderControls();
+  updateMissionUI();
+}
+
+function renderControls(){
+  const r = document.getElementById('ctrlRow');
+  if(S.mode===1){
+    r.innerHTML = `
+      <div class="ctrl-group">
+        <label>樹枝深度 <input type="range" id="rDep" min="5" max="9" value="${S.tree.dep}"><span id="vDep">${S.tree.dep}</span></label>
+        <button class="mini-btn" id="bSea">🎨 切換季節 (C)</button>
+        <button class="mini-btn" id="bGrow">🌱 重新長樹 (空白)</button>
+      </div>`;
+    document.getElementById('rDep').oninput=e=>{ S.tree.dep=+e.target.value; document.getElementById('vDep').textContent=S.tree.dep; };
+    document.getElementById('bSea').onclick=()=>{ cycleSeason(); };
+    document.getElementById('bGrow').onclick=()=>{ initM1(); };
+  } else if(S.mode===2){
+    r.innerHTML = `
+      <div class="ctrl-group">
+        <label>花瓣數 <input type="range" id="rPet" min="3" max="12" value="${S.flw.petals}"><span id="vPet">${S.flw.petals} 瓣</span></label>
+      </div>
+      <button class="mini-btn" id="bClr">🔄 清空重種庭園</button>`;
+    document.getElementById('rPet').oninput=e=>{ S.flw.petals=+e.target.value; document.getElementById('vPet').textContent=S.flw.petals+' 瓣'; };
+    document.getElementById('bClr').onclick=()=>{ initM2(); updateMissionUI(); };
+  } else if(S.mode===3){
+    r.innerHTML = `
+      <div class="ctrl-group">
+        <label>流速 <input type="range" id="rSpd" min="0.5" max="12" step="0.5" value="${S.stm.spd}"><span id="vSpd">${S.stm.spd}</span></label>
+        <label>擺幅 <input type="range" id="rAmp" min="0.25" max="1.45" step="0.05" value="${S.stm.amp}"><span id="vAmp">${S.stm.amp}</span></label>
+      </div>
+      <button class="mini-btn" id="bClr">🔄 重置熱氣環</button>`;
+    document.getElementById('rSpd').oninput=e=>{ S.stm.spd=+e.target.value; document.getElementById('vSpd').textContent=S.stm.spd; };
+    document.getElementById('rAmp').oninput=e=>{ S.stm.amp=+e.target.value; document.getElementById('vAmp').textContent=S.stm.amp; };
+    document.getElementById('bClr').onclick=()=>{ initM3(); updateMissionUI(); };
+  } else if(S.mode===4){
+    r.innerHTML = `
+      <div class="ctrl-group">
+        <label>瀑布寬度 <input type="range" id="rWf" min="10" max="62" value="${S.wf.spread}"><span id="vWf">${S.wf.spread}</span></label>
+      </div>
+      <button class="mini-btn" id="bClr">🔄 重置水力渦輪</button>`;
+    document.getElementById('rWf').oninput=e=>{ S.wf.spread=+e.target.value; document.getElementById('vWf').textContent=S.wf.spread; };
+    document.getElementById('bClr').onclick=()=>{ initM4(); updateMissionUI(); };
+  } else if(S.mode===5){
+    r.innerHTML = `
+      <div class="ctrl-group">
+        <label>舞速 <input type="range" id="rDs" min="6" max="42" value="${S.dan.spd}"><span id="vDs">${S.dan.spd}</span></label>
+        <label>手臂擺幅 <input type="range" id="rDa" min="10" max="65" value="${S.dan.armAng}"><span id="vDa">${S.dan.armAng}°</span></label>
+        <button class="mini-btn" id="bLit">💡 迪斯可燈光</button>
+      </div>
+      <button class="mini-btn" id="bClr">🔄 重置節拍星</button>`;
+    document.getElementById('rDs').oninput=e=>{ S.dan.spd=+e.target.value; document.getElementById('vDs').textContent=S.dan.spd; };
+    document.getElementById('rDa').oninput=e=>{ S.dan.armAng=+e.target.value; document.getElementById('vDa').textContent=S.dan.armAng+'°'; };
+    document.getElementById('bLit').onclick=()=>{ S.dan.lightOn=!S.dan.lightOn; };
+    document.getElementById('bClr').onclick=()=>{ initM5(); updateMissionUI(); };
+  } else {
+    r.innerHTML = `
+      <div class="ctrl-group">
+        <label>日夜流速 <input type="range" id="rSky" min="0.1" max="3.5" step="0.1" value="${S.sky.spd}"><span id="vSky">${S.sky.spd}</span></label>
+        <button class="mini-btn" id="bNight">🌙 跳至星空夜</button>
+      </div>
+      <button class="mini-btn" id="bClr">🔄 重置流星</button>`;
+    document.getElementById('rSky').oninput=e=>{ S.sky.spd=+e.target.value; document.getElementById('vSky').textContent=S.sky.spd; };
+    document.getElementById('bNight').onclick=()=>{ S.sky.time=255; };
+    document.getElementById('bClr').onclick=()=>{ initM6(); updateMissionUI(); };
+  }
+}
+
+function cycleSeason(){
+  S.tree.season = (S.tree.season + 1) % 3;
+  S.tree.seasonsDone.add(S.tree.season);
+  initM1();
+  if(S.tree.seasonsDone.size >= 3 && !S.cleared[1]){ S.cleared[1]=true; updateXP(); }
+  updateMissionUI();
+}
+
+function updateMissionUI(){
+  const b=document.getElementById('missionBanner'), t=document.getElementById('missionText'), p=document.getElementById('missionProg');
+  const ok = S.cleared[S.mode];
+  b.classList.toggle('done', ok);
+  const prog = {
+    1:`${S.tree.seasonsDone.size} / 3`, 2:`${S.flw.planted} / 5`, 3:`${S.stm.hit} / 4`,
+    4:`${S.wf.filled} / 3`, 5:`${S.dan.hit} / 5`, 6:`${S.sky.caught} / 3`
+  };
+  t.textContent = ok ? `🎉 關卡 0${S.mode} 通關成功！（+20 XP）` : META[S.mode].mission;
+  p.textContent = prog[S.mode];
+  const nm={1:'分形遞迴大樹',2:'幾何花瓣萬花筒',3:'百筆蒸汽藝術',4:'百筆瀑布粒子',5:'瘋狂麵條舞者',6:'晝夜永恆天空模擬'};
+  document.getElementById('hudMode').textContent = `關卡 0${S.mode}：${nm[S.mode]}（${S.bug?'❌ 原版 Bug 模擬':'✅ 優化版'}）`;
+}
+
+function setHUD(l,m,r,warnL=false,warnM=false,warnR=false){
+  const elL=document.getElementById('statL'), elM=document.getElementById('statM'), elR=document.getElementById('statR');
+  elL.textContent=l; elL.className=warnL?'hstat warn':'hstat';
+  elM.textContent=m; elM.className=warnM?'hstat warn':'hstat';
+  elR.textContent=r; elR.className=warnR?'hstat warn':'hstat';
+}
+
+// ==================== 480x360 CANVAS RENDERER ====================
+const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
+
+// Seeded PRNG for crisp deterministic tree per seed
+function rng(seed){ let x=Math.sin(seed++)*10000; return x-Math.floor(x); }
+
+function drawMode1(){
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(0,0,480,360);
+  const seaCols = ['#22c55e','#f472b6','#f59e0b'];
+  const seaNames = ['夏綠','春櫻','秋楓'];
+  let seed = S.tree.seed, branchCount = 0;
+  const maxClones = S.bug ? 140 : 9999;
+
+  function branch(dep, len, x, y, ang){
+    if(S.bug && branchCount >= maxClones) return;
+    branchCount++;
+    if(dep <= 0){
+      ctx.fillStyle = S.bug ? '#22c55e' : seaCols[S.tree.season];
+      ctx.beginPath(); ctx.arc(x, y, 5 + rng(seed++)*5, 0, Math.PI*2); ctx.fill();
+      return;
+    }
+    const rad = (ang - 90) * Math.PI / 180;
+    const nx = x + Math.cos(rad)*len, ny = y + Math.sin(rad)*len;
+    ctx.strokeStyle = S.bug ? '#000000' : '#4a2e1b';
+    ctx.lineWidth = Math.max(1.2, dep * 1.6);
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(nx,ny); ctx.stroke();
+    const a1 = 16 + rng(seed++)*18, a2 = 16 + rng(seed++)*18;
+    const k1 = 0.68 + rng(seed++)*0.14, k2 = 0.68 + rng(seed++)*0.14;
+    branch(dep-1, len*k1, nx, ny, ang - a1);
+    branch(dep-1, len*k2, nx, ny, ang + a2);
+  }
+  branch(S.tree.dep, 64, 240, 328, 0);
+  if(S.bug){
+    ctx.fillStyle='rgba(220,38,38,.88)'; ctx.fillRect(255,68,210,38);
+    ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('BUG: 分身 2^n 撞爆 300 上限',360,84);
+    ctx.fillText('右半邊樹冠直接被截斷！',360,100);
+  }
+  const need = Math.pow(2, S.tree.dep+1)-1;
+  setHUD(S.bug?`分身需求：${need}（爆上限！）`:'分身：0 隻（純遞迴）', `深度：${S.tree.dep} 層（${branchCount} 枝）`, `季節：${seaNames[S.tree.season]}`, S.bug);
+}
+
+function drawMode2(){
+  ctx.fillStyle='#f8fafc'; ctx.fillRect(0,0,480,360);
+  for(const f of S.flw.items){
+    let h = f.hue;
+    for(let p=0; p<f.pet; p++){
+      const ang = (p / f.pet) * Math.PI * 2;
+      let px = f.x, py = f.y;
+      for(let s=1; s<=10; s++){
+        const nx = px + Math.cos(ang)*f.sz, ny = py + Math.sin(ang)*f.sz;
+        ctx.strokeStyle = `hsl(${h%360},85%,56%)`;
+        ctx.lineWidth = 2 + s*f.wid;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(nx,ny); ctx.stroke();
+        px = nx; py = ny;
+      }
+      h += 28;
+    }
+    if(!S.bug){
+      ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(f.x, f.y, f.sz*3.2, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  if(S.bug){
+    // Draw blocking box on last flower + null warning
+    const last = S.flw.items[S.flw.items.length-1];
+    ctx.fillStyle='#f97316'; ctx.fillRect(last.x-16,last.y-16,32,32);
+    ctx.fillStyle='rgba(220,38,38,.9)'; ctx.fillRect(140,16,220,24);
+    ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('BUG: 2 個 null 參數洞＋本尊擋花心',250,32);
+  }
+  setHUD(`場上花朵：${S.flw.items.length} 朵`, `預設花瓣：${S.flw.petals} 瓣`, S.bug?'壞洞：2 個 null':'點擊舞台隨處種花！', false, false, S.bug);
+}
+
+function drawMode3(){
+  S.stm.ph = (S.stm.ph + S.stm.spd) % 360;
+  if(S.bug){
+    ctx.fillStyle = (Math.floor(performance.now()/200)%2===0)?'#000000':'#0f172a';
+    ctx.fillRect(0,0,480,360);
+    ctx.fillStyle='rgba(220,38,38,.9)'; ctx.fillRect(110,16,265,24);
+    ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('BUG: penSize=10,021,021,210 硬塗黑底！',242,32);
+  } else {
+    ctx.fillStyle='#060b16'; ctx.fillRect(0,0,480,360);
+  }
+
+  let b = S.stm.ph, a = 0, py = 305;
+  ctx.lineCap='round';
+  for(let k=0; k<110; k++){
+    const px = 240 + Math.cos(b*Math.PI/180) * a * S.stm.amp;
+    const sz = 8 + a/4.5;
+    const alpha = Math.max(0.05, 1 - (42 + a/4.2)/100);
+    ctx.fillStyle = `rgba(203,213,225,${alpha.toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(px, py, sz/2, 0, Math.PI*2); ctx.fill();
+    // Check ring collision!
+    for(const rg of S.stm.rings){
+      if(!rg.got && Math.hypot(px-rg.x, py-rg.y) < 18){
+        rg.got=true; S.stm.hit++;
+        if(S.stm.hit>=4 && !S.cleared[3]){ S.cleared[3]=true; updateXP(); }
+        updateMissionUI();
+      }
+    }
+    py -= 2.2; a += 2; b += 14;
+  }
+  for(const rg of S.stm.rings){
+    if(rg.got) continue;
+    ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(rg.x, rg.y, 16, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle='rgba(56,189,248,.2)'; ctx.fill();
+  }
+  setHUD(S.bug?'筆寬黑底：100 億像素！':'專用暗夜背景（0 浪費）', S.bug?`相位 x：${84522+Math.floor(performance.now()/20)}（溢位）`:`相位：${Math.round(S.stm.ph)}° (mod 360)`, `擺幅：${S.stm.amp}`, S.bug, S.bug);
+}
+
+function drawMode4(){
+  const octx = S.wf.octx;
+  octx.fillStyle = S.bug ? 'rgba(51,65,85,0.28)' : 'rgba(51,65,85,0.14)';
+  octx.fillRect(0,0,480,360);
+
+  const count = S.bug ? 45 : 80;
+  for(let i=0; i<count; i++){
+    const d = S.wf.drops[i];
+    if(!d.splash){
+      const ox=d.x, oy=d.y;
+      d.x += d.vx; d.vx *= 0.96; d.y += d.vy;
+      octx.strokeStyle = 'rgba(186,230,253,0.62)';
+      octx.lineWidth = 4.5; octx.lineCap='round';
+      octx.beginPath(); octx.moveTo(ox,oy); octx.lineTo(d.x,d.y); octx.stroke();
+      if(d.y >= 285){
+        d.splash=true; d.life=16; d.vx=(d.x-240)*0.08 + (Math.random()-0.5)*2.2; d.vy=-1.5-Math.random()*1.5;
+        // Fill buckets!
+        for(const bk of S.wf.buckets){
+          if(Math.abs(d.x - bk.x) < 22 && bk.fill < 100){
+            bk.fill = Math.min(100, bk.fill + 2.4);
+            const cnt = S.wf.buckets.filter(z=>z.fill>=100).length;
+            if(cnt !== S.wf.filled){
+              S.wf.filled = cnt;
+              if(S.wf.filled>=3 && !S.cleared[4]){ S.cleared[4]=true; updateXP(); }
+              updateMissionUI();
+            }
+          }
+        }
+      }
+    } else {
+      d.x += d.vx; d.y += d.vy; d.vy += 0.22; d.life--;
+      octx.fillStyle=`rgba(238,242,255,${Math.max(0,d.life/24).toFixed(2)})`;
+      octx.beginPath(); octx.arc(d.x,d.y,3.5,0,Math.PI*2); octx.fill();
+      if(d.life<=0) S.wf.drops[i] = mkDrop(false);
+    }
+  }
+  ctx.drawImage(S.wf.off, 0, 0);
+  // Draw 3 hydro buckets
+  for(const bk of S.wf.buckets){
+    ctx.fillStyle='rgba(15,23,42,.82)'; ctx.fillRect(bk.x-18, 290, 36, 30);
+    ctx.fillStyle= bk.fill>=100 ? '#34d399' : '#38bdf8';
+    const h = (bk.fill/100)*26;
+    ctx.fillRect(bk.x-16, 318-h, 32, h);
+    ctx.strokeStyle= bk.fill>=100 ? '#6ee7b7' : '#bae6fd'; ctx.lineWidth=2; ctx.strokeRect(bk.x-18,290,36,30);
+  }
+  if(S.bug){
+    ctx.fillStyle='rgba(220,38,38,.9)'; ctx.fillRect(110,16,260,24);
+    ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('BUG: 300 分身爆上限＋每幀切 10 次造型',240,32);
+  }
+  setHUD(S.bug?'分身：300 隻（100% 吃滿！）':'分身：80 隱藏分身（-73%）', `瀑布寬度：${S.wf.spread}`, `水輪灌滿：${S.wf.filled} / 3`, S.bug);
+}
+
+function drawMode5(){
+  const d = S.dan;
+  d.idx = (d.idx + d.spd*0.35) % 360;
+  d.beatT++;
+  if(d.lightOn){
+    if(d.beatT % 26 === 0){ d.hue = (d.hue + 52) % 360; d.bright = 62; }
+    d.bright = Math.max(24, d.bright - (S.bug ? 0.5 : 2.1));
+    ctx.fillStyle = `hsl(${d.hue},85%,${d.bright}%)`;
+  } else {
+    ctx.fillStyle = '#1e1b4b';
+  }
+  ctx.fillRect(0,0,480,360);
+  // Spotlight beam
+  const g = ctx.createLinearGradient(240,0,240,310);
+  g.addColorStop(0,'rgba(255,255,255,.48)'); g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(195,0); ctx.lineTo(285,0); ctx.lineTo(355,300); ctx.lineTo(125,300); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(240,295,78,16,0,0,Math.PI*2); ctx.fill();
+
+  const rad = d.idx * Math.PI / 180;
+  const bx = 240 + Math.sin(rad)*6, by = 220 + Math.cos(rad)*6;
+
+  // Noodle arms (outline 18 + skin 13)
+  function drawArm(sign, sx, sy){
+    const pts=[[sx,sy]];
+    let x=sx, y=sy;
+    for(let s=0; s<28; s++){
+      const ang = (sign>0 ? 0 : Math.PI) + Math.sin((s*9 + d.idx)*Math.PI/180) * (d.armAng*Math.PI/180);
+      x += Math.cos(ang)*3.5; y += Math.sin(ang)*3.5;
+      pts.push([x,y]);
+    }
+    const tip = pts[pts.length-1];
+    for(const st of d.stars){
+      if(!st.got && Math.hypot(tip[0]-st.x, tip[1]-st.y) < 26){
+        st.got=true; d.hit++;
+        if(d.hit>=5 && !S.cleared[5]){ S.cleared[5]=true; updateXP(); }
+        updateMissionUI();
+      }
+    }
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    for(const pass of [{c:'#000e27',w:18},{c:'#ffe3a7',w:13}]){
+      ctx.strokeStyle=pass.c; ctx.lineWidth=pass.w; ctx.beginPath();
+      pts.forEach((p,i)=> i===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1])); ctx.stroke();
+    }
+  }
+  drawArm(1, bx+14, by-10);
+  drawArm(-1, bx-14, by-10);
+
+  // Legs
+  for(const pass of [{c:'#000e27',w:18},{c:'#ffe9bb',w:13}]){
+    ctx.strokeStyle=pass.c; ctx.lineWidth=pass.w; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(bx+6,by+8); ctx.lineTo(270,290); ctx.lineTo(290,290); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx-6,by+8); ctx.lineTo(210,290); ctx.lineTo(190,290); ctx.stroke();
+  }
+
+  // Stamp real original Body & Head SVGs!
+  if(IM_BODY.complete && IM_BODY.naturalWidth){
+    ctx.save(); ctx.translate(bx, by-4); ctx.rotate(Math.sin(rad)*-0.25);
+    ctx.drawImage(IM_BODY, -34, -36, 68, 72); ctx.restore();
+  }
+  if(IM_HEAD.complete && IM_HEAD.naturalWidth){
+    ctx.save(); ctx.translate(bx+Math.sin(rad)*2, by-62+Math.cos(rad)*3);
+    ctx.drawImage(IM_HEAD, -34, -34, 68, 68); ctx.restore();
+  }
+
+  // Clickable real Light Bulb button top-right
+  const bIm = d.lightOn ? IM_LON : IM_LOFF;
+  if(bIm.complete && bIm.naturalWidth) ctx.drawImage(bIm, 422, 16, 44, 44);
+
+  // Disco Beat Stars
+  for(const st of d.stars){
+    if(st.got) continue;
+    ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(st.x, st.y, 11, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+  }
+  if(S.bug){
+    ctx.fillStyle='rgba(220,38,38,.9)'; ctx.fillRect(105,16,270,24);
+    ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('BUG: 空積木 draw tail ＋ 40 幀燈光重疊打架',240,32);
+  }
+  setHUD(S.bug?'死積木：draw tail (空)':'燈光：14 幀精準踩拍', `舞速：${d.spd} ｜ 擺幅：${d.armAng}°`, `節拍星：${d.hit} / 5`, S.bug);
+}
+
+function drawMode6(){
+  const sk = S.sky;
+  sk.time = (sk.time + sk.spd) % 360;
+  sk.smov = (sk.smov + 0.5) % 360;
+  const sT = Math.sin(sk.time*Math.PI/180), cT = Math.cos(sk.time*Math.PI/180);
+  const clamp = v => Math.max(0, Math.min(255, Math.floor(v)));
+
+  // 1. Sky RGB
+  ctx.fillStyle = `rgb(${clamp(55*sT+55)},${clamp(145*sT+55)},${clamp(195*sT+60)})`;
+  ctx.fillRect(0,0,480,360);
+
+  // 2. Stars at night
+  if(sT < 0.35){
+    const alpha = Math.max(0, Math.min(1, 0.55 - sT*0.8));
+    ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+    for(const st of sk.stars){
+      const sy = 180 - Math.sin((sk.smov + st.yAng)*Math.PI/180)*175;
+      if(sy < 290){ ctx.beginPath(); ctx.arc(st.x, sy, 3.2/st.z, 0, Math.PI*2); ctx.fill(); }
+    }
+  }
+
+  // 3. Sun & Moon
+  if(sT > -0.25){
+    const sx = 240 - cT*180, sy = 185 - sT*150;
+    ctx.fillStyle='rgba(255,245,140,.42)'; ctx.beginPath(); ctx.arc(sx,sy,46,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fef9c3'; ctx.beginPath(); ctx.arc(sx,sy,32,0,Math.PI*2); ctx.fill();
+  }
+  if(sT < 0.25){
+    const mx = 240 + cT*180, my = 185 + sT*150;
+    ctx.fillStyle='rgba(230,240,255,.38)'; ctx.beginPath(); ctx.arc(mx,my,36,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(mx,my,26,0,Math.PI*2); ctx.fill();
+  }
+
+  // 4. 3D Parallax Clouds (Bug mode floods 28 jammed clouds!)
+  if(S.bug && sk.clouds.length < 30){
+    sk.clouds.push({x:490, y:30+Math.random()*140, z:1.2+Math.random()*2.5});
+  } else if(!S.bug && sk.clouds.length > 9){
+    sk.clouds.length = 9;
+  }
+  const cc = clamp(105*sT + 145);
+  ctx.strokeStyle = `rgba(${cc},${cc},${clamp(105*sT+150)},0.62)`;
+  ctx.lineCap = 'round';
+  for(const cl of sk.clouds){
+    cl.x -= 4.2 / cl.z;
+    if(cl.x < -50){ cl.x = 520; cl.y = 30+Math.random()*140; }
+    ctx.lineWidth = 46 / cl.z;
+    ctx.beginPath(); ctx.moveTo(cl.x-18/cl.z, cl.y); ctx.lineTo(cl.x+18/cl.z, cl.y); ctx.stroke();
+  }
+
+  // 5. Rolling green hills
+  ctx.fillStyle = `rgb(${clamp(25*sT+24)},${clamp(165*sT+35)},${clamp(45*sT+28)})`;
+  ctx.beginPath(); ctx.moveTo(0,360);
+  for(let x=0;x<=480;x+=16) ctx.lineTo(x, 305 - Math.sin(x*Math.PI/180)*12);
+  ctx.lineTo(480,360); ctx.closePath(); ctx.fill();
+
+  // 6. Clickable Shooting Stars (visible at dusk/night)
+  for(const mt of sk.meteors){
+    if(mt.got) continue;
+    mt.x = (mt.x + mt.vx) % 480;
+    const vis = sT < 0.25 ? 1 : 0.45;
+    ctx.strokeStyle=`rgba(254,240,138,${vis})`; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(mt.x-22, mt.y-8); ctx.lineTo(mt.x, mt.y); ctx.stroke();
+    ctx.fillStyle='#fef08a'; ctx.beginPath(); ctx.arc(mt.x, mt.y, 7, 0, Math.PI*2); ctx.fill();
+  }
+  if(S.bug){
+    ctx.fillStyle='rgba(220,38,38,.9)'; ctx.fillRect(95,16,290,24);
+    ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('BUG: timer>r 雲朵大塞車 ＋ 遞迴 RGB 卡頓',240,32);
+  }
+  const phase = sT>0.2?'☀️ 白天':(sT<-0.2?'🌙 夜晚':'🌅 晨昏');
+  setHUD(S.bug?'RGB：遞迴 5 層（卡頓！）':'RGB：非遞迴高速 10×', `雲朵：${sk.clouds.length} 朵`, `${phase} (${Math.round(sk.time)}°)`, S.bug, S.bug);
+}
+
+function tick(){
+  if(S.mode===1) drawMode1();
+  else if(S.mode===2) drawMode2();
+  else if(S.mode===3) drawMode3();
+  else if(S.mode===4) drawMode4();
+  else if(S.mode===5) drawMode5();
+  else drawMode6();
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// Canvas interactions
+cv.addEventListener('pointerdown', e=>{
+  const r = cv.getBoundingClientRect();
+  const x = (e.clientX-r.left)*(480/r.width), y = (e.clientY-r.top)*(360/r.height);
+  if(S.mode===2){
+    S.flw.items.push({x, y, sz:2.5+Math.random()*1.6, pet:S.flw.petals, wid:2.8, hue:Math.random()*360});
+    S.flw.planted++;
+    if(S.flw.planted>=5 && !S.cleared[2]){ S.cleared[2]=true; updateXP(); }
+    updateMissionUI();
+  } else if(S.mode===5){
+    if(Math.hypot(x-444, y-38) < 28){ S.dan.lightOn = !S.dan.lightOn; }
+  } else if(S.mode===6){
+    for(const mt of S.sky.meteors){
+      if(!mt.got && Math.hypot(x-mt.x, y-mt.y) < 30){
+        mt.got=true; S.sky.caught++;
+        if(S.sky.caught>=3 && !S.cleared[6]){ S.cleared[6]=true; updateXP(); }
+        updateMissionUI(); break;
+      }
+    }
+  }
+});
+
+function setMode(m){
+  S.mode=m;
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('active', +b.dataset.mode===m));
+  renderInspector();
+}
+document.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>setMode(+b.dataset.mode));
+document.getElementById('btnOpt').onclick=()=>{ S.bug=false; document.getElementById('btnOpt').classList.add('active'); document.getElementById('btnBug').classList.remove('active'); updateMissionUI(); };
+document.getElementById('btnBug').onclick=()=>{ S.bug=true; S.bugTried=true; document.getElementById('btnBug').classList.add('active'); document.getElementById('btnOpt').classList.remove('active'); updateMissionUI(); updateXP(); };
+
+document.querySelectorAll('.mtab').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='flow'){ S.flowSeen=true; updateXP(); }
+    if(btn.dataset.tab==='gallery'){ S.galSeen=true; updateXP(); }
+  };
+});
+
+window.addEventListener('keydown', e=>{
+  if(e.key>='1' && e.key<='6') setMode(+e.key);
+  if(e.key===' ' && S.mode===1 && document.getElementById('tab-play').classList.contains('active')){ e.preventDefault(); initM1(); }
+  if((e.key==='c'||e.key==='C') && S.mode===1) cycleSeason();
+  if(e.key==='Escape') closeLB();
+  if(document.getElementById('lightbox').classList.contains('open')){
+    if(e.key==='ArrowLeft') stepLB(-1);
+    if(e.key==='ArrowRight') stepLB(1);
+  }
+});
+
+// ==================== 6 DUAL-LANE PURE-SVG FLOWCHARTS ====================
+const FLOWS = [
+  { t:'流程圖 01｜零分身遞迴大樹（主控軌 ∥ 呼叫堆疊遞迴副軌）', d:'捨棄 2^n 分身爆炸，改用「畫面不更新」遞迴自訂積木 0.02 秒瞬間長出完整分形樹。',
+    l1:'當收到 [單元01_啟動] / 空白鍵', l2:'清除筆跡・設深度=7・讀取四季色', l3:'呼叫 [畫樹枝(7, 62, 0, -150, 0)]', l4:'C 鍵切換季節 → 瞬間重繪',
+    r1:'收到 (dep, len, x, y, ang)', r2:'判斷：dep > 0？（分支 vs 葉片）', r3:'是：畫樹枝 → 遞迴左枝 → 歸位 → 遞迴右枝', r4:'否：依四季色畫葉片 → 返回上層節點' },
+  { t:'流程圖 02｜幾何花瓣萬花筒（主控互動軌 ∥ 畫花自訂積木軌）', d:'移除 2 個 null 壞洞，結合開局四花庭園與滑鼠點擊隨處綻放彩色幾何花。',
+    l1:'當收到 [單元02_啟動] → pen_clear', l2:'繪製 4 朵初始幾何花庭園', l3:'重複無限次：上/下鍵調花瓣數 [3..12]', l4:'若點擊滑鼠 → 在鼠標呼叫 [畫花]',
+    r1:'進入 畫花(大小, 幾瓣, 瓣寬, x, y)', r2:'重複 [幾瓣] 次：右轉 360/幾瓣', r3:'定位花心 → 10 步外擴 penSize+=瓣寬', r4:'色相 += 16 → 結尾點上金黃色花蕊' },
+  { t:'流程圖 03｜百筆蒸汽藝術（主控相位軌 ∥ 正弦絲帶渲染軌）', d:'以暗夜向量背景取代百億筆寬黑底，並將相位嚴格限縮於 mod 360 永不溢位。',
+    l1:'當收到 [單元03_啟動]（暗夜背景）', l2:'左/右鍵調流速・上/下鍵調擺幅', l3:'每幀呼叫 [繪製蒸汽絲帶]（不更新）', l4:'相位 ph = (ph + 速度) mod 360',
+    r1:'pen_clear → b = ph, a = 0, y = -120', r2:'重複 110 次：更新筆寬與透明度', r3:'x = cos(b)*a*擺幅, y += 2.2', r4:'a += 2, b += 14 → 停筆結束單幀' },
+  { t:'流程圖 04｜百筆瀑布粒子（80 隱藏分身軌 ∥ 水霧遮罩副軌）', d:'將 300 隻滿載分身精簡至 80 隻隱藏畫筆分身，搭配 04B 單次幻影 88 水霧蓋章。',
+    l1:'04A 收到 [單元04_啟動] → 建 80 分身', l2:'左/右鍵即時調整瀑布寬度 [10..55]', l3:'分身隱藏 → 頂端隨機出發收斂下落', l4:'落底切換白沫色噴濺 14~24 步',
+    r1:'04B 收到 [單元04_啟動] → 隱藏定位', r2:'設定幻影效果 = 88（半透明藍灰）', r3:'重複無限次：單次 pen_stamp 覆蓋', r4:'舊水線逐幀淡出成絲滑瀑布水霧！' },
+  { t:'流程圖 05｜瘋狂麵條舞者（05A 舞者繪製軌 ∥ 舞台燈光與 05B 鈕）', d:'刪除死積木 draw tail，讓舞台燈光 14 幀淡出精準踩拍，並同步頭身蓋章。',
+    l1:'05A 收到 [單元05_啟動] → 監聽方向鍵', l2:'每幀呼叫 [繪製舞者影格]（不更新）', l3:'先描 40 節正弦麵條手臂與雙腿', l4:'蓋章原版 body 與 head SVG',
+    r1:'舞台啟動迪斯可燈光 ＋ 播 popdance', r2:'判斷：迪斯可燈光 == 1？', r3:'是：變色＋精準 14 幀(0.46s) 淡出', r4:'點擊 05B 燈泡鈕即時切換開/關' },
+  { t:'流程圖 06｜晝夜永恆天空模擬（時間與生雲主控 ∥ 高速 RGB 渲染軌）', d:'將 SB2 慢速遞迴 RGB 全面改寫為原生 SB3 非遞迴高速渲染並修正生雲計時器。',
+    l1:'收到 [單元06_啟動] → 初始 60 星＋6 雲', l2:'設 nextC = timer + 0.8（防塞雲！）', l3:'每幀推進天空時間 mod 360・監聽調速', l4:'timer > nextC 且雲<14 → 生 3D 新雲',
+    r1:'設畫筆RGB（非遞迴線性夾值 0..255）', r2:'1. 塗漸層天空 → 2. 夜晚繪 60 視差星', r3:'3. 繪太陽/月亮弧線 → 4. 正弦綠丘', r4:'5. 繪 3D 雲朵（速=6/Z）並刪出界雲' }
+];
+const fcGrid = document.getElementById('fcGrid');
+FLOWS.forEach(f=>{
+  const c=document.createElement('div'); c.className='fc-card';
+  c.innerHTML=`<h3>${f.t}</h3><p>${f.d}</p><div class="fc-svg-wrap"><svg viewBox="0 0 960 280" width="960" height="280" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft JhengHei,sans-serif">
+    <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 Z" fill="#64748b"/></marker>
+    <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 Z" fill="#34d399"/></marker></defs>
+    <rect x="8" y="8" width="452" height="264" rx="12" fill="#0b1628" stroke="#334155"/>
+    <rect x="500" y="8" width="452" height="264" rx="12" fill="#0b1e24" stroke="#1e4d40"/>
+    <rect x="44" y="22" width="380" height="36" rx="18" fill="#eab308"/><text x="234" y="45" fill="#1c1917" font-size="12.5" font-weight="900" text-anchor="middle">${f.l1}</text>
+    <line x1="234" y1="58" x2="234" y2="78" stroke="#64748b" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="44" y="78" width="380" height="38" rx="8" fill="#2563eb"/><text x="234" y="102" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">${f.l2}</text>
+    <line x1="234" y1="116" x2="234" y2="136" stroke="#64748b" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="44" y="136" width="380" height="40" rx="8" fill="#ec4899"/><text x="234" y="161" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">${f.l3}</text>
+    <line x1="234" y1="176" x2="234" y2="196" stroke="#64748b" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="44" y="196" width="380" height="38" rx="8" fill="#0284c7"/><text x="234" y="220" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">${f.l4}</text>
+    <path d="M44 215 L22 215 L22 97 L42 97" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#a1)"/>
+    <path d="M424 156 L534 40" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a2)"/>
+    <rect x="536" y="22" width="380" height="36" rx="18" fill="#059669"/><text x="726" y="45" fill="#fff" font-size="12.5" font-weight="900" text-anchor="middle">${f.r1}</text>
+    <line x1="726" y1="58" x2="726" y2="78" stroke="#64748b" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="536" y="78" width="380" height="38" rx="8" fill="#d97706"/><text x="726" y="102" fill="#fff" font-size="12.5" font-weight="900" text-anchor="middle">${f.r2}</text>
+    <line x1="726" y1="116" x2="726" y2="136" stroke="#64748b" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="536" y="136" width="380" height="40" rx="8" fill="#0f766e"/><text x="726" y="161" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">${f.r3}</text>
+    <line x1="726" y1="176" x2="726" y2="196" stroke="#64748b" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="536" y="196" width="380" height="38" rx="19" fill="#1e293b" stroke="#34d399"/><text x="726" y="220" fill="#6ee7b7" font-size="12.5" font-weight="800" text-anchor="middle">${f.r4}</text>
+  </svg></div>`;
+  fcGrid.appendChild(c);
+});
+
+// ==================== GALLERY & LIGHTBOX ====================
+const GAL = [
+  {src:'./images/unit_01.png', title:'單元 01｜01_分形遞迴大樹（SB2 升級）', desc:'0 分身純遞迴自訂積木與春櫻/夏綠/秋楓三季切換'},
+  {src:'./images/unit_02.png', title:'單元 02｜02_幾何花瓣萬花筒', desc:'清除 null 參數洞、點擊隨處種花與金黃花蕊'},
+  {src:'./images/unit_03.png', title:'單元 03｜03_百筆蒸汽藝術', desc:'暗夜向量背景取代百億筆寬、mod 360 相位防溢位'},
+  {src:'./images/unit_04.png', title:'單元 04｜04A 瀑布粒子 ＋ 04B 遮罩', desc:'300→80 隱藏畫筆分身省 73% 並搭配幻影 88 水霧'},
+  {src:'./images/unit_05.png', title:'單元 05｜05A 瘋狂舞者 ＋ 05B 燈光鈕', desc:'原版頭身 SVG、14 幀踩拍迪斯可燈光與正弦麵條雙臂'},
+  {src:'./images/unit_06.png', title:'單元 06｜06_晝夜永恆天空模擬（SB2 升級）', desc:'非遞迴高速 RGB+透明度、60 顆星與 3D 視差雲朵'}
+];
+const galGrid = document.getElementById('galGrid');
+GAL.forEach((g, idx)=>{
+  const d=document.createElement('div'); d.className='gcard';
+  d.innerHTML=`<img src="${g.src}" alt="${g.title}"><div class="gcap"><h4>${g.title}</h4><p>${g.desc}</p></div>`;
+  d.onclick=()=>openLB(idx);
+  galGrid.appendChild(d);
+});
+let lbList=GAL, lbIdx=0;
+function openLB(idx, custom=null){ lbList=custom||GAL; lbIdx=idx; renderLB(); document.getElementById('lightbox').classList.add('open'); }
+function renderLB(){ const it=lbList[lbIdx]; document.getElementById('lbImg').src=it.src; document.getElementById('lbCap').textContent=`${it.title} (${lbIdx+1}/${lbList.length})`; }
+function stepLB(d){ lbIdx=(lbIdx+d+lbList.length)%lbList.length; renderLB(); }
+function closeLB(){ document.getElementById('lightbox').classList.remove('open'); }
+document.getElementById('lbPrev').onclick=()=>stepLB(-1);
+document.getElementById('lbNext').onclick=()=>stepLB(1);
+document.getElementById('lbClose').onclick=closeLB;
+document.getElementById('posterImg').onclick=()=>openLB(0,[{src:'./pen_art_6_infographic.png',title:'100% 畫筆生成藝術 6 合 1 總覽資訊圖表'}]);
+
+// ==================== 6-QUESTION QUIZ ====================
+const QUIZ = [
+  { q:'1. 原版《Tree generator》深度調到 9 時為何右半邊樹冠突然消失？',
+    opts:['螢幕太小畫不下','用分身做二元遞迴達 2^9=512 隻，直接撞爆 Scratch 300 分身上限','畫筆顏色變成白色','背景蓋住樹枝'],
+    ans:1, exp:'改用「畫面不更新」的純遞迴自訂積木（利用呼叫堆疊記住節點座標），0 分身就能瞬間畫出完整深層分形樹！' },
+  { q:'2. 原版《ゆげが芸術》竟把 penSize 設成 10,021,021,210，作者原本的目的是？我們如何優化？',
+    opts:['為了畫彩虹；改用分身取代','為了硬把整張畫面塗黑；改由舞台切換暗夜向量背景，徹底消除百億筆寬地雷','為了加快音樂速度；改靜音','為了讓貓咪變大；改設尺寸 100'],
+    ans:1, exp:'別用誇張筆寬硬塗背景！直接用深色向量背景並呼叫 pen_clear，畫面更俐落且不浪費重繪效能。' },
+  { q:'3. 原版《Waterfall》一次建立 300 隻分身且全都「顯示＋幻影 100」，優化版如何大幅提升流暢度？',
+    opts:['把瀑布改成靜態圖片','減量至 80 隻「隱藏」畫筆分身（隱藏狀態仍可畫筆！），省 73% 分身且免圖層合成','改用 300 個不同角色','刪除所有水霧遮罩'],
+    ans:1, exp:'Scratch 中隱藏的角色與分身照樣能使用畫筆繪圖，還省下每幀 300 層精靈圖層合成開銷！' },
+  { q:'4. 原版《What have I done.... #Epic》的迪斯可背景燈光為什麼會忽明忽暗重疊打架？',
+    opts:['因為音樂檔損壞','每 0.48 秒就觸發一次燈光，但淡出迴圈卻跑 40 幀(約 1.33 秒)，還沒淡完就撞上下一拍','因為舞者手臂太長','因為沒加 pen_clear'],
+    ans:1, exp:'將淡出迴圈精準收斂至 14 幀(約 0.46 秒) 即可完美踩在 0.48 秒節拍內，絕不重疊打架！' },
+  { q:'5. 原版 SB2《Perpetual Sky》切換模式或執行一段時間後，為什麼天空突然大塞雲？',
+    opts:['雲朵不會刪除','生雲門檻 r 只設為 random(0,5.5) 而忘了加上當前 timer，導致 timer > r 每幀狂觸發','太陽把雲吹回來','星星變成雲朵'],
+    ans:1, exp:'使用 timer 做冷卻計時器時，初始化必須設為「timer + 隨機間隔」，並加上清單長度上限（如 14 朵）最安全！' },
+  { q:'6. 為什麼在 Scratch 3.0 升級《Perpetual Sky》的 set pen rgb 時，要移除自我遞迴並開啟「畫面不更新」？',
+    opts:['因為 Scratch 3.0 不能用 RGB','每幀呼叫 120+ 次色彩函式，移除自我遞迴改線性夾值並啟用無螢幕刷新可提速 10 倍以上','為了讓星星變方形','為了讓檔案變大'],
+    ans:1, exp:'高頻被呼叫的底層函式切忌開啟螢幕刷新或做無謂遞迴，線性 6 個 if 夾值＋原生透明度參數最快最穩！' }
+];
+const qWrap = document.getElementById('quizWrap');
+QUIZ.forEach((item, qi)=>{
+  const c=document.createElement('div'); c.className='qcard';
+  c.innerHTML=`<h4>${item.q}</h4><div class="qopts"></div><div class="qexp" id="qe-${qi}">💡 ${item.exp}</div>`;
+  const box=c.querySelector('.qopts');
+  item.opts.forEach((op, oi)=>{
+    const b=document.createElement('button'); b.className='qopt'; b.textContent=String.fromCharCode(65+oi)+'. '+op;
+    b.onclick=()=>{
+      const all=box.querySelectorAll('.qopt'); all.forEach(x=>x.disabled=true);
+      if(oi===item.ans){ b.classList.add('correct'); S.quiz[qi]=true; }
+      else{ b.classList.add('wrong'); all[item.ans].classList.add('correct'); S.quiz[qi]=false; }
+      document.getElementById('qe-'+qi).classList.add('show'); updateXP();
+    };
+    box.appendChild(b);
+  });
+  qWrap.appendChild(c);
+});
+
+renderInspector(); updateXP();
+</script>
+</body>
+</html>
