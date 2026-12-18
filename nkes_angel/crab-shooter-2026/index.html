@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>螃蟹崛起：飛螯射擊大作戰（#1327465885）互動除錯教室｜nkes_angel</title>
+<!-- FROG-CHICKEN-THEME-START -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/frog-chicken-theme.css">
+<script defer src="../../assets/frog-chicken-theme.js"></script>
+<!-- FROG-CHICKEN-THEME-END -->
+<style>
+  :root {
+    --bg: #FDF7E1;
+    --card: #FFFFFF;
+    --ink: #2B2418;
+    --muted: #6B5B40;
+    --primary: #FFD35E;
+    --secondary: #6CA6FD;
+    --accent: #D94E2A;
+    --ok: #059669;
+    --danger: #E11D48;
+    --border: #E8D9B5;
+    --radius: 20px;
+    --shadow: 0 8px 22px rgba(43, 36, 24, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  a { color: inherit; }
+
+  .hero {
+    background: linear-gradient(135deg, #FFFDF5 0%, #FFF1BF 55%, #E7F1FF 100%);
+    border-bottom: 3px solid #E8C050;
+    padding: 26px 20px 30px;
+  }
+  .hero-in { max-width: 1240px; margin: 0 auto; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #FFD35E; color: #3D2800; border: 2px solid #DDA31A;
+    padding: 4px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 900;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    margin: 0; font-size: clamp(1.48rem, 3vw, 2.15rem); font-weight: 900;
+    letter-spacing: 0.02em; color: #2B2418; line-height: 1.28;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p { margin: 8px 0 0; font-size: 0.96rem; color: #544630; max-width: 900px; font-weight: 500; }
+  .res-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px;
+    border-radius: 13px; font-size: 0.88rem; font-weight: 800; text-decoration: none;
+    cursor: pointer; border: 2px solid transparent; transition: all .16s ease; font-family: inherit;
+  }
+  .btn-yellow { background: #FFD35E; color: #3D2800; border-color: #DDA31A; box-shadow: 0 4px 0 rgba(221,163,26,0.28); }
+  .btn-yellow:hover { background: #FFDF82; transform: translateY(-1px); }
+  .btn-blue { background: #6CA6FD; color: #FFFFFF; border-color: #3B82F6; box-shadow: 0 4px 0 rgba(59,130,246,0.28); }
+  .btn-blue:hover { background: #5596FB; transform: translateY(-1px); }
+  .btn-cream { background: #FFFDF7; color: #3D2800; border-color: #DFCFA8; }
+  .btn-cream:hover { background: #FFF5D6; transform: translateY(-1px); }
+
+  .container { max-width: 1240px; margin: 0 auto; padding: 20px 18px 54px; display: flex; flex-direction: column; gap: 22px; }
+
+  /* HUD */
+  .hud {
+    background: var(--card); border: 2.5px solid #F0D278; border-radius: var(--radius);
+    padding: 16px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+  }
+  .hud-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .hud-title { font-weight: 900; font-size: 1.05rem; color: #2B2418; display: flex; align-items: center; gap: 8px; }
+  .rank-badge {
+    font-size: 0.8rem; font-weight: 900; padding: 3px 12px; border-radius: 999px;
+    background: #EFF6FF; color: #1D4ED8; border: 1.5px solid #93C5FD;
+  }
+  .xp-wrap { flex: 1; min-width: 220px; max-width: 440px; display: flex; align-items: center; gap: 10px; }
+  .xp-bar { flex: 1; height: 14px; background: #FFF4CC; border-radius: 999px; overflow: hidden; border: 1.5px solid #E8C050; }
+  .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #FFD35E, #6CA6FD, #34D399); transition: width .35s ease; }
+  .xp-txt { font-size: 0.88rem; font-weight: 900; color: #7C4A03; white-space: nowrap; }
+  .missions { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+  .m-item {
+    background: #FFFDF7; border: 1.8px solid #EADDC0; border-radius: 12px;
+    padding: 7px 10px; font-size: 0.81rem; font-weight: 700; color: #5C4E38;
+    display: flex; align-items: center; gap: 7px; transition: all .2s;
+  }
+  .m-item.done { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+  .m-dot {
+    width: 20px; height: 20px; border-radius: 50%; background: #E2D5B5; color: #fff;
+    font-size: 0.72rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .m-item.done .m-dot { background: #059669; }
+
+  .sec {
+    background: var(--card); border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow);
+  }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .sec-title { margin: 0; font-size: 1.24rem; font-weight: 900; letter-spacing: 0.02em; color: #2B2418; display: flex; align-items: center; gap: 8px; }
+  .sec-tag { font-size: 0.78rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; background: #FFF4CC; color: #7C4A03; border: 1.5px solid #F0CE68; }
+
+  /* Simulator */
+  .sim-grid { display: grid; grid-template-columns: 504px 1fr; gap: 20px; align-items: start; }
+  .stage-wrap {
+    background: #1B1726; border: 3px solid #FFD35E; border-radius: 18px;
+    padding: 10px; box-shadow: 0 10px 24px rgba(27,23,38,0.18);
+  }
+  .stage-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .flag-group { display: flex; align-items: center; gap: 6px; }
+  .sbtn {
+    border: none; border-radius: 10px; padding: 6px 12px; font-size: 0.82rem; font-weight: 900;
+    cursor: pointer; font-family: inherit; transition: transform .12s;
+  }
+  .sbtn:active { transform: scale(0.96); }
+  .sbtn-green { background: #22C55E; color: #fff; }
+  .sbtn-red { background: #EF4444; color: #fff; }
+  .sbtn-skip { background: #FFD35E; color: #3D2800; }
+  .sbtn-mute { background: #334155; color: #E2E8F0; }
+  #stageCanvas {
+    width: 480px; height: 360px; max-width: 100%; height: auto; aspect-ratio: 4 / 3;
+    display: block; border-radius: 12px; background: #0B0A12; cursor: crosshair; touch-action: none;
+  }
+  .bug-toast {
+    margin-top: 9px; min-height: 44px; border-radius: 12px; padding: 8px 12px;
+    font-size: 0.84rem; font-weight: 800; display: flex; align-items: center; gap: 8px;
+    background: #272235; color: #FDE68A; border: 1.5px solid #475569;
+  }
+  .bug-toast.alert { background: #4C0519; color: #FFE4E6; border-color: #FB7185; }
+  .bug-toast.ok { background: #064E3B; color: #D1FAE5; border-color: #34D399; }
+
+  .ctrl-panel { display: flex; flex-direction: column; gap: 13px; }
+  .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mode-btn {
+    padding: 12px 14px; border-radius: 14px; border: 2.5px solid #E5D7B5;
+    background: #FFFDF7; cursor: pointer; text-align: left; font-family: inherit; transition: all .18s;
+  }
+  .mode-btn b { display: block; font-size: 0.95rem; margin-bottom: 2px; }
+  .mode-btn span { font-size: 0.78rem; color: #6B5B40; font-weight: 600; }
+  .mode-btn.active-opt { background: #ECFDF5; border-color: #059669; box-shadow: 0 4px 0 rgba(5,150,105,0.2); }
+  .mode-btn.active-opt b { color: #065F46; }
+  .mode-btn.active-bug { background: #FFF1F2; border-color: #E11D48; box-shadow: 0 4px 0 rgba(225,29,72,0.2); }
+  .mode-btn.active-bug b { color: #9F1239; }
+
+  .vars-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .var-box {
+    background: #FFFDF5; border: 2px solid #F0D278; border-radius: 12px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .var-lbl { font-size: 0.74rem; font-weight: 800; color: #7C4A03; }
+  .var-val { font-size: 1.08rem; font-weight: 900; color: #1E3A8A; font-variant-numeric: tabular-nums; }
+
+  .quick-bar { display: flex; flex-wrap: wrap; gap: 7px; }
+  .qkey {
+    background: #EFF6FF; border: 1.8px solid #93C5FD; color: #1E40AF;
+    border-radius: 10px; padding: 6px 11px; font-size: 0.8rem; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+  .qkey:hover { background: #DBEAFE; }
+
+  .guide-box {
+    background: #FFFBF0; border: 2px dashed #E5B93C; border-radius: 14px; padding: 12px 14px;
+    font-size: 0.85rem; color: #4A3D28;
+  }
+  .guide-box ul { margin: 6px 0 0; padding-left: 18px; }
+  .guide-box li { margin-bottom: 4px; }
+
+  .touch-pad { display: none; gap: 8px; margin-top: 8px; }
+  .touch-pad button {
+    flex: 1; padding: 11px; border-radius: 12px; border: 2px solid #FFD35E;
+    background: #272235; color: #fff; font-weight: 900; font-size: 0.92rem; font-family: inherit;
+  }
+
+  /* Role Tabs + Scratch Blocks + SVG Flowcharts */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab-btn {
+    padding: 9px 16px; border-radius: 13px; border: 2px solid #E5D7B5;
+    background: #FFFDF7; color: #4A3D28; font-weight: 900; font-size: 0.88rem;
+    cursor: pointer; font-family: inherit; transition: all .16s;
+  }
+  .tab-btn.active {
+    background: #6CA6FD; color: #FFFFFF; border-color: #2563EB;
+    box-shadow: 0 4px 0 rgba(37,99,235,0.25);
+  }
+  .role-panel { display: none; flex-direction: column; gap: 16px; }
+  .role-panel.active { display: flex; }
+
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .code-col { border-radius: 16px; padding: 15px 16px; }
+  .col-bug { background: #FFF1F2; border: 2px solid #FDA4AF; }
+  .col-fix { background: #ECFDF5; border: 2px solid #6EE7B7; }
+  .col-head { font-weight: 900; font-size: 0.96rem; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .col-bug .col-head { color: #BE123C; }
+  .col-fix .col-head { color: #047857; }
+
+  /* Scratch 3.0 Colored Blocks */
+  .sb-stack { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; font-weight: 800; }
+  .sb {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px;
+    padding: 6px 12px; border-radius: 8px; color: #fff; width: fit-content; max-width: 100%;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.16);
+  }
+  .sb-hat { border-radius: 18px 18px 8px 8px; background: #FFBF00; color: #3D2800; border: 1.5px solid #CC9900; }
+  .sb-ctrl { background: #FFAB19; color: #3A2200; border: 1.5px solid #CF8B17; }
+  .sb-motion { background: #4C97FF; border: 1.5px solid #3373CC; }
+  .sb-looks { background: #9966FF; border: 1.5px solid #774DCB; }
+  .sb-sound { background: #CF63CF; border: 1.5px solid #A63FA6; }
+  .sb-var { background: #FF8C1A; border: 1.5px solid #DB6E00; }
+  .sb-custom { background: #FF6680; border: 1.5px solid #D9455F; }
+  .sb-indent { margin-left: 20px; }
+  .sb-indent2 { margin-left: 40px; }
+  .sb-bug-mark { outline: 2.5px dashed #E11D48; outline-offset: 2px; }
+  .sb-fix-mark { outline: 2.5px solid #059669; outline-offset: 2px; }
+  .sb-note { margin-top: 9px; font-size: 0.82rem; font-weight: 700; color: #3D3322; background: rgba(255,255,255,0.75); padding: 8px 10px; border-radius: 10px; }
+
+  .flow-wrap {
+    background: #FFFDF7; border: 2px solid #BFD7FE; border-radius: 16px; padding: 14px;
+    overflow-x: auto;
+  }
+  .flow-title { font-weight: 900; font-size: 0.95rem; color: #1E3A8A; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .flow-wrap svg { width: 100%; min-width: 720px; height: auto; display: block; }
+
+  /* Infographic & Gallery */
+  .info-frame {
+    border: 2.5px solid #F0D278; border-radius: 16px; overflow: hidden; background: #FFFDF5;
+    cursor: zoom-in; position: relative;
+  }
+  .info-frame img { width: 100%; display: block; }
+  .info-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 11px 16px; background: #FFF8DC; border-top: 2px solid #F0D278;
+    font-size: 0.86rem; font-weight: 800; color: #5C4410;
+  }
+  .cards-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .g-card {
+    background: #FFFDF7; border: 2px solid #E5D7B5; border-radius: 16px; overflow: hidden;
+    cursor: zoom-in; transition: transform .18s, box-shadow .18s;
+  }
+  .g-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(43,36,24,0.12); border-color: #6CA6FD; }
+  .g-card img { width: 100%; aspect-ratio: 1200 / 680; object-fit: cover; display: block; }
+  .g-meta { padding: 10px 13px; }
+  .g-meta h4 { margin: 0 0 3px; font-size: 0.94rem; font-weight: 900; color: #2B2418; }
+  .g-meta p { margin: 0; font-size: 0.8rem; color: #6B5B40; font-weight: 600; }
+
+  /* Quiz */
+  .quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .q-card {
+    background: #FFFDF7; border: 2px solid #E5D7B5; border-radius: 16px; padding: 15px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .q-card h4 { margin: 0; font-size: 0.94rem; font-weight: 900; color: #2B2418; line-height: 1.45; }
+  .q-opts { display: flex; flex-direction: column; gap: 6px; }
+  .q-opt {
+    text-align: left; padding: 8px 11px; border-radius: 10px; border: 1.8px solid #DFCFA8;
+    background: #FFFFFF; color: #3D3322; font-size: 0.83rem; font-weight: 700;
+    cursor: pointer; font-family: inherit; transition: all .15s;
+  }
+  .q-opt:hover:not(:disabled) { background: #FFF8DC; border-color: #E5B93C; }
+  .q-opt.correct { background: #ECFDF5; border-color: #059669; color: #065F46; }
+  .q-opt.wrong { background: #FFF1F2; border-color: #E11D48; color: #9F1239; }
+  .q-exp {
+    display: none; font-size: 0.81rem; font-weight: 700; color: #1E3A8A;
+    background: #EFF6FF; border-left: 4px solid #6CA6FD; padding: 8px 10px; border-radius: 8px;
+  }
+
+  /* References */
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 13px; }
+  .ref-card {
+    display: flex; flex-direction: column; gap: 5px; text-decoration: none;
+    background: #FFFDF7; border: 2px solid #E5D7B5; border-radius: 15px; padding: 14px 16px;
+    transition: all .16s;
+  }
+  .ref-card:hover { border-color: #6CA6FD; background: #F5F9FF; transform: translateY(-2px); }
+  .ref-badge { font-size: 0.72rem; font-weight: 900; color: #1D4ED8; background: #DBEAFE; padding: 2px 9px; border-radius: 999px; width: fit-content; }
+  .ref-card h4 { margin: 2px 0 0; font-size: 0.95rem; font-weight: 900; color: #2B2418; }
+  .ref-card p { margin: 0; font-size: 0.8rem; color: #6B5B40; }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); z-index: 9999;
+    display: none; align-items: center; justify-content: center; flex-direction: column;
+    padding: 20px; gap: 12px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 94vw; max-height: 82vh; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); background: #fff; }
+  .lb-bar { display: flex; align-items: center; gap: 12px; color: #fff; font-weight: 800; font-size: 0.92rem; flex-wrap: wrap; justify-content: center; }
+  .lb-btn { background: #FFD35E; color: #3D2800; border: none; border-radius: 10px; padding: 7px 14px; font-weight: 900; cursor: pointer; font-family: inherit; }
+
+  @media (max-width: 980px) {
+    .sim-grid { grid-template-columns: 1fr; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .touch-pad { display: flex; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="pill">🦀 Scratch 3.0 互動除錯教室｜原始專案 #1327465885</div>
+    <h1>《<span>螃蟹崛起：飛螯射擊大作戰</span>》全面健檢與遊戲式教學</h1>
+    <p>完整保留原專案 4 格巨獸片頭、紅螃蟹、左／右飛螯子彈與中彈大喊「啊~」的科學怪人等 15 項素材！親手切換「原版地雷」與「優化完美版」試玩，一次學會非阻塞無敵幀、連發分身定位、動態難度與清場狀態機。</p>
+    <div class="res-bar">
+      <a class="btn btn-yellow" href="./crab-shooter-2026_optimized.sb3" download>⬇ 下載優化版 .sb3（可直接匯入 Scratch）</a>
+      <a class="btn btn-blue" href="https://docs.google.com/document/d/1-P6-DIrx5Ff3F-tdJ4YPfO6W133qDnBbgjRfCRmHAB0/edit" target="_blank" rel="noopener">📄 開啟 Google 教學講義</a>
+      <a class="btn btn-cream" href="https://scratch.mit.edu/projects/1327465885/editor/" target="_blank" rel="noopener">🧩 開啟原始 Scratch 專案</a>
+      <a class="btn btn-cream" href="../index.html">🏠 返回 nkes_angel 目錄</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- 1. Gamified Mission HUD -->
+  <section class="hud" aria-label="學習任務進度">
+    <div class="hud-top">
+      <div class="hud-title">🏆 飛螯除錯冒險任務 <span class="rank-badge" id="rankBadge">見習小螃蟹</span></div>
+      <div class="xp-wrap">
+        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+        <div class="xp-txt" id="xpTxt">0 / 600 XP</div>
+      </div>
+    </div>
+    <div class="missions">
+      <div class="m-item" id="m1"><span class="m-dot">1</span>按 S 鍵或按鈕秒跳 4 格片頭 (+100)</div>
+      <div class="m-item" id="m2"><span class="m-dot">2</span>在原版模式踩中 1 個地雷 Bug (+100)</div>
+      <div class="m-item" id="m3"><span class="m-dot">3</span>用雙螯飛彈擊破 5 隻科學怪人 (+100)</div>
+      <div class="m-item" id="m4"><span class="m-dot">4</span>於優化版打滿 20 分成功過關 (+100)</div>
+      <div class="m-item" id="m5"><span class="m-dot">5</span>檢視角色積木對照與雙軌流程圖 (+100)</div>
+      <div class="m-item" id="m6"><span class="m-dot">6</span>除錯闖關測驗答對 4 題以上 (+100)</div>
+    </div>
+  </section>
+
+  <!-- 2. Interactive Playable Stage -->
+  <section class="sec" id="stageSec">
+    <div class="sec-head">
+      <h2 class="sec-title">🎮 互動模擬舞台（480×360 原素材即時遊玩）</h2>
+      <span class="sec-tag">支援滑鼠 / 鍵盤 ← → 空白鍵 / 手機觸控</span>
+    </div>
+    <div class="sim-grid">
+      <div class="stage-wrap">
+        <div class="stage-bar">
+          <div class="flag-group">
+            <button class="sbtn sbtn-green" id="btnStart">🚩 綠旗開始</button>
+            <button class="sbtn sbtn-skip" id="btnSkip">⏭ 按 S 跳過片頭</button>
+            <button class="sbtn sbtn-red" id="btnStop">⏹ 停止</button>
+          </div>
+          <button class="sbtn sbtn-mute" id="btnMute">🔊 音效開</button>
+        </div>
+        <canvas id="stageCanvas" width="480" height="360"></canvas>
+        <div class="touch-pad">
+          <button id="tLeft">◀ 左移</button>
+          <button id="tFire">🔥 按住連發飛螯</button>
+          <button id="tRight">右移 ▶</button>
+        </div>
+        <div class="bug-toast" id="bugToast">💡 點「🚩 綠旗開始」體驗 4 格電影片頭，或按「⏭ 跳過片頭」立即開戰！</div>
+      </div>
+
+      <div class="ctrl-panel">
+        <div class="mode-switch">
+          <button class="mode-btn active-opt" id="modeOpt">
+            <b>✅ 執行優化完美版</b>
+            <span>S 跳片頭｜30 幀閃爍無敵｜按住連發｜20 分過關</span>
+          </button>
+          <button class="mode-btn" id="modeBug">
+            <b>❌ 模擬原版地雷</b>
+            <span>卡死貼臉｜放開才射鬼影彈｜21 分才贏｜漏藏得分</span>
+          </button>
+        </div>
+
+        <div class="vars-grid">
+          <div class="var-box"><span class="var-lbl">目前場景狀態</span><span class="var-val" id="vScene">待機</span></div>
+          <div class="var-box"><span class="var-lbl">得分 / 目標</span><span class="var-val" id="vScore">0 / 20</span></div>
+          <div class="var-box"><span class="var-lbl">玩家生命</span><span class="var-val" id="vHp">3</span></div>
+          <div class="var-box"><span class="var-lbl">無敵保護幀</span><span class="var-val" id="vInv">0 幀</span></div>
+          <div class="var-box"><span class="var-lbl">敵人追蹤速度</span><span class="var-val" id="vSpd">2.20 點/幀</span></div>
+          <div class="var-box"><span class="var-lbl">場上活躍分身</span><span class="var-val" id="vClones">0</span></div>
+        </div>
+
+        <div>
+          <div style="font-size:0.82rem;font-weight:900;color:#5C4E38;margin-bottom:6px;">⚡ 教學除錯快捷鍵（優化版 .sb3 同步內建）：</div>
+          <div class="quick-bar">
+            <button class="qkey" data-jump="intro">1：播片頭</button>
+            <button class="qkey" data-jump="play">2：直接開戰</button>
+            <button class="qkey" data-jump="win">3：測試過關</button>
+            <button class="qkey" data-jump="gameover">4：測試 GameOver</button>
+            <button class="qkey" data-jump="restart">R：清場重開</button>
+          </div>
+        </div>
+
+        <div class="guide-box">
+          <b>🔎 推薦體驗對照玩法（1 分鐘看懂 8 大 Bug）：</b>
+          <ul>
+            <li><b>找碴 1（站樁卡死）</b>：切到「❌ 原版地雷」故意被科學怪人撞到，你會發現螃蟹完全動不了！切回優化版則會半透明閃爍 1 秒並自由逃跑。</li>
+            <li><b>找碴 2（空地鬼影彈）</b>：原版模式「按住滑鼠左鍵不放 → 拖到舞台另一邊放開」，子彈竟會從剛剛站過的空地飛出！優化版改為按住自動連發、精準跟隨。</li>
+            <li><b>找碴 3（過關與漏藏變數）</b>：原版打滿 20 分沒過關（要 21 分），而且進入 GameOver 後左上角「得分」還卡在畫面上沒藏起來！</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Blocks Comparison & Dual-Track SVG Flowcharts -->
+  <section class="sec" id="flowSec">
+    <div class="sec-head">
+      <h2 class="sec-title">🧩 四大物件 Scratch 積木對照 × 雙軌標準 SVG 流程圖</h2>
+      <span class="sec-tag">點擊分頁逐一解構 4 個物件</span>
+    </div>
+
+    <div class="tabs" id="roleTabs">
+      <button class="tab-btn active" data-role="r-stage">1. 舞台 Stage</button>
+      <button class="tab-btn" data-role="r-player">2. 玩家（紅螃蟹）</button>
+      <button class="tab-btn" data-role="r-bullet">3. 子彈（左右飛螯）</button>
+      <button class="tab-btn" data-role="r-enemy">4. 敵人（追蹤科學怪人）</button>
+    </div>
+
+    <!-- Role 1: Stage -->
+    <div class="role-panel active" id="r-stage">
+      <div class="compare-grid">
+        <div class="code-col col-bug">
+          <div class="col-head">❌ 原版舞台積木（漏藏得分＋片頭卡死 13 秒）</div>
+          <div class="sb-stack">
+            <div class="sb sb-hat">當收到 [gameover]</div>
+            <div class="sb sb-looks">背景換成 [GAMEOVER]</div>
+            <div class="sb sb-var sb-bug-mark">隱藏變數 [玩家生命]</div>
+            <div class="sb sb-var sb-bug-mark">隱藏變數 [玩家生命] ◀ 複製貼上重複兩次！</div>
+            <div class="sb sb-hat" style="margin-top:8px;">當綠旗被點擊</div>
+            <div class="sb sb-looks">背景換成 [1] → 等 2 秒 → 像素化 +20 ×5 ...</div>
+            <div class="sb sb-ctrl sb-bug-mark">全程無跳過鍵，開頭也未清除圖像效果！</div>
+          </div>
+          <div class="sb-note">診斷結果：過關與 GameOver 腳本皆忘記隱藏「得分」，且重測一次遊戲必須硬等 13 秒片頭。</div>
+        </div>
+        <div class="code-col col-fix">
+          <div class="col-head">✅ 優化舞台積木（封裝清場積木＋按 S 秒跳片頭）</div>
+          <div class="sb-stack">
+            <div class="sb sb-custom sb-fix-mark">定義 清場並切換狀態 (目標背景)</div>
+            <div class="sb sb-var sb-indent">隱藏變數 [玩家生命]；隱藏變數 [得分]</div>
+            <div class="sb sb-looks sb-indent">圖像效果清除</div>
+            <div class="sb sb-hat sb-indent sb-fix-mark">廣播訊息 [清場重置] 並等待</div>
+            <div class="sb sb-looks sb-indent">背景換成 (目標背景)</div>
+            <div class="sb sb-ctrl" style="margin-top:6px;">片頭等待切片：重複 20 次 { 若 &lt;S 鍵按下&gt; 設 _跳過=1；否則等 0.1 秒 }</div>
+          </div>
+          <div class="sb-note">升級亮點：新增 1/2/3/4/R 除錯熱鍵、移除未用變數 my variable，場景轉換零殘留！</div>
+        </div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow-title">📐 舞台 Stage 雙軌程式流程圖（主控片頭流程 ∥ 事件狀態總控）</div>
+        <svg viewBox="0 0 920 270" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+          <defs>
+            <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+          </defs>
+          <rect x="10" y="10" width="900" height="118" rx="14" fill="#FFFBEB" stroke="#F59E0B" stroke-dasharray="6,4"/>
+          <text x="24" y="31" font-size="13" font-weight="900" fill="#B45309">主軌：片頭故事播放與開戰控制</text>
+          <rect x="26" y="48" width="110" height="42" rx="21" fill="#FFD35E" stroke="#D97706" stroke-width="2"/>
+          <text x="81" y="74" text-anchor="middle" font-size="13" font-weight="900" fill="#3D2800">綠旗開始</text>
+          <line x1="136" y1="69" x2="168" y2="69" stroke="#475569" stroke-width="2" marker-end="url(#arr1)"/>
+          <rect x="172" y="46" width="150" height="46" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+          <text x="247" y="66" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3A8A">清除特效＋隱藏雙變數</text>
+          <text x="247" y="83" text-anchor="middle" font-size="11" fill="#334155">廣播 [清場重置] 並等待</text>
+          <line x1="322" y1="69" x2="356" y2="69" stroke="#475569" stroke-width="2" marker-end="url(#arr1)"/>
+          <polygon points="432,38 508,69 432,100 356,69" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="432" y="66" text-anchor="middle" font-size="12" font-weight="900" fill="#92400E">按下 S 鍵？</text>
+          <text x="432" y="81" text-anchor="middle" font-size="10.5" fill="#92400E">(0.1s 切片偵測)</text>
+          <line x1="508" y1="69" x2="564" y2="69" stroke="#475569" stroke-width="2" marker-end="url(#arr1)"/>
+          <text x="535" y="61" text-anchor="middle" font-size="11" font-weight="900" fill="#059669">否：續播 1~4</text>
+          <rect x="568" y="46" width="144" height="46" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+          <text x="640" y="66" text-anchor="middle" font-size="12" font-weight="800" fill="#065F46">像素化轉場 1→4</text>
+          <text x="640" y="83" text-anchor="middle" font-size="11" fill="#047857">特效歸零</text>
+          <line x1="712" y1="69" x2="748" y2="69" stroke="#475569" stroke-width="2" marker-end="url(#arr1)"/>
+          <path d="M432,100 L432,118 L824,118 L824,94" fill="none" stroke="#E11D48" stroke-width="2" marker-end="url(#arr1)"/>
+          <text x="612" y="113" text-anchor="middle" font-size="11" font-weight="900" fill="#E11D48">是：立刻跳過片頭！</text>
+          <rect x="752" y="46" width="142" height="46" rx="12" fill="#6CA6FD" stroke="#1D4ED8" stroke-width="2"/>
+          <text x="823" y="66" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">顯示 得分＋生命</text>
+          <text x="823" y="83" text-anchor="middle" font-size="11" fill="#EFF6FF">廣播 [開始玩遊戲]</text>
+
+          <rect x="10" y="142" width="900" height="116" rx="14" fill="#F0F9FF" stroke="#60A5FA" stroke-dasharray="6,4"/>
+          <text x="24" y="163" font-size="13" font-weight="900" fill="#1D4ED8">副軌：結局收尾與 1 / 2 / 3 / 4 / R 除錯狀態機</text>
+          <rect x="26" y="182" width="170" height="46" rx="23" fill="#FEE2E2" stroke="#E11D48" stroke-width="2"/>
+          <text x="111" y="202" text-anchor="middle" font-size="12" font-weight="900" fill="#9F1239">收到 [過關] 或 [gameover]</text>
+          <text x="111" y="218" text-anchor="middle" font-size="10.5" fill="#9F1239">或按下 1/2/3/4/R 熱鍵</text>
+          <line x1="196" y1="205" x2="238" y2="205" stroke="#475569" stroke-width="2" marker-end="url(#arr1)"/>
+          <rect x="242" y="182" width="215" height="46" rx="8" fill="#FCE7F3" stroke="#DB2777" stroke-width="2"/>
+          <text x="349" y="202" text-anchor="middle" font-size="12.5" font-weight="900" fill="#9D174D">呼叫 [清場並切換狀態]</text>
+          <text x="349" y="219" text-anchor="middle" font-size="11" fill="#831843">同步隱藏「玩家生命」＋「得分」</text>
+          <line x1="457" y1="205" x2="498" y2="205" stroke="#475569" stroke-width="2" marker-end="url(#arr1)"/>
+          <rect x="502" y="182" width="190" height="46" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+          <text x="597" y="202" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3A8A">廣播 [清場重置] 並等待</text>
+          <text x="597" y="219" text-anchor="middle" font-size="11" fill="#334155">確保全角色分身清空</text>
+          <line x1="692" y1="205" x2="734" y2="205" stroke="#475569" stroke-width="2" marker-end="url(#arr1)"/>
+          <rect x="738" y="184" width="156" height="42" rx="21" fill="#34D399" stroke="#059669" stroke-width="2"/>
+          <text x="816" y="210" text-anchor="middle" font-size="12.5" font-weight="900" fill="#064E3B">乾淨呈現目標背景</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Role 2: Player -->
+    <div class="role-panel" id="r-player">
+      <div class="compare-grid">
+        <div class="code-col col-bug">
+          <div class="col-head">❌ 原版玩家積木（碰撞站樁鎖死＋差一分才過關）</div>
+          <div class="sb-stack">
+            <div class="sb sb-ctrl">重複無限次</div>
+            <div class="sb sb-motion sb-indent">x 座標設為 (滑鼠的 x)</div>
+            <div class="sb sb-ctrl sb-indent">如果 &lt;碰到 敵人&gt; 那麼</div>
+            <div class="sb sb-var sb-indent2">玩家生命 改變 -1</div>
+            <div class="sb sb-ctrl sb-indent2 sb-bug-mark">等待直到 &lt;不成立 碰到 敵人&gt; ◀ 卡死移動！</div>
+            <div class="sb sb-ctrl sb-indent sb-bug-mark">如果 &lt;得分 &gt; 20&gt; → 廣播 [過關] ◀ 需 21 分！</div>
+          </div>
+          <div class="sb-note">診斷結果：被敵人碰到的瞬間迴圈卡在「等待直到」，螃蟹完全無法跟隨滑鼠逃走；加上 y=-175 過低裁腳。</div>
+        </div>
+        <div class="code-col col-fix">
+          <div class="col-head">✅ 優化玩家積木（30 幀閃爍無敵＋雙螯開合）</div>
+          <div class="sb-stack">
+            <div class="sb sb-ctrl">重複無限次（站位抬高至 y = -142）</div>
+            <div class="sb sb-motion sb-indent">x 座標設為 限幅(滑鼠 x, -215 ~ 215)；每 8 幀換雙螯</div>
+            <div class="sb sb-ctrl sb-indent sb-fix-mark">如果 &lt;_無敵幀 &gt; 0&gt; 那麼：_無敵幀 -1；幻影閃爍</div>
+            <div class="sb sb-ctrl sb-indent">否則（可受傷）：若 &lt;碰到 敵人&gt; → 生命 -1；_無敵幀 設 30</div>
+            <div class="sb sb-ctrl sb-indent sb-fix-mark">如果 &lt;得分 &gt; 19&gt; → 廣播 [過關] 並停止這個程式</div>
+            <div class="sb sb-ctrl sb-indent">如果 &lt;玩家生命 &lt; 1&gt; → 廣播 [gameover] 並停止這個程式</div>
+          </div>
+          <div class="sb-note">升級亮點：非阻塞設計讓受傷後仍能絲滑走位，搭配幻影閃爍提示無敵保護倒數！</div>
+        </div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow-title">📐 玩家（紅螃蟹）雙軌程式流程圖（主迴圈非阻塞判定 ∥ 清場初始化軌）</div>
+        <svg viewBox="0 0 920 265" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+          <defs><marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker></defs>
+          <rect x="10" y="10" width="900" height="150" rx="14" fill="#FEF2F2" stroke="#F87171" stroke-dasharray="6,4"/>
+          <text x="24" y="31" font-size="13" font-weight="900" fill="#B91C1C">主軌：每幀 30fps 非阻塞移動、無敵保護與勝負判定</text>
+          <rect x="24" y="54" width="118" height="42" rx="21" fill="#FFD35E" stroke="#D97706" stroke-width="2"/>
+          <text x="83" y="80" text-anchor="middle" font-size="12" font-weight="900" fill="#3D2800">收到 [開始玩遊戲]</text>
+          <line x1="142" y1="75" x2="174" y2="75" stroke="#475569" stroke-width="2" marker-end="url(#arr2)"/>
+          <rect x="178" y="52" width="154" height="46" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+          <text x="255" y="72" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3A8A">跟隨滑鼠 X（y=-142）</text>
+          <text x="255" y="88" text-anchor="middle" font-size="11" fill="#334155">每 8 幀切換 crab-a/b</text>
+          <line x1="332" y1="75" x2="366" y2="75" stroke="#475569" stroke-width="2" marker-end="url(#arr2)"/>
+          <polygon points="442,42 518,75 442,108 366,75" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="442" y="73" text-anchor="middle" font-size="12" font-weight="900" fill="#92400E">_無敵幀 &gt; 0？</text>
+          <text x="442" y="88" text-anchor="middle" font-size="10" fill="#92400E">免傷倒數中</text>
+          <line x1="518" y1="75" x2="562" y2="75" stroke="#059669" stroke-width="2" marker-end="url(#arr2)"/>
+          <text x="540" y="67" text-anchor="middle" font-size="11" font-weight="900" fill="#059669">是</text>
+          <rect x="566" y="48" width="144" height="46" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+          <text x="638" y="68" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065F46">_無敵幀 減 1</text>
+          <text x="638" y="85" text-anchor="middle" font-size="10.5" fill="#047857">幻影 0 / 55 閃爍</text>
+          <path d="M442,108 L442,134 L562,134" fill="none" stroke="#E11D48" stroke-width="2" marker-end="url(#arr2)"/>
+          <text x="500" y="128" text-anchor="middle" font-size="11" font-weight="900" fill="#E11D48">否：碰敵人扣血</text>
+          <rect x="566" y="110" width="144" height="38" rx="8" fill="#FFE4E6" stroke="#E11D48" stroke-width="2"/>
+          <text x="638" y="133" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9F1239">生命 -1；設無敵 30 幀</text>
+          <line x1="710" y1="75" x2="748" y2="75" stroke="#475569" stroke-width="2" marker-end="url(#arr2)"/>
+          <line x1="710" y1="129" x2="748" y2="100" stroke="#475569" stroke-width="2" marker-end="url(#arr2)"/>
+          <rect x="752" y="56" width="144" height="58" rx="10" fill="#6CA6FD" stroke="#1D4ED8" stroke-width="2"/>
+          <text x="824" y="76" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">勝負檢查</text>
+          <text x="824" y="93" text-anchor="middle" font-size="10.5" fill="#EFF6FF">得分&gt;19 → 廣播過關</text>
+          <text x="824" y="107" text-anchor="middle" font-size="10.5" fill="#EFF6FF">生命&lt;1 → GameOver</text>
+
+          <rect x="10" y="172" width="900" height="80" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-dasharray="6,4"/>
+          <text x="24" y="193" font-size="12.5" font-weight="900" fill="#334155">副軌：統一清場重置</text>
+          <rect x="24" y="202" width="170" height="38" rx="19" fill="#E2E8F0" stroke="#64748B" stroke-width="2"/>
+          <text x="109" y="226" text-anchor="middle" font-size="12" font-weight="900" fill="#1E293B">收到 [清場重置] / 綠旗</text>
+          <line x1="194" y1="221" x2="244" y2="221" stroke="#475569" stroke-width="2" marker-end="url(#arr2)"/>
+          <rect x="248" y="202" width="380" height="38" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <text x="438" y="226" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">停止其他程式 → 隱藏 → 圖像效果清除 → _無敵幀 歸 0</text>
+          <line x1="628" y1="221" x2="678" y2="221" stroke="#475569" stroke-width="2" marker-end="url(#arr2)"/>
+          <rect x="682" y="202" width="150" height="38" rx="19" fill="#34D399" stroke="#059669" stroke-width="2"/>
+          <text x="757" y="226" text-anchor="middle" font-size="12" font-weight="900" fill="#064E3B">安全待機零殘留</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Role 3: Bullet -->
+    <div class="role-panel" id="r-bullet">
+      <div class="compare-grid">
+        <div class="code-col col-bug">
+          <div class="col-head">❌ 原版子彈積木（放開才射＋拖曳射出空地鬼影彈）</div>
+          <div class="sb-stack">
+            <div class="sb sb-ctrl">重複無限次</div>
+            <div class="sb sb-motion sb-indent">定位到 [玩家]</div>
+            <div class="sb sb-ctrl sb-indent">如果 &lt;滑鼠鍵被按下&gt; 那麼</div>
+            <div class="sb sb-ctrl sb-indent2 sb-bug-mark">等待直到 &lt;不成立 滑鼠鍵被按下&gt; ◀ 停跟玩家！</div>
+            <div class="sb sb-ctrl sb-indent2">建立自己的分身 ◀ 放開瞬間在舊空地生成！</div>
+            <div class="sb sb-ctrl sb-bug-mark" style="margin-top:6px;">當分身產生：缺 _role 隔離，碰敵人硬等 0.05 秒</div>
+          </div>
+          <div class="sb-note">診斷結果：按住滑鼠移動再放開，子彈本尊留在舊座標，會從空無一物的半空中發射飛螯！</div>
+        </div>
+        <div class="code-col col-fix">
+          <div class="col-head">✅ 優化子彈積木（按住自動連發＋分身即時定位雙螯）</div>
+          <div class="sb-stack">
+            <div class="sb sb-ctrl">當收到 [開始玩遊戲] → 若 &lt;_role = main&gt; 重複無限次</div>
+            <div class="sb sb-ctrl sb-indent sb-fix-mark">如果 &lt;滑鼠鍵按下 或 空白鍵按下&gt; → 建立分身；等 0.16 秒</div>
+            <div class="sb sb-ctrl" style="margin-top:6px;">當分身產生</div>
+            <div class="sb sb-var sb-indent">_role 設為 clone</div>
+            <div class="sb sb-motion sb-indent sb-fix-mark">定位到 [玩家]；y 改變 24</div>
+            <div class="sb sb-looks sb-indent">若 &lt;x &gt; 0&gt; 換右螯 [crab-a2]，否則左螯 [crab-a]；播 [pop]</div>
+            <div class="sb sb-ctrl sb-indent">重複直到 &lt;碰邊緣 或 碰敵人&gt;：y +14 → 碰敵人等 0.02s 刪除</div>
+          </div>
+          <div class="sb-note">升級亮點：分身誕生當下才讀玩家位置，徹底消滅鬼影彈，完整保留左右螯創意！</div>
+        </div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow-title">📐 子彈（左右飛螯）雙軌程式流程圖（本尊連發控制 ∥ 分身飛行與自毀）</div>
+        <svg viewBox="0 0 920 260" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+          <defs><marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker></defs>
+          <rect x="10" y="10" width="900" height="106" rx="14" fill="#EFF6FF" stroke="#60A5FA" stroke-dasharray="6,4"/>
+          <text x="24" y="31" font-size="13" font-weight="900" fill="#1D4ED8">主軌（本尊 _role = main）：偵測滑鼠／空白鍵連發</text>
+          <rect x="26" y="48" width="128" height="42" rx="21" fill="#FFD35E" stroke="#D97706" stroke-width="2"/>
+          <text x="90" y="74" text-anchor="middle" font-size="12" font-weight="900" fill="#3D2800">收到 [開始玩遊戲]</text>
+          <line x1="154" y1="69" x2="196" y2="69" stroke="#475569" stroke-width="2" marker-end="url(#arr3)"/>
+          <polygon points="274,38 352,69 274,100 196,69" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+          <text x="274" y="66" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1E40AF">_role = main？</text>
+          <text x="274" y="81" text-anchor="middle" font-size="10" fill="#1E40AF">隔離分身誤觸</text>
+          <line x1="352" y1="69" x2="404" y2="69" stroke="#059669" stroke-width="2" marker-end="url(#arr3)"/>
+          <polygon points="494,38 584,69 494,100 404,69" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="494" y="66" text-anchor="middle" font-size="11.5" font-weight="900" fill="#92400E">滑鼠或空白鍵</text>
+          <text x="494" y="81" text-anchor="middle" font-size="11" fill="#92400E">按住中？</text>
+          <line x1="584" y1="69" x2="634" y2="69" stroke="#475569" stroke-width="2" marker-end="url(#arr3)"/>
+          <rect x="638" y="46" width="248" height="46" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+          <text x="762" y="66" text-anchor="middle" font-size="12" font-weight="900" fill="#065F46">建立自己的分身 → 等待 0.16 秒</text>
+          <text x="762" y="83" text-anchor="middle" font-size="10.5" fill="#047857">不阻塞玩家，流暢自動連發！</text>
+
+          <rect x="10" y="130" width="900" height="118" rx="14" fill="#FFFBEB" stroke="#F59E0B" stroke-dasharray="6,4"/>
+          <text x="24" y="151" font-size="13" font-weight="900" fill="#B45309">副軌（分身 _role = clone）：定位玩家、切換左右螯與命中自毀</text>
+          <rect x="26" y="172" width="112" height="42" rx="21" fill="#FFAB19" stroke="#B45309" stroke-width="2"/>
+          <text x="82" y="198" text-anchor="middle" font-size="12" font-weight="900" fill="#3A2200">當分身產生</text>
+          <line x1="138" y1="193" x2="168" y2="193" stroke="#475569" stroke-width="2" marker-end="url(#arr3)"/>
+          <rect x="172" y="168" width="186" height="50" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+          <text x="265" y="189" text-anchor="middle" font-size="12" font-weight="900" fill="#1E3A8A">_role=clone；定位到[玩家]</text>
+          <text x="265" y="206" text-anchor="middle" font-size="11" fill="#334155">x&gt;0 換右螯 / 否則左螯 + pop</text>
+          <line x1="358" y1="193" x2="394" y2="193" stroke="#475569" stroke-width="2" marker-end="url(#arr3)"/>
+          <rect x="398" y="170" width="146" height="46" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <text x="471" y="190" text-anchor="middle" font-size="12" font-weight="800" fill="#1E293B">向上高速飛行</text>
+          <text x="471" y="206" text-anchor="middle" font-size="11" fill="#475569">y 座標改變 +14</text>
+          <line x1="544" y1="193" x2="582" y2="193" stroke="#475569" stroke-width="2" marker-end="url(#arr3)"/>
+          <polygon points="658,162 734,193 658,224 582,193" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="658" y="190" text-anchor="middle" font-size="11.5" font-weight="900" fill="#92400E">碰邊緣 或</text>
+          <text x="658" y="205" text-anchor="middle" font-size="11.5" font-weight="900" fill="#92400E">碰敵人？</text>
+          <path d="M658,224 L658,240 L471,240 L471,218" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#arr3)"/>
+          <text x="565" y="236" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569">否：繼續往上飛</text>
+          <line x1="734" y1="193" x2="770" y2="193" stroke="#E11D48" stroke-width="2" marker-end="url(#arr3)"/>
+          <rect x="774" y="172" width="122" height="42" rx="21" fill="#FEE2E2" stroke="#E11D48" stroke-width="2"/>
+          <text x="835" y="197" text-anchor="middle" font-size="12" font-weight="900" fill="#9F1239">等 0.02s 刪除</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Role 4: Enemy -->
+    <div class="role-panel" id="r-enemy">
+      <div class="compare-grid">
+        <div class="code-col col-bug">
+          <div class="col-head">❌ 原版敵人積木（0.2 秒屍體護盾＋頭上蒸發）</div>
+          <div class="sb-stack">
+            <div class="sb sb-ctrl">當分身產生 → 重複無限次</div>
+            <div class="sb sb-motion sb-indent">面朝 [玩家]；移動 2 點（固定偏慢）</div>
+            <div class="sb sb-ctrl sb-indent">如果 &lt;碰到 子彈&gt; 那麼</div>
+            <div class="sb sb-looks sb-indent2">造型換成 [2]（啊~）；得分 +1</div>
+            <div class="sb sb-ctrl sb-indent2 sb-bug-mark">等待 0.2 秒才刪除 ◀ 屍體還會撞傷玩家、擋子彈！</div>
+            <div class="sb sb-ctrl sb-indent sb-bug-mark">若 &lt;y &lt; -160&gt; 刪除 ◀ 在玩家 y=-175 頭頂就消失！</div>
+          </div>
+          <div class="sb-note">診斷結果：屍體停留 0.2 秒形成「隱形護盾」，且內建超好笑的 wolf howl 音效竟完全沒用到！</div>
+        </div>
+        <div class="code-col col-fix">
+          <div class="col-head">✅ 優化敵人積木（動作分離零護盾＋漸進增速爆裂）</div>
+          <div class="sb-stack">
+            <div class="sb sb-ctrl">當分身產生 → 設 _role=clone；造型 [1]；尺寸 35%；顯示</div>
+            <div class="sb sb-ctrl sb-indent sb-fix-mark">重複直到 &lt;碰到 子彈 或 y 座標 &lt; -168&gt;</div>
+            <div class="sb sb-motion sb-indent2 sb-fix-mark">面朝 [玩家]；移動 (2.2 + 得分 / 15) 點</div>
+            <div class="sb sb-ctrl sb-indent">如果 &lt;碰到 子彈&gt; 那麼（已跳出戰鬥迴圈！）</div>
+            <div class="sb sb-var sb-indent2">得分 +1；換造型 [2]（啊~）；播音效 [wolf howl]</div>
+            <div class="sb sb-looks sb-indent2 sb-fix-mark">重複 5 次：尺寸 +5；幻影效果 +20（爆裂淡出）</div>
+            <div class="sb sb-ctrl sb-indent">刪除此分身</div>
+          </div>
+          <div class="sb-note">升級亮點：中彈瞬間即跳離碰撞判定再播動畫，既有「啊~」狼嚎喜感又絕不擋彈誤傷！</div>
+        </div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow-title">📐 敵人（科學怪人）雙軌程式流程圖（本尊動態刷怪 ∥ 分身追蹤與爆裂分離）</div>
+        <svg viewBox="0 0 920 265" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+          <defs><marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker></defs>
+          <rect x="10" y="10" width="900" height="100" rx="14" fill="#ECFDF5" stroke="#34D399" stroke-dasharray="6,4"/>
+          <text x="24" y="31" font-size="13" font-weight="900" fill="#047857">主軌（本尊 _role = main）：頂部隨機座標與動態難度刷怪</text>
+          <rect x="26" y="46" width="136" height="42" rx="21" fill="#FFD35E" stroke="#D97706" stroke-width="2"/>
+          <text x="94" y="72" text-anchor="middle" font-size="12" font-weight="900" fill="#3D2800">收到 [開始玩遊戲]</text>
+          <line x1="162" y1="67" x2="206" y2="67" stroke="#475569" stroke-width="2" marker-end="url(#arr4)"/>
+          <rect x="210" y="45" width="210" height="44" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+          <text x="315" y="65" text-anchor="middle" font-size="12" font-weight="800" fill="#065F46">僅 _role = main 執行</text>
+          <text x="315" y="81" text-anchor="middle" font-size="11" fill="#047857">定位 x=隨機(-210~210), y=175</text>
+          <line x1="420" y1="67" x2="466" y2="67" stroke="#475569" stroke-width="2" marker-end="url(#arr4)"/>
+          <rect x="470" y="45" width="160" height="44" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+          <text x="550" y="72" text-anchor="middle" font-size="12" font-weight="900" fill="#1E3A8A">建立自己的分身</text>
+          <line x1="630" y1="67" x2="674" y2="67" stroke="#475569" stroke-width="2" marker-end="url(#arr4)"/>
+          <rect x="678" y="45" width="214" height="44" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="785" y="65" text-anchor="middle" font-size="11.5" font-weight="900" fill="#92400E">等待 max(0.65, 1.2-得分×0.025)</text>
+          <text x="785" y="81" text-anchor="middle" font-size="10.5" fill="#92400E">分數越高，出怪越緊湊！</text>
+
+          <rect x="10" y="124" width="900" height="128" rx="14" fill="#F0F9FF" stroke="#60A5FA" stroke-dasharray="6,4"/>
+          <text x="24" y="145" font-size="13" font-weight="900" fill="#1D4ED8">副軌（分身 _role = clone）：追蹤迫近 → 中彈跳離碰撞 → 爆裂淡出</text>
+          <rect x="26" y="168" width="110" height="42" rx="21" fill="#FFAB19" stroke="#B45309" stroke-width="2"/>
+          <text x="81" y="194" text-anchor="middle" font-size="12" font-weight="900" fill="#3A2200">當分身產生</text>
+          <line x1="136" y1="189" x2="168" y2="189" stroke="#475569" stroke-width="2" marker-end="url(#arr4)"/>
+          <rect x="172" y="166" width="176" height="46" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2"/>
+          <text x="260" y="186" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3A8A">面朝 [玩家] 追蹤</text>
+          <text x="260" y="203" text-anchor="middle" font-size="11" fill="#334155">移動 (2.2 + 得分/15) 點</text>
+          <line x1="348" y1="189" x2="384" y2="189" stroke="#475569" stroke-width="2" marker-end="url(#arr4)"/>
+          <polygon points="462,158 540,189 462,220 384,189" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="462" y="186" text-anchor="middle" font-size="11.5" font-weight="900" fill="#92400E">碰子彈 或</text>
+          <text x="462" y="201" text-anchor="middle" font-size="11.5" font-weight="900" fill="#92400E">y &lt; -168？</text>
+          <path d="M462,220 L462,240 L260,240 L260,214" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#arr4)"/>
+          <text x="360" y="236" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569">否：持續鎖定追蹤</text>
+          <line x1="540" y1="189" x2="578" y2="189" stroke="#059669" stroke-width="2" marker-end="url(#arr4)"/>
+          <rect x="582" y="164" width="188" height="50" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+          <text x="676" y="185" text-anchor="middle" font-size="11.5" font-weight="900" fill="#065F46">中彈：+1分＋換「啊~」</text>
+          <text x="676" y="202" text-anchor="middle" font-size="10.5" fill="#047857">播 wolf howl＋5步膨脹淡出</text>
+          <line x1="770" y1="189" x2="800" y2="189" stroke="#E11D48" stroke-width="2" marker-end="url(#arr4)"/>
+          <rect x="804" y="168" width="92" height="42" rx="21" fill="#FEE2E2" stroke="#E11D48" stroke-width="2"/>
+          <text x="850" y="194" text-anchor="middle" font-size="12" font-weight="900" fill="#9F1239">刪除分身</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. High-Res Infographic -->
+  <section class="sec" id="infoSec">
+    <div class="sec-head">
+      <h2 class="sec-title">🖼️ 重點整理總覽資訊圖表（原版 vs 優化一張看懂）</h2>
+      <span class="sec-tag">點擊圖片開啟全螢幕燈箱檢視</span>
+    </div>
+    <div class="info-frame" id="openInfoLb">
+      <img src="./crab-shooter-2026_infographic.png" alt="螃蟹崛起：飛螯射擊大作戰全面健檢與優化總覽資訊圖表">
+      <div class="info-bar">
+        <span>✨ 包含 4 物件原版痛點對照、核心數值公式與射擊遊戲五大黃金法則</span>
+        <a class="btn btn-yellow" href="./crab-shooter-2026_infographic.png" download onclick="event.stopPropagation()">⬇ 下載高解析度 PNG</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Role-Mapped Diagram Cards Gallery -->
+  <section class="sec" id="gallerySec">
+    <div class="sec-head">
+      <h2 class="sec-title">🗂️ 對應角色教學圖卡藝廊（支援全螢幕燈箱與鍵盤翻頁）</h2>
+      <span class="sec-tag">點任一張放大，按 ← / → 切換、Esc 關閉</span>
+    </div>
+    <div class="cards-4" id="cardGallery">
+      <div class="g-card" data-idx="0">
+        <img src="./images/card_01_stage.png" alt="角色卡片 01：舞台 Stage">
+        <div class="g-meta"><h4>01. 舞台 Stage 總控卡片</h4><p>4 格巨獸片頭、按 S 跳過與清場狀態機</p></div>
+      </div>
+      <div class="g-card" data-idx="1">
+        <img src="./images/card_02_player.png" alt="角色卡片 02：玩家紅螃蟹">
+        <div class="g-meta"><h4>02. 玩家紅螃蟹卡片</h4><p>30 幀閃爍無敵保護、雙螯開合與滿 20 分過關</p></div>
+      </div>
+      <div class="g-card" data-idx="2">
+        <img src="./images/card_03_bullet.png" alt="角色卡片 03：左右飛螯子彈">
+        <div class="g-meta"><h4>03. 左右飛螯子彈卡片</h4><p>消除空地鬼影彈、按住連發與 x&gt;0 雙螯切換</p></div>
+      </div>
+      <div class="g-card" data-idx="3">
+        <img src="./images/card_04_enemy.png" alt="角色卡片 04：追蹤科學怪人">
+        <div class="g-meta"><h4>04. 追蹤科學怪人卡片</h4><p>動作分離零護盾、wolf howl 音效與漸進加速</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Debugging Quiz -->
+  <section class="sec" id="quizSec">
+    <div class="sec-head">
+      <h2 class="sec-title">🧠 除錯闖關大挑戰（6 題即時解析）</h2>
+      <span class="sec-tag" id="quizScore">目前得分：0 / 6（答對 4 題拿 +100 XP）</span>
+    </div>
+    <div class="quiz-grid" id="quizList"></div>
+  </section>
+
+  <!-- 7. References & Related Classrooms -->
+  <section class="sec" id="refSec">
+    <div class="sec-head">
+      <h2 class="sec-title">🔗 相關參考網頁與延伸學習教室</h2>
+      <span class="sec-tag">課堂資源 × 官方百科 × 站內關聯教材</span>
+    </div>
+    <div class="ref-grid">
+      <a class="ref-card" href="https://scratch.mit.edu/projects/1327465885/editor/" target="_blank" rel="noopener">
+        <span class="ref-badge">原始專案</span>
+        <h4>Scratch #1327465885（射擊遊戲20260507）</h4>
+        <p>打開原始編輯器對照 4 個角色積木與 15 項原創素材。</p>
+      </a>
+      <a class="ref-card" href="https://docs.google.com/document/d/1-P6-DIrx5Ff3F-tdJ4YPfO6W133qDnBbgjRfCRmHAB0/edit" target="_blank" rel="noopener">
+        <span class="ref-badge">Google 教學講義</span>
+        <h4>螃蟹崛起：飛螯射擊大作戰除錯指南</h4>
+        <p>完整教案表格、45 分鐘課堂節奏與高解析總覽圖表。</p>
+      </a>
+      <a class="ref-card" href="https://en.scratch-wiki.info/wiki/Cloning" target="_blank" rel="noopener">
+        <span class="ref-badge">Scratch Wiki</span>
+        <h4>Cloning（分身系統官方百科）</h4>
+        <p>深入理解本尊與分身的事件廣播特性與 300 分身上限。</p>
+      </a>
+      <a class="ref-card" href="../multi-scene-anim/index.html">
+        <span class="ref-badge">站內關聯教室</span>
+        <h4>Scratch 多場景動畫狀態機教室</h4>
+        <p>延伸練習舞台背景切換、廣播同步與清場流程控制。</p>
+      </a>
+      <a class="ref-card" href="../platform-physics-3in1/index.html">
+        <span class="ref-badge">站內關聯教室</span>
+        <h4>平台跳躍物理引擎 3 合 1 實驗室</h4>
+        <p>學習非阻塞幀計時、邊界碰撞與角色動作切換心法。</p>
+      </a>
+      <a class="ref-card" href="../vfx-confetti-blur-9in1/index.html">
+        <span class="ref-badge">站內關聯教室</span>
+        <h4>視覺特效・紙吹雪與濾鏡 9 合 1</h4>
+        <p>進階探索 _role 分身隔離、粒子爆裂與特效歸零技巧。</p>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<!-- Fullscreen Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <img id="lbImg" src="" alt="">
+  <div class="lb-bar">
+    <button class="lb-btn" id="lbPrev">◀ 上一張</button>
+    <span id="lbCap"></span>
+    <button class="lb-btn" id="lbNext">下一張 ▶</button>
+    <button class="lb-btn" id="lbClose">✕ 關閉 (Esc)</button>
+  </div>
+</div>
+
+<script>
+// === 1. Gamified XP & Mission System ===
+const earned = new Set();
+function earn(id) {
+  if (earned.has(id)) return;
+  earned.add(id);
+  const el = document.getElementById(id);
+  if (el) el.classList.add('done');
+  const xp = earned.size * 100;
+  document.getElementById('xpFill').style.width = (xp / 600 * 100) + '%';
+  document.getElementById('xpTxt').textContent = `${xp} / 600 XP`;
+  const badge = document.getElementById('rankBadge');
+  if (xp >= 600) badge.textContent = '👑 傳說飛螯除錯王';
+  else if (xp >= 400) badge.textContent = '⚡ 藍電覺醒蟹將';
+  else if (xp >= 200) badge.textContent = '🦀 除錯小隊長';
+}
+
+// === 2. Web Audio Synthesizer (100% offline pop & wolf howl) ===
+let audioCtx = null, muted = false;
+function ensureAudio() {
+  if (muted) return null;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playPop() {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(520, ctx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(160, ctx.currentTime + 0.08);
+  g.gain.setValueAtTime(0.14, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(); o.stop(ctx.currentTime + 0.09);
+}
+function playHowl() {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'sawtooth';
+  const t = ctx.currentTime;
+  o.frequency.setValueAtTime(340, t);
+  o.frequency.exponentialRampToValueAtTime(620, t + 0.12);
+  o.frequency.exponentialRampToValueAtTime(240, t + 0.34);
+  g.gain.setValueAtTime(0.09, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(); o.stop(t + 0.36);
+}
+function playHit() {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'square';
+  o.frequency.setValueAtTime(180, ctx.currentTime);
+  o.frequency.linearRampToValueAtTime(75, ctx.currentTime + 0.18);
+  g.gain.setValueAtTime(0.14, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.19);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(); o.stop(ctx.currentTime + 0.19);
+}
+document.getElementById('btnMute').onclick = (e) => {
+  muted = !muted;
+  e.target.textContent = muted ? '🔇 靜音中' : '🔊 音效開';
+};
+
+// === 3. Preload All 13 Original Project Visual Assets ===
+const ASSETS = {};
+const ASSET_LIST = {
+  intro1: './images/intro_1.png',
+  intro2: './images/intro_2.png',
+  intro3: './images/intro_3.png',
+  intro4: './images/intro_4.png',
+  bgGame: './images/bg_game.svg',
+  bgOver: './images/bg_gameover.svg',
+  bgWin: './images/bg_win.svg',
+  playerA: './images/player_a.svg',
+  playerB: './images/player_b.svg',
+  bulletA: './images/bullet_a.svg',
+  bulletA2: './images/bullet_a2.svg',
+  enemy1: './images/enemy_1.svg',
+  enemy2: './images/enemy_2.svg'
+};
+Object.entries(ASSET_LIST).forEach(([k, src]) => {
+  const img = new Image(); img.src = src; ASSETS[k] = img;
+});
+
+// === 4. Authentic 480x360 Simulator Engine (Optimized vs Original Buggy) ===
+const canvas = document.getElementById('stageCanvas');
+const ctx = canvas.getContext('2d');
+const W = 480, H = 360;
+const sx = x => W / 2 + x;
+const sy = y => H / 2 - y;
+
+let mode = 'opt'; // 'opt' | 'bug'
+let scene = 'idle'; // 'idle' | 'intro' | 'play' | 'win' | 'gameover'
+let introTimer = 0; // seconds across 4 slides (total 12s)
+let score = 0, hp = 3, invFrames = 0, animFrame = 0;
+let killsCount = 0;
+let playerX = 0, targetX = 0;
+let mouseDown = false, prevMouseDown = false, keys = {};
+let bugFrozen = false; // original bug: wait until not touching enemy
+let bugGhostAnchorX = 0; // original bug: bullet master stops following while holding mouse
+let fireCooldown = 0, spawnTimer = 0;
+let bullets = [], enemies = [];
+let showScoreVar = false, showHpVar = false;
+
+function toast(msg, type = '') {
+  const el = document.getElementById('bugToast');
+  el.className = 'bug-toast' + (type ? ' ' + type : '');
+  el.textContent = msg;
+}
+function triggerBugDemo(msg) {
+  toast('🐛 踩中原版地雷：' + msg, 'alert');
+  earn('m2');
+}
+
+function resetEntities() {
+  bullets = []; enemies = [];
+  score = 0; hp = 3; invFrames = 0; animFrame = 0;
+  playerX = 0; targetX = 0; bugFrozen = false;
+  fireCooldown = 0; spawnTimer = 0.6;
+}
+function startIntro() {
+  resetEntities();
+  scene = 'intro'; introTimer = 0;
+  showScoreVar = false; showHpVar = false;
+  toast(mode === 'opt'
+    ? '🎬 正在播放 4 格巨獸片頭… 隨時按 S 鍵或「跳過片頭」可立刻開戰！'
+    : '🎬 原版模式片頭中（原版沒有跳過鍵，必須硬等 12 秒，或點上方快捷鍵強制開戰）');
+}
+function startPlay() {
+  resetEntities();
+  scene = 'play';
+  showScoreVar = true; showHpVar = true;
+  toast(mode === 'opt'
+    ? '🦀 開戰！移動滑鼠 / ←→ 閃避，按住左鍵或空白鍵連發左右飛螯，滿 20 分過關！'
+    : '⚠️ 原版地雷開戰：試著撞怪（會卡死）、按住滑鼠拖曳再放開（空地鬼影彈）、或打到 20 分看看！');
+}
+function goWin() {
+  bullets = []; enemies = [];
+  scene = 'win';
+  showHpVar = false;
+  if (mode === 'bug') {
+    showScoreVar = true; // original bug: hid HP twice, forgot score!
+    triggerBugDemo('過關腳本重複隱藏「玩家生命」兩次，忘了隱藏「得分」變數！');
+  } else {
+    showScoreVar = false;
+    toast('🎉 恭喜滿 20 分成功過關！舞台已執行「清場並切換狀態」零殘留！', 'ok');
+    earn('m4');
+  }
+}
+function goGameOver() {
+  bullets = []; enemies = [];
+  scene = 'gameover';
+  showHpVar = false;
+  if (mode === 'bug') {
+    showScoreVar = true;
+    triggerBugDemo('GameOver 重複隱藏「玩家生命」兩次，左上角「得分」卡在畫面上沒隱藏！');
+  } else {
+    showScoreVar = false;
+    toast('💥 生命歸零 GameOver！按 R 或「🚩 綠旗開始」即可乾淨重開。');
+  }
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('modeOpt').className = 'mode-btn' + (m === 'opt' ? ' active-opt' : '');
+  document.getElementById('modeBug').className = 'mode-btn' + (m === 'bug' ? ' active-bug' : '');
+  startPlay();
+}
+document.getElementById('modeOpt').onclick = () => setMode('opt');
+document.getElementById('modeBug').onclick = () => setMode('bug');
+document.getElementById('btnStart').onclick = () => startIntro();
+document.getElementById('btnStop').onclick = () => {
+  scene = 'idle'; bullets = []; enemies = []; showScoreVar = false; showHpVar = false;
+  toast('⏹ 已停止模擬舞台。點「🚩 綠旗開始」重新啟動！');
+};
+document.getElementById('btnSkip').onclick = () => {
+  if (scene === 'intro') {
+    if (mode === 'bug') {
+      triggerBugDemo('原版 13 秒片頭完全沒寫跳過鍵！請切回「優化完美版」體驗按 S 秒跳。');
+    } else {
+      earn('m1'); startPlay();
+    }
+  } else {
+    earn('m1'); startPlay();
+  }
+};
+document.querySelectorAll('.qkey').forEach(b => {
+  b.onclick = () => {
+    const j = b.dataset.jump;
+    if (j === 'intro') startIntro();
+    else if (j === 'play' || j === 'restart') startPlay();
+    else if (j === 'win') { score = 20; goWin(); }
+    else if (j === 'gameover') { hp = 0; goGameOver(); }
+  };
+});
+
+// Pointer / Touch / Keyboard input
+function updatePointer(clientX) {
+  const rect = canvas.getBoundingClientRect();
+  const rx = (clientX - rect.left) / rect.width * W;
+  targetX = Math.max(-215, Math.min(215, rx - W / 2));
+}
+canvas.addEventListener('pointermove', e => updatePointer(e.clientX));
+canvas.addEventListener('pointerdown', e => {
+  updatePointer(e.clientX);
+  if (scene === 'idle') { startPlay(); return; }
+  if (!mouseDown && mode === 'bug') bugGhostAnchorX = playerX;
+  mouseDown = true;
+});
+window.addEventListener('pointerup', () => { mouseDown = false; });
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['arrowleft','arrowright',' '].includes(k) && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+    e.preventDefault();
+  }
+  keys[k] = true;
+  if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+  if (k === 's' && scene === 'intro') {
+    if (mode === 'bug') triggerBugDemo('原版無法按 S 跳過片頭！切回優化版才能秒跳。');
+    else { earn('m1'); startPlay(); }
+  } else if (k === '1') startIntro();
+  else if (k === '2' || k === 'r') startPlay();
+  else if (k === '3') { score = 20; goWin(); }
+  else if (k === '4') { hp = 0; goGameOver(); }
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+// Touch pad buttons
+let touchDir = 0, touchFire = false;
+const bindHold = (id, downFn, upFn) => {
+  const el = document.getElementById(id); if (!el) return;
+  el.addEventListener('pointerdown', e => { e.preventDefault(); downFn(); });
+  el.addEventListener('pointerup', upFn);
+  el.addEventListener('pointerleave', upFn);
+};
+bindHold('tLeft', () => touchDir = -1, () => touchDir = 0);
+bindHold('tRight', () => touchDir = 1, () => touchDir = 0);
+bindHold('tFire', () => touchFire = true, () => touchFire = false);
+
+function spawnBullet(x, y) {
+  bullets.push({
+    x, y,
+    costume: x > 0 ? 'bulletA2' : 'bulletA',
+    hitDelay: 0
+  });
+  playPop();
+}
+
+function stepSim(dt) {
+  animFrame++;
+  const enemySpeed = mode === 'opt' ? (2.2 + score / 15) : 2.0;
+
+  if (scene === 'intro') {
+    introTimer += dt;
+    if (introTimer >= 11.5) startPlay();
+  } else if (scene === 'play') {
+    // Keyboard / touch horizontal movement
+    const dir = (keys['arrowright'] || keys['d'] ? 1 : 0) - (keys['arrowleft'] || keys['a'] ? 1 : 0) + touchDir;
+    if (dir !== 0) targetX = Math.max(-215, Math.min(215, targetX + dir * 7));
+
+    const playerY = mode === 'opt' ? -142 : -172;
+
+    // Player movement
+    if (mode === 'opt') {
+      playerX = targetX;
+      if (invFrames > 0) invFrames--;
+    } else {
+      // Original bug: freeze completely while touching any enemy!
+      const touchingEnemy = enemies.some(en => Math.hypot(en.x - playerX, en.y - playerY) < 34);
+      if (bugFrozen) {
+        if (!touchingEnemy) bugFrozen = false;
+      } else {
+        playerX = targetX;
+      }
+    }
+
+    // Firing logic
+    const firing = mouseDown || keys[' '] || touchFire;
+    if (mode === 'opt') {
+      if (fireCooldown > 0) fireCooldown -= dt;
+      if (firing && fireCooldown <= 0) {
+        spawnBullet(playerX, playerY + 24);
+        fireCooldown = 0.16;
+      }
+    } else {
+      // Original bug: fire ONLY on mouse release, from stale anchor where mouse was pressed!
+      if (!mouseDown && prevMouseDown) {
+        const ghostDist = Math.abs(playerX - bugGhostAnchorX);
+        spawnBullet(bugGhostAnchorX, playerY + 22);
+        if (ghostDist > 32) {
+          triggerBugDemo(`拖曳放開後子彈竟從舊空地 x=${Math.round(bugGhostAnchorX)} 射出（你人已經在 x=${Math.round(playerX)}）！`);
+        }
+      }
+      if (keys[' '] && fireCooldown <= 0) {
+        spawnBullet(playerX, playerY + 22);
+        fireCooldown = 0.25;
+      }
+      if (fireCooldown > 0) fireCooldown -= dt;
+    }
+
+    // Spawn enemies
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      enemies.push({
+        x: (Math.random() * 420) - 210,
+        y: 175,
+        dying: false,
+        dieStep: 0,
+        size: 1,
+        alpha: 1,
+        corpseTimer: 0
+      });
+      spawnTimer = mode === 'opt' ? Math.max(0.65, 1.2 - score * 0.025) : 1.05;
+    }
+
+    // Update bullets
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      if (b.hitDelay > 0) {
+        b.hitDelay -= dt;
+        if (b.hitDelay <= 0) bullets.splice(i, 1);
+        continue;
+      }
+      b.y += (mode === 'opt' ? 14 : 10);
+      if (b.y > 185) { bullets.splice(i, 1); continue; }
+      for (const en of enemies) {
+        if (mode === 'opt' && en.dying) continue; // zero corpse shield!
+        if (Math.hypot(b.x - en.x, b.y - en.y) < 30) {
+          if (en.dying && mode === 'bug') {
+            triggerBugDemo('原版敵人中彈後硬等 0.2 秒形成「屍體護盾」，把你後面的子彈全擋掉了！');
+            b.hitDelay = 0.05;
+            break;
+          }
+          en.dying = true;
+          score += 1;
+          killsCount += 1;
+          if (killsCount >= 5) earn('m3');
+          if (mode === 'opt') {
+            playHowl();
+            b.hitDelay = 0.02;
+          } else {
+            en.corpseTimer = 0.28;
+            b.hitDelay = 0.05;
+            if (score === 20) {
+              triggerBugDemo('你已經打滿 20 分了卻還沒過關！因為原版寫成「得分 > 20」，必須打到 21 分！');
+            }
+          }
+          break;
+        }
+      }
+    }
+
+    // Update enemies
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const en = enemies[i];
+      if (en.dying) {
+        if (mode === 'opt') {
+          en.dieStep++;
+          en.size += 0.14;
+          en.alpha = Math.max(0, 1 - en.dieStep * 0.2);
+          if (en.dieStep >= 5) enemies.splice(i, 1);
+        } else {
+          en.corpseTimer -= dt;
+          if (en.corpseTimer <= 0) enemies.splice(i, 1);
+        }
+        continue;
+      }
+      const dx = playerX - en.x, dy = playerY - en.y;
+      const d = Math.hypot(dx, dy) || 1;
+      en.x += (dx / d) * enemySpeed;
+      en.y += (dy / d) * enemySpeed;
+
+      // Player collision
+      if (Math.hypot(en.x - playerX, en.y - playerY) < 32) {
+        if (mode === 'opt') {
+          if (invFrames <= 0) {
+            hp -= 1; invFrames = 30; playHit();
+            toast('🛡️ 受傷觸發 30 幀閃爍無敵保護，你可以繼續自由閃避！');
+          }
+        } else {
+          if (!bugFrozen) {
+            hp -= 1; bugFrozen = true; playHit();
+            triggerBugDemo('被敵人撞到卡在「等待直到不碰到敵人」，螃蟹被鎖死無法逃跑！');
+          }
+        }
+      }
+
+      const floorY = mode === 'opt' ? -168 : -158;
+      if (en.y < floorY) enemies.splice(i, 1);
+    }
+
+    // Win / GameOver checks
+    const winTarget = mode === 'opt' ? 20 : 21;
+    if (score >= winTarget) goWin();
+    else if (hp <= 0) goGameOver();
+  }
+
+  prevMouseDown = mouseDown;
+
+  // Update HUD monitors
+  const sceneMap = { idle: '待機中', intro: '片頭故事', play: '戰鬥中', win: '過關 🎉', gameover: 'GameOver' };
+  document.getElementById('vScene').textContent = sceneMap[scene] || scene;
+  document.getElementById('vScore').textContent = `${score} / ${mode === 'opt' ? 20 : 21}`;
+  document.getElementById('vHp').textContent = hp;
+  document.getElementById('vInv').textContent = mode === 'opt' ? `${invFrames} 幀` : (bugFrozen ? '🔒 鎖死中!' : '無保護');
+  document.getElementById('vSpd').textContent = enemySpeed.toFixed(2) + ' 點/幀';
+  document.getElementById('vClones').textContent = bullets.length + enemies.length;
+}
+
+function drawVarBadge(label, val, x, y, color = '#FF8C1A') {
+  ctx.save();
+  ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+  const tw = ctx.measureText(label).width;
+  const vw = Math.max(28, ctx.measureText(String(val)).width + 14);
+  const bw = tw + vw + 20;
+  ctx.fillStyle = '#E5F0FF'; ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(x, y, bw, 24, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#1E293B'; ctx.fillText(label, x + 8, y + 16);
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.roundRect(x + tw + 14, y + 3, vw, 18, 4); ctx.fill();
+  ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center';
+  ctx.fillText(String(val), x + tw + 14 + vw / 2, y + 16);
+  ctx.restore();
+}
+
+function drawStage() {
+  ctx.clearRect(0, 0, W, H);
+  // Backdrop
+  let bg = ASSETS.bgGame;
+  if (scene === 'idle') bg = ASSETS.intro4;
+  else if (scene === 'intro') {
+    const idx = Math.min(3, Math.floor(introTimer / 2.85));
+    bg = ASSETS['intro' + (idx + 1)];
+  } else if (scene === 'win') bg = ASSETS.bgWin;
+  else if (scene === 'gameover') bg = ASSETS.bgOver;
+
+  if (bg && bg.complete) {
+    ctx.drawImage(bg, 0, 0, W, H);
+  } else {
+    ctx.fillStyle = '#1E1B4B'; ctx.fillRect(0, 0, W, H);
+  }
+
+  // Pixelate-style transition pulse during intro
+  if (scene === 'intro') {
+    const localT = introTimer % 2.85;
+    if (localT > 2.2) {
+      ctx.fillStyle = `rgba(15, 23, 42, ${(localT - 2.2) / 0.65 * 0.6})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.62)';
+    ctx.beginPath(); ctx.roundRect(12, H - 36, 260, 26, 8); ctx.fill();
+    ctx.fillStyle = '#FFD35E'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+    ctx.fillText(mode === 'opt' ? '按 S 鍵可立即跳過片頭開戰！' : '原版片頭無法按 S 跳過…', 22, H - 19);
+  }
+
+  if (scene === 'idle') {
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.52)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#FFD35E'; ctx.font = '900 26px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🦀 螃蟹崛起：飛螯射擊大作戰', W / 2, H / 2 - 16);
+    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+    ctx.fillText('點擊舞台或「🚩 綠旗開始」立即遊玩！', W / 2, H / 2 + 18);
+    ctx.textAlign = 'left';
+  }
+
+  if (scene === 'play') {
+    // Draw bullets
+    for (const b of bullets) {
+      const img = ASSETS[b.costume];
+      if (img && img.complete) ctx.drawImage(img, sx(b.x) - 14, sy(b.y) - 18, 28, 36);
+    }
+    // Draw enemies
+    for (const en of enemies) {
+      const img = en.dying ? ASSETS.enemy2 : ASSETS.enemy1;
+      if (img && img.complete) {
+        ctx.save();
+        ctx.globalAlpha = en.alpha;
+        const w = 52 * en.size, h = 56 * en.size;
+        ctx.drawImage(img, sx(en.x) - w / 2, sy(en.y) - h / 2, w, h);
+        ctx.restore();
+      }
+    }
+    // Draw player crab
+    const playerY = mode === 'opt' ? -142 : -172;
+    const pImg = (mode === 'opt' && Math.floor(animFrame / 8) % 2 === 1) ? ASSETS.playerB : ASSETS.playerA;
+    if (pImg && pImg.complete) {
+      ctx.save();
+      if (mode === 'opt' && invFrames > 0 && (invFrames % 6 < 3)) ctx.globalAlpha = 0.42;
+      ctx.drawImage(pImg, sx(playerX) - 34, sy(playerY) - 26, 68, 52);
+      ctx.restore();
+    }
+    // Bug visual indicator when frozen or ghost anchor
+    if (mode === 'bug' && bugFrozen) {
+      ctx.fillStyle = '#E11D48'; ctx.font = '900 13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🔒 卡死中無法移動！', sx(playerX), sy(playerY) - 32);
+      ctx.textAlign = 'left';
+    }
+    if (mode === 'bug' && mouseDown && Math.abs(playerX - bugGhostAnchorX) > 25) {
+      ctx.strokeStyle = '#FACC15'; ctx.setLineDash([4, 3]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(sx(bugGhostAnchorX), sy(playerY), 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#FEF08A'; ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('鬼影彈舊座標', sx(bugGhostAnchorX), sy(playerY) - 22);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  // Scratch-style variable monitors
+  if (showScoreVar) drawVarBadge('得分', score, 10, 10, '#FF8C1A');
+  if (showHpVar) drawVarBadge('玩家生命', hp, 10, 40, '#E11D48');
+}
+
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  stepSim(dt);
+  drawStage();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// === 5. Role Tabs Switching ===
+const visitedRoles = new Set(['r-stage']);
+document.querySelectorAll('#roleTabs .tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#roleTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.role-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.role).classList.add('active');
+    visitedRoles.add(btn.dataset.role);
+    if (visitedRoles.size >= 3) earn('m5');
+  };
+});
+
+// === 6. Fullscreen Lightbox (Infographic + 4 Role Cards) ===
+const LB_ITEMS = [
+  { src: './images/card_01_stage.png', cap: '01 / 04 舞台 Stage：4 格電影片頭與全域狀態總控' },
+  { src: './images/card_02_player.png', cap: '02 / 04 玩家紅螃蟹：非阻塞無敵幀與雙螯動畫' },
+  { src: './images/card_03_bullet.png', cap: '03 / 04 飛螯子彈：按住連發與消除空地鬼影彈' },
+  { src: './images/card_04_enemy.png', cap: '04 / 04 追蹤科學怪人：零屍體護盾與漸進難度' },
+  { src: './crab-shooter-2026_infographic.png', cap: '總覽資訊圖表：《螃蟹崛起：飛螯射擊大作戰》全面健檢總覽' }
+];
+let lbIdx = 0;
+const lb = document.getElementById('lightbox');
+function openLb(i) {
+  lbIdx = (i + LB_ITEMS.length) % LB_ITEMS.length;
+  document.getElementById('lbImg').src = LB_ITEMS[lbIdx].src;
+  document.getElementById('lbCap').textContent = LB_ITEMS[lbIdx].cap;
+  lb.classList.add('open');
+}
+function closeLb() { lb.classList.remove('open'); }
+document.getElementById('openInfoLb').onclick = () => openLb(4);
+document.querySelectorAll('#cardGallery .g-card').forEach(c => {
+  c.onclick = () => openLb(Number(c.dataset.idx));
+});
+document.getElementById('lbPrev').onclick = () => openLb(lbIdx - 1);
+document.getElementById('lbNext').onclick = () => openLb(lbIdx + 1);
+document.getElementById('lbClose').onclick = closeLb;
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+window.addEventListener('keydown', e => {
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLb();
+  else if (e.key === 'ArrowLeft') openLb(lbIdx - 1);
+  else if (e.key === 'ArrowRight') openLb(lbIdx + 1);
+});
+
+// === 7. 6-Question Debugging Quiz ===
+const QUIZZES = [
+  {
+    q: '1. 原版舞台在進入 GameOver 與過關畫面時，為什麼左上角的「得分」沒有隱藏？',
+    opts: [
+      'A. Scratch 規定「得分」變數永遠不能隱藏',
+      'B. 複製貼上積木時把「隱藏變數 [玩家生命]」放了兩次，忘了改成「得分」',
+      'C. 因為像素化特效還沒結束'
+    ],
+    ans: 1,
+    exp: '解析：這是超常見的複製貼上疏失！封裝成自訂積木 [清場並切換狀態] 一次隱藏兩個變數就絕不會漏。'
+  },
+  {
+    q: '2. 原版玩家被科學怪人撞到後，為什麼會整個卡住動彈不得？',
+    opts: [
+      'A. 主迴圈裡寫了「等待直到不碰到敵人」，凍結了後續的「x 設為滑鼠的 x」',
+      'B. 因為紅螃蟹腳太多走得太慢',
+      'C. 因為敵人把滑鼠鎖住了'
+    ],
+    ans: 0,
+    exp: '解析：主迴圈絕不塞阻塞式「等待直到」！改用非阻塞計時變數 _無敵幀 = 30，就能一邊閃爍免傷一邊自由逃跑。'
+  },
+  {
+    q: '3. 原版子彈為什麼在「按住滑鼠拖曳再放開」後，會從舊的空地射出鬼影彈？',
+    opts: [
+      'A. 因為飛螯子彈會自己瞬移',
+      'B. 按住時卡在「等待直到滑鼠未按下」，子彈本尊停在原地沒跟隨玩家，放開才在舊位置生分身',
+      'C. 因為子彈圖檔是紅色的'
+    ],
+    ans: 1,
+    exp: '解析：解法超簡單！改成按住每 0.16 秒連發，並在「當分身產生」第一行立刻執行「定位到 [玩家]」。'
+  },
+  {
+    q: '4. 原版過關條件寫成「如果 得分 > 20」，實際需要打幾分才會過關？',
+    opts: [
+      'A. 19 分',
+      'B. 20 分',
+      'C. 21 分（Off-by-one 差一分錯誤）'
+    ],
+    ans: 2,
+    exp: '解析：大於 20 不包含 20！若想滿 20 分即過關，在 Scratch 中要寫成「得分 > 19」或「不成立 (得分 < 20)」。'
+  },
+  {
+    q: '5. 原版敵人中彈切到「啊~」後硬等 0.2 秒才刪除此分身，會造成什麼遊戲體驗問題？',
+    opts: [
+      'A. 死亡動畫期間仍處於判定中，形成「屍體護盾」擋住後面子彈甚至誤傷玩家',
+      'B. 電腦會直接當機',
+      'C. 玩家會多加 10 分'
+    ],
+    ans: 0,
+    exp: '解析：用「重複直到 <碰到子彈>」讓敵人中彈立刻跳出戰鬥迴圈，再執行 5 步膨脹＋幻影淡出就完全沒有屍體護盾！'
+  },
+  {
+    q: '6. 為什麼所有分身角色（子彈、敵人）都要加入私有變數 _role（僅限這個角色適用）？',
+    opts: [
+      'A. 為了讓角色變大兩倍',
+      'B. 區分本尊（main）與分身（clone），避免廣播觸發全場分身一起生分身造成指數爆炸',
+      'C. 為了改變背景顏色'
+    ],
+    ans: 1,
+    exp: '解析：在 Scratch 中廣播事件會同時喚醒本尊與所有分身，養成加上私有變數 _role 隔離的習慣最安全！'
+  }
+];
+let quizCorrect = 0;
+const qBox = document.getElementById('quizList');
+QUIZZES.forEach(item => {
+  const card = document.createElement('div'); card.className = 'q-card';
+  card.innerHTML = `<h4>${item.q}</h4><div class="q-opts"></div><div class="q-exp">${item.exp}</div>`;
+  const oEl = card.querySelector('.q-opts'), eEl = card.querySelector('.q-exp');
+  item.opts.forEach((txt, oi) => {
+    const b = document.createElement('button'); b.className = 'q-opt'; b.textContent = txt;
+    b.onclick = () => {
+      if (card.dataset.a) return; card.dataset.a = '1';
+      oEl.querySelectorAll('.q-opt').forEach((x, bi) => {
+        x.disabled = true;
+        if (bi === item.ans) x.classList.add('correct');
+        else if (bi === oi) x.classList.add('wrong');
+      });
+      if (oi === item.ans) {
+        quizCorrect++;
+        document.getElementById('quizScore').textContent = `目前得分：${quizCorrect} / 6${quizCorrect >= 4 ? ' ✅ 已達標！' : '（答對 4 題拿 +100 XP）'}`;
+        if (quizCorrect >= 4) earn('m6');
+      }
+      eEl.style.display = 'block';
+    };
+    oEl.appendChild(b);
+  });
+  qBox.appendChild(card);
+});
+</script>
+</body>
+</html>
