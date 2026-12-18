@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>剪刀石頭布・猜拳大對決（#458088138）並行同步與同餘除錯教室｜nkes_angel</title>
+<!-- FROG-CHICKEN-THEME-START -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/frog-chicken-theme.css">
+<script defer src="../../assets/frog-chicken-theme.js"></script>
+<!-- FROG-CHICKEN-THEME-END -->
+<style>
+  :root {
+    --bg: #FDF7E1;
+    --card: #FFFFFF;
+    --ink: #2B2418;
+    --muted: #6B5B40;
+    --primary: #FFD35E;
+    --secondary: #6CA6FD;
+    --accent: #2563EB;
+    --ok: #059669;
+    --danger: #E11D48;
+    --border: #E8D9B5;
+    --radius: 20px;
+    --shadow: 0 8px 22px rgba(43, 36, 24, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background-color: var(--bg); color: var(--ink); line-height: 1.6;
+  }
+  a { color: inherit; }
+
+  .hero {
+    background: linear-gradient(135deg, #FFFDF5 0%, #FFF1BF 52%, #E3F0FF 100%);
+    border-bottom: 3px solid #E8C050; padding: 26px 20px 30px;
+  }
+  .hero-in { max-width: 1240px; margin: 0 auto; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #FFD35E; color: #3D2800; border: 2px solid #DDA31A;
+    padding: 4px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 900; margin-bottom: 10px;
+  }
+  .hero h1 {
+    margin: 0; font-size: clamp(1.48rem, 3vw, 2.15rem); font-weight: 900;
+    letter-spacing: 0.02em; color: #2B2418; line-height: 1.28;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p { margin: 8px 0 0; font-size: 0.96rem; color: #544630; max-width: 920px; font-weight: 500; }
+  .res-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px;
+    border-radius: 13px; font-size: 0.88rem; font-weight: 800; text-decoration: none;
+    cursor: pointer; border: 2px solid transparent; transition: all .16s ease; font-family: inherit;
+  }
+  .btn-yellow { background: #FFD35E; color: #3D2800; border-color: #DDA31A; box-shadow: 0 4px 0 rgba(221,163,26,0.28); }
+  .btn-yellow:hover { background: #FFDF82; transform: translateY(-1px); }
+  .btn-blue { background: #6CA6FD; color: #FFFFFF; border-color: #3B82F6; box-shadow: 0 4px 0 rgba(59,130,246,0.28); }
+  .btn-blue:hover { background: #5596FB; transform: translateY(-1px); }
+  .btn-cream { background: #FFFDF7; color: #3D2800; border-color: #DFCFA8; }
+  .btn-cream:hover { background: #FFF5D6; transform: translateY(-1px); }
+
+  .container { max-width: 1240px; margin: 0 auto; padding: 20px 18px 54px; display: flex; flex-direction: column; gap: 22px; }
+
+  /* HUD */
+  .hud {
+    background: var(--card); border: 2.5px solid #F0D278; border-radius: var(--radius);
+    padding: 16px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+  }
+  .hud-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .hud-title { font-weight: 900; font-size: 1.05rem; color: #2B2418; display: flex; align-items: center; gap: 8px; }
+  .rank-badge {
+    font-size: 0.8rem; font-weight: 900; padding: 3px 12px; border-radius: 999px;
+    background: #EFF6FF; color: #1D4ED8; border: 1.5px solid #93C5FD;
+  }
+  .xp-wrap { flex: 1; min-width: 220px; max-width: 440px; display: flex; align-items: center; gap: 10px; }
+  .xp-bar { flex: 1; height: 14px; background: #FFF4CC; border-radius: 999px; overflow: hidden; border: 1.5px solid #E8C050; }
+  .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #FFD35E, #6CA6FD, #34D399); transition: width .35s ease; }
+  .xp-txt { font-size: 0.88rem; font-weight: 900; color: #7C4A03; white-space: nowrap; }
+  .missions { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+  .m-item {
+    background: #FFFDF7; border: 1.8px solid #EADDC0; border-radius: 12px;
+    padding: 7px 10px; font-size: 0.81rem; font-weight: 700; color: #5C4E38;
+    display: flex; align-items: center; gap: 7px; transition: all .2s;
+  }
+  .m-item.done { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+  .m-dot {
+    width: 20px; height: 20px; border-radius: 50%; background: #E2D5B5; color: #fff;
+    font-size: 0.72rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .m-item.done .m-dot { background: #059669; }
+
+  .sec {
+    background: var(--card); border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow);
+  }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .sec-title { margin: 0; font-size: 1.24rem; font-weight: 900; letter-spacing: 0.02em; color: #2B2418; display: flex; align-items: center; gap: 8px; }
+  .sec-tag { font-size: 0.78rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; background: #FFF4CC; color: #7C4A03; border: 1.5px solid #F0CE68; }
+
+  /* Simulator */
+  .sim-grid { display: grid; grid-template-columns: 504px 1fr; gap: 20px; align-items: start; }
+  .stage-wrap {
+    background: #1B1726; border: 3px solid #FFD35E; border-radius: 18px;
+    padding: 10px; box-shadow: 0 10px 24px rgba(27,23,38,0.18);
+  }
+  .stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .flag-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sbtn {
+    border: none; border-radius: 10px; padding: 6px 12px; font-size: 0.82rem; font-weight: 900;
+    cursor: pointer; font-family: inherit; transition: transform .12s;
+  }
+  .sbtn:active { transform: scale(0.96); }
+  .sbtn-green { background: #22C55E; color: #fff; }
+  .sbtn-yellow { background: #FFD35E; color: #3D2800; }
+  .sbtn-red { background: #EF4444; color: #fff; }
+  .sbtn-mute { background: #334155; color: #E2E8F0; }
+  #stageCanvas {
+    width: 480px; height: 360px; max-width: 100%; height: auto; aspect-ratio: 4 / 3;
+    display: block; border-radius: 12px; background: #66E8FF; cursor: pointer; touch-action: manipulation;
+  }
+  .pick-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 9px;
+  }
+  .pbtn {
+    border: 2px solid #FFD35E; background: #2A243C; color: #FFF8DC; border-radius: 11px;
+    padding: 8px 6px; font-size: 0.83rem; font-weight: 900; cursor: pointer; font-family: inherit;
+    transition: all .15s;
+  }
+  .pbtn:hover { background: #FFD35E; color: #3D2800; }
+  .pbtn-rand { border-color: #6CA6FD; background: #1E3A8A; color: #fff; }
+  .pbtn-rand:hover { background: #6CA6FD; color: #fff; }
+
+  .bug-toast {
+    margin-top: 9px; min-height: 44px; border-radius: 12px; padding: 8px 12px;
+    font-size: 0.84rem; font-weight: 800; display: flex; align-items: center; gap: 8px;
+    background: #272235; color: #FDE68A; border: 1.5px solid #475569;
+  }
+  .bug-toast.alert { background: #4C0519; color: #FFE4E6; border-color: #FB7185; }
+  .bug-toast.ok { background: #064E3B; color: #D1FAE5; border-color: #34D399; }
+
+  .ctrl-panel { display: flex; flex-direction: column; gap: 13px; }
+  .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mode-btn {
+    padding: 12px 14px; border-radius: 14px; border: 2.5px solid #E5D7B5;
+    background: #FFFDF7; cursor: pointer; text-align: left; font-family: inherit; transition: all .18s;
+  }
+  .mode-btn b { display: block; font-size: 0.95rem; margin-bottom: 2px; }
+  .mode-btn span { font-size: 0.78rem; color: #6B5B40; font-weight: 600; }
+  .mode-btn.active-opt { background: #ECFDF5; border-color: #059669; box-shadow: 0 4px 0 rgba(5,150,105,0.2); }
+  .mode-btn.active-opt b { color: #065F46; }
+  .mode-btn.active-bug { background: #FFF1F2; border-color: #E11D48; box-shadow: 0 4px 0 rgba(225,29,72,0.2); }
+  .mode-btn.active-bug b { color: #9F1239; }
+
+  .vars-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .var-box {
+    background: #FFFDF5; border: 2px solid #F0D278; border-radius: 12px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .var-lbl { font-size: 0.74rem; font-weight: 800; color: #7C4A03; }
+  .var-val { font-size: 1.05rem; font-weight: 900; color: #1E3A8A; font-variant-numeric: tabular-nums; }
+
+  .mod-live {
+    background: #EFF6FF; border: 2px solid #93C5FD; border-radius: 14px; padding: 11px 14px;
+    font-size: 0.86rem; font-weight: 800; color: #1E3A8A;
+  }
+  .mod-live code {
+    background: #FFFFFF; border: 1px solid #BFDBFE; padding: 2px 7px; border-radius: 6px;
+    color: #0F172A; font-weight: 900;
+  }
+
+  .guide-box {
+    background: #FFFBF0; border: 2px dashed #E5B93C; border-radius: 14px; padding: 12px 14px;
+    font-size: 0.84rem; color: #4A3D28;
+  }
+  .guide-box ul { margin: 6px 0 0; padding-left: 18px; }
+  .guide-box li { margin-bottom: 4px; }
+
+  /* Interactive 3x3 Modulo Matrix */
+  .mtx-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: center; }
+  .mtx-table { width: 100%; border-collapse: separate; border-spacing: 6px; text-align: center; }
+  .mtx-table th {
+    background: #EFF6FF; color: #1E3A8A; padding: 9px 6px; border-radius: 10px;
+    font-size: 0.88rem; font-weight: 900; border: 1.5px solid #BFDBFE;
+  }
+  .mtx-cell {
+    border-radius: 12px; padding: 10px 8px; cursor: pointer; font-weight: 900; font-size: 0.84rem;
+    border: 2px solid transparent; transition: all .16s;
+  }
+  .mtx-cell:hover { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(0,0,0,0.1); }
+  .mtx-cell.active { border-color: #1D4ED8; box-shadow: 0 0 0 3px rgba(108,166,253,0.45); }
+  .mc-0 { background: #FEF9C3; color: #854D0E; }
+  .mc-1 { background: #DCFCE7; color: #166534; }
+  .mc-2 { background: #FFE4E6; color: #9F1239; }
+  .mtx-explain {
+    background: #FFFDF7; border: 2.5px solid #BFD7FE; border-radius: 16px; padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .step-pill {
+    background: #EFF6FF; border-left: 4px solid #6CA6FD; border-radius: 8px;
+    padding: 8px 12px; font-size: 0.88rem; font-weight: 800; color: #1E293B;
+  }
+
+  /* Role Tabs + Scratch Blocks + Flowcharts */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab-btn {
+    padding: 9px 16px; border-radius: 13px; border: 2px solid #E5D7B5;
+    background: #FFFDF7; color: #4A3D28; font-weight: 900; font-size: 0.88rem;
+    cursor: pointer; font-family: inherit; transition: all .16s;
+  }
+  .tab-btn.active { background: #6CA6FD; color: #FFFFFF; border-color: #2563EB; box-shadow: 0 4px 0 rgba(37,99,235,0.25); }
+  .role-panel { display: none; flex-direction: column; gap: 16px; }
+  .role-panel.active { display: flex; }
+
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .code-col { border-radius: 16px; padding: 15px 16px; }
+  .col-bug { background: #FFF1F2; border: 2px solid #FDA4AF; }
+  .col-fix { background: #ECFDF5; border: 2px solid #6EE7B7; }
+  .col-head { font-weight: 900; font-size: 0.96rem; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .col-bug .col-head { color: #BE123C; }
+  .col-fix .col-head { color: #047857; }
+
+  .sb-stack { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; font-weight: 800; }
+  .sb {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px;
+    padding: 6px 12px; border-radius: 8px; color: #fff; width: fit-content; max-width: 100%;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.16);
+  }
+  .sb-hat { border-radius: 18px 18px 8px 8px; background: #FFBF00; color: #3D2800; border: 1.5px solid #CC9900; }
+  .sb-ctrl { background: #FFAB19; color: #3A2200; border: 1.5px solid #CF8B17; }
+  .sb-motion { background: #4C97FF; border: 1.5px solid #3373CC; }
+  .sb-looks { background: #9966FF; border: 1.5px solid #774DCB; }
+  .sb-sound { background: #CF63CF; border: 1.5px solid #A63FA6; }
+  .sb-var { background: #FF8C1A; border: 1.5px solid #DB6E00; }
+  .sb-indent { margin-left: 20px; }
+  .sb-indent2 { margin-left: 40px; }
+  .sb-bug-mark { outline: 2.5px dashed #E11D48; outline-offset: 2px; }
+  .sb-fix-mark { outline: 2.5px solid #059669; outline-offset: 2px; }
+  .sb-note { margin-top: 9px; font-size: 0.82rem; font-weight: 700; color: #3D3322; background: rgba(255,255,255,0.78); padding: 8px 10px; border-radius: 10px; }
+
+  .flow-wrap { background: #FFFDF7; border: 2px solid #BFD7FE; border-radius: 16px; padding: 14px; overflow-x: auto; }
+  .flow-title { font-weight: 900; font-size: 0.95rem; color: #1E3A8A; margin-bottom: 10px; }
+  .flow-wrap svg { width: 100%; min-width: 720px; height: auto; display: block; }
+
+  .info-frame { border: 2.5px solid #F0D278; border-radius: 16px; overflow: hidden; background: #FFFDF5; cursor: zoom-in; }
+  .info-frame img { width: 100%; display: block; }
+  .info-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 11px 16px; background: #FFF8DC; border-top: 2px solid #F0D278;
+    font-size: 0.86rem; font-weight: 800; color: #5C4410;
+  }
+  .cards-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .g-card {
+    background: #FFFDF7; border: 2px solid #E5D7B5; border-radius: 16px; overflow: hidden;
+    cursor: zoom-in; transition: transform .18s, box-shadow .18s;
+  }
+  .g-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(43,36,24,0.12); border-color: #6CA6FD; }
+  .g-card img { width: 100%; aspect-ratio: 1200 / 680; object-fit: cover; display: block; }
+  .g-meta { padding: 10px 13px; }
+  .g-meta h4 { margin: 0 0 3px; font-size: 0.94rem; font-weight: 900; color: #2B2418; }
+  .g-meta p { margin: 0; font-size: 0.8rem; color: #6B5B40; font-weight: 600; }
+
+  .quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .q-card { background: #FFFDF7; border: 2px solid #E5D7B5; border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 9px; }
+  .q-card h4 { margin: 0; font-size: 0.94rem; font-weight: 900; color: #2B2418; line-height: 1.45; }
+  .q-opts { display: flex; flex-direction: column; gap: 6px; }
+  .q-opt {
+    text-align: left; padding: 8px 11px; border-radius: 10px; border: 1.8px solid #DFCFA8;
+    background: #FFFFFF; color: #3D3322; font-size: 0.83rem; font-weight: 700;
+    cursor: pointer; font-family: inherit; transition: all .15s;
+  }
+  .q-opt:hover:not(:disabled) { background: #FFF8DC; border-color: #E5B93C; }
+  .q-opt.correct { background: #ECFDF5; border-color: #059669; color: #065F46; }
+  .q-opt.wrong { background: #FFF1F2; border-color: #E11D48; color: #9F1239; }
+  .q-exp { display: none; font-size: 0.81rem; font-weight: 700; color: #1E3A8A; background: #EFF6FF; border-left: 4px solid #6CA6FD; padding: 8px 10px; border-radius: 8px; }
+
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 13px; }
+  .ref-card {
+    display: flex; flex-direction: column; gap: 5px; text-decoration: none;
+    background: #FFFDF7; border: 2px solid #E5D7B5; border-radius: 15px; padding: 14px 16px; transition: all .16s;
+  }
+  .ref-card:hover { border-color: #6CA6FD; background: #F5F9FF; transform: translateY(-2px); }
+  .ref-badge { font-size: 0.72rem; font-weight: 900; color: #1D4ED8; background: #DBEAFE; padding: 2px 9px; border-radius: 999px; width: fit-content; }
+  .ref-card h4 { margin: 2px 0 0; font-size: 0.95rem; font-weight: 900; color: #2B2418; }
+  .ref-card p { margin: 0; font-size: 0.8rem; color: #6B5B40; }
+
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); z-index: 9999;
+    display: none; align-items: center; justify-content: center; flex-direction: column; padding: 20px; gap: 12px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 94vw; max-height: 82vh; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); background: #fff; }
+  .lb-bar { display: flex; align-items: center; gap: 12px; color: #fff; font-weight: 800; font-size: 0.92rem; flex-wrap: wrap; justify-content: center; }
+  .lb-btn { background: #FFD35E; color: #3D2800; border: none; border-radius: 10px; padding: 7px 14px; font-weight: 900; cursor: pointer; font-family: inherit; }
+
+  @media (max-width: 980px) {
+    .sim-grid, .compare-grid, .mtx-layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="pill">✌️ Scratch 3.0 並行同步 × 同餘除錯教室｜原始專案 #458088138</div>
+    <h1>《<span>剪刀石頭布・猜拳大對決</span>》全面健檢與遊戲式教學</h1>
+    <p>完整保留原專案左右鏡像剪刀／石頭／布與雙色霓虹「出拳」按鈕等 14 項素材！一鍵切換「原版地雷」與「優化完美版」，親眼見證 0.2 秒搶跑字幕亂閃，徹底學會「廣播並等待同步」、「防連點鎖定」與「(玩家 − 電腦 + 3) mod 3 同餘神公式」！</p>
+    <div class="res-bar">
+      <a class="btn btn-yellow" href="./rps-duel-lab_optimized.sb3" download>⬇ 下載優化版 .sb3（可直接匯入 Scratch）</a>
+      <a class="btn btn-blue" id="gdocLink" href="https://docs.google.com/document/d/1SIJkuuQENxvA_kLwvwrUyS65Y4Ar3YjqkYCGenwrxao/edit" target="_blank" rel="noopener">📄 開啟 Google 教學講義</a>
+      <a class="btn btn-cream" href="https://scratch.mit.edu/projects/458088138/editor/" target="_blank" rel="noopener">🧩 開啟原始 Scratch 專案</a>
+      <a class="btn btn-cream" href="../index.html">🏠 返回 nkes_angel 目錄</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- 1. Gamified Mission HUD -->
+  <section class="hud" aria-label="學習任務進度">
+    <div class="hud-top">
+      <div class="hud-title">🏆 猜拳同餘大師冒險任務 <span class="rank-badge" id="rankBadge">猜拳見習生</span></div>
+      <div class="xp-wrap">
+        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+        <div class="xp-txt" id="xpTxt">0 / 600 XP</div>
+      </div>
+    </div>
+    <div class="missions">
+      <div class="m-item" id="m1"><span class="m-dot">1</span>優化版完成 1 局隨機拉霸出拳 (+100)</div>
+      <div class="m-item" id="m2"><span class="m-dot">2</span>原版模式踩中搶跑或連發地雷 (+100)</div>
+      <div class="m-item" id="m3"><span class="m-dot">3</span>使用 1/2/3 鍵或按鈕自選出拳 (+100)</div>
+      <div class="m-item" id="m4"><span class="m-dot">4</span>達成 2 連勝或累計拿 3 勝 (+100)</div>
+      <div class="m-item" id="m5"><span class="m-dot">5</span>探索同餘矩陣與角色流程圖 (+100)</div>
+      <div class="m-item" id="m6"><span class="m-dot">6</span>除錯闖關測驗答對 4 題以上 (+100)</div>
+    </div>
+  </section>
+
+  <!-- 2. Interactive 480x360 Stage -->
+  <section class="sec" id="stageSec">
+    <div class="sec-head">
+      <h2 class="sec-title">🎮 互動模擬舞台（480×360 原素材即時對決）</h2>
+      <span class="sec-tag">點「出拳」／空白鍵隨機｜按 1剪刀 2石頭 3布｜R 重置</span>
+    </div>
+    <div class="sim-grid">
+      <div class="stage-wrap">
+        <div class="stage-bar">
+          <div class="flag-group">
+            <button class="sbtn sbtn-green" id="btnFlag">🚩 綠旗重置</button>
+            <button class="sbtn sbtn-yellow" id="btnResetScore">🔄 按 R 清計分</button>
+          </div>
+          <button class="sbtn sbtn-mute" id="btnMute">🔊 音效開</button>
+        </div>
+        <canvas id="stageCanvas" width="480" height="360"></canvas>
+        <div class="pick-bar">
+          <button class="pbtn pbtn-rand" data-pick="0">🎲 隨機出拳 (Space)</button>
+          <button class="pbtn" data-pick="1">✌️ 1 出剪刀</button>
+          <button class="pbtn" data-pick="2">✊ 2 出石頭</button>
+          <button class="pbtn" data-pick="3">🖐️ 3 出布</button>
+        </div>
+        <div class="bug-toast" id="bugToast">💡 點舞台上的霓虹「出拳」按鈕，或直接按下方 1/2/3 自選出拳對決電腦！</div>
+      </div>
+
+      <div class="ctrl-panel">
+        <div class="mode-switch">
+          <button class="mode-btn active-opt" id="modeOpt">
+            <b>✅ 執行優化完美版</b>
+            <span>廣播並等待零搶跑｜1/2/3 自選｜連勝計分｜三音效</span>
+          </button>
+          <button class="mode-btn" id="modeBug">
+            <b>❌ 模擬原版地雷</b>
+            <span>0.2s 搶跑字幕亂閃｜長按狂重播｜無窮迴圈空轉</span>
+          </button>
+        </div>
+
+        <div class="vars-grid">
+          <div class="var-box"><span class="var-lbl">玩家勝場</span><span class="var-val" id="vPwin">0</span></div>
+          <div class="var-box"><span class="var-lbl">平手次數</span><span class="var-val" id="vTie">0</span></div>
+          <div class="var-box"><span class="var-lbl">電腦勝場</span><span class="var-val" id="vCwin">0</span></div>
+          <div class="var-box"><span class="var-lbl">目前連勝</span><span class="var-val" id="vStreak">0 連勝</span></div>
+          <div class="var-box"><span class="var-lbl">狀態鎖（出拳中）</span><span class="var-val" id="vLock">0 (待機)</span></div>
+          <div class="var-box"><span class="var-lbl">裁判迴圈狀態</span><span class="var-val" id="vLoop">事件單次 ✅</span></div>
+        </div>
+
+        <div class="mod-live" id="modLive">
+          🧮 即時同餘運算監看：尚未出拳，請點擊 <code>出拳</code> 觀察 <code>(玩家 - 電腦 + 3) mod 3</code> 計算過程！
+        </div>
+
+        <div class="guide-box">
+          <b>🔎 推薦體驗對照玩法（1 分鐘抓包原版經典 Bug）：</b>
+          <ul>
+            <li><b>找碴 1（0.2s 搶跑競態）</b>：切到「❌ 模擬原版地雷」按下出拳，盯緊按鈕上方的對話框！洗牌還沒結束（0.20s），裁判就搶先亂喊輸贏，接下來 0.15s 內勝負字幕瘋狂閃跳！</li>
+            <li><b>找碴 2（長按連發＋無窮空轉）</b>：原版模式「按住畫布上的出拳按鈕 1 秒不放」，會每 0.1s 打斷洗牌重開；而且比完後「裁判迴圈狀態」永遠顯示每秒空轉 30 次！</li>
+            <li><b>體驗升級</b>：切回「✅ 優化完美版」，除了零搶跑外，還能按 <b>1剪刀 / 2石頭 / 3布</b> 親自跟電腦大玩心理戰，並啟動 <code>pop / Alert / Cave</code> 三段原版音效！</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Interactive 3x3 Modulo Matrix -->
+  <section class="sec" id="mathSec">
+    <div class="sec-head">
+      <h2 class="sec-title">🧮 互動實驗：為什麼 (玩家 − 電腦 + 3) mod 3 只要比 3 種結果？</h2>
+      <span class="sec-tag">點擊矩陣任一格，即時拆解同餘運算步驟</span>
+    </div>
+    <div class="mtx-layout">
+      <table class="mtx-table" id="mtxTable">
+        <thead>
+          <tr><th>玩家 ＼ 電腦</th><th>1 ✌️ 剪刀</th><th>2 ✊ 石頭</th><th>3 🖐️ 布</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>1 ✌️ 剪刀</th>
+            <td class="mtx-cell mc-0" data-p="1" data-c="1">mod 0<br>平手</td>
+            <td class="mtx-cell mc-2" data-p="1" data-c="2">mod 2<br>電腦贏</td>
+            <td class="mtx-cell mc-1 active" data-p="1" data-c="3">mod 1<br>玩家贏</td>
+          </tr>
+          <tr>
+            <th>2 ✊ 石頭</th>
+            <td class="mtx-cell mc-1" data-p="2" data-c="1">mod 1<br>玩家贏</td>
+            <td class="mtx-cell mc-0" data-p="2" data-c="2">mod 0<br>平手</td>
+            <td class="mtx-cell mc-2" data-p="2" data-c="3">mod 2<br>電腦贏</td>
+          </tr>
+          <tr>
+            <th>3 🖐️ 布</th>
+            <td class="mtx-cell mc-2" data-p="3" data-c="1">mod 2<br>電腦贏</td>
+            <td class="mtx-cell mc-1" data-p="3" data-c="2">mod 1<br>玩家贏</td>
+            <td class="mtx-cell mc-0" data-p="3" data-c="3">mod 0<br>平手</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="mtx-explain" id="mtxExplain">
+        <div style="font-size:1rem;font-weight:900;color:#1E3A8A;">🔍 步驟拆解：玩家出「1 剪刀」 vs 電腦出「3 布」</div>
+        <div class="step-pill">步驟 ① 相減算差值：1 − 3 ＝ <b>-2</b>（原版要另外寫「或 差 = -2」）</div>
+        <div class="step-pill">步驟 ② 加上 3 折回正數：-2 + 3 ＝ <b>1</b>（消滅負數！）</div>
+        <div class="step-pill">步驟 ③ 除以 3 取餘數：1 mod 3 ＝ <b>1</b> → 統一對應 <b>🎉 玩家贏了！</b></div>
+        <div style="font-size:0.83rem;color:#5C4E38;font-weight:700;">💡 發現魔法了嗎？原版必須把 <code>1</code> 和 <code>-2</code> 分開寫成兩個條件，加上 <code>+ 3 mod 3</code> 後，兩種勝局全部自動合體成 <code>1</code>！</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Role Blocks & Dual-Track SVG Flowcharts -->
+  <section class="sec" id="flowSec">
+    <div class="sec-head">
+      <h2 class="sec-title">🧩 四大物件 Scratch 積木對照 × 雙軌標準 SVG 流程圖</h2>
+      <span class="sec-tag">點擊分頁逐一解構 4 個物件</span>
+    </div>
+
+    <div class="tabs" id="roleTabs">
+      <button class="tab-btn active" data-role="r-stage">1. 舞台 Stage（總控裁判）</button>
+      <button class="tab-btn" data-role="r-player">2. 玩家（左側出拳）</button>
+      <button class="tab-btn" data-role="r-cpu">3. 電腦（右側鏡像）</button>
+      <button class="tab-btn" data-role="r-btn">4. 出拳（按鈕與判定）</button>
+    </div>
+
+    <!-- Role 1: Stage -->
+    <div class="role-panel active" id="r-stage">
+      <div class="compare-grid">
+        <div class="code-col col-bug">
+          <div class="col-head">❌ 原版舞台（零腳本＋殘留 my variable）</div>
+          <div class="sb-stack">
+            <div class="sb sb-var sb-bug-mark">舞台完全沒有任何積木！流程全擠在「出拳」按鈕裡</div>
+            <div class="sb sb-var sb-bug-mark">變數清單殘留無用變數 [my variable = 0]</div>
+            <div class="sb sb-ctrl">沒有勝敗平計分板、無法按鍵自選 1/2/3 出拳</div>
+          </div>
+          <div class="sb-note">診斷結果：缺少中央狀態機總控，無法以「廣播並等待」協調玩家與電腦同步結束洗牌。</div>
+        </div>
+        <div class="code-col col-fix">
+          <div class="col-head">✅ 優化舞台（中央同步裁判＋同餘計算＋1/2/3/Space/R）</div>
+          <div class="sb-stack">
+            <div class="sb sb-hat">當收到 [啟動對決]</div>
+            <div class="sb sb-ctrl sb-fix-mark">如果 &lt;出拳中 = 1&gt; → 停止這個程式（防重入鎖！）</div>
+            <div class="sb sb-var">出拳中 設為 1</div>
+            <div class="sb sb-hat sb-fix-mark">廣播訊息 [開始洗牌] 並等待 ◀ 等雙方 100% 洗完！</div>
+            <div class="sb sb-var sb-fix-mark">勝負碼 設為 (((玩家 - 電腦) + 3) 除以 3 的餘數)</div>
+            <div class="sb sb-hat">廣播訊息 [判定勝負] 並等待；出拳中 設為 0</div>
+          </div>
+          <div class="sb-note">升級亮點：先在舞台把「勝負碼」算好再廣播判定，三個角色同時讀取零競態！</div>
+        </div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow-title">📐 舞台 Stage 雙軌程式流程圖（中央同步對決流 ∥ 鍵盤快捷總控）</div>
+        <svg viewBox="0 0 920 255" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+          <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker></defs>
+          <rect x="10" y="10" width="900" height="120" rx="14" fill="#EFF6FF" stroke="#60A5FA" stroke-dasharray="6,4"/>
+          <text x="24" y="31" font-size="13" font-weight="900" fill="#1D4ED8">主軌：收到 [啟動對決] 的嚴格同步三階段</text>
+          <rect x="24" y="50" width="112" height="42" rx="21" fill="#FFD35E" stroke="#D97706" stroke-width="2"/>
+          <text x="80" y="76" text-anchor="middle" font-size="12" font-weight="900" fill="#3D2800">收到 [啟動對決]</text>
+          <line x1="136" y1="71" x2="168" y2="71" stroke="#475569" stroke-width="2" marker-end="url(#a1)"/>
+          <polygon points="236,42 304,71 236,100 168,71" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="236" y="68" text-anchor="middle" font-size="11.5" font-weight="900" fill="#92400E">出拳中 = 1？</text>
+          <text x="236" y="83" text-anchor="middle" font-size="10" fill="#92400E">是→直接忽略</text>
+          <line x1="304" y1="71" x2="342" y2="71" stroke="#059669" stroke-width="2" marker-end="url(#a1)"/>
+          <rect x="346" y="48" width="166" height="46" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+          <text x="429" y="68" text-anchor="middle" font-size="11.5" font-weight="900" fill="#065F46">出拳中 設 1（上鎖）</text>
+          <text x="429" y="84" text-anchor="middle" font-size="11" fill="#047857">廣播[開始洗牌]並等待</text>
+          <line x1="512" y1="71" x2="546" y2="71" stroke="#475569" stroke-width="2" marker-end="url(#a1)"/>
+          <rect x="550" y="48" width="174" height="46" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+          <text x="637" y="68" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1E3A8A">計算模 3 同餘勝負碼</text>
+          <text x="637" y="84" text-anchor="middle" font-size="10.5" fill="#1E40AF">(玩家 - 電腦 + 3) mod 3</text>
+          <line x1="724" y1="71" x2="758" y2="71" stroke="#475569" stroke-width="2" marker-end="url(#a1)"/>
+          <rect x="762" y="48" width="134" height="46" rx="18" fill="#6CA6FD" stroke="#1D4ED8" stroke-width="2"/>
+          <text x="829" y="68" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">廣播[判定勝負]</text>
+          <text x="829" y="84" text-anchor="middle" font-size="10.5" fill="#EFF6FF">並等待 → 解鎖 0</text>
+
+          <rect x="10" y="144" width="900" height="98" rx="14" fill="#FFFBEB" stroke="#F59E0B" stroke-dasharray="6,4"/>
+          <text x="24" y="165" font-size="13" font-weight="900" fill="#B45309">副軌：鍵盤模式快捷鍵（Space 隨機 / 1,2,3 自選 / R 重置）</text>
+          <rect x="24" y="182" width="194" height="42" rx="21" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="121" y="208" text-anchor="middle" font-size="12" font-weight="900" fill="#7C2D12">按下 Space / 1 / 2 / 3</text>
+          <line x1="218" y1="203" x2="262" y2="203" stroke="#475569" stroke-width="2" marker-end="url(#a1)"/>
+          <rect x="266" y="182" width="240" height="42" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+          <text x="386" y="208" text-anchor="middle" font-size="12" font-weight="800" fill="#2B2418">若 出拳中=0 → 設 指定出拳 (0~3)</text>
+          <line x1="506" y1="203" x2="550" y2="203" stroke="#475569" stroke-width="2" marker-end="url(#a1)"/>
+          <rect x="554" y="182" width="146" height="42" rx="10" fill="#34D399" stroke="#059669" stroke-width="2"/>
+          <text x="627" y="208" text-anchor="middle" font-size="12" font-weight="900" fill="#064E3B">廣播 [啟動對決]</text>
+          <rect x="722" y="182" width="174" height="42" rx="10" fill="#FFE4E6" stroke="#E11D48" stroke-width="2"/>
+          <text x="809" y="208" text-anchor="middle" font-size="11.5" font-weight="900" fill="#9F1239">按 R → 歸零計分＋重置</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Role 2: Player -->
+    <div class="role-panel" id="r-player">
+      <div class="compare-grid">
+        <div class="code-col col-bug">
+          <div class="col-head">❌ 原版玩家（無等待快閃＋漏清對話框＋漏設尺寸）</div>
+          <div class="sb-stack">
+            <div class="sb sb-hat">當綠旗被點擊</div>
+            <div class="sb sb-looks sb-bug-mark">顯示；定位到 (-114, -19) ◀ 漏了尺寸 50% 與清空對話！</div>
+            <div class="sb sb-hat" style="margin-top:6px;">當收到 [猜拳]</div>
+            <div class="sb sb-ctrl sb-bug-mark">重複 10 次 { 玩家=隨機 1~3; 換造型 } ◀ 0.33s 一閃而過</div>
+            <div class="sb sb-ctrl">3 個獨立「如果」判斷 1 / 2 / 3 說出剪刀/石頭/布</div>
+          </div>
+          <div class="sb-note">診斷結果：重開遊戲時舊對話氣泡黏在頭上，且完全無法讓玩家主動挑選想出的拳。</div>
+        </div>
+        <div class="code-col col-fix">
+          <div class="col-head">✅ 優化玩家（節奏縮放拉霸＋支援自選拳＋勝利高光）</div>
+          <div class="sb-stack">
+            <div class="sb sb-hat">當綠旗被點擊 / 當收到 [重置畫面]</div>
+            <div class="sb sb-looks sb-fix-mark">顯示；定位 (-125, 10)；尺寸 55%；清特效；說出 ""</div>
+            <div class="sb sb-hat" style="margin-top:6px;">當收到 [開始洗牌]</div>
+            <div class="sb sb-ctrl">重複 8 次 { 隨機換造型；尺寸 62%→等 0.04s→55%→等 0.02s }</div>
+            <div class="sb sb-ctrl sb-fix-mark">若 &lt;指定出拳 &gt; 0&gt; 設 玩家=指定出拳；否則 隨機 1~3</div>
+            <div class="sb sb-looks">定案彈跳 (66%→55%) → 如果...否則 宣告手勢；勝則高光慶祝！</div>
+          </div>
+          <div class="sb-note">升級亮點：既有拉霸緊張節奏，又能按 1/2/3 玩心理戰，贏球還有亮度 +25 放大特效！</div>
+        </div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow-title">📐 玩家（左側手勢）雙軌程式流程圖（洗牌出招軌 ∥ 勝利特效與重置軌）</div>
+        <svg viewBox="0 0 920 250" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+          <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker></defs>
+          <rect x="10" y="10" width="900" height="122" rx="14" fill="#F5F3FF" stroke="#A78BFA" stroke-dasharray="6,4"/>
+          <text x="24" y="31" font-size="13" font-weight="900" fill="#6D28D9">主軌：收到 [開始洗牌]（與電腦同步完成並回報舞台）</text>
+          <rect x="24" y="50" width="112" height="42" rx="21" fill="#FFD35E" stroke="#D97706" stroke-width="2"/>
+          <text x="80" y="76" text-anchor="middle" font-size="12" font-weight="900" fill="#3D2800">收到 [開始洗牌]</text>
+          <line x1="136" y1="71" x2="168" y2="71" stroke="#475569" stroke-width="2" marker-end="url(#a2)"/>
+          <rect x="172" y="48" width="174" height="46" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+          <text x="259" y="68" text-anchor="middle" font-size="11.5" font-weight="900" fill="#5B21B6">清空對話＋8 輪彈跳洗牌</text>
+          <text x="259" y="84" text-anchor="middle" font-size="10.5" fill="#475569">尺寸 62% ↔ 55% 隨機閃換</text>
+          <line x1="346" y1="71" x2="380" y2="71" stroke="#475569" stroke-width="2" marker-end="url(#a2)"/>
+          <polygon points="452,40 524,71 452,102 380,71" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="452" y="68" text-anchor="middle" font-size="11.5" font-weight="900" fill="#92400E">指定出拳 &gt; 0？</text>
+          <text x="452" y="83" text-anchor="middle" font-size="10" fill="#92400E">自選 or 隨機</text>
+          <line x1="524" y1="71" x2="564" y2="71" stroke="#059669" stroke-width="2" marker-end="url(#a2)"/>
+          <rect x="568" y="48" width="154" height="46" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+          <text x="645" y="68" text-anchor="middle" font-size="11.5" font-weight="900" fill="#065F46">鎖定最終 玩家 值</text>
+          <text x="645" y="84" text-anchor="middle" font-size="10.5" fill="#047857">切造型＋彈跳 66%→55%</text>
+          <line x1="722" y1="71" x2="754" y2="71" stroke="#475569" stroke-width="2" marker-end="url(#a2)"/>
+          <rect x="758" y="50" width="138" height="42" rx="21" fill="#6CA6FD" stroke="#1D4ED8" stroke-width="2"/>
+          <text x="827" y="76" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">說出 剪刀/石頭/布</text>
+
+          <rect x="10" y="146" width="900" height="90" rx="14" fill="#F0FDF4" stroke="#4ADE80" stroke-dasharray="6,4"/>
+          <text x="24" y="167" font-size="12.5" font-weight="900" fill="#166534">副軌：勝利慶祝（勝負碼 = 1）與清場重置</text>
+          <rect x="24" y="180" width="144" height="40" rx="20" fill="#DCFCE7" stroke="#059669" stroke-width="2"/>
+          <text x="96" y="205" text-anchor="middle" font-size="12" font-weight="900" fill="#065F46">收到 [判定勝負]</text>
+          <line x1="168" y1="200" x2="212" y2="200" stroke="#475569" stroke-width="2" marker-end="url(#a2)"/>
+          <rect x="216" y="180" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+          <text x="381" y="205" text-anchor="middle" font-size="12" font-weight="800" fill="#065F46">若 勝負碼 = 1 → 亮度 +25 ＋ 尺寸 68% → 等 0.18s 回復</text>
+          <rect x="574" y="180" width="320" height="40" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-width="2"/>
+          <text x="734" y="205" text-anchor="middle" font-size="11.5" font-weight="800" fill="#334155">收到 [重置畫面] → 歸位 (-125,10) 並清空泡泡</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Role 3: CPU -->
+    <div class="role-panel" id="r-cpu">
+      <div class="compare-grid">
+        <div class="code-col col-bug">
+          <div class="col-head">❌ 原版電腦（站位偏低不對稱＋漏寫顯示＋重複如果）</div>
+          <div class="sb-stack">
+            <div class="sb sb-hat">當綠旗被點擊</div>
+            <div class="sb sb-looks sb-bug-mark">尺寸設為 50%；定位 (121, -26) ◀ 比玩家低 7px 且漏寫「顯示」！</div>
+            <div class="sb sb-hat" style="margin-top:6px;">當收到 [猜拳]</div>
+            <div class="sb sb-ctrl">重複 10 次隨機換造型 → 與按鈕 0.2s 搶跑重疊！</div>
+          </div>
+          <div class="sb-note">診斷結果：如果測試過程不小心把電腦隱藏，按綠旗永遠不會再出現；且雙手一高一低不美觀。</div>
+        </div>
+        <div class="code-col col-fix">
+          <div class="col-head">✅ 優化電腦（精準鏡像 (125, 10)＋同步定案＋勝場特效）</div>
+          <div class="sb-stack">
+            <div class="sb sb-hat">當綠旗被點擊 / 當收到 [重置畫面]</div>
+            <div class="sb sb-looks sb-fix-mark">顯示；定位 (125, 10)；尺寸 55%；清特效；說出 ""</div>
+            <div class="sb sb-hat" style="margin-top:6px;">當收到 [開始洗牌]</div>
+            <div class="sb sb-ctrl">與玩家同步跑 8 輪節奏拉霸 → 定案 電腦 = 隨機 1~3</div>
+            <div class="sb sb-looks sb-fix-mark">如果...否則 宣告手勢；勝負碼 = 2 時亮度 +25 放大慶祝！</div>
+          </div>
+          <div class="sb-note">升級亮點：左右兩手精準對稱 (-125, 10) vs (+125, 10)，同步停牌零搶跑！</div>
+        </div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow-title">📐 電腦（右側鏡像手勢）雙軌程式流程圖（同步洗牌軌 ∥ 電腦勝場高光軌）</div>
+        <svg viewBox="0 0 920 245" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+          <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker></defs>
+          <rect x="10" y="10" width="900" height="114" rx="14" fill="#ECFDF5" stroke="#34D399" stroke-dasharray="6,4"/>
+          <text x="24" y="31" font-size="13" font-weight="900" fill="#047857">主軌：與玩家並行的 8 輪拉霸與公平亮牌</text>
+          <rect x="24" y="48" width="116" height="42" rx="21" fill="#FFD35E" stroke="#D97706" stroke-width="2"/>
+          <text x="82" y="74" text-anchor="middle" font-size="12" font-weight="900" fill="#3D2800">收到 [開始洗牌]</text>
+          <line x1="140" y1="69" x2="176" y2="69" stroke="#475569" stroke-width="2" marker-end="url(#a3)"/>
+          <rect x="180" y="46" width="196" height="46" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+          <text x="278" y="66" text-anchor="middle" font-size="11.5" font-weight="900" fill="#065F46">清空泡泡＋8 輪節奏拉霸</text>
+          <text x="278" y="82" text-anchor="middle" font-size="10.5" fill="#475569">隨機 1~3 換造型＋縮放彈跳</text>
+          <line x1="376" y1="69" x2="416" y2="69" stroke="#475569" stroke-width="2" marker-end="url(#a3)"/>
+          <rect x="420" y="46" width="214" height="46" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+          <text x="527" y="66" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1E3A8A">定案 電腦 = 隨機 1~3</text>
+          <text x="527" y="82" text-anchor="middle" font-size="10.5" fill="#1E40AF">切換最終鏡像造型＋彈跳 66%→55%</text>
+          <line x1="634" y1="69" x2="674" y2="69" stroke="#475569" stroke-width="2" marker-end="url(#a3)"/>
+          <rect x="678" y="48" width="214" height="42" rx="21" fill="#34D399" stroke="#059669" stroke-width="2"/>
+          <text x="785" y="74" text-anchor="middle" font-size="12" font-weight="900" fill="#064E3B">如果...否則 宣告剪刀/石頭/布</text>
+
+          <rect x="10" y="138" width="900" height="94" rx="14" fill="#FFFBEB" stroke="#F59E0B" stroke-dasharray="6,4"/>
+          <text x="24" y="159" font-size="12.5" font-weight="900" fill="#B45309">副軌：電腦勝利特效（勝負碼 = 2）與鏡像初始化</text>
+          <rect x="24" y="174" width="144" height="40" rx="20" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="96" y="199" text-anchor="middle" font-size="12" font-weight="900" fill="#7C2D12">收到 [判定勝負]</text>
+          <line x1="168" y1="194" x2="212" y2="194" stroke="#475569" stroke-width="2" marker-end="url(#a3)"/>
+          <rect x="216" y="174" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+          <text x="381" y="199" text-anchor="middle" font-size="12" font-weight="800" fill="#7C2D12">若 勝負碼 = 2 → 亮度 +25 ＋ 尺寸 68% → 等 0.18s 回復</text>
+          <rect x="574" y="174" width="320" height="40" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-width="2"/>
+          <text x="734" y="199" text-anchor="middle" font-size="11.5" font-weight="800" fill="#334155">綠旗／重置 → 顯示並歸位 (+125,10)</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Role 4: Button -->
+    <div class="role-panel" id="r-btn">
+      <div class="compare-grid">
+        <div class="code-col col-bug">
+          <div class="col-head">❌ 原版出拳按鈕（0.2s 搶跑＋無窮迴圈＋按住連發）</div>
+          <div class="sb-stack">
+            <div class="sb sb-hat">當收到 [猜拳]</div>
+            <div class="sb sb-ctrl sb-bug-mark">等待 0.2 秒 ◀ 洗牌需 0.33s，搶跑 0.13s 亂喊！</div>
+            <div class="sb sb-ctrl sb-bug-mark">重複無限次 ◀ 永遠空轉吃 CPU，永不停止！</div>
+            <div class="sb sb-ctrl sb-indent">3 個「如果」重複計算 5 次 (玩家 - 電腦)</div>
+            <div class="sb sb-ctrl sb-bug-mark" style="margin-top:6px;">按鈕迴圈：按住滑鼠每 0.1s 狂播 [猜拳]；三音效閒置</div>
+          </div>
+          <div class="sb-note">診斷結果：這是整份專案最具代表性的並行除錯範本！三大地雷全集中在出拳角色。</div>
+        </div>
+        <div class="code-col col-fix">
+          <div class="col-head">✅ 優化出拳按鈕（防連點鎖定＋事件單次判定＋三音效）</div>
+          <div class="sb-stack">
+            <div class="sb sb-ctrl">懸停且 &lt;出拳中 = 0&gt; 且按下滑鼠：</div>
+            <div class="sb sb-sound sb-indent sb-fix-mark">播 [pop] → 設 指定出拳=0 → 廣播[啟動對決] → 等放開滑鼠</div>
+            <div class="sb sb-hat" style="margin-top:6px;">當收到 [判定勝負]（無重複無限次！只算一次！）</div>
+            <div class="sb sb-ctrl sb-fix-mark">若 &lt;勝負碼 = 0&gt; → 平手+1；播 [pop]；說「雙方平手」</div>
+            <div class="sb sb-ctrl sb-fix-mark">否則若 &lt;勝負碼 = 1&gt; → 玩家勝+1、連勝+1；播 [Alert]</div>
+            <div class="sb sb-ctrl sb-fix-mark">否則 → 電腦勝+1、連勝歸0；播 [Cave]；說「電腦獲勝」</div>
+          </div>
+          <div class="sb-note">升級亮點：完全活化原版 pop / Alert / Cave 音效，並徹底消除競態條件與無窮空轉！</div>
+        </div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow-title">📐 出拳按鈕雙軌程式流程圖（防連點互動軌 ∥ 單次同餘裁判與音效軌）</div>
+        <svg viewBox="0 0 920 255" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+          <defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker></defs>
+          <rect x="10" y="10" width="900" height="106" rx="14" fill="#FFF7ED" stroke="#FB923C" stroke-dasharray="6,4"/>
+          <text x="24" y="31" font-size="13" font-weight="900" fill="#C2410C">主軌：霓虹閃爍按鈕與「防連點鎖定」偵測</text>
+          <rect x="24" y="48" width="126" height="42" rx="21" fill="#FFD35E" stroke="#D97706" stroke-width="2"/>
+          <text x="87" y="74" text-anchor="middle" font-size="12" font-weight="900" fill="#3D2800">置中 (0, -125)</text>
+          <line x1="150" y1="69" x2="188" y2="69" stroke="#475569" stroke-width="2" marker-end="url(#a4)"/>
+          <polygon points="274,38 360,69 274,100 188,69" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="274" y="66" text-anchor="middle" font-size="11" font-weight="900" fill="#92400E">碰鼠標 且 出拳中=0</text>
+          <text x="274" y="81" text-anchor="middle" font-size="10.5" fill="#92400E">且 按下滑鼠？</text>
+          <line x1="360" y1="69" x2="404" y2="69" stroke="#059669" stroke-width="2" marker-end="url(#a4)"/>
+          <rect x="408" y="46" width="246" height="46" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+          <text x="531" y="66" text-anchor="middle" font-size="11.5" font-weight="900" fill="#065F46">播 [pop] → 指定出拳=0</text>
+          <text x="531" y="83" text-anchor="middle" font-size="11" fill="#047857">廣播 [啟動對決]</text>
+          <line x1="654" y1="69" x2="692" y2="69" stroke="#475569" stroke-width="2" marker-end="url(#a4)"/>
+          <rect x="696" y="48" width="198" height="42" rx="18" fill="#FEE2E2" stroke="#E11D48" stroke-width="2"/>
+          <text x="795" y="74" text-anchor="middle" font-size="11.5" font-weight="900" fill="#9F1239">等待直到未按滑鼠（防連發）</text>
+
+          <rect x="10" y="130" width="900" height="114" rx="14" fill="#EFF6FF" stroke="#60A5FA" stroke-dasharray="6,4"/>
+          <text x="24" y="151" font-size="13" font-weight="900" fill="#1D4ED8">副軌：事件驅動單次判定勝負（零重複無限次！）</text>
+          <rect x="24" y="172" width="124" height="42" rx="21" fill="#6CA6FD" stroke="#1D4ED8" stroke-width="2"/>
+          <text x="86" y="198" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">收到 [判定勝負]</text>
+          <line x1="148" y1="193" x2="188" y2="193" stroke="#475569" stroke-width="2" marker-end="url(#a4)"/>
+          <polygon points="266,162 344,193 266,224 188,193" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+          <text x="266" y="190" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1E3A8A">檢視 勝負碼</text>
+          <text x="266" y="205" text-anchor="middle" font-size="10.5" fill="#1E40AF">(0 / 1 / 2)</text>
+          <line x1="344" y1="193" x2="392" y2="193" stroke="#475569" stroke-width="2" marker-end="url(#a4)"/>
+          <rect x="396" y="160" width="154" height="66" rx="10" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2"/>
+          <text x="473" y="182" text-anchor="middle" font-size="11.5" font-weight="900" fill="#854D0E">0：雙方平手</text>
+          <text x="473" y="199" text-anchor="middle" font-size="10.5" fill="#854D0E">平手+1｜連勝=0</text>
+          <text x="473" y="215" text-anchor="middle" font-size="10.5" fill="#854D0E">播 [pop]</text>
+          <rect x="564" y="160" width="160" height="66" rx="10" fill="#DCFCE7" stroke="#059669" stroke-width="2"/>
+          <text x="644" y="182" text-anchor="middle" font-size="11.5" font-weight="900" fill="#065F46">1：玩家贏了！</text>
+          <text x="644" y="199" text-anchor="middle" font-size="10.5" fill="#065F46">玩家勝+1｜連勝+1</text>
+          <text x="644" y="215" text-anchor="middle" font-size="10.5" fill="#065F46">播 [Alert]</text>
+          <rect x="738" y="160" width="158" height="66" rx="10" fill="#FFE4E6" stroke="#E11D48" stroke-width="2"/>
+          <text x="817" y="182" text-anchor="middle" font-size="11.5" font-weight="900" fill="#9F1239">2：電腦獲勝！</text>
+          <text x="817" y="199" text-anchor="middle" font-size="10.5" fill="#9F1239">電腦勝+1｜連勝=0</text>
+          <text x="817" y="215" text-anchor="middle" font-size="10.5" fill="#9F1239">播 [Cave]</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Overview Infographic -->
+  <section class="sec" id="infoSec">
+    <div class="sec-head">
+      <h2 class="sec-title">🖼️ 重點整理總覽資訊圖表（原版 vs 優化 × 3×3 同餘矩陣）</h2>
+      <span class="sec-tag">點擊圖片開啟全螢幕燈箱檢視</span>
+    </div>
+    <div class="info-frame" id="openInfoLb">
+      <img src="./rps-duel-lab_infographic.png" alt="剪刀石頭布猜拳大對決全面健檢與同餘優化總覽資訊圖表">
+      <div class="info-bar">
+        <span>✨ 包含 4 物件診斷對照、(玩家-電腦+3) mod 3 矩陣與並行同步五大黃金法則</span>
+        <a class="btn btn-yellow" href="./rps-duel-lab_infographic.png" download onclick="event.stopPropagation()">⬇ 下載高解析度 PNG</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Role-Mapped Cards Gallery -->
+  <section class="sec" id="gallerySec">
+    <div class="sec-head">
+      <h2 class="sec-title">🗂️ 對應角色教學圖卡藝廊（支援全螢幕燈箱與鍵盤翻頁）</h2>
+      <span class="sec-tag">點任一張放大，按 ← / → 切換、Esc 關閉</span>
+    </div>
+    <div class="cards-4" id="cardGallery">
+      <div class="g-card" data-idx="0">
+        <img src="./images/card_01_stage.png" alt="角色卡片 01：舞台 Stage">
+        <div class="g-meta"><h4>01. 舞台 Stage 裁判總控</h4><p>廣播並等待同步、同餘計算與 1/2/3/R 熱鍵</p></div>
+      </div>
+      <div class="g-card" data-idx="1">
+        <img src="./images/card_02_player.png" alt="角色卡片 02：玩家左側手勢">
+        <div class="g-meta"><h4>02. 玩家左側手勢</h4><p>節奏縮放拉霸、自選拳模式與勝利高光特效</p></div>
+      </div>
+      <div class="g-card" data-idx="2">
+        <img src="./images/card_03_cpu.png" alt="角色卡片 03：電腦右側鏡像">
+        <div class="g-meta"><h4>03. 電腦右側鏡像手勢</h4><p>水平鏡像校正 (125,10)、補齊顯示與同步停牌</p></div>
+      </div>
+      <div class="g-card" data-idx="3">
+        <img src="./images/card_04_button.png" alt="角色卡片 04：出拳按鈕與裁判">
+        <div class="g-meta"><h4>04. 出拳按鈕與單次裁判</h4><p>消滅 0.2s 搶跑與無窮迴圈、活化三原版音效</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Debugging Quiz -->
+  <section class="sec" id="quizSec">
+    <div class="sec-head">
+      <h2 class="sec-title">🧠 並行同步與同餘闖關測驗（6 題即時解析）</h2>
+      <span class="sec-tag" id="quizScore">目前得分：0 / 6（答對 4 題拿 +100 XP）</span>
+    </div>
+    <div class="quiz-grid" id="quizList"></div>
+  </section>
+
+  <!-- 8. References -->
+  <section class="sec" id="refSec">
+    <div class="sec-head">
+      <h2 class="sec-title">🔗 相關參考網頁與延伸學習教室</h2>
+      <span class="sec-tag">原始專案 × Google 講義 × 官方百科 × 站內關聯教材</span>
+    </div>
+    <div class="ref-grid">
+      <a class="ref-card" href="https://scratch.mit.edu/projects/458088138/editor/" target="_blank" rel="noopener">
+        <span class="ref-badge">原始專案</span>
+        <h4>Scratch #458088138（猜拳）</h4>
+        <p>打開原始編輯器對照 4 個角色積木與 14 項原始素材。</p>
+      </a>
+      <a class="ref-card" id="gdocRef" href="https://docs.google.com/document/d/1SIJkuuQENxvA_kLwvwrUyS65Y4Ar3YjqkYCGenwrxao/edit" target="_blank" rel="noopener">
+        <span class="ref-badge">Google 教學講義</span>
+        <h4>剪刀石頭布・猜拳大對決同餘除錯指南</h4>
+        <p>完整 3×3 同餘矩陣教案、45 分鐘課堂節奏與高解析圖表。</p>
+      </a>
+      <a class="ref-card" href="https://en.scratch-wiki.info/wiki/Broadcast_()_and_Wait_(block)" target="_blank" rel="noopener">
+        <span class="ref-badge">Scratch Wiki</span>
+        <h4>Broadcast () and Wait（廣播並等待）</h4>
+        <p>理解「廣播」與「廣播並等待」在多角色同步中的關鍵差異。</p>
+      </a>
+      <a class="ref-card" href="../crab-shooter-2026/index.html">
+        <span class="ref-badge">站內關聯教室</span>
+        <h4>螃蟹崛起：飛螯射擊大作戰（#1327465885）</h4>
+        <p>學習非阻塞 30 幀無敵保護、連發定位與清場狀態機！</p>
+      </a>
+      <a class="ref-card" href="../multi-scene-anim/index.html">
+        <span class="ref-badge">站內關聯教室</span>
+        <h4>多幕動畫系統範本（#1452211769）</h4>
+        <p>延伸進修兩段式「廣播並等待」清場與多角色劇情同步。</p>
+      </a>
+      <a class="ref-card" href="../game-mechanics-11/index.html">
+        <span class="ref-badge">站內關聯教室</span>
+        <h4>經典遊戲機制 11 合 1 互動教室</h4>
+        <p>探索更多計分板、條件判斷與狀態機實戰範例。</p>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<!-- Fullscreen Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <img id="lbImg" src="" alt="">
+  <div class="lb-bar">
+    <button class="lb-btn" id="lbPrev">◀ 上一張</button>
+    <span id="lbCap"></span>
+    <button class="lb-btn" id="lbNext">下一張 ▶</button>
+    <button class="lb-btn" id="lbClose">✕ 關閉 (Esc)</button>
+  </div>
+</div>
+
+<script>
+// === 1. Gamified XP System ===
+const earned = new Set();
+function earn(id) {
+  if (earned.has(id)) return;
+  earned.add(id);
+  const el = document.getElementById(id);
+  if (el) el.classList.add('done');
+  const xp = earned.size * 100;
+  document.getElementById('xpFill').style.width = (xp / 600 * 100) + '%';
+  document.getElementById('xpTxt').textContent = `${xp} / 600 XP`;
+  const badge = document.getElementById('rankBadge');
+  if (xp >= 600) badge.textContent = '👑 同餘猜拳大宗師';
+  else if (xp >= 400) badge.textContent = '⚡ 並行同步達人';
+  else if (xp >= 200) badge.textContent = '✌️ 除錯小高手';
+}
+
+// === 2. Offline Web Audio Synthesizer (pop / Alert / Cave) ===
+let audioCtx = null, muted = false;
+function getAudio() {
+  if (muted) return null;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function sfxPop() {
+  const ctx = getAudio(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(540, ctx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(190, ctx.currentTime + 0.07);
+  g.gain.setValueAtTime(0.14, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+  o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.08);
+}
+function sfxAlert() {
+  const ctx = getAudio(); if (!ctx) return;
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((f, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    const t = ctx.currentTime + i * 0.07;
+    o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.15);
+  });
+}
+function sfxCave() {
+  const ctx = getAudio(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  const t = ctx.currentTime;
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(220, t);
+  o.frequency.exponentialRampToValueAtTime(110, t + 0.35);
+  g.gain.setValueAtTime(0.09, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.38);
+}
+document.getElementById('btnMute').onclick = e => {
+  muted = !muted;
+  e.target.textContent = muted ? '🔇 靜音中' : '🔊 音效開';
+};
+
+// === 3. Preload 9 Original SVG Assets ===
+const ASSETS = {};
+const ASSET_LIST = {
+  bg: './images/bg_stage.svg',
+  btnA: './images/btn_a.svg',
+  btnB: './images/btn_b.svg',
+  p1: './images/p_scissors.svg',
+  p2: './images/p_rock.svg',
+  p3: './images/p_paper.svg',
+  c1: './images/c_scissors.svg',
+  c2: './images/c_rock.svg',
+  c3: './images/c_paper.svg'
+};
+Object.entries(ASSET_LIST).forEach(([k, src]) => {
+  const img = new Image(); img.src = src; ASSETS[k] = img;
+});
+
+const HAND_NAME = { 1: '剪刀', 2: '石頭', 3: '布' };
+
+// === 4. Authentic 480x360 Simulator (Optimized vs Original Buggy) ===
+const canvas = document.getElementById('stageCanvas');
+const ctx = canvas.getContext('2d');
+const W = 480, H = 360;
+const sx = x => W / 2 + x;
+const sy = y => H / 2 - y;
+
+let mode = 'opt'; // 'opt' | 'bug'
+let pVal = 1, cVal = 1;
+let pSay = '', cSay = '', btnSay = '點出拳／空白鍵隨機，按 1剪刀 2石頭 3布！';
+let pWin = 0, cWin = 0, ties = 0, streak = 0;
+let locked = false;
+let bugForeverActive = false;
+let btnFrame = 0, btnHover = false, btnDown = false, bugHoldTimer = 0;
+let pScale = 1, cScale = 1, pGlow = 0, cGlow = 0;
+let activeTimers = [];
+
+function clearTimers() {
+  activeTimers.forEach(t => clearTimeout(t));
+  activeTimers = [];
+}
+function toast(msg, type = '') {
+  const el = document.getElementById('bugToast');
+  el.className = 'bug-toast' + (type ? ' ' + type : '');
+  el.textContent = msg;
+}
+function triggerBug(msg) {
+  toast('🐛 踩中原版地雷：' + msg, 'alert');
+  earn('m2');
+}
+function updateHUD() {
+  document.getElementById('vPwin').textContent = pWin;
+  document.getElementById('vTie').textContent = ties;
+  document.getElementById('vCwin').textContent = cWin;
+  document.getElementById('vStreak').textContent = streak + ' 連勝';
+  document.getElementById('vLock').textContent = locked ? '1 (洗牌鎖定)' : '0 (待機)';
+  document.getElementById('vLoop').textContent = mode === 'opt'
+    ? '事件單次 ✅'
+    : (bugForeverActive ? '🔥 空轉 30次/秒!' : '待機 (未鎖)');
+}
+
+function showModFormula(pv, cv, code) {
+  const diff = pv - cv;
+  const plus3 = diff + 3;
+  const resTxt = code === 0 ? '雙方平手' : (code === 1 ? '🎉 玩家贏了！' : '💦 電腦獲勝！');
+  document.getElementById('modLive').innerHTML =
+    `🧮 即時同餘推演：玩家 <code>${pv} ${HAND_NAME[pv]}</code> − 電腦 <code>${cv} ${HAND_NAME[cv]}</code> = <code>${diff}</code> → <code>(${diff} + 3) mod 3</code> = <code>${plus3} mod 3 = ${code}</code> ⇒ <b>${resTxt}</b>`;
+}
+
+function judgeOnce(pv, cv) {
+  const code = (pv - cv + 3) % 3;
+  showModFormula(pv, cv, code);
+  if (code === 0) {
+    ties++; streak = 0;
+    btnSay = '雙方平手！再戰一局！';
+    sfxPop();
+    toast('🤝 雙方平手！勝負碼 = 0（播 pop 音效）');
+  } else if (code === 1) {
+    pWin++; streak++;
+    btnSay = `🎉 玩家贏了！目前連勝 ${streak}`;
+    pGlow = 1; pScale = 1.24;
+    sfxAlert();
+    toast(`🎉 玩家贏了！（勝負碼 = 1，播 Alert 音效，連勝 ${streak}）`, 'ok');
+    if (streak >= 2 || pWin >= 3) earn('m4');
+  } else {
+    cWin++; streak = 0;
+    btnSay = '💦 玩家輸了！電腦獲勝！';
+    cGlow = 1; cScale = 1.24;
+    sfxCave();
+    toast('💦 電腦獲勝！（勝負碼 = 2，播 Cave 音效）');
+  }
+  setTimeout(() => { pGlow = 0; cGlow = 0; pScale = 1; cScale = 1; }, 260);
+  updateHUD();
+}
+
+function runDuel(pickVal = 0) {
+  if (mode === 'opt') {
+    if (locked) return;
+    locked = true;
+    pSay = ''; cSay = ''; btnSay = '剪刀、石頭、布…！';
+    if (pickVal > 0) earn('m3'); else earn('m1');
+    sfxPop();
+    updateHUD();
+
+    let step = 0;
+    const total = 8;
+    const tickShuffle = () => {
+      if (step < total) {
+        pVal = 1 + Math.floor(Math.random() * 3);
+        cVal = 1 + Math.floor(Math.random() * 3);
+        pScale = 1.13; cScale = 1.13;
+        if (step % 2 === 0) sfxPop();
+        activeTimers.push(setTimeout(() => { pScale = 1; cScale = 1; }, 45));
+        step++;
+        activeTimers.push(setTimeout(tickShuffle, 65));
+      } else {
+        // Final synchronized landing!
+        pVal = pickVal > 0 ? pickVal : (1 + Math.floor(Math.random() * 3));
+        cVal = 1 + Math.floor(Math.random() * 3);
+        pScale = 1.2; cScale = 1.2;
+        pSay = HAND_NAME[pVal] + '！';
+        cSay = HAND_NAME[cVal] + '！';
+        activeTimers.push(setTimeout(() => {
+          pScale = 1; cScale = 1;
+          judgeOnce(pVal, cVal);
+          locked = false;
+          updateHUD();
+        }, 80));
+      }
+    };
+    tickShuffle();
+  } else {
+    // ORIGINAL BUGGY MODE: no lock, 10 steps (~420ms), but judge fires early at 180ms in a forever loop!
+    clearTimers();
+    if (locked) {
+      triggerBug('原版沒有防連點鎖定！連點或長按會每 0.1 秒把洗牌中途打斷重啟！');
+    }
+    locked = true;
+    bugForeverActive = false;
+    pSay = ''; cSay = '';
+    updateHUD();
+
+    let step = 0;
+    const bugStep = () => {
+      pVal = 1 + Math.floor(Math.random() * 3);
+      cVal = 1 + Math.floor(Math.random() * 3);
+      step++;
+      if (bugForeverActive) {
+        // Race condition! Judge keeps recalculating while hands are still changing!
+        const code = (pVal - cVal + 3) % 3;
+        btnSay = code === 0 ? '雙方平手' : (code === 1 ? '玩家贏了！' : '玩家輸了！');
+        showModFormula(pVal, cVal, code);
+      }
+      if (step < 10) {
+        activeTimers.push(setTimeout(bugStep, 45));
+      } else {
+        pSay = HAND_NAME[pVal];
+        cSay = HAND_NAME[cVal];
+        const code = (pVal - cVal + 3) % 3;
+        btnSay = code === 0 ? '雙方平手' : (code === 1 ? '玩家贏了！' : '玩家輸了！');
+        showModFormula(pVal, cVal, code);
+        locked = false;
+        updateHUD();
+      }
+    };
+    bugStep();
+    // Premature 0.2s trigger -> race condition!
+    activeTimers.push(setTimeout(() => {
+      bugForeverActive = true;
+      updateHUD();
+      triggerBug('洗牌還沒跑完，0.2 秒裁判就搶跑開始「重複無限次」亂喊輸贏，且結束後永遠空轉不停止！');
+    }, 180));
+  }
+}
+
+function setMode(m) {
+  mode = m;
+  clearTimers(); locked = false; bugForeverActive = false;
+  document.getElementById('modeOpt').className = 'mode-btn' + (m === 'opt' ? ' active-opt' : '');
+  document.getElementById('modeBug').className = 'mode-btn' + (m === 'bug' ? ' active-bug' : '');
+  if (m === 'opt') {
+    pSay = ''; cSay = ''; btnSay = '點出拳／空白鍵隨機，按 1剪刀 2石頭 3布！';
+    toast('✅ 已切換至優化完美版！支援廣播並等待零搶跑、1/2/3 自選與三音效。', 'ok');
+  } else {
+    toast('⚠️ 原版地雷模式：點畫布「出拳」（或按住 1 秒）觀察 0.2s 搶跑字幕亂閃與座標歪斜！', 'alert');
+  }
+  updateHUD();
+}
+document.getElementById('modeOpt').onclick = () => setMode('opt');
+document.getElementById('modeBug').onclick = () => setMode('bug');
+document.getElementById('btnFlag').onclick = () => {
+  clearTimers(); locked = false;
+  if (mode === 'opt') {
+    bugForeverActive = false;
+    pSay = ''; cSay = ''; btnSay = '點出拳／空白鍵隨機，按 1剪刀 2石頭 3布！';
+    toast('🚩 綠旗重置：已清空全部對話泡泡、歸零縮放並對齊左右鏡像站位！');
+  } else {
+    // Original bug: green flag forgets to clear old speech bubbles!
+    triggerBug('原版綠旗忘了執行「說出 ""」，上一局的剪刀／石頭／輸贏泡泡還黏在畫面上！');
+  }
+  updateHUD();
+};
+document.getElementById('btnResetScore').onclick = () => {
+  pWin = 0; cWin = 0; ties = 0; streak = 0;
+  pSay = ''; cSay = ''; btnSay = '計分已重置！點出拳或按 1/2/3 開戰！';
+  updateHUD();
+  toast('🔄 計分板與連勝紀錄已歸零！');
+};
+
+document.querySelectorAll('.pbtn').forEach(b => {
+  b.onclick = () => {
+    const pv = Number(b.dataset.pick);
+    if (mode === 'bug' && pv > 0) {
+      triggerBug('原版不支援玩家自選 1/2/3 出拳！自動以原版隨機模式執行。');
+    }
+    runDuel(pv);
+  };
+});
+
+// Canvas hover / click / hold on the 出拳 button
+function isOverBtn(e) {
+  const r = canvas.getBoundingClientRect();
+  const cx = (e.clientX - r.left) / r.width * W;
+  const cy = (e.clientY - r.top) / r.height * H;
+  const bx = sx(mode === 'opt' ? 0 : -16);
+  const by = sy(mode === 'opt' ? -125 : -137);
+  return Math.abs(cx - bx) < 76 && Math.abs(cy - by) < 34;
+}
+canvas.addEventListener('pointermove', e => { btnHover = isOverBtn(e); });
+canvas.addEventListener('pointerdown', e => {
+  btnHover = isOverBtn(e);
+  if (btnHover) {
+    btnDown = true; bugHoldTimer = 0;
+    runDuel(0);
+  }
+});
+window.addEventListener('pointerup', () => { btnDown = false; });
+
+window.addEventListener('keydown', e => {
+  if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); runDuel(0); }
+  else if (k === '1') runDuel(1);
+  else if (k === '2') runDuel(2);
+  else if (k === '3') runDuel(3);
+  else if (k === 'r') document.getElementById('btnResetScore').click();
+});
+
+function drawBubble(text, cx, topY) {
+  if (!text) return;
+  ctx.save();
+  ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+  const tw = ctx.measureText(text).width;
+  const bw = Math.min(W - 24, tw + 24);
+  const bh = 30;
+  const bx = Math.max(12, Math.min(W - bw - 12, cx - bw / 2));
+  const by = Math.max(8, topY - bh);
+  ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#1E293B'; ctx.textAlign = 'center';
+  ctx.fillText(text, bx + bw / 2, by + 20);
+  ctx.restore();
+}
+
+function drawBadge(label, val, x, y, bg = '#FF8C1A') {
+  ctx.save();
+  ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+  const tw = ctx.measureText(label).width;
+  const vw = Math.max(24, ctx.measureText(String(val)).width + 12);
+  ctx.fillStyle = 'rgba(239,246,255,0.92)'; ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(x, y, tw + vw + 18, 22, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#1E293B'; ctx.fillText(label, x + 7, y + 15);
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.roundRect(x + tw + 12, y + 3, vw, 16, 4); ctx.fill();
+  ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center';
+  ctx.fillText(String(val), x + tw + 12 + vw / 2, y + 15);
+  ctx.restore();
+}
+
+let lastT = performance.now();
+function renderLoop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  btnFrame += dt;
+
+  // Original bug: holding mouse down re-triggers broadcast every 0.1s!
+  if (mode === 'bug' && btnDown && btnHover) {
+    bugHoldTimer += dt;
+    if (bugHoldTimer >= 0.14) {
+      bugHoldTimer = 0;
+      runDuel(0);
+    }
+  }
+
+  ctx.clearRect(0, 0, W, H);
+  if (ASSETS.bg && ASSETS.bg.complete) ctx.drawImage(ASSETS.bg, 0, 0, W, H);
+
+  // Subtle role labels
+  ctx.save();
+  ctx.font = '900 13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(30,41,59,0.78)';
+  ctx.fillText('玩家（你）', sx(mode === 'opt' ? -125 : -114), sy(mode === 'opt' ? 10 : -19) + 64);
+  ctx.fillText('電腦（AI）', sx(mode === 'opt' ? 125 : 121), sy(mode === 'opt' ? 10 : -26) + 64);
+  ctx.restore();
+
+  // Player hand
+  const px = sx(mode === 'opt' ? -125 : -114);
+  const py = sy(mode === 'opt' ? 10 : -19);
+  const pImg = ASSETS['p' + pVal];
+  if (pImg && pImg.complete) {
+    ctx.save();
+    if (pGlow > 0) ctx.filter = 'brightness(1.28) drop-shadow(0 0 12px #FFD35E)';
+    const w = 112 * pScale, h = 94 * pScale;
+    ctx.drawImage(pImg, px - w / 2, py - h / 2, w, h);
+    ctx.restore();
+  }
+  drawBubble(pSay, px, py - 52);
+
+  // CPU hand
+  const cx = sx(mode === 'opt' ? 125 : 121);
+  const cy = sy(mode === 'opt' ? 10 : -26);
+  const cImg = ASSETS['c' + cVal];
+  if (cImg && cImg.complete) {
+    ctx.save();
+    if (cGlow > 0) ctx.filter = 'brightness(1.28) drop-shadow(0 0 12px #6CA6FD)';
+    const w = 112 * cScale, h = 94 * cScale;
+    ctx.drawImage(cImg, cx - w / 2, cy - h / 2, w, h);
+    ctx.restore();
+  }
+  drawBubble(cSay, cx, cy - 52);
+
+  // Button sprite
+  const bx = sx(mode === 'opt' ? 0 : -16);
+  const by = sy(mode === 'opt' ? -125 : -137);
+  const bImg = Math.floor(btnFrame / 0.16) % 2 === 0 ? ASSETS.btnA : ASSETS.btnB;
+  const bScale = (btnHover && (!locked || mode === 'bug')) ? 1.15 : 1.0;
+  if (bImg && bImg.complete) {
+    const bw = 136 * bScale, bh = 54 * bScale;
+    ctx.drawImage(bImg, bx - bw / 2, by - bh / 2, bw, bh);
+  }
+  drawBubble(btnSay, bx, by - 36);
+
+  // Scoreboard monitors
+  if (mode === 'opt') {
+    drawBadge('玩家勝', pWin, 10, 10, '#059669');
+    drawBadge('平手', ties, 114, 10, '#D97706');
+    drawBadge('電腦勝', cWin, 198, 10, '#E11D48');
+    drawBadge('連勝', streak, 304, 10, '#2563EB');
+  } else {
+    drawBadge('玩家', pVal, 10, 10, '#FF8C1A');
+    drawBadge('電腦', cVal, 100, 10, '#FF8C1A');
+    drawBadge('my variable', 0, 190, 10, '#94A3B8');
+  }
+
+  requestAnimationFrame(renderLoop);
+}
+requestAnimationFrame(renderLoop);
+
+// === 5. Interactive 3x3 Modulo Matrix ===
+document.querySelectorAll('#mtxTable .mtx-cell').forEach(td => {
+  td.onclick = () => {
+    document.querySelectorAll('#mtxTable .mtx-cell').forEach(x => x.classList.remove('active'));
+    td.classList.add('active');
+    const p = Number(td.dataset.p), c = Number(td.dataset.c);
+    const diff = p - c, plus3 = diff + 3, mod = plus3 % 3;
+    const outcome = mod === 0 ? '🤝 雙方平手！' : (mod === 1 ? '🎉 玩家贏了！' : '💦 電腦獲勝！');
+    document.getElementById('mtxExplain').innerHTML = `
+      <div style="font-size:1rem;font-weight:900;color:#1E3A8A;">🔍 步驟拆解：玩家出「${p} ${HAND_NAME[p]}」 vs 電腦出「${c} ${HAND_NAME[c]}」</div>
+      <div class="step-pill">步驟 ① 相減算差值：${p} − ${c} ＝ <b>${diff}</b></div>
+      <div class="step-pill">步驟 ② 加上 3 折回正數：${diff} + 3 ＝ <b>${plus3}</b>（確保不出現負餘數）</div>
+      <div class="step-pill">步驟 ③ 除以 3 取餘數：${plus3} mod 3 ＝ <b>${mod}</b> ⇒ <b>${outcome}</b></div>
+      <div style="font-size:0.83rem;color:#5C4E38;font-weight:700;">💡 不論 9 種組合怎麼變，結果永遠乾淨落在 <code>0（平手）/ 1（玩家贏）/ 2（電腦贏）</code>！</div>
+    `;
+    earn('m5');
+  };
+});
+
+// === 6. Role Tabs ===
+const seenRoles = new Set(['r-stage']);
+document.querySelectorAll('#roleTabs .tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#roleTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.role-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.role).classList.add('active');
+    seenRoles.add(btn.dataset.role);
+    if (seenRoles.size >= 3) earn('m5');
+  };
+});
+
+// === 7. Fullscreen Lightbox ===
+const LB_ITEMS = [
+  { src: './images/card_01_stage.png', cap: '01 / 04 舞台 Stage：並行同步裁判與 1/2/3/Space/R 總控' },
+  { src: './images/card_02_player.png', cap: '02 / 04 角色：玩家（左側手勢拉霸、自選模式與勝利特效）' },
+  { src: './images/card_03_cpu.png', cap: '03 / 04 角色：電腦（右側鏡像手勢、對稱校正與同步定案）' },
+  { src: './images/card_04_button.png', cap: '04 / 04 角色：出拳（防連點按鈕、零搶跑裁判與三音效活化）' },
+  { src: './rps-duel-lab_infographic.png', cap: '總覽資訊圖表：《剪刀石頭布・猜拳大對決》全面健檢與同餘優化總覽' }
+];
+let lbIdx = 0;
+const lb = document.getElementById('lightbox');
+function openLb(i) {
+  lbIdx = (i + LB_ITEMS.length) % LB_ITEMS.length;
+  document.getElementById('lbImg').src = LB_ITEMS[lbIdx].src;
+  document.getElementById('lbCap').textContent = LB_ITEMS[lbIdx].cap;
+  lb.classList.add('open');
+}
+function closeLb() { lb.classList.remove('open'); }
+document.getElementById('openInfoLb').onclick = () => openLb(4);
+document.querySelectorAll('#cardGallery .g-card').forEach(c => { c.onclick = () => openLb(Number(c.dataset.idx)); });
+document.getElementById('lbPrev').onclick = () => openLb(lbIdx - 1);
+document.getElementById('lbNext').onclick = () => openLb(lbIdx + 1);
+document.getElementById('lbClose').onclick = closeLb;
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+window.addEventListener('keydown', e => {
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLb();
+  else if (e.key === 'ArrowLeft') openLb(lbIdx - 1);
+  else if (e.key === 'ArrowRight') openLb(lbIdx + 1);
+});
+
+// === 8. 6-Question Debugging Quiz ===
+const QUIZZES = [
+  {
+    q: '1. 原版「出拳」收到 [猜拳] 後只等 0.2 秒就開始算勝負，為什麼會出現字幕亂閃？',
+    opts: [
+      'A. 玩家與電腦重複 10 次洗牌約需 0.33 秒，0.2 秒裁判搶跑提早開算，引發「競態條件」',
+      'B. 因為出拳按鈕有藍橘兩種造型',
+      'C. 因為 0.2 是小數點，Scratch 看不懂'
+    ],
+    ans: 0,
+    exp: '解析：絕不要用「猜秒數等待」同步多角色！改用「廣播 [開始洗牌] 並等待」，就能保證雙方 100% 停牌才判定。'
+  },
+  {
+    q: '2. 為什麼要把原版裁判裡的「重複無限次」徹底刪除，改為收到 [判定勝負] 只跑一次？',
+    opts: [
+      'A. 猜拳每局只會有一個勝負結果，用重複無限次會每秒空轉 30 次浪費效能且干擾下一局',
+      'B. 因為 Scratch 不允許使用重複無限次',
+      'C. 為了讓字體變大'
+    ],
+    ans: 0,
+    exp: '解析：事件驅動（Event-driven）只在需要計算的瞬間執行一次，既省電又能配合計分板正確 +1（不會每幀狂加分！）。'
+  },
+  {
+    q: '3. 設定 1=剪刀、2=石頭、3=布，使用公式 (玩家 - 電腦 + 3) mod 3，當玩家出「剪刀(1)」對上電腦出「布(3)」時結果是多少？',
+    opts: [
+      'A. 0（平手）',
+      'B. 1（玩家贏了！）',
+      'C. 2（電腦贏了！）'
+    ],
+    ans: 1,
+    exp: '解析：(1 - 3 + 3) mod 3 = 1 mod 3 = 1，完美對應「玩家贏了（剪刀剪布）」！'
+  },
+  {
+    q: '4. 公式 (玩家 - 電腦 + 3) mod 3 中，為什麼一定要先「+ 3」再取除以 3 的餘數？',
+    opts: [
+      'A. 為了讓分數多 3 分',
+      'B. 因為 (玩家 - 電腦) 可能算出負數 (-1 或 -2)，加上 3 可安全折回正循環 0, 1, 2',
+      'C. 因為螢幕寬度是 3 的倍數'
+    ],
+    ans: 1,
+    exp: '解析：加上循環長度 N（這裡 N=3）可以保證被除數恆大於等於 0，在所有程式語言中都能穩定得到 0, 1, 2！'
+  },
+  {
+    q: '5. 原版按住滑鼠不放時為什麼會不斷打斷洗牌？該如何徹底根治？',
+    opts: [
+      'A. 把按鈕變透明',
+      'B. 加上「出拳中 = 0」狀態鎖，並在觸發後接上「等待直到滑鼠鍵未按下」防彈跳',
+      'C. 把背景改成黑色'
+    ],
+    ans: 1,
+    exp: '解析：「狀態鎖」防洗牌途中重入，「等待直到放開」防長按連發，兩者合一就是專業按鈕設計！'
+  },
+  {
+    q: '6. 為什麼優化版選擇在「舞台」先算好 勝負碼，才「廣播 [判定勝負]」給玩家、電腦與出拳？',
+    opts: [
+      'A. 確保三個角色同時收到廣播時，勝負碼 100% 已經算好，讀取值完全零競態！',
+      'B. 因為只有舞台能做加法',
+      'C. 因為玩家和電腦不能讀取全域變數'
+    ],
+    ans: 0,
+    exp: '解析：這是並行系統的黃金原則——「先寫入並完成計算，再廣播通知所有觀察者讀取」，永遠不會讀到舊值！'
+  }
+];
+let quizCorrect = 0;
+const qBox = document.getElementById('quizList');
+QUIZZES.forEach(item => {
+  const card = document.createElement('div'); card.className = 'q-card';
+  card.innerHTML = `<h4>${item.q}</h4><div class="q-opts"></div><div class="q-exp">${item.exp}</div>`;
+  const oEl = card.querySelector('.q-opts'), eEl = card.querySelector('.q-exp');
+  item.opts.forEach((txt, oi) => {
+    const b = document.createElement('button'); b.className = 'q-opt'; b.textContent = txt;
+    b.onclick = () => {
+      if (card.dataset.a) return; card.dataset.a = '1';
+      oEl.querySelectorAll('.q-opt').forEach((x, bi) => {
+        x.disabled = true;
+        if (bi === item.ans) x.classList.add('correct');
+        else if (bi === oi) x.classList.add('wrong');
+      });
+      if (oi === item.ans) {
+        quizCorrect++;
+        document.getElementById('quizScore').textContent = `目前得分：${quizCorrect} / 6${quizCorrect >= 4 ? ' ✅ 已達標！' : '（答對 4 題拿 +100 XP）'}`;
+        if (quizCorrect >= 4) earn('m6');
+      }
+      eEl.style.display = 'block';
+    };
+    oEl.appendChild(b);
+  });
+  qBox.appendChild(card);
+});
+</script>
+</body>
+</html>
