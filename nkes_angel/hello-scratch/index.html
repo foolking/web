@@ -626,6 +626,492 @@
   .hs-lb-bar { margin-top: 12px; display: flex; gap: 10px; align-items: center; color: #fff; flex-wrap: wrap; justify-content: center; }
   .hs-lb-btn { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 700; text-decoration: none; }
   .hs-lb-btn:hover { background: #fff; color: #0f172a; }
+
+  /* ==================== 3-LEVEL DRAG-BLOCK MISSION LIGHTBOX ==================== */
+  .mq-launch-btn {
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%) !important;
+    color: #fff !important;
+    border: 2px solid #fef08a !important;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35) !important;
+    font-weight: 900 !important;
+    animation: mqPulseGlow 2.4s infinite ease-in-out;
+  }
+  .mq-launch-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    filter: brightness(1.06);
+  }
+  @keyframes mqPulseGlow {
+    0%, 100% { box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35); }
+    50% { box-shadow: 0 4px 22px rgba(245, 158, 11, 0.65); }
+  }
+  .mq-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    background: rgba(15, 23, 42, 0.84);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    overflow-y: auto;
+  }
+  .mq-overlay.open { display: flex; }
+  .mq-dialog {
+    width: min(1240px, 100%);
+    max-height: 94vh;
+    background: #fffdf7;
+    border: 3px solid #60a5fa;
+    border-radius: 22px;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.45);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: #0f172a;
+    animation: mqPopIn 0.22s ease-out;
+  }
+  @keyframes mqPopIn {
+    from { opacity: 0; transform: scale(0.96) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .mq-top {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0284c7 100%);
+    color: #fff;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mq-top-title {
+    font-size: 1.08rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mq-stepper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .mq-step-btn {
+    border: 2px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.14);
+    color: #e2e8f0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .mq-step-btn.active {
+    background: #fde047;
+    color: #1e293b;
+    border-color: #fef08a;
+    box-shadow: 0 3px 10px rgba(250, 204, 21, 0.45);
+  }
+  .mq-step-btn.cleared:not(.active) {
+    background: #10b981;
+    color: #fff;
+    border-color: #6ee7b7;
+  }
+  .mq-step-btn.locked {
+    background: rgba(15, 23, 42, 0.35);
+    color: #94a3b8;
+    border-color: rgba(148, 163, 184, 0.3);
+    cursor: not-allowed;
+  }
+  .mq-step-btn.shake {
+    animation: mqShake 0.38s ease;
+  }
+  @keyframes mqShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  .mq-top-actions { display: flex; gap: 8px; align-items: center; }
+  .mq-icon-btn {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.4);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .mq-icon-btn:hover { background: #fff; color: #1e3a8a; }
+
+  .mq-toast {
+    display: none;
+    background: #fef3c7;
+    color: #92400e;
+    border-bottom: 1.5px solid #fcd34d;
+    padding: 7px 16px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-align: center;
+  }
+  .mq-toast.show { display: block; animation: fadeIn 0.18s ease; }
+
+  .mq-body {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    gap: 16px;
+    padding: 16px 18px 18px;
+    overflow-y: auto;
+    flex: 1;
+    background: #fffdf7;
+  }
+  @media (max-width: 940px) {
+    .mq-body { grid-template-columns: 1fr; }
+  }
+
+  .mq-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .mq-brief {
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .mq-brief-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .mq-brief h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 900;
+    color: #1e3a8a;
+  }
+  .mq-brief p {
+    margin: 0 0 8px;
+    font-size: 0.84rem;
+    color: #334155;
+    line-height: 1.5;
+  }
+  .mq-checklist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mq-chk {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    color: #475569;
+    transition: all 0.18s ease;
+  }
+  .mq-chk.ok {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #15803d;
+  }
+  .mq-chk.bad {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #b91c1c;
+  }
+
+  .mq-hint-box {
+    display: none;
+    background: #fffbeb;
+    border: 1.5px dashed #f59e0b;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.83rem;
+    color: #78350f;
+    line-height: 1.55;
+  }
+  .mq-hint-box.show { display: block; animation: fadeIn 0.18s ease; }
+  .mq-hint-item { margin-bottom: 4px; }
+  .mq-hint-item:last-child { margin-bottom: 0; }
+
+  .mq-box {
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .mq-box-bar {
+    background: #f8fafc;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    font-weight: 900;
+    color: #1e293b;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mq-toolbox {
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #f8fafc;
+    min-height: 76px;
+  }
+  .mq-workspace-wrap {
+    padding: 10px 12px 12px;
+    background: radial-gradient(circle at 12% 10%, rgba(59,130,246,0.06), transparent 45%), #f1f5f9;
+    min-height: 215px;
+    transition: background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .mq-workspace-wrap.drag-over {
+    background: #dbeafe;
+    box-shadow: inset 0 0 0 2.5px #2563eb;
+  }
+  .mq-hat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 18px 18px 6px 6px;
+    background: var(--sc-event);
+    border: 1.5px solid var(--sc-event-d);
+    color: #1e293b;
+    font-size: 0.83rem;
+    font-weight: 900;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.14);
+    margin-bottom: 4px;
+  }
+  .mq-slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-left: 8px;
+    border-left: 4px solid #cbd5e1;
+    min-height: 145px;
+  }
+  .mq-empty-tip {
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 20px 12px;
+    text-align: center;
+    color: #64748b;
+    font-size: 0.84rem;
+    font-weight: 800;
+    background: rgba(255,255,255,0.68);
+  }
+
+  /* Draggable Scratch Block */
+  .mq-block {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    border: 1.5px solid rgba(0,0,0,0.18);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.16);
+    transition: transform 0.12s ease, opacity 0.14s ease, box-shadow 0.14s ease;
+    position: relative;
+  }
+  .mq-block:active { cursor: grabbing; }
+  .mq-block:hover { transform: translateY(-1px); filter: brightness(1.04); }
+  .mq-block.dragging { opacity: 0.45; transform: scale(0.97); }
+  .mq-block.used {
+    opacity: 0.42;
+    cursor: default;
+    filter: grayscale(0.25);
+  }
+  .mq-block.in-ws {
+    width: 100%;
+    max-width: 100%;
+  }
+  .mq-block.insert-before::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: -5px;
+    height: 4px;
+    background: #2563eb;
+    border-radius: 99px;
+    box-shadow: 0 0 8px rgba(37, 99, 235, 0.7);
+  }
+  .mq-block.cat-motion   { background: var(--sc-motion); border-color: var(--sc-motion-d); }
+  .mq-block.cat-looks    { background: var(--sc-looks); border-color: var(--sc-looks-d); }
+  .mq-block.cat-event    { background: var(--sc-event); border-color: var(--sc-event-d); color: #1e293b; }
+  .mq-block.cat-control  { background: var(--sc-control); border-color: var(--sc-control-d); }
+  .mq-block.cat-var      { background: var(--sc-var); border-color: var(--sc-var-d); }
+  .mq-block-main { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .mq-grip { opacity: 0.75; font-size: 0.85rem; }
+  .mq-pill {
+    background: #fff;
+    color: #1e293b;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 900;
+  }
+  .mq-ws-ctrls {
+    display: inline-flex;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .mq-mini-btn {
+    border: none;
+    background: rgba(15, 23, 42, 0.22);
+    color: inherit;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mq-mini-btn:hover { background: rgba(15, 23, 42, 0.42); }
+  .mq-tag-trap {
+    font-size: 0.68rem;
+    background: rgba(15,23,42,0.22);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  /* Right WYSIWYG Stage Column */
+  .mq-stage-card {
+    background: #fff;
+    border: 2px solid #93c5fd;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.1);
+  }
+  .mq-stage-head {
+    background: #eff6ff;
+    border-bottom: 1.5px solid #bfdbfe;
+    padding: 9px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 900;
+    color: #1e3a8a;
+  }
+  .mq-status-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 900;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .mq-status-pill.run { background: #dbeafe; color: #1d4ed8; }
+  .mq-status-pill.warn { background: #fee2e2; color: #b91c1c; }
+  .mq-status-pill.pass { background: #dcfce7; color: #15803d; }
+
+  .mq-stage-pad { padding: 12px; }
+  .mq-canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    overflow: hidden;
+    background: #fff;
+  }
+  .mq-canvas-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .mq-diag {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.5;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    color: #334155;
+  }
+  .mq-diag.warn { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+  .mq-diag.info { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+  .mq-diag.pass { background: #f0fdf4; border-color: #86efac; color: #166534; }
+
+  .mq-clear-banner {
+    display: none;
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #16a34a 0%, #059669 100%);
+    color: #fff;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.28);
+  }
+  .mq-clear-banner.show { display: flex; animation: fadeIn 0.22s ease; }
+  .mq-next-btn {
+    background: #fde047;
+    color: #0f172a;
+    border: 2px solid #fef08a;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.2);
+    transition: transform 0.14s ease;
+  }
+  .mq-next-btn:hover { transform: translateY(-2px) scale(1.03); }
+
+  .mq-act-btn {
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    padding: 5px 11px;
+    border-radius: 9px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .mq-act-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .mq-act-btn.hint { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .mq-act-btn.hint:hover { background: #fde68a; }
+  .mq-act-btn.play { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+  .mq-act-btn.play:hover { background: #1d4ed8; }
 </style>
 <!-- FROG-CHICKEN-THEME-START -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -649,6 +1135,7 @@
       <p>親手實測 5 個經典 Scratch 範例的「原版地雷 vs 優化神解」：防抖滑鼠跟隨、造型狀態機、資料驅動座標、雙軌平行旋渦、分身 _id 與廣播並等待！</p>
     </div>
     <div class="hero-btns">
+      <button class="h-btn mq-launch-btn" id="openMqHeroBtn" type="button">🧩 拖曳積木三關任務 (<span id="mqHeroBadge">0/3</span>)</button>
       <a class="h-btn primary" href="./hello_scratch_optimized.sb3" download>📦 下載優化版 .sb3</a>
       <a class="h-btn" href="https://scratch.mit.edu/projects/1304930854/editor" target="_blank" rel="noopener">🧩 原版 Scratch 專案</a>
       <a class="h-btn" href="https://docs.google.com/document/d/1x9jSJ0w9HGsdSw-09ymuKbXB8wYJryxUwxn1ccJEoMI/edit" target="_blank" rel="noopener">📄 Google 教學文件</a>
@@ -667,6 +1154,7 @@
     <button class="tab-btn" data-tab="u5"><span class="kbd-hint">5</span> 廣播應用（分身）</button>
     <button class="tab-btn" data-tab="info">🖼️ 架構資訊圖表</button>
     <button class="tab-btn" data-tab="quiz">🏆 5 題除錯闖關</button>
+    <button class="tab-btn mq-launch-btn" id="openMqNavBtn" type="button">🧩 三關積木任務燈箱</button>
   </div>
 </nav>
 
@@ -674,15 +1162,18 @@
 
   <section class="hs-game-bar">
     <div>
-      <div style="font-size:0.96rem;font-weight:900;">🎮 玩遊戲就學會：五大角色除錯特訓挑戰（動手操作各單元舞台即可點亮 5 枚勳章！）</div>
+      <div style="font-size:0.96rem;font-weight:900;">🎮 玩遊戲就學會：五大角色除錯特訓挑戰（動手操作各單元舞台，或挑戰「拖曳積木三關任務」！）</div>
       <div class="hs-chips" id="hsQuestChips"></div>
     </div>
-    <div>
-      <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;">
-        <span id="hsRank">🏅 Scratch 實習醫生</span>
-        <span id="hsXpText">0 / 5 單元</span>
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <button class="btn mq-launch-btn" id="openMqBarBtn" type="button" style="border-radius:999px;padding:8px 15px;">🧩 開始拖曳積木三關任務 <span id="mqBarProgress">0/3</span></button>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;">
+          <span id="hsRank">🏅 Scratch 實習醫生</span>
+          <span id="hsXpText">0 / 5 單元</span>
+        </div>
+        <div class="hs-xp-bg"><div class="hs-xp-fill" id="hsXpFill"></div></div>
       </div>
-      <div class="hs-xp-bg"><div class="hs-xp-fill" id="hsXpFill"></div></div>
     </div>
   </section>
 
@@ -1358,13 +1849,93 @@
   </div>
 </div>
 
+<!-- ==================== 3-LEVEL DRAG-BLOCK MISSION LIGHTBOX ==================== -->
+<div class="mq-overlay" id="mqModal" role="dialog" aria-modal="true" aria-labelledby="mqModalTitle">
+  <div class="mq-dialog">
+    <div class="mq-top">
+      <div class="mq-top-title" id="mqModalTitle">🧩 《hello scratch》拖曳積木三關任務（所見即所得）</div>
+      <div class="mq-stepper" id="mqStepper"></div>
+      <div class="mq-top-actions">
+        <button class="mq-icon-btn" id="mqResetAllBtn" type="button" title="重置三關進度與鎖定狀態">🔄 重置進度</button>
+        <button class="mq-icon-btn" id="mqCloseBtn" type="button">✕ 關閉 (Esc)</button>
+      </div>
+    </div>
+    <div class="mq-toast" id="mqToast"></div>
+
+    <div class="mq-body">
+      <!-- Left: Mission Brief + Hints + Drag Toolbox + Workspace -->
+      <div class="mq-col">
+        <div class="mq-brief">
+          <div class="mq-brief-head">
+            <h3 id="mqLevelTitle">第 1 關</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="mq-act-btn hint" id="mqHintBtn" type="button">💡 觀看提示 (0/3)</button>
+              <button class="mq-act-btn" id="mqClearWsBtn" type="button">🧹 清空積木</button>
+            </div>
+          </div>
+          <p id="mqLevelDesc"></p>
+          <div class="mq-checklist" id="mqChecklist"></div>
+        </div>
+
+        <div class="mq-hint-box" id="mqHintBox"></div>
+
+        <div class="mq-box">
+          <div class="mq-box-bar">
+            <span>🧱 積木工具箱（拖曳到下方，或點擊快速加入）</span>
+            <span style="font-size:0.75rem;color:#64748b;font-weight:700;">⚡ 每次異動皆即時同步舞台結果</span>
+          </div>
+          <div class="mq-toolbox" id="mqToolbox"></div>
+        </div>
+
+        <div class="mq-box">
+          <div class="mq-box-bar">
+            <span>🛠️ 程式拼圖區（可拖曳上下調整順序，拖出或點 ✕ 移除）</span>
+            <span id="mqBlockCount" style="font-size:0.76rem;color:#2563eb;">已放入 0 塊積木</span>
+          </div>
+          <div class="mq-workspace-wrap" id="mqWorkspaceWrap">
+            <div class="mq-hat" id="mqHatBlock">當 🏴 綠旗被點擊</div>
+            <div class="mq-slot-list" id="mqSlotList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: WYSIWYG Live 480x360 Stage -->
+      <div class="mq-col">
+        <div class="mq-stage-card">
+          <div class="mq-stage-head">
+            <span>🎬 燈箱即時舞台（所見即所得 WYSIWYG）</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="mq-status-pill" id="mqStatusPill">⏳ 等待拼裝</span>
+              <button class="mq-act-btn play" id="mqReplayBtn" type="button">▶ 重播模擬</button>
+            </div>
+          </div>
+          <div class="mq-stage-pad">
+            <div class="mq-canvas-wrap">
+              <canvas id="mqCanvas" width="480" height="360"></canvas>
+            </div>
+            <div class="hud-row" id="mqHudRow"></div>
+            <div class="mq-diag" id="mqDiag">👇 請將左側積木拖曳到「程式拼圖區」，舞台會立刻演出目前程式的實際執行結果！</div>
+            <div class="mq-clear-banner" id="mqClearBanner">
+              <div>
+                <div style="font-weight:900;font-size:0.96rem;" id="mqClearTitle">🎉 恭喜通關！</div>
+                <div style="font-size:0.8rem;opacity:0.94;" id="mqClearSub"></div>
+              </div>
+              <button class="mq-next-btn" id="mqNextLevelBtn" type="button">🚀 前往下一關 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <footer>
   《hello scratch》Scratch 3.0 程式積木優化互動教室・專為資訊課與創客教學打造・純前端離線可用
 </footer>
 
 <script>
 // ==================== TAB NAVIGATION & KEYBOARD 1~5 ====================
-const tabBtns = document.querySelectorAll('#navTabs .tab-btn');
+const tabBtns = document.querySelectorAll('#navTabs .tab-btn[data-tab]');
 const panels = document.querySelectorAll('.panel');
 let activeTab = 'u1';
 
@@ -1554,6 +2125,7 @@ document.querySelectorAll('#u1Dpad button').forEach(btn => {
 });
 
 window.addEventListener('keydown', e => {
+  if (document.getElementById('mqModal')?.classList.contains('open')) return;
   if (['1','2','3','4','5'].includes(e.key) && document.activeElement.tagName !== 'INPUT') {
     switchTab('u' + e.key);
     return;
@@ -2425,6 +2997,1152 @@ requestAnimationFrame(loop);
   });
   document.querySelectorAll('[data-hslb]').forEach(el => el.addEventListener('click', () => openLb(Number(el.dataset.hslb))));
   renderChips();
+})();
+</script>
+
+<script>
+// ==================== 3-LEVEL DRAG-BLOCK WYSIWYG MISSION ENGINE ====================
+(() => {
+  const STORAGE_KEY = 'hs_mq_progress_v1';
+
+  const LEVELS = [
+    {
+      id: 0,
+      shortName: '第 1 關：貓咪防抖',
+      title: '第 1 關：貓咪防抖救星（單元 1 核心）',
+      desc: '原版貓咪因為「距離 > 5 卻移動 10 點」會在魚乾旁瘋狂抖動！請拖曳正確積木到拼圖區，讓貓咪設定左右翻轉、面向魚乾、用「門檻 ≥ 步長」平順走近並切換走路造型！',
+      hat: '當 🏴 綠旗被點擊 → 重複執行追蹤 🐟 魚乾',
+      hints: [
+        '💡 提示 1（方向與翻轉）：先放「迴轉方式設為左右翻轉」與「面朝 🐟 魚乾目標」，貓咪才不會倒立或往反方向亂跑喔！',
+        '💡 提示 2（防抖黃金不等式）：小心「距離 > 5 移動 10 點」是原版地雷！步長 10 > 門檻 5 會衝過頭抽搐，請改選「距離 > 10 移動 8 點」。',
+        '💡 提示 3（完整配方）：拼入這 4 塊正確積木即可通關：① 迴轉方式設為左右翻轉 ② 面朝魚乾目標 ③ 如果距離 > 10 移動 8 點 ④ 下一個造型（不要放距離 > 5 的地雷）。'
+      ],
+      blocks: [
+        { id: 'rot_lr',      cat: 'motion',  html: '迴轉方式設為 <span class="mq-pill">左右翻轉</span>' },
+        { id: 'face_target', cat: 'motion',  html: '面朝 <span class="mq-pill">🐟 魚乾目標</span> 向' },
+        { id: 'move_good',   cat: 'control', html: '如果 <span class="mq-pill">距離 &gt; 10</span> 那麼：移動 <span class="mq-pill">8</span> 點' },
+        { id: 'move_bad',    cat: 'control', html: '如果 <span class="mq-pill">距離 &gt; 5</span> 那麼：移動 <span class="mq-pill">10</span> 點 <span class="mq-tag-trap">原版寫法</span>' },
+        { id: 'next_cos',    cat: 'looks',   html: '下一個造型 <span class="mq-pill">Cat-a ⇄ Cat-b</span>' }
+      ],
+      clearTitle: '🎉 第 1 關通關！防抖黃金不等式成功！',
+      clearSub: '門檻 (10) ≥ 步長 (8) 徹底根治抖動！第 2 關已正式解鎖！'
+    },
+    {
+      id: 1,
+      shortName: '第 2 關：資料傳送門',
+      title: '第 2 關：造型名稱資料傳送門（單元 3 核心）',
+      desc: '角色的三個造型分別命名為「-150」、「0」、「150」。請排出正確的「先換造型 → 讀入 _x → 滑行到 x:(_x)」順序，系統會自動連續模擬點擊 3 次，零個 if 點亮三座傳送門開啟寶箱！',
+      hat: '當角色被點擊（系統即時自動連續模擬點擊 3 次）',
+      hints: [
+        '💡 提示 1（資料驅動順序）：必須先「下一個造型」，才能把最新的「造型名稱」存進變數 _x，最後再「滑行到 x:(_x) y:(0)」！',
+        '💡 提示 2（避開寫死座標）：千萬別拖入「滑行到 x:(0) y:(0)」那塊地雷積木，寫死座標 0 會讓角色永遠飛不到 -150 與 150！',
+        '💡 提示 3（標準 4 步順序）：由上到下依序排成：① 下一個造型 → ② 將 _x 設為造型名稱 → ③ 滑行到 x:(_x) y:(0) → ④ 說出造型名稱。'
+      ],
+      blocks: [
+        { id: 'u2_next',    cat: 'looks',  html: '下一個造型 <span class="mq-pill">-150 → 0 → 150</span>' },
+        { id: 'u2_setx',    cat: 'var',    html: '將 <span class="mq-pill">_x</span> 設為 <span class="mq-pill">造型名稱</span>' },
+        { id: 'u2_glide',   cat: 'motion', html: '在 <span class="mq-pill">0.4</span> 秒內滑行到 x:<span class="mq-pill">_x</span> y:<span class="mq-pill">0</span>' },
+        { id: 'u2_say',     cat: 'looks',  html: '說出 <span class="mq-pill">造型名稱</span>' },
+        { id: 'u2_bad_fix', cat: 'motion', html: '在 <span class="mq-pill">0.4</span> 秒內滑行到 x:<span class="mq-pill">0</span> y:<span class="mq-pill">0</span> <span class="mq-tag-trap">寫死座標</span>' }
+      ],
+      clearTitle: '🎉 第 2 關通關！零 if 資料驅動開啟寶箱！',
+      clearSub: '用造型名稱直接驅動座標，不寫任何「如果」就能精準滑行！第 3 關已解鎖！'
+    },
+    {
+      id: 2,
+      shortName: '第 3 關：分身點名序',
+      title: '第 3 關：分身點名黃金順序（單元 5 終極任務）',
+      desc: '原版點名教室因順序顛倒會冒出「殘留錯位鴨子」、本尊沒歸零會偷回話、廣播沒等待會全員搶話！請依正確順序排好 5 塊黃金積木，讓老師與三隻動物完美完成點名！',
+      hat: '當收到訊息 [開始建立教室分身並點名]',
+      hints: [
+        '💡 提示 1（建分身黃金順序）：分身在建立瞬間會複製本尊當下狀態，所以一定要先「設 _id (1..4)」和「換動物造型並定位」，然後才「建立自己的分身」！',
+        '💡 提示 2（隔離本尊防誤接）：全部 4 隻分身都建立完之後、發送點名廣播之前，務必把「本尊 _id 設為 0」才不會出現幽靈本尊偷回話！',
+        '💡 提示 3（完美 5 步順序）：① 將 _id 設為 1→4 → ② 換造型並定位 → ③ 建立自己的分身 → ④ 將本尊 _id 設為 0 → ⑤ 廣播訊息 [依序點名] 並等待（別用不等待！）。'
+      ],
+      blocks: [
+        { id: 'u3_setid',   cat: 'var',     html: '將 <span class="mq-pill">_id</span> 設為 <span class="mq-pill">1→2→3→4</span>' },
+        { id: 'u3_lookpos', cat: 'looks',   html: '換成對應動物造型 並 <span class="mq-pill">定位到座位</span>' },
+        { id: 'u3_clone',   cat: 'control', html: '建立 <span class="mq-pill">自己</span> 的分身' },
+        { id: 'u3_zero',    cat: 'var',     html: '將本尊 <span class="mq-pill">_id</span> 設為 <span class="mq-pill">0</span>（隔離本尊）' },
+        { id: 'u3_wait',    cat: 'event',   html: '廣播訊息 <span class="mq-pill">依序點名</span> 並等待' },
+        { id: 'u3_nowait',  cat: 'event',   html: '廣播訊息 <span class="mq-pill">依序點名</span>（不等待） <span class="mq-tag-trap">會搶話</span>' }
+      ],
+      clearTitle: '🏆 三關全破！恭喜獲得《hello scratch》積木大師獎盃！',
+      clearSub: '你已完全精通防抖不等式、資料驅動座標、分身 _id 隔離與廣播並等待！'
+    }
+  ];
+
+  // State
+  let unlockedMax = 0; // 0 = Lv1, 1 = Lv2, 2 = Lv3
+  let cleared = new Set();
+  let currentLevel = 0;
+  let hintTier = 0;
+  const workspaces = [[], [], []];
+
+  // Load persisted progress
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && Array.isArray(saved.cleared)) {
+      saved.cleared.forEach(i => { if (i >= 0 && i < LEVELS.length) cleared.add(i); });
+      unlockedMax = Math.min(LEVELS.length - 1, Math.max(0, Number(saved.unlockedMax) || 0));
+    }
+  } catch (_) {}
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        unlockedMax,
+        cleared: Array.from(cleared)
+      }));
+    } catch (_) {}
+    updateOuterBadges();
+  }
+
+  function updateOuterBadges() {
+    const count = cleared.size;
+    const text = count === 3 ? '🏆 3/3 全破' : `${count}/3`;
+    const b1 = document.getElementById('mqHeroBadge');
+    const b2 = document.getElementById('mqBarProgress');
+    if (b1) b1.textContent = text;
+    if (b2) b2.textContent = text;
+  }
+
+  // DOM refs
+  const modal = document.getElementById('mqModal');
+  const stepperEl = document.getElementById('mqStepper');
+  const toastEl = document.getElementById('mqToast');
+  const levelTitleEl = document.getElementById('mqLevelTitle');
+  const levelDescEl = document.getElementById('mqLevelDesc');
+  const checklistEl = document.getElementById('mqChecklist');
+  const hintBtn = document.getElementById('mqHintBtn');
+  const hintBox = document.getElementById('mqHintBox');
+  const toolboxEl = document.getElementById('mqToolbox');
+  const wsWrapEl = document.getElementById('mqWorkspaceWrap');
+  const hatEl = document.getElementById('mqHatBlock');
+  const slotListEl = document.getElementById('mqSlotList');
+  const blockCountEl = document.getElementById('mqBlockCount');
+  const statusPillEl = document.getElementById('mqStatusPill');
+  const hudRowEl = document.getElementById('mqHudRow');
+  const diagEl = document.getElementById('mqDiag');
+  const clearBannerEl = document.getElementById('mqClearBanner');
+  const clearTitleEl = document.getElementById('mqClearTitle');
+  const clearSubEl = document.getElementById('mqClearSub');
+  const nextLevelBtn = document.getElementById('mqNextLevelBtn');
+  const canvas = document.getElementById('mqCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  function openModal(targetLv = null) {
+    if (typeof targetLv === 'number' && targetLv <= unlockedMax) {
+      currentLevel = targetLv;
+    } else if (currentLevel > unlockedMax) {
+      currentLevel = unlockedMax;
+    }
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    renderLevelUI();
+    startSimulation();
+  }
+
+  function closeModal() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  ['openMqHeroBtn', 'openMqNavBtn', 'openMqBarBtn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => openModal());
+  });
+  document.getElementById('mqCloseBtn').addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+
+  document.getElementById('mqResetAllBtn').addEventListener('click', () => {
+    cleared.clear();
+    unlockedMax = 0;
+    currentLevel = 0;
+    hintTier = 0;
+    workspaces[0] = [];
+    workspaces[1] = [];
+    workspaces[2] = [];
+    saveProgress();
+    renderLevelUI();
+    startSimulation();
+    showToast('🔄 已重置所有關卡進度，回到第 1 關重新挑戰！');
+  });
+
+  document.getElementById('mqClearWsBtn').addEventListener('click', () => {
+    workspaces[currentLevel] = [];
+    renderWorkspaceAndToolbox();
+    startSimulation();
+  });
+
+  document.getElementById('mqReplayBtn').addEventListener('click', () => {
+    startSimulation();
+  });
+
+  hintBtn.addEventListener('click', () => {
+    const lv = LEVELS[currentLevel];
+    if (hintTier < lv.hints.length) {
+      hintTier++;
+    }
+    renderHints();
+  });
+
+  nextLevelBtn.addEventListener('click', () => {
+    if (currentLevel < LEVELS.length - 1) {
+      currentLevel++;
+      hintTier = 0;
+      renderLevelUI();
+      startSimulation();
+    } else {
+      closeModal();
+    }
+  });
+
+  function renderStepper() {
+    stepperEl.innerHTML = LEVELS.map((lv, idx) => {
+      const isLocked = idx > unlockedMax;
+      const isCleared = cleared.has(idx);
+      const isActive = idx === currentLevel;
+      const icon = isLocked ? '🔒' : (isCleared ? '✅' : '⭐');
+      const cls = ['mq-step-btn', isActive ? 'active' : '', isCleared ? 'cleared' : '', isLocked ? 'locked' : ''].filter(Boolean).join(' ');
+      return `<button type="button" class="${cls}" data-lv="${idx}">${icon} ${lv.shortName}</button>`;
+    }).join('');
+
+    stepperEl.querySelectorAll('.mq-step-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.lv);
+        if (idx > unlockedMax) {
+          btn.classList.remove('shake');
+          void btn.offsetWidth;
+          btn.classList.add('shake');
+          showToast(`🔒 第 ${idx + 1} 關尚未解鎖！請先完成第 ${idx} 關任務才能進入下一關喔！`);
+          return;
+        }
+        currentLevel = idx;
+        hintTier = 0;
+        renderLevelUI();
+        startSimulation();
+      });
+    });
+  }
+
+  function renderHints() {
+    const lv = LEVELS[currentLevel];
+    hintBtn.textContent = hintTier >= lv.hints.length
+      ? `💡 已顯示全部提示 (${lv.hints.length}/${lv.hints.length})`
+      : `💡 觀看提示 (${hintTier}/${lv.hints.length})`;
+    if (hintTier === 0) {
+      hintBox.classList.remove('show');
+      hintBox.innerHTML = '';
+    } else {
+      hintBox.classList.add('show');
+      hintBox.innerHTML = lv.hints.slice(0, hintTier).map(h => `<div class="mq-hint-item">${h}</div>`).join('');
+    }
+  }
+
+  // Drag & Drop State
+  let dragPayload = null; // { source: 'toolbox'|'ws', id: string, fromIdx?: number }
+
+  function clearInsertIndicators() {
+    slotListEl.querySelectorAll('.insert-before').forEach(el => el.classList.remove('insert-before'));
+    wsWrapEl.classList.remove('drag-over');
+  }
+
+  function addBlockToWorkspace(id, insertIdx = null) {
+    const ws = workspaces[currentLevel];
+    if (ws.includes(id)) return;
+    if (insertIdx === null || insertIdx < 0 || insertIdx > ws.length) {
+      ws.push(id);
+    } else {
+      ws.splice(insertIdx, 0, id);
+    }
+    renderWorkspaceAndToolbox();
+    startSimulation();
+  }
+
+  function moveBlockInWorkspace(fromIdx, toIdx) {
+    const ws = workspaces[currentLevel];
+    if (fromIdx < 0 || fromIdx >= ws.length) return;
+    const [item] = ws.splice(fromIdx, 1);
+    let dest = toIdx;
+    if (fromIdx < dest) dest--;
+    dest = Math.max(0, Math.min(ws.length, dest));
+    ws.splice(dest, 0, item);
+    renderWorkspaceAndToolbox();
+    startSimulation();
+  }
+
+  function removeBlockFromWorkspace(idx) {
+    const ws = workspaces[currentLevel];
+    if (idx < 0 || idx >= ws.length) return;
+    ws.splice(idx, 1);
+    renderWorkspaceAndToolbox();
+    startSimulation();
+  }
+
+  function renderWorkspaceAndToolbox() {
+    const lv = LEVELS[currentLevel];
+    const ws = workspaces[currentLevel];
+    blockCountEl.textContent = `已放入 ${ws.length} 塊積木`;
+
+    // Render Toolbox
+    toolboxEl.innerHTML = '';
+    lv.blocks.forEach(blk => {
+      const isUsed = ws.includes(blk.id);
+      const el = document.createElement('div');
+      el.className = `mq-block cat-${blk.cat} ${isUsed ? 'used' : ''}`;
+      el.draggable = !isUsed;
+      el.innerHTML = `<div class="mq-block-main"><span class="mq-grip">⋮⋮</span><span>${blk.html}</span></div>${isUsed ? '<span style="font-size:0.72rem;">✓ 已放入</span>' : ''}`;
+      if (!isUsed) {
+        el.title = '拖曳到下方程式拼圖區，或直接點擊加入';
+        el.addEventListener('click', () => addBlockToWorkspace(blk.id));
+        el.addEventListener('dragstart', e => {
+          dragPayload = { source: 'toolbox', id: blk.id };
+          el.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'copyMove';
+          e.dataTransfer.setData('text/plain', blk.id);
+        });
+        el.addEventListener('dragend', () => {
+          el.classList.remove('dragging');
+          clearInsertIndicators();
+          dragPayload = null;
+        });
+      }
+      toolboxEl.appendChild(el);
+    });
+
+    // Render Workspace
+    slotListEl.innerHTML = '';
+    if (ws.length === 0) {
+      slotListEl.innerHTML = '<div class="mq-empty-tip">👇 將上方彩色積木拖曳（或點擊）放到這裡<br>燈箱即時舞台將「所見即所得」立刻呈現結果！</div>';
+    } else {
+      ws.forEach((id, idx) => {
+        const blk = lv.blocks.find(b => b.id === id);
+        if (!blk) return;
+        const el = document.createElement('div');
+        el.className = `mq-block in-ws cat-${blk.cat}`;
+        el.draggable = true;
+        el.dataset.idx = idx;
+        el.innerHTML = `
+          <div class="mq-block-main">
+            <span class="mq-grip">☰</span>
+            <span style="opacity:0.8;font-size:0.74rem;">${idx + 1}.</span>
+            <span>${blk.html}</span>
+          </div>
+          <div class="mq-ws-ctrls">
+            <button type="button" class="mq-mini-btn" data-act="up" title="上移">▲</button>
+            <button type="button" class="mq-mini-btn" data-act="down" title="下移">▼</button>
+            <button type="button" class="mq-mini-btn" data-act="del" title="移除">✕</button>
+          </div>
+        `;
+        el.querySelector('[data-act="up"]').addEventListener('click', e => {
+          e.stopPropagation();
+          if (idx > 0) moveBlockInWorkspace(idx, idx - 1);
+        });
+        el.querySelector('[data-act="down"]').addEventListener('click', e => {
+          e.stopPropagation();
+          if (idx < ws.length - 1) moveBlockInWorkspace(idx, idx + 2);
+        });
+        el.querySelector('[data-act="del"]').addEventListener('click', e => {
+          e.stopPropagation();
+          removeBlockFromWorkspace(idx);
+        });
+        el.addEventListener('dragstart', e => {
+          dragPayload = { source: 'ws', id, fromIdx: idx };
+          el.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', id);
+        });
+        el.addEventListener('dragend', () => {
+          el.classList.remove('dragging');
+          clearInsertIndicators();
+          dragPayload = null;
+        });
+        el.addEventListener('dragover', e => {
+          e.preventDefault();
+          clearInsertIndicators();
+          wsWrapEl.classList.add('drag-over');
+          el.classList.add('insert-before');
+        });
+        el.addEventListener('drop', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          clearInsertIndicators();
+          if (!dragPayload) return;
+          if (dragPayload.source === 'toolbox') {
+            addBlockToWorkspace(dragPayload.id, idx);
+          } else if (dragPayload.source === 'ws') {
+            moveBlockInWorkspace(dragPayload.fromIdx, idx);
+          }
+          dragPayload = null;
+        });
+        slotListEl.appendChild(el);
+      });
+    }
+  }
+
+  // Workspace container drop (append to end)
+  wsWrapEl.addEventListener('dragover', e => {
+    e.preventDefault();
+    wsWrapEl.classList.add('drag-over');
+  });
+  wsWrapEl.addEventListener('dragleave', e => {
+    if (!wsWrapEl.contains(e.relatedTarget)) wsWrapEl.classList.remove('drag-over');
+  });
+  wsWrapEl.addEventListener('drop', e => {
+    e.preventDefault();
+    clearInsertIndicators();
+    if (!dragPayload) return;
+    if (dragPayload.source === 'toolbox') {
+      addBlockToWorkspace(dragPayload.id, null);
+    } else if (dragPayload.source === 'ws') {
+      moveBlockInWorkspace(dragPayload.fromIdx, workspaces[currentLevel].length);
+    }
+    dragPayload = null;
+  });
+
+  // Drop back to toolbox to remove block
+  toolboxEl.addEventListener('dragover', e => {
+    if (dragPayload && dragPayload.source === 'ws') e.preventDefault();
+  });
+  toolboxEl.addEventListener('drop', e => {
+    if (dragPayload && dragPayload.source === 'ws') {
+      e.preventDefault();
+      removeBlockFromWorkspace(dragPayload.fromIdx);
+      dragPayload = null;
+    }
+  });
+
+  function renderLevelUI() {
+    const lv = LEVELS[currentLevel];
+    levelTitleEl.textContent = lv.title;
+    levelDescEl.textContent = lv.desc;
+    hatEl.textContent = lv.hat;
+    renderStepper();
+    renderHints();
+    renderWorkspaceAndToolbox();
+  }
+
+  // ==================== EVALUATION & WYSIWYG SIMULATOR ====================
+  let sim = null;
+  let confetti = [];
+
+  function spawnConfetti() {
+    confetti = [];
+    const colors = ['#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#a855f7', '#ec4899'];
+    for (let i = 0; i < 65; i++) {
+      confetti.push({
+        x: 240 + (Math.random() - 0.5) * 160,
+        y: 120 + (Math.random() - 0.5) * 60,
+        vx: (Math.random() - 0.5) * 8,
+        vy: -Math.random() * 6 - 2,
+        r: Math.random() * 5 + 3,
+        c: colors[i % colors.length],
+        life: 95 + Math.random() * 45
+      });
+    }
+  }
+
+  function markCurrentLevelCleared() {
+    const lv = LEVELS[currentLevel];
+    const firstTime = !cleared.has(currentLevel);
+    cleared.add(currentLevel);
+    if (currentLevel < LEVELS.length - 1 && unlockedMax < currentLevel + 1) {
+      unlockedMax = currentLevel + 1;
+    }
+    saveProgress();
+    renderStepper();
+    if (firstTime) spawnConfetti();
+    statusPillEl.className = 'mq-status-pill pass';
+    statusPillEl.textContent = '🎉 任務通關！';
+    clearTitleEl.textContent = lv.clearTitle;
+    clearSubEl.textContent = lv.clearSub;
+    nextLevelBtn.textContent = currentLevel < LEVELS.length - 1
+      ? `🚀 前往第 ${currentLevel + 2} 關 →`
+      : '🏆 完成全部挑戰（返回教室）';
+    clearBannerEl.classList.add('show');
+    if (window.innerWidth <= 940) {
+      clearBannerEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function setChecklist(items) {
+    checklistEl.innerHTML = items.map(it => {
+      const cls = it.state === 'ok' ? 'ok' : (it.state === 'bad' ? 'bad' : '');
+      const icon = it.state === 'ok' ? '✅' : (it.state === 'bad' ? '❌' : '⬜');
+      return `<span class="mq-chk ${cls}">${icon} ${it.label}</span>`;
+    }).join('');
+  }
+
+  function setHud(items) {
+    hudRowEl.innerHTML = items.map(it => `<div class="sc-monitor ${it.cls || ''}">${it.label} <span>${it.val}</span></div>`).join('');
+  }
+
+  function setDiag(text, mode = '') {
+    diagEl.className = 'mq-diag ' + mode;
+    diagEl.innerHTML = text;
+  }
+
+  // Click on Level 1 canvas to reposition fish target for live testing
+  canvas.addEventListener('click', e => {
+    if (!sim || sim.level !== 0) return;
+    const r = canvas.getBoundingClientRect();
+    const sx = ((e.clientX - r.left) / r.width) * 480 - 240;
+    const sy = 180 - ((e.clientY - r.top) / r.height) * 360;
+    sim.targetX = Math.max(-195, Math.min(195, sx));
+    sim.targetY = Math.max(-130, Math.min(130, sy));
+    sim.done = false;
+    sim.jitterCount = 0;
+  });
+
+  function startSimulation() {
+    confetti = [];
+    clearBannerEl.classList.remove('show');
+    const ws = workspaces[currentLevel];
+
+    if (currentLevel === 0) {
+      // LEVEL 1: Cat anti-jitter follow fish
+      const hasRot  = ws.includes('rot_lr');
+      const hasFace = ws.includes('face_target');
+      const hasGood = ws.includes('move_good');
+      const hasBad  = ws.includes('move_bad');
+      const hasCos  = ws.includes('next_cos');
+      const isPassRecipe = hasRot && hasFace && hasGood && hasCos && !hasBad;
+
+      setChecklist([
+        { label: '左右翻轉', state: hasRot ? 'ok' : 'idle' },
+        { label: '面向魚乾', state: hasFace ? 'ok' : 'idle' },
+        { label: '防抖移動 (門檻≥步長)', state: hasBad ? 'bad' : (hasGood ? 'ok' : 'idle') },
+        { label: '走路造型', state: hasCos ? 'ok' : 'idle' }
+      ]);
+
+      sim = {
+        level: 0,
+        t: 0,
+        x: -165,
+        y: -15,
+        dir: 90,
+        targetX: 125,
+        targetY: 25,
+        step: 0,
+        jitterCount: 0,
+        hasRot, hasFace, hasGood, hasBad, hasCos, isPassRecipe,
+        say: '',
+        done: false,
+        empty: ws.length === 0
+      };
+
+      if (ws.length === 0) {
+        statusPillEl.className = 'mq-status-pill';
+        statusPillEl.textContent = '⏳ 等待拼裝';
+        sim.say = '拖曳積木讓我去吃魚乾！';
+        setDiag('👇 尚未放入積木。試著把左側積木拖進拼圖區（也可以直接點擊積木），觀察舞台即時變化！', '');
+      } else if (hasBad) {
+        statusPillEl.className = 'mq-status-pill warn';
+        statusPillEl.textContent = '⚠️ 偵測到抖動地雷';
+        setDiag('⚠️ <strong>即時診斷：</strong>你放了原版「距離 &gt; 5 移動 10 點」！看舞台上的貓咪靠近魚乾時如何衝過頭、來回抽搐抖動！請把那塊點 ✕ 移除，換成「距離 &gt; 10 移動 8 點」。', 'warn');
+      } else if (!hasGood) {
+        statusPillEl.className = 'mq-status-pill run';
+        statusPillEl.textContent = '⚡ 缺少移動積木';
+        setDiag('🔍 <strong>即時診斷：</strong>貓咪還缺少移動積木，所以站在原地沒辦法前進喔！拖入「如果距離 &gt; 10 移動 8 點」看看！', 'info');
+      } else if (!hasFace) {
+        statusPillEl.className = 'mq-status-pill warn';
+        statusPillEl.textContent = '⚠️ 走歪了！';
+        setDiag('🧭 <strong>即時診斷：</strong>少了「面朝 🐟 魚乾目標」，貓咪只會往原本的右方直走，根本吃不到斜上方的魚乾！', 'warn');
+      } else if (!hasCos || !hasRot) {
+        statusPillEl.className = 'mq-status-pill run';
+        statusPillEl.textContent = '⚡ 差一點就完美';
+        const miss = [!hasRot ? '「迴轉方式設為左右翻轉」' : '', !hasCos ? '「下一個造型」' : ''].filter(Boolean).join('與');
+        setDiag(`✨ <strong>快成功了！</strong>貓咪已經能防抖走向魚乾，但還少了${miss}，補上就 100% 通關！`, 'info');
+      } else {
+        statusPillEl.className = 'mq-status-pill run';
+        statusPillEl.textContent = '⚡ 即時執行驗證中';
+        setDiag('🚀 <strong>即時執行中：</strong>貓咪正套用「門檻 10 ≥ 步長 8」平順走向魚乾（點舞台任意處還可移動魚乾實測喔）！', 'info');
+      }
+    } else if (currentLevel === 1) {
+      // LEVEL 2: Data-driven costume portals
+      const idxNext  = ws.indexOf('u2_next');
+      const idxSetx  = ws.indexOf('u2_setx');
+      const idxGlide = ws.indexOf('u2_glide');
+      const idxSay   = ws.indexOf('u2_say');
+      const hasBad   = ws.includes('u2_bad_fix');
+      const orderOk  = idxNext !== -1 && idxSetx !== -1 && idxGlide !== -1 && idxNext < idxSetx && idxSetx < idxGlide;
+      const isPassRecipe = orderOk && idxSay !== -1 && !hasBad;
+
+      setChecklist([
+        { label: '切換造型', state: idxNext !== -1 ? 'ok' : 'idle' },
+        { label: '_x 設為造型名稱', state: idxSetx !== -1 ? (idxNext !== -1 && idxSetx < idxNext ? 'bad' : 'ok') : 'idle' },
+        { label: '滑行到 x:(_x)', state: hasBad ? 'bad' : (idxGlide !== -1 ? (idxSetx !== -1 && idxGlide < idxSetx ? 'bad' : 'ok') : 'idle') },
+        { label: '說出造型名稱', state: idxSay !== -1 ? 'ok' : 'idle' }
+      ]);
+
+      // Pre-compute exact 3-click trace following the user's exact block order!
+      const costumes = ['-150', '0', '150'];
+      let cIdx = -1;
+      let varX = 0;
+      let curX = -195;
+      const steps = [];
+      for (let click = 1; click <= 3; click++) {
+        let sayText = '';
+        let targetX = curX;
+        let usedGlide = false;
+        ws.forEach(bid => {
+          if (bid === 'u2_next') {
+            cIdx = (cIdx + 1) % costumes.length;
+          } else if (bid === 'u2_setx') {
+            varX = cIdx >= 0 ? Number(costumes[cIdx]) : -195;
+          } else if (bid === 'u2_glide') {
+            targetX = varX;
+            usedGlide = true;
+          } else if (bid === 'u2_bad_fix') {
+            targetX = 0;
+            usedGlide = true;
+          } else if (bid === 'u2_say') {
+            sayText = cIdx >= 0 ? `造型 = ${costumes[cIdx]}` : '還沒切換造型!';
+          }
+        });
+        curX = targetX;
+        steps.push({
+          click,
+          cosName: cIdx >= 0 ? costumes[cIdx] : '(未切換)',
+          varX,
+          targetX,
+          usedGlide,
+          sayText
+        });
+      }
+
+      sim = {
+        level: 1,
+        t: 0,
+        x: -195,
+        startX: -195,
+        stepIdx: 0,
+        stepFrame: 0,
+        steps,
+        lit: new Set(),
+        chestOpen: false,
+        cosName: '(起點)',
+        varX: 0,
+        say: ws.length === 0 ? '拼好積木，自動模擬點擊 3 次！' : '',
+        done: false,
+        empty: ws.length === 0,
+        isPassRecipe, hasBad, orderOk, idxNext, idxSetx, idxGlide, idxSay
+      };
+
+      if (ws.length === 0) {
+        statusPillEl.className = 'mq-status-pill';
+        statusPillEl.textContent = '⏳ 等待拼裝';
+        setDiag('👇 拖曳積木排好點擊後的執行順序，舞台會立刻連續模擬點擊 3 次，看看能否依序點亮 -150、0、150 三座傳送門！', '');
+      } else if (hasBad) {
+        statusPillEl.className = 'mq-status-pill warn';
+        statusPillEl.textContent = '⚠️ 寫死座標地雷';
+        setDiag('⚠️ <strong>即時診斷：</strong>你放了寫死 <code>x:(0)</code> 的地雷積木！看角色每次都被鎖在中間 0，完全飛不到 -150 和 150！請移除並改用 <code>x:(_x)</code>。', 'warn');
+      } else if (idxNext !== -1 && idxSetx !== -1 && idxSetx < idxNext) {
+        statusPillEl.className = 'mq-status-pill warn';
+        statusPillEl.textContent = '⚠️ 順序顛倒（慢半拍）';
+        setDiag('🔀 <strong>即時診斷：</strong>「將 _x 設為造型名稱」排在「下一個造型」前面了！角色讀到的是舊造型，導致整趟慢半拍點不亮第 3 座傳送門！請拖曳調整順序。', 'warn');
+      } else if (idxSetx !== -1 && idxGlide !== -1 && idxGlide < idxSetx) {
+        statusPillEl.className = 'mq-status-pill warn';
+        statusPillEl.textContent = '⚠️ 還沒讀變數就滑行';
+        setDiag('🔀 <strong>即時診斷：</strong>「滑行到 x:(_x)」排在「將 _x 設為造型名稱」前面了！角色先用舊的 _x 飛出去才更新變數，請把滑行移到下方！', 'warn');
+      } else if (!orderOk) {
+        statusPillEl.className = 'mq-status-pill run';
+        statusPillEl.textContent = '⚡ 積木尚未齊全';
+        setDiag('🔍 <strong>即時診斷：</strong>還缺少關鍵步驟喔！請湊齊「下一個造型」→「將 _x 設為造型名稱」→「滑行到 x:(_x) y:(0)」→「說出造型名稱」。', 'info');
+      } else if (idxSay === -1) {
+        statusPillEl.className = 'mq-status-pill run';
+        statusPillEl.textContent = '⚡ 差最後一塊';
+        setDiag('✨ <strong>傳送門即將全亮！</strong>別忘了加上「說出造型名稱」，讓學生清楚看到目前讀取的造型數值！', 'info');
+      } else {
+        statusPillEl.className = 'mq-status-pill run';
+        statusPillEl.textContent = '⚡ 模擬 3 次點擊中';
+        setDiag('🚀 <strong>即時執行中：</strong>正在依序模擬點擊 3 次，觀看零個 if 如何依序點亮 -150 → 0 → 150！', 'info');
+      }
+    } else {
+      // LEVEL 3: Clone _id golden order + broadcast and wait
+      const idxId    = ws.indexOf('u3_setid');
+      const idxLook  = ws.indexOf('u3_lookpos');
+      const idxClone = ws.indexOf('u3_clone');
+      const idxZero  = ws.indexOf('u3_zero');
+      const idxWait  = ws.indexOf('u3_wait');
+      const hasNoWait = ws.includes('u3_nowait');
+
+      const cloneBeforeSetup = idxClone !== -1 && ((idxId === -1 || idxClone < idxId) || (idxLook === -1 || idxClone < idxLook));
+      const setupOk = idxId !== -1 && idxLook !== -1 && idxClone !== -1 && idxId < idxClone && idxLook < idxClone;
+      const zeroOk  = idxZero !== -1 && idxClone !== -1 && idxZero > idxClone && (idxWait === -1 || idxZero < idxWait);
+      const waitOk  = idxWait !== -1 && !hasNoWait && idxClone !== -1 && idxWait > idxClone;
+      const isPassRecipe = setupOk && zeroOk && waitOk;
+
+      setChecklist([
+        { label: '先設 _id 與換造型定位', state: cloneBeforeSetup ? 'bad' : (setupOk ? 'ok' : 'idle') },
+        { label: '建立分身', state: idxClone !== -1 ? (cloneBeforeSetup ? 'bad' : 'ok') : 'idle' },
+        { label: '本尊 _id 歸零隔離', state: idxZero !== -1 ? (zeroOk ? 'ok' : 'bad') : 'idle' },
+        { label: '廣播點名並等待', state: hasNoWait ? 'bad' : (waitOk ? 'ok' : 'idle') }
+      ]);
+
+      sim = {
+        level: 2,
+        t: 0,
+        ws: [...ws],
+        cloneBeforeSetup,
+        setupOk,
+        zeroOk,
+        waitOk,
+        hasNoWait,
+        hasClone: idxClone !== -1,
+        hasAnyBroadcast: idxWait !== -1 || hasNoWait,
+        isPassRecipe,
+        done: false,
+        empty: ws.length === 0
+      };
+
+      if (ws.length === 0) {
+        statusPillEl.className = 'mq-status-pill';
+        statusPillEl.textContent = '⏳ 等待拼裝';
+        setDiag('👇 終極魔王關！請依正確順序拖曳積木，看看分身生成順序、本尊歸零與「廣播並等待」如何徹底解決教室點名 Bug！', '');
+      } else if (cloneBeforeSetup) {
+        statusPillEl.className = 'mq-status-pill warn';
+        statusPillEl.textContent = '❌ 重現雙鴨錯位 Bug';
+        setDiag('❌ <strong>原版 Bug 重現！</strong>你把「建立分身」放在「設 _id」或「換造型定位」前面了！分身瞬間複製到上次殘留的鴨子與錯位座標，請把建立分身往下移！', 'warn');
+      } else if (hasNoWait) {
+        statusPillEl.className = 'mq-status-pill warn';
+        statusPillEl.textContent = '⚠️ 全員搶話重疊';
+        setDiag('📢 <strong>搶話混亂警報！</strong>你用了「廣播（不等待）」，老師根本沒等同學答完就瞬間喊完全部名字，大家對話框撞在一起啦！請換成「廣播並等待」。', 'warn');
+      } else if (setupOk && (idxWait !== -1 || hasNoWait) && !zeroOk) {
+        statusPillEl.className = 'mq-status-pill warn';
+        statusPillEl.textContent = '👻 本尊偷回話！';
+        setDiag('👻 <strong>本尊未隔離警告！</strong>建立分身後忘了把「本尊 _id 設為 0」（或放錯位置），看舞台角落隱藏的本尊竟然也偷接點名廣播說話了！', 'warn');
+      } else if (!isPassRecipe) {
+        statusPillEl.className = 'mq-status-pill run';
+        statusPillEl.textContent = '⚡ 繼續拼裝中';
+        setDiag('🔍 <strong>即時預覽中：</strong>目前步驟正確，請繼續補齊剩餘的積木（建分身 → 本尊歸零 → 廣播並等待）！', 'info');
+      } else {
+        statusPillEl.className = 'mq-status-pill run';
+        statusPillEl.textContent = '⚡ 完美點名演出中';
+        setDiag('🎉 <strong>黃金順序 100% 達標！</strong>正在現場演出 4 位分身就位、本尊歸零隔離與「廣播並等待」依序點名！', 'pass');
+      }
+    }
+  }
+
+  // ==================== CANVAS RENDERERS FOR 3 LEVELS ====================
+  function drawConfetti() {
+    confetti.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.22;
+      p.life--;
+      if (p.life > 0) {
+        ctx.save();
+        ctx.fillStyle = p.c;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.life * 0.15);
+        ctx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
+        ctx.restore();
+      }
+    });
+    confetti = confetti.filter(p => p.life > 0);
+  }
+
+  function stepLevel1() {
+    drawXyGrid(ctx, false);
+    sim.t++;
+    const dx = sim.targetX - sim.x;
+    const dy = sim.targetY - sim.y;
+    const dist = Math.hypot(dx, dy);
+    const angleToTarget = (Math.atan2(dx, dy) * 180) / Math.PI;
+
+    // Draw fish target
+    const fx = toCX(sim.targetX), fy = toCY(sim.targetY);
+    const glow = 20 + Math.sin(sim.t * 0.12) * 4;
+    ctx.save();
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
+    ctx.beginPath(); ctx.arc(fx, fy, glow, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.arc(fx, fy, 18, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🐟', fx, fy);
+    ctx.restore();
+
+    // Dashed distance line
+    ctx.save();
+    ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(toCX(sim.x), toCY(sim.y)); ctx.lineTo(fx, fy); ctx.stroke();
+    ctx.restore();
+
+    let moved = false;
+    const rotStyle = sim.hasRot ? 'left-right' : 'all around';
+    if (!sim.empty) {
+      if (sim.hasFace) {
+        sim.dir = angleToTarget;
+      } else {
+        sim.dir = 90; // default right, misses target!
+      }
+
+      if (sim.hasBad) {
+        // Real overshoot jitter simulation!
+        if (dist > 5) {
+          const rad = ((90 - sim.dir) * Math.PI) / 180;
+          sim.x += Math.cos(rad) * 10;
+          sim.y += Math.sin(rad) * 10;
+          moved = true;
+          if (dist < 14) {
+            sim.jitterCount++;
+            // Keep oscillating cleanly around 6px to showcase real jitter
+            sim.say = '😵 抖不停！步長10 > 門檻5！';
+          } else {
+            sim.say = '衝過去囉...';
+          }
+        } else {
+          // Slight nudge out to 6.5px to demonstrate classic unstable zone
+          sim.x -= (dx === 0 ? 6.5 : Math.sign(dx) * 6.5);
+          sim.jitterCount++;
+          sim.say = '😵 跨過頭又抽搐啦！';
+        }
+      } else if (sim.hasGood) {
+        if (sim.hasFace) {
+          if (dist > 10) {
+            const rad = ((90 - sim.dir) * Math.PI) / 180;
+            sim.x += Math.cos(rad) * 8;
+            sim.y += Math.sin(rad) * 8;
+            moved = true;
+            sim.say = sim.hasCos ? '平順前進中...' : '滑冰前進（沒換造型）';
+          } else {
+            if (sim.isPassRecipe) {
+              sim.say = '😋 吃到魚乾！零抖動完美停穩！';
+              if (!sim.done) {
+                sim.done = true;
+                markCurrentLevelCleared();
+              }
+            } else {
+              sim.say = !sim.hasCos ? '滑冰到了，但忘了走路造型！' : '到了！別忘了左右翻轉！';
+            }
+          }
+        } else {
+          // Walk straight right & hit edge
+          if (sim.x < 200) {
+            sim.x += 5;
+            moved = true;
+            sim.say = '方向沒對準魚乾！';
+          } else {
+            sim.say = '撞牆了！我沒面向魚乾！';
+          }
+        }
+      } else {
+        sim.say = '我沒有移動積木，走不動！';
+      }
+    }
+
+    if (moved && sim.hasCos && sim.t % 6 === 0) {
+      sim.step = 1 - sim.step;
+    }
+
+    // Clamp to stage
+    sim.x = Math.max(-210, Math.min(210, sim.x));
+    sim.y = Math.max(-145, Math.min(145, sim.y));
+
+    drawCatSprite(ctx, sim.x, sim.y, sim.dir, rotStyle, sim.step, 1);
+    drawSpeechBubble(ctx, toCX(sim.x), toCY(sim.y), sim.say, sim.hasBad && sim.jitterCount > 0 ? '#fee2e2' : '#ffffff');
+
+    // Bottom hint on canvas
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 11px Microsoft JhengHei, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('💡 小彩蛋：點擊舞台任意位置可移動 🐟 魚乾即時測試！', 12, 348);
+
+    setHud([
+      { label: '鼠標/魚乾距離', val: Math.round(dist) + ' px', cls: 'green' },
+      { label: '單步距離', val: sim.hasBad ? '10 (超標!)' : (sim.hasGood ? '8 ✅' : '0'), cls: 'blue' },
+      { label: '走路造型', val: sim.hasCos ? (sim.step === 0 ? 'Cat-a' : 'Cat-b') : '凍結', cls: 'purple' },
+      { label: '抖動警報', val: sim.jitterCount + ' 次', cls: '' }
+    ]);
+  }
+
+  function stepLevel2() {
+    drawXyGrid(ctx, false);
+    sim.t++;
+
+    const portals = [-150, 0, 150];
+    // Draw 3 glowing portals
+    portals.forEach((px, i) => {
+      const cx = toCX(px), cy = 180;
+      const isLit = sim.lit.has(px);
+      ctx.save();
+      ctx.fillStyle = isLit ? 'rgba(16, 185, 129, 0.22)' : 'rgba(148, 163, 184, 0.16)';
+      ctx.beginPath(); ctx.arc(cx, cy, isLit ? 32 : 26, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = isLit ? '#10b981' : '#94a3b8';
+      ctx.lineWidth = isLit ? 3 : 2;
+      ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = isLit ? '#047857' : '#475569';
+      ctx.font = 'bold 13px Consolas, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`傳送門 "${px}"`, cx, cy + 44);
+      ctx.font = '18px sans-serif';
+      ctx.fillText(isLit ? '✨' : '⭕', cx, cy + 6);
+      ctx.restore();
+    });
+
+    // Treasure chest at x=150 top
+    ctx.save();
+    ctx.font = '30px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(sim.chestOpen ? '💎' : '🧰', toCX(150), 54);
+    ctx.fillStyle = sim.chestOpen ? '#059669' : '#64748b';
+    ctx.font = 'bold 12px Microsoft JhengHei, sans-serif';
+    ctx.fillText(sim.chestOpen ? '寶箱已開啟！' : '點亮 3 門開寶箱', toCX(150), 74);
+    ctx.restore();
+
+    // Simulate 3 clicks smoothly
+    if (!sim.empty && sim.stepIdx < sim.steps.length) {
+      const st = sim.steps[sim.stepIdx];
+      const dur = 48;
+      if (sim.stepFrame === 0) {
+        sim.startX = sim.x;
+        sim.cosName = st.cosName;
+        sim.varX = st.varX;
+        sim.say = st.sayText || `第 ${st.click} 次點擊 → x:${st.targetX}`;
+      }
+      sim.stepFrame++;
+      const p = Math.min(1, sim.stepFrame / 28);
+      const ease = 1 - Math.pow(1 - p, 3);
+      sim.x = sim.startX + (st.targetX - sim.startX) * ease;
+
+      if (sim.stepFrame === 28 && st.usedGlide) {
+        if (portals.includes(Math.round(sim.x))) {
+          sim.lit.add(Math.round(sim.x));
+        }
+      }
+      if (sim.stepFrame >= dur) {
+        sim.stepIdx++;
+        sim.stepFrame = 0;
+        if (sim.stepIdx >= sim.steps.length) {
+          if (sim.isPassRecipe && sim.lit.size === 3) {
+            sim.chestOpen = true;
+            sim.say = '🎉 三座傳送門全亮！寶箱打開了！';
+            if (!sim.done) {
+              sim.done = true;
+              markCurrentLevelCleared();
+            }
+          } else if (sim.hasBad) {
+            sim.say = '⚠️ 寫死 x=0，只卡在中間！';
+          } else if (sim.lit.size < 3) {
+            sim.say = `只點亮 ${sim.lit.size}/3 座，檢查看看順序！`;
+          } else if (sim.idxSay === -1) {
+            sim.say = '差「說出造型名稱」就過關囉！';
+          }
+        }
+      }
+    }
+
+    // Draw sprite card
+    const sx = toCX(sim.x), sy = 152;
+    ctx.save();
+    ctx.fillStyle = sim.hasBad ? '#ef4444' : '#ff8c1a';
+    ctx.strokeStyle = sim.hasBad ? '#991b1b' : '#9a3412';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(sx - 40, sy - 26, 80, 50, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 18px Consolas, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(sim.cosName, sx, sy - 1);
+    ctx.restore();
+
+    drawSpeechBubble(ctx, sx, sy - 10, sim.say, sim.hasBad ? '#fee2e2' : '#ffffff');
+
+    setHud([
+      { label: '目前點擊', val: sim.empty ? '0 / 3' : `${Math.min(3, sim.stepIdx + 1)} / 3`, cls: 'blue' },
+      { label: '造型名稱', val: sim.cosName, cls: 'purple' },
+      { label: '變數 _x', val: sim.varX, cls: '' },
+      { label: '已點亮傳送門', val: `${sim.lit.size} / 3`, cls: 'green' }
+    ]);
+  }
+
+  function stepLevel3() {
+    drawXyGrid(ctx, false);
+    sim.t++;
+
+    // Classroom podium divider
+    ctx.save();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(28, 172); ctx.lineTo(452, 172); ctx.stroke();
+    ctx.setLineDash([]);
+    // Clean pill labels so they never overlap x-axis ticks
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(10, 6, 152, 22, 6); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(10, 333, 306, 22, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 11.5px Microsoft JhengHei, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('🏫 講台區（老師 _id=1）', 16, 21);
+    ctx.fillText('🪑 座位區（蝙蝠 _id=2 ｜ 蝴蝶 _id=3 ｜ 鴨子 _id=4）', 16, 348);
+    ctx.restore();
+
+    const drawActor = (emoji, label, x, y, say, bg = '#eff6ff', stroke = '#3b82f6', alpha = 1) => {
+      const cx = toCX(x), cy = toCY(y);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = '30px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(emoji, cx, cy + 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 11px Microsoft JhengHei, sans-serif';
+      ctx.fillText(label, cx, cy + 41);
+      ctx.restore();
+      if (say) drawSpeechBubble(ctx, cx, cy, say, stroke === '#ef4444' ? '#fee2e2' : '#ffffff');
+    };
+
+    let hostIdText = '?';
+    let readyCount = '0 / 4';
+    let rollPhase = '等待拼裝';
+
+    if (sim.empty) {
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 14.5px Microsoft JhengHei, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('👆 拖曳 5 塊黃金積木排好順序，立即預覽教室分身演出！', 240, 140);
+    } else if (sim.cloneBeforeSetup) {
+      // Visually demonstrate classic Bug 1: Wrong duck clone + missing student
+      hostIdText = '4 (未歸零)';
+      readyCount = '❌ 錯位!';
+      rollPhase = '順序顛倒出錯';
+      const wob = Math.sin(sim.t * 0.25) * 3;
+      drawActor('🦆', '殘留錯位鴨子(_id=?)', 130 + wob, -110, '❌ 先建分身才換造型！', '#fee2e2', '#ef4444');
+      drawActor('🐱', '老師(錯位)', -40, 75, '順序錯了，鴨子不見啦！', '#fef3c7', '#f59e0b');
+      drawActor('🦇', '蝙蝠', -130, -110, '', '#eff6ff', '#3b82f6');
+      drawActor('🦋', '蝴蝶', 0, -110, '', '#eff6ff', '#3b82f6');
+    } else if (!sim.hasClone) {
+      hostIdText = sim.ws.includes('u3_zero') ? '0' : '4';
+      readyCount = '0 / 4 (沒建分身)';
+      rollPhase = '缺少建立分身';
+      drawActor('🐱', '本尊 (還沒建立分身)', 0, 70, '還沒拖入「建立分身」喔！', '#fef3c7', '#f59e0b');
+    } else {
+      // Clones spawn cleanly!
+      const t = sim.t;
+      const clones = [
+        { id: 1, emoji: '🐱', label: '老師 (_id=1)', x: 0,    y: 78,   dy: 0, say: '', bg: '#fef3c7', st: '#f59e0b' },
+        { id: 2, emoji: '🦇', label: '蝙蝠 (_id=2)', x: -135, y: -108, dy: 0, say: '', bg: '#eff6ff', st: '#3b82f6' },
+        { id: 3, emoji: '🦋', label: '蝴蝶 (_id=3)', x: 0,    y: -108, dy: 0, say: '', bg: '#eff6ff', st: '#3b82f6' },
+        { id: 4, emoji: '🦆', label: '鴨子 (_id=4)', x: 135,  y: -108, dy: 0, say: '', bg: '#eff6ff', st: '#3b82f6' }
+      ];
+      const spawned = Math.min(4, Math.floor(t / 14) + 1);
+      readyCount = `${spawned} / 4`;
+      hostIdText = sim.zeroOk ? '0 🔒 已隔離' : '4 ⚠️ 未隔離';
+
+      if (sim.hasNoWait) {
+        rollPhase = '❌ 全員同時搶話';
+        if (t > 55) {
+          const j = Math.sin(t * 0.5) * 4;
+          clones[0].say = '蝙蝠蝴蝶鴨子!!(沒等!)';
+          clones[1].say = '右！(搶話重疊)'; clones[1].dy = 12 + j;
+          clones[2].say = '右！(搶話重疊)'; clones[2].dy = 12 - j;
+          clones[3].say = '呱！(搶話重疊)'; clones[3].dy = 12 + j;
+        }
+      } else if (sim.hasAnyBroadcast && !sim.zeroOk) {
+        rollPhase = '👻 本尊偷回話';
+        if (t > 60) {
+          clones[0].say = '鴨子同學！';
+          clones[3].say = '呱！我是分身4'; clones[3].dy = 16;
+          // Ghost original sprite also answers!
+          drawActor('👻', '隱藏本尊 (_id=4!)', 165, 82, '我也誤接廣播答「呱」了！', '#fee2e2', '#ef4444', 0.85);
+        }
+      } else if (sim.isPassRecipe) {
+        if (t < 60) {
+          rollPhase = '生成 4 隻分身...';
+          if (spawned === 4) clones[0].say = '本尊 _id=0 已隔離，開始點名！';
+        } else if (t < 110) {
+          rollPhase = '點名_蝙蝠 (並等待)';
+          clones[0].say = '蝙蝠同學！';
+          if (t > 78) { clones[1].dy = 20; clones[1].say = '右！蝙蝠報到！'; }
+        } else if (t < 160) {
+          rollPhase = '點名_蝴蝶 (並等待)';
+          clones[0].say = '蝴蝶同學！';
+          if (t > 128) { clones[2].dy = 20; clones[2].say = '右！蝴蝶在這裡！'; }
+        } else if (t < 210) {
+          rollPhase = '點名_鴨子 (並等待)';
+          clones[0].say = '鴨子同學！';
+          if (t > 178) { clones[3].dy = 20; clones[3].say = '呱！鴨子有來！'; }
+        } else {
+          rollPhase = '🎉 全員齊呼完成！';
+          clones[0].say = '全員到齊，完美上課！';
+          clones[1].say = 'Hello! 老師好！';
+          clones[2].say = 'Hello! 老師好！';
+          clones[3].say = 'Hello! 老師好！';
+          if (!sim.done) {
+            sim.done = true;
+            markCurrentLevelCleared();
+          }
+        }
+      } else {
+        rollPhase = '等待補齊後續積木';
+        if (spawned === 4) {
+          clones[0].say = sim.zeroOk ? '分身就位！請加上「廣播並等待」開始點名！' : '分身就位！記得先將本尊 _id 歸零！';
+        }
+      }
+
+      for (let i = 0; i < spawned; i++) {
+        const c = clones[i];
+        drawActor(c.emoji, c.label, c.x, c.y + c.dy, c.say, c.bg, c.st);
+      }
+
+      if (sim.zeroOk) {
+        ctx.save();
+        ctx.fillStyle = '#dcfce7';
+        ctx.strokeStyle = '#16a34a';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(334, 8, 136, 26, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#15803d';
+        ctx.font = 'bold 11.5px Microsoft JhengHei, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🔒 本尊 _id = 0 隔離', 402, 25);
+        ctx.restore();
+      }
+    }
+
+    setHud([
+      { label: '就位分身', val: readyCount, cls: 'blue' },
+      { label: '本尊 _id', val: hostIdText, cls: '' },
+      { label: '演出狀態', val: rollPhase, cls: 'green' }
+    ]);
+  }
+
+  function mqLoop() {
+    if (modal.classList.contains('open') && sim) {
+      if (sim.level === 0) stepLevel1();
+      else if (sim.level === 1) stepLevel2();
+      else if (sim.level === 2) stepLevel3();
+      if (confetti.length > 0) drawConfetti();
+    }
+    requestAnimationFrame(mqLoop);
+  }
+
+  updateOuterBadges();
+  requestAnimationFrame(mqLoop);
 })();
 </script>
 </body>
