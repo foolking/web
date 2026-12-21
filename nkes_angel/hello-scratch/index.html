@@ -600,6 +600,69 @@
   .flow-canvas-wrap svg {
     width: 100%; min-width: 760px; height: auto; display: block; margin: 0 auto;
   }
+  .flow-node {
+    cursor: pointer;
+    transition: filter 0.16s ease, opacity 0.16s ease;
+  }
+  .flow-node:hover {
+    filter: drop-shadow(0 5px 12px rgba(37, 99, 235, 0.36));
+  }
+  .flow-node:hover rect,
+  .flow-node:hover polygon {
+    stroke-width: 3 !important;
+  }
+  .flow-pop {
+    position: fixed;
+    z-index: 9995;
+    pointer-events: none;
+    max-width: 410px;
+    min-width: 240px;
+    background: #ffffff;
+    border: 2px solid #3b82f6;
+    border-radius: 16px;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.24), 0 4px 12px rgba(37, 99, 235, 0.14);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    display: none;
+  }
+  .flow-pop.show {
+    display: block;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .flow-pop-head {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #fff;
+    padding: 7px 12px;
+    font-size: 0.79rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .flow-pop-body {
+    padding: 10px 12px;
+    background: #f8fafc;
+  }
+  .flow-pop-body .sb {
+    font-size: 0.77rem;
+    padding: 5px 9px;
+  }
+  .flow-pop-body .sb-c-head {
+    font-size: 0.77rem;
+    padding: 5px 9px;
+  }
+  .flow-pop-tip {
+    padding: 7px 12px 9px;
+    background: #fffbeb;
+    border-top: 1px dashed #fcd34d;
+    color: #78350f;
+    font-size: 0.77rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
   .hs-game-bar {
     background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #7c3aed 100%);
     color: #fff; border-radius: 16px; padding: 14px 18px; margin-bottom: 18px;
@@ -1873,6 +1936,13 @@
   </div>
 </div>
 
+<!-- Floating Flowchart Block Tooltip Bubble -->
+<div class="flow-pop" id="flowPop" role="tooltip" aria-hidden="true">
+  <div class="flow-pop-head" id="flowPopHead">🧱 對應 Scratch 3.0 積木</div>
+  <div class="flow-pop-body" id="flowPopBody"></div>
+  <div class="flow-pop-tip" id="flowPopTip"></div>
+</div>
+
 <footer>
   《hello scratch》Scratch 3.0 程式積木優化互動教室・專為資訊課與創客教學打造・純前端離線可用
 </footer>
@@ -2657,25 +2727,114 @@ function renderQuiz() {
 }
 document.getElementById('qReset').addEventListener('click', renderQuiz);
 
-// ==================== PURE-SVG FLOWCHARTS FOR ALL 5 UNITS ====================
+// ==================== PURE-SVG FLOWCHARTS FOR ALL 5 UNITS (WITH HOVER SCRATCH BLOCK BUBBLES) ====================
 const HS_FLOWCHARTS = {
   u1: {
     leftTitle: '主控流程（啟動＋4 模式移動迴圈）',
     rightTitle: '空白鍵事件（切換移動模式 1→2→3→4）',
     linkLabel: '即時切換變數 ⇢', linkFrom: 2,
     left: [
-      { type:'start', t:'當收到訊息 [單元1_基本移動]' },
-      { type:'proc', cat:'looks', t:'初始化：移動模式=1・左右翻轉・(0,0)・顯示' },
-      { type:'dec', t:'判斷目前「移動模式」(1 / 2 / 3 / 4)', s:'1:方向鍵四向｜2:WASD車控', yesLbl:'3 或 4' },
-      { type:'proc', cat:'motion', t:'模式3：若 鼠標距離 > 10 才移動 8 點', s:'門檻(10) ≥ 步長(8) 徹底消除抖動！' },
-      { type:'dec', t:'模式4：碰到紅線 #ff0000 或邊緣？', s:'是：播 Meow 並回起點 (-150, 0)', noLoop:'↺ 繼續巡航', yesLbl:'回起點', loopBack:2, loopTxt:'↺ 重複無限次' }
+      {
+        type:'start', t:'當收到訊息 [單元1_基本移動]',
+        blocks: `<div class="sb-stack"><div class="sb event hat">當收到訊息 <span class="sb-oval">單元1_基本移動</span></div></div>`,
+        tip: '由舞台總控切到單元 1 時廣播觸發，取代原版 11 堆未連接的孤立積木。'
+      },
+      {
+        type:'proc', cat:'looks', t:'初始化：移動模式=1・左右翻轉・(0,0)・顯示',
+        blocks: `<div class="sb-stack">
+          <div class="sb var">將 <span class="sb-oval">移動模式</span> 設為 <span class="sb-oval">1</span></div>
+          <div class="sb motion">迴轉方式設為 <span class="sb-oval">左右翻轉</span></div>
+          <div class="sb motion">面朝 <span class="sb-oval">90</span> 度</div>
+          <div class="sb motion">定位到 x:<span class="sb-oval">0</span> y:<span class="sb-oval">0</span></div>
+          <div class="sb looks">造型換成 <span class="sb-oval">Cat-a</span></div>
+          <div class="sb looks">顯示</div>
+        </div>`,
+        tip: '啟動黃金初始化：每次進入單元都歸回乾淨起點、角度與走路造型。'
+      },
+      {
+        type:'dec', t:'判斷目前「移動模式」(1 / 2 / 3 / 4)', s:'1:方向鍵四向｜2:WASD車控', yesLbl:'3 或 4',
+        blocks: `<div class="sb-stack"><div class="sb-c">
+          <div class="sb-c-head">重複無限次</div>
+          <div class="sb-c-body">
+            <div class="sb-c">
+              <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-var-pill">移動模式</span> = 1</span> 那麼（方向鍵四向）</div>
+              <div class="sb-c-body"><div class="sb motion">x / y 座標改變 <span class="sb-oval">±5</span> ＋ <span class="sb-looks-pill">下一個造型</span></div></div>
+              <div class="sb-c-foot"></div>
+            </div>
+            <div class="sb-c">
+              <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-var-pill">移動模式</span> = 2</span> 那麼（WASD 車控）</div>
+              <div class="sb-c-body"><div class="sb motion">移動 <span class="sb-oval">±5</span> 點 ＋ 左右轉 <span class="sb-oval">12°</span></div></div>
+              <div class="sb-c-foot"></div>
+            </div>
+          </div>
+          <div class="sb-c-foot"></div>
+        </div></div>`,
+        tip: '用單一變數「移動模式」統整 4 種操控玩法，全部收斂在同一個主迴圈內！'
+      },
+      {
+        type:'proc', cat:'motion', t:'模式3：若 鼠標距離 > 10 才移動 8 點', s:'門檻(10) ≥ 步長(8) 徹底消除抖動！',
+        blocks: `<div class="sb-stack"><div class="sb-c">
+          <div class="sb-c-head">如果 <span class="sb-hex">到鼠標的距離 &gt; 10</span> 那麼</div>
+          <div class="sb-c-body">
+            <div class="sb motion">面朝 <span class="sb-oval">鼠標</span> 向</div>
+            <div class="sb motion">移動 <span class="sb-oval">8</span> 點</div>
+            <div class="sb looks">下一個造型</div>
+          </div>
+          <div class="sb-c-foot"></div>
+        </div></div>`,
+        tip: '防抖黃金不等式：停步門檻 (10) ≥ 單步移動 (8)，靠近滑鼠時絕不衝過頭抽搐！'
+      },
+      {
+        type:'dec', t:'模式4：碰到紅線 #ff0000 或邊緣？', s:'是：播 Meow 並回起點 (-150, 0)', noLoop:'↺ 繼續巡航', yesLbl:'回起點', loopBack:2, loopTxt:'↺ 重複無限次',
+        blocks: `<div class="sb-stack">
+          <div class="sb motion">移動 <span class="sb-oval">8</span> 點</div>
+          <div class="sb-c">
+            <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-hex sens">碰到顏色 #ff0000 ?</span> 或 <span class="sb-hex sens">碰到邊緣 ?</span></span> 那麼</div>
+            <div class="sb-c-body">
+              <div class="sb sound">開始播放音效 <span class="sb-oval">Meow</span></div>
+              <div class="sb motion">定位到 x:<span class="sb-oval">-150</span> y:<span class="sb-oval">0</span></div>
+            </div>
+            <div class="sb-c-foot"></div>
+          </div>
+        </div>`,
+        tip: '將顏色與邊緣偵測收回「重複無限次」中，才能每幀持續偵測紅線！'
+      }
     ],
     right: [
-      { type:'start', t:'當按下 [空白鍵]' },
-      { type:'dec', t:'目前單元 = 1 ？', s:'避免在其他單元誤觸切換', yesLbl:'是' },
-      { type:'proc', cat:'var', t:'移動模式依序循環 1 → 2 → 3 → 4 → 1' },
-      { type:'proc', cat:'looks', t:'依模式自動切換背景與旋轉方式', s:'模式2/3:不設限｜模式4:切 backdrop1 紅線牆' },
-      { type:'end', t:'說出目前模式提示 1.5 秒' }
+      {
+        type:'start', t:'當按下 [空白鍵]',
+        blocks: `<div class="sb-stack"><div class="sb event hat">當 <span class="sb-oval">空白</span> 鍵被按下</div></div>`,
+        tip: '透過獨立按鍵事件即時切換模式，不干擾左側主迴圈流暢執行。'
+      },
+      {
+        type:'dec', t:'目前單元 = 1 ？', s:'避免在其他單元誤觸切換', yesLbl:'是',
+        blocks: `<div class="sb-stack"><div class="sb-c">
+          <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-var-pill">目前單元</span> = 1</span> 那麼</div>
+          <div class="sb-c-body"><div class="sb var">執行下方模式切換積木...</div></div>
+          <div class="sb-c-foot"></div>
+        </div></div>`,
+        tip: '多單元合輯必備的防護鎖：確保在其他單元按空白鍵不會誤觸本角色。'
+      },
+      {
+        type:'proc', cat:'var', t:'移動模式依序循環 1 → 2 → 3 → 4 → 1',
+        blocks: `<div class="sb-stack">
+          <div class="sb var">將 <span class="sb-oval">移動模式</span> 設為 <span class="sb-hex">(<span class="sb-var-pill">移動模式</span> 除以 4 的餘數) + 1</span></div>
+        </div>`,
+        tip: '善用「餘數 + 1」公式，一行積木就能讓模式在 1→2→3→4 之間無限循環！'
+      },
+      {
+        type:'proc', cat:'looks', t:'依模式自動切換背景與旋轉方式', s:'模式2/3:不設限｜模式4:切 backdrop1 紅線牆',
+        blocks: `<div class="sb-stack">
+          <div class="sb motion">迴轉方式設為 <span class="sb-oval">左右翻轉 / 不設限</span></div>
+          <div class="sb looks">背景換成 <span class="sb-oval">xy-grid / backdrop1</span></div>
+        </div>`,
+        tip: '車控與滑鼠追蹤時設為「不設限」平滑旋轉；紅線巡航自動切到紅線背景。'
+      },
+      {
+        type:'end', t:'說出目前模式提示 1.5 秒',
+        blocks: `<div class="sb-stack"><div class="sb looks">說出 <span class="sb-hex">字串組合 "模式 " 和 <span class="sb-var-pill">移動模式</span></span> 持續 <span class="sb-oval">1.5</span> 秒</div></div>`,
+        tip: '給予即時視覺回饋，讓操作者一眼知道現在切換到哪一種移動模式。'
+      }
     ]
   },
   u2: {
@@ -2683,17 +2842,74 @@ const HS_FLOWCHARTS = {
     rightTitle: '職責 B：點擊事件翻轉開關狀態',
     linkLabel: '改變造型名稱 ⇢', linkFrom: 2,
     left: [
-      { type:'start', t:'當收到訊息 [單元2_造型開關]' },
-      { type:'proc', cat:'looks', t:'初始化：(0,0)・面朝90°・造型 stop・顯示' },
-      { type:'dec', t:'造型名稱 = "play" ？', s:'以角色本身造型名稱充當開關！', noLoop:'維持暫停', yesLbl:'是' },
-      { type:'proc', cat:'motion', t:'右轉 15 度（平滑持續旋轉）', loopBack:2, loopTxt:'↺ 重複無限次' }
+      {
+        type:'start', t:'當收到訊息 [單元2_造型開關]',
+        blocks: `<div class="sb-stack"><div class="sb event hat">當收到訊息 <span class="sb-oval">單元2_造型開關</span></div></div>`,
+        tip: '切入單元 2 時自動啟動蘋果狀態機主腳本。'
+      },
+      {
+        type:'proc', cat:'looks', t:'初始化：(0,0)・面朝90°・造型 stop・顯示',
+        blocks: `<div class="sb-stack">
+          <div class="sb motion">定位到 x:<span class="sb-oval">0</span> y:<span class="sb-oval">0</span></div>
+          <div class="sb motion">面朝 <span class="sb-oval">90</span> 度</div>
+          <div class="sb looks">造型換成 <span class="sb-oval">stop</span></div>
+          <div class="sb looks">顯示</div>
+        </div>`,
+        tip: '解決原版初始化斷開的問題：每次啟動皆確實歸正為 90° 與 stop 狀態。'
+      },
+      {
+        type:'dec', t:'造型名稱 = "play" ？', s:'以角色本身造型名稱充當開關！', noLoop:'維持暫停', yesLbl:'是',
+        blocks: `<div class="sb-stack"><div class="sb-c">
+          <div class="sb-c-head">重複無限次</div>
+          <div class="sb-c-body">
+            <div class="sb-c">
+              <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-looks-pill">造型名稱</span> = play</span> 那麼</div>
+              <div class="sb-c-body"><div class="sb motion">右轉 <span class="sb-oval">15</span> 度</div></div>
+              <div class="sb-c-foot"></div>
+            </div>
+          </div>
+          <div class="sb-c-foot"></div>
+        </div></div>`,
+        tip: '零變數開關技巧：直接讀取造型名稱（stop / play）當作布林開關狀態！'
+      },
+      {
+        type:'proc', cat:'motion', t:'右轉 15 度（平滑持續旋轉）', loopBack:2, loopTxt:'↺ 重複無限次',
+        blocks: `<div class="sb-stack"><div class="sb motion">右轉 <span class="sb-oval">15</span> 度</div></div>`,
+        tip: '主迴圈只專心負責「依狀態執行動作」，與點擊切換徹底解耦。'
+      }
     ],
     right: [
-      { type:'start', t:'當角色被點擊' },
-      { type:'proc', cat:'looks', t:'下一個造型（stop ⇄ play）' },
-      { type:'proc', cat:'var', t:'播放音效 Chomp 給予操作回饋' },
-      { type:'dec', t:'目前造型名稱 = "stop" ？', s:'是：說「已暫停」｜否：說「旋轉中」', yesLbl:'完成回饋' },
-      { type:'end', t:'事件結束（零迴圈重入風險！）' }
+      {
+        type:'start', t:'當角色被點擊',
+        blocks: `<div class="sb-stack"><div class="sb event hat">當角色被點擊</div></div>`,
+        tip: '職責 B：點擊事件完全不放迴圈，徹底杜絕快速連點造成腳本重入！'
+      },
+      {
+        type:'proc', cat:'looks', t:'下一個造型（stop ⇄ play）',
+        blocks: `<div class="sb-stack"><div class="sb looks">下一個造型</div></div>`,
+        tip: '一行積木即可在 stop 與 play 兩個造型狀態之間來回切換。'
+      },
+      {
+        type:'proc', cat:'var', t:'播放音效 Chomp 給予操作回饋',
+        blocks: `<div class="sb-stack"><div class="sb sound">開始播放音效 <span class="sb-oval">Chomp</span></div></div>`,
+        tip: '使用「開始播放音效（非阻塞）」，不拖慢後續狀態提示顯示。'
+      },
+      {
+        type:'dec', t:'目前造型名稱 = "stop" ？', s:'是：說「已暫停」｜否：說「旋轉中」', yesLbl:'完成回饋',
+        blocks: `<div class="sb-stack"><div class="sb-c">
+          <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-looks-pill">造型名稱</span> = stop</span> 那麼</div>
+          <div class="sb-c-body"><div class="sb looks">說出 <span class="sb-oval">狀態：stop（已暫停）</span> 1 秒</div></div>
+          <div class="sb-c-head" style="border-radius:0;">否則</div>
+          <div class="sb-c-body"><div class="sb looks">說出 <span class="sb-oval">狀態：play（旋轉中）</span> 1 秒</div></div>
+          <div class="sb-c-foot"></div>
+        </div></div>`,
+        tip: '依切換後的新造型名稱說出對應狀態，讓狀態機運作一目了然。'
+      },
+      {
+        type:'end', t:'事件結束（零迴圈重入風險！）',
+        blocks: `<div class="sb-stack"><div class="sb control">事件執行完畢自動結束（左側主迴圈持續接手）</div></div>`,
+        tip: '這就是軟體工程經典的「單一職責＋狀態機（State Machine）」架構！'
+      }
     ]
   },
   u3: {
@@ -2701,18 +2917,67 @@ const HS_FLOWCHARTS = {
     rightTitle: '點擊事件（事件驅動＋資料驅動移動）',
     linkLabel: '點擊觸發切換 ⇢', linkFrom: 2,
     left: [
-      { type:'start', t:'當收到訊息 [單元3_變數造型]' },
-      { type:'proc', cat:'looks', t:'面朝 90° → 造型換成 "-150"' },
-      { type:'proc', cat:'var', t:'將私有變數 _x 設為 [造型名稱]', s:'讀取數值 -150（不用重複無限次空轉！）' },
-      { type:'proc', cat:'motion', t:'直接定位到 x:(_x) y:0 → 顯示' },
-      { type:'end', t:'等待學生點擊角色切換' }
+      {
+        type:'start', t:'當收到訊息 [單元3_變數造型]',
+        blocks: `<div class="sb-stack"><div class="sb event hat">當收到訊息 <span class="sb-oval">單元3_變數造型</span></div></div>`,
+        tip: '啟動單元 3 資料驅動座標範例，無需原版每秒空轉 30 次的無限迴圈！'
+      },
+      {
+        type:'proc', cat:'looks', t:'面朝 90° → 造型換成 "-150"',
+        blocks: `<div class="sb-stack">
+          <div class="sb motion">面朝 <span class="sb-oval">90</span> 度</div>
+          <div class="sb looks">造型換成 <span class="sb-oval">-150</span></div>
+        </div>`,
+        tip: '三個造型直接以目標 X 座標數字命名："-150"、"0"、"150"。'
+      },
+      {
+        type:'proc', cat:'var', t:'將私有變數 _x 設為 [造型名稱]', s:'讀取數值 -150（不用重複無限次空轉！）',
+        blocks: `<div class="sb-stack"><div class="sb var">將 <span class="sb-oval">_x</span> 設為 <span class="sb-looks-pill">造型名稱</span></div></div>`,
+        tip: '直接把造型名稱當作資料讀入私有變數 _x，Scratch 會自動轉成可計算數值！'
+      },
+      {
+        type:'proc', cat:'motion', t:'直接定位到 x:(_x) y:0 → 顯示',
+        blocks: `<div class="sb-stack">
+          <div class="sb motion">定位到 x:<span class="sb-var-pill">_x</span> y:<span class="sb-oval">0</span></div>
+          <div class="sb looks">顯示</div>
+        </div>`,
+        tip: '把剛剛讀到的 _x 直接餵給定位積木，角色立刻出現在 x = -150！'
+      },
+      {
+        type:'end', t:'等待學生點擊角色切換',
+        blocks: `<div class="sb-stack"><div class="sb control">初始化結束（純事件驅動，0% CPU 空轉）</div></div>`,
+        tip: '平常靜止不佔效能，只有被點擊時才更新變數並滑行！'
+      }
     ],
     right: [
-      { type:'start', t:'當角色被點擊' },
-      { type:'proc', cat:'looks', t:'下一個造型（-150 → 0 → 150）' },
-      { type:'proc', cat:'var', t:'將 _x 設為 [造型名稱] → 播 Chomp' },
-      { type:'proc', cat:'motion', t:'0.4 秒滑行到 x:(_x) y:0', s:'零個「如果」就能飛到任意造型座標！' },
-      { type:'end', t:'說出「造型名稱 = _x」' }
+      {
+        type:'start', t:'當角色被點擊',
+        blocks: `<div class="sb-stack"><div class="sb event hat">當角色被點擊</div></div>`,
+        tip: '事件驅動：每點一次角色才執行一次狀態更新。'
+      },
+      {
+        type:'proc', cat:'looks', t:'下一個造型（-150 → 0 → 150）',
+        blocks: `<div class="sb-stack"><div class="sb looks">下一個造型</div></div>`,
+        tip: '一定要先切換到下一個造型，後面才能讀到新的造型名稱喔！'
+      },
+      {
+        type:'proc', cat:'var', t:'將 _x 設為 [造型名稱] → 播 Chomp',
+        blocks: `<div class="sb-stack">
+          <div class="sb var">將 <span class="sb-oval">_x</span> 設為 <span class="sb-looks-pill">造型名稱</span></div>
+          <div class="sb sound">開始播放音效 <span class="sb-oval">Chomp</span></div>
+        </div>`,
+        tip: '即時把最新造型名稱寫入 _x，就算未來新增「75」造型也不用改半行程式！'
+      },
+      {
+        type:'proc', cat:'motion', t:'0.4 秒滑行到 x:(_x) y:0', s:'零個「如果」就能飛到任意造型座標！',
+        blocks: `<div class="sb-stack"><div class="sb motion">在 <span class="sb-oval">0.4</span> 秒內滑行到 x:<span class="sb-var-pill">_x</span> y:<span class="sb-oval">0</span></div></div>`,
+        tip: '資料驅動（Data-Driven）神技：完全不需要寫任何「如果」就能滑行到任意造型座標！'
+      },
+      {
+        type:'end', t:'說出「造型名稱 = _x」',
+        blocks: `<div class="sb-stack"><div class="sb looks">說出 <span class="sb-hex">字串組合 "造型名稱 = " 和 <span class="sb-var-pill">_x</span></span></div></div>`,
+        tip: '在角色頭上顯示目前讀到的造型數值，驗證變數與座標 100% 同步。'
+      }
     ]
   },
   u4: {
@@ -2720,18 +2985,76 @@ const HS_FLOWCHARTS = {
     rightTitle: '副軌（廣播平行運算：旋轉＋縮小＋旋渦）',
     linkLabel: '非阻塞廣播 ⇢', linkFrom: 2,
     left: [
-      { type:'start', t:'當收到訊息 [單元4_旋渦吸入]' },
-      { type:'proc', cat:'looks', t:'清特效・90°・100%・(-163,106)・顯示', s:'設狀態旗標 吸入中 = 1・說「救命啊!!!」' },
-      { type:'spawn', t:'廣播訊息 [旋渦特效]（不等待！）', s:'讓右側副軌與下方滑行同時平行運作' },
-      { type:'proc', cat:'motion', t:'在 3 秒內滑行到中心 x:0 y:0' },
-      { type:'proc', cat:'var', t:'將「吸入中」設為 0（精準通知副軌結束！）' },
-      { type:'end', t:'清除對話框與特效 → 隱藏' }
+      {
+        type:'start', t:'當收到訊息 [單元4_旋渦吸入]',
+        blocks: `<div class="sb-stack"><div class="sb event hat">當收到訊息 <span class="sb-oval">單元4_旋渦吸入</span></div></div>`,
+        tip: '觸發旋渦吸入演出，並自動切換 Neon Tunnel 霓虹旋渦背景。'
+      },
+      {
+        type:'proc', cat:'looks', t:'清特效・90°・100%・(-163,106)・顯示', s:'設狀態旗標 吸入中 = 1・說「救命啊!!!」',
+        blocks: `<div class="sb-stack">
+          <div class="sb looks">清除所有圖像效果</div>
+          <div class="sb motion">面朝 <span class="sb-oval">90</span> 度 ＋ 定位到 x:<span class="sb-oval">-163</span> y:<span class="sb-oval">106</span></div>
+          <div class="sb looks">尺寸設為 <span class="sb-oval">100</span> % ＋ 顯示</div>
+          <div class="sb var">將 <span class="sb-oval">吸入中</span> 設為 <span class="sb-oval">1</span></div>
+          <div class="sb looks">說出 <span class="sb-oval">救命啊!!!</span></div>
+        </div>`,
+        tip: '重播前徹底重置方向、尺寸與濾鏡，並立起「吸入中 = 1」同步旗標。'
+      },
+      {
+        type:'spawn', t:'廣播訊息 [旋渦特效]（不等待！）', s:'讓右側副軌與下方滑行同時平行運作',
+        blocks: `<div class="sb-stack"><div class="sb event">廣播訊息 <span class="sb-oval">旋渦特效</span></div></div>`,
+        tip: '關鍵差異：這裡故意用「廣播訊息（不等待）」，才能讓下方 3 秒滑行與右側旋轉縮小同時平行發生！'
+      },
+      {
+        type:'proc', cat:'motion', t:'在 3 秒內滑行到中心 x:0 y:0',
+        blocks: `<div class="sb-stack"><div class="sb motion">在 <span class="sb-oval">3</span> 秒內滑行到 x:<span class="sb-oval">0</span> y:<span class="sb-oval">0</span></div></div>`,
+        tip: '滑行積木本身是阻塞的（會停留 3 秒），滑行期間右側副軌正同步運轉！'
+      },
+      {
+        type:'proc', cat:'var', t:'將「吸入中」設為 0（精準通知副軌結束！）',
+        blocks: `<div class="sb-stack"><div class="sb var">將 <span class="sb-oval">吸入中</span> 設為 <span class="sb-oval">0</span></div></div>`,
+        tip: '滑行一結束立刻降下旗標通知副軌停工，從此不受目標座標或浮點誤差影響！'
+      },
+      {
+        type:'end', t:'清除對話框與特效 → 隱藏',
+        blocks: `<div class="sb-stack">
+          <div class="sb looks">說出 <span class="sb-oval"></span>（清除氣泡）</div>
+          <div class="sb looks">清除所有圖像效果</div>
+          <div class="sb looks">隱藏</div>
+        </div>`,
+        tip: '乾淨收尾：清掉「救命啊!!!」對話泡泡與旋渦濾鏡後再隱藏。'
+      }
     ],
     right: [
-      { type:'start', t:'當收到訊息 [旋渦特效]' },
-      { type:'dec', t:'狀態旗標「吸入中」= 0 ？', s:'告別「x座標 = 0」浮點數精度陷阱！', noLoop:'↺ 繼續特效', yesLbl:'是（已抵達）' },
-      { type:'proc', cat:'looks', t:'每幀：尺寸 -1.1・右轉 15°・旋渦 +3' },
-      { type:'end', t:'清除所有圖像效果並結束副軌' }
+      {
+        type:'start', t:'當收到訊息 [旋渦特效]',
+        blocks: `<div class="sb-stack"><div class="sb event hat">當收到訊息 <span class="sb-oval">旋渦特效</span></div></div>`,
+        tip: '副軌接收到非阻塞廣播後，立刻與主軌的 3 秒滑行平行開跑！'
+      },
+      {
+        type:'dec', t:'狀態旗標「吸入中」= 0 ？', s:'告別「x座標 = 0」浮點數精度陷阱！', noLoop:'↺ 繼續特效', yesLbl:'是（已抵達）',
+        blocks: `<div class="sb-stack"><div class="sb-c">
+          <div class="sb-c-head">重複直到 <span class="sb-hex"><span class="sb-var-pill">吸入中</span> = 0</span></div>
+          <div class="sb-c-body"><div class="sb looks">執行縮小 ＋ 旋轉 ＋ 旋渦特效...</div></div>
+          <div class="sb-c-foot"></div>
+        </div></div>`,
+        tip: '取代原版危險的「x座標 = 0」：改看旗標「吸入中 = 0」，同步率 100%！'
+      },
+      {
+        type:'proc', cat:'looks', t:'每幀：尺寸 -1.1・右轉 15°・旋渦 +3',
+        blocks: `<div class="sb-stack">
+          <div class="sb looks">尺寸改變 <span class="sb-oval">-1.1</span></div>
+          <div class="sb motion">右轉 <span class="sb-oval">15</span> 度</div>
+          <div class="sb looks"><span class="sb-oval">旋渦</span> 效果增加 <span class="sb-oval">3</span></div>
+        </div>`,
+        tip: '3 秒約 90 幀，每幀縮小 -1.1 剛好在抵達黑洞中心時縮到消失，外加旋渦扭曲超逼真！'
+      },
+      {
+        type:'end', t:'清除所有圖像效果並結束副軌',
+        blocks: `<div class="sb-stack"><div class="sb looks">清除所有圖像效果</div></div>`,
+        tip: '跳出迴圈後自動清除濾鏡，確保下次重播不會殘留扭曲效果。'
+      }
     ]
   },
   u5: {
@@ -2739,23 +3062,89 @@ const HS_FLOWCHARTS = {
     rightTitle: '分身演出（老師 _id=1 用「廣播並等待」點名）',
     linkLabel: '黃金順序建分身 ⇢', linkFrom: 3,
     left: [
-      { type:'start', t:'當收到訊息 [單元5_廣播點名]' },
-      { type:'dec', t:'私有變數 _id = 0（確認是本尊）？', yesLbl:'是' },
-      { type:'proc', cat:'var', t:'隱藏本尊 → 依序設 _id=1..4、換造型、定位' },
-      { type:'spawn', t:'每組設定完成後才「建立自己的分身」', s:'1老師(0,70)｜2蝙蝠｜3蝴蝶｜4鴨子' },
-      { type:'end', t:'將本尊 _id 歸零為 0（絕不誤接廣播！）' }
+      {
+        type:'start', t:'當收到訊息 [單元5_廣播點名]',
+        blocks: `<div class="sb-stack"><div class="sb event hat">當收到訊息 <span class="sb-oval">單元5_廣播點名</span></div></div>`,
+        tip: '切入單元 5 時由舞台發送廣播啟動教室分身初始化。'
+      },
+      {
+        type:'dec', t:'私有變數 _id = 0（確認是本尊）？', yesLbl:'是',
+        blocks: `<div class="sb-stack"><div class="sb-c">
+          <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-var-pill">_id</span> = 0</span> 那麼</div>
+          <div class="sb-c-body"><div class="sb looks">隱藏（只有本尊可以負責生分身！）</div></div>
+          <div class="sb-c-foot"></div>
+        </div></div>`,
+        tip: '防止「分身又生分身」指數爆炸的黃金防護牆：只允許本尊（_id=0）建分身！'
+      },
+      {
+        type:'proc', cat:'var', t:'隱藏本尊 → 依序設 _id=1..4、換造型、定位',
+        blocks: `<div class="sb-stack">
+          <div class="sb var">將 <span class="sb-oval">_id</span> 設為 <span class="sb-oval">1 / 2 / 3 / 4</span></div>
+          <div class="sb looks">造型換成 <span class="sb-oval">costume1 / Bat-a / Butterfly / Duck</span></div>
+          <div class="sb motion">定位到對應講台或座位座標</div>
+        </div>`,
+        tip: '一定要在「建立分身」之前先設好 _id、造型與座標，分身才會複製到正確資料！'
+      },
+      {
+        type:'spawn', t:'每組設定完成後才「建立自己的分身」', s:'1老師(0,70)｜2蝙蝠｜3蝴蝶｜4鴨子',
+        blocks: `<div class="sb-stack"><div class="sb control">建立 <span class="sb-oval">自己</span> 的分身</div></div>`,
+        tip: '徹底消滅原版「先建分身再換造型」造成的殘留雙鴨錯位 Bug！'
+      },
+      {
+        type:'end', t:'將本尊 _id 歸零為 0（絕不誤接廣播！）',
+        blocks: `<div class="sb-stack"><div class="sb var">將 <span class="sb-oval">_id</span> 設為 <span class="sb-oval">0</span></div></div>`,
+        tip: '最後一步最關鍵：若沒把本尊 _id 歸零，本尊會停留在 _id=4 跟著鴨子分身偷接廣播！'
+      }
     ],
     right: [
-      { type:'start', t:'當分身產生 → 顯示' },
-      { type:'dec', t:'判斷分身身份 _id = 1（老師）？', s:'學生分身(2/3/4)靜候對應廣播訊息', yesLbl:'是老師' },
-      { type:'spawn', t:'依序廣播 [點名_蝙蝠/蝴蝶/鴨子] 並等待', s:'自動等各對應 _id 跳起答「右！」再點下一位' },
-      { type:'spawn', t:'廣播 [全員齊呼] 並等待', s:'條件 _id > 1：三隻動物同步喊 Hello! 老師好！' },
-      { type:'end', t:'老師說「全員到齊，開始上課！」' }
+      {
+        type:'start', t:'當分身產生 → 顯示',
+        blocks: `<div class="sb-stack">
+          <div class="sb control hat">當分身產生</div>
+          <div class="sb looks">顯示</div>
+        </div>`,
+        tip: '每隻分身誕生時帶著專屬的私有 _id (1~4) 登場並顯示在正確位置。'
+      },
+      {
+        type:'dec', t:'判斷分身身份 _id = 1（老師）？', s:'學生分身(2/3/4)靜候對應廣播訊息', yesLbl:'是老師',
+        blocks: `<div class="sb-stack"><div class="sb-c">
+          <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-var-pill">_id</span> = 1</span> 那麼</div>
+          <div class="sb-c-body"><div class="sb looks">說出 <span class="sb-oval">各位同學，現在開始點名！</span> 1.8 秒</div></div>
+          <div class="sb-c-foot"></div>
+        </div></div>`,
+        tip: '用平行條件檢查私有 _id，絕不再把 =3 塞在 =2 裡面造成巢狀死鎖！'
+      },
+      {
+        type:'spawn', t:'依序廣播 [點名_蝙蝠/蝴蝶/鴨子] 並等待', s:'自動等各對應 _id 跳起答「右！」再點下一位',
+        blocks: `<div class="sb-stack">
+          <div class="sb event">廣播訊息 <span class="sb-oval">點名_蝙蝠</span> 並等待</div>
+          <div class="sb event">廣播訊息 <span class="sb-oval">點名_蝴蝶</span> 並等待</div>
+          <div class="sb event">廣播訊息 <span class="sb-oval">點名_鴨子</span> 並等待</div>
+        </div>`,
+        tip: '「廣播並等待」會自動等對應同學跳起答完「右！」才點下一位，完全免手算等待秒數！'
+      },
+      {
+        type:'spawn', t:'廣播 [全員齊呼] 並等待', s:'條件 _id > 1：三隻動物同步喊 Hello! 老師好！',
+        blocks: `<div class="sb-stack">
+          <div class="sb event">廣播訊息 <span class="sb-oval">全員齊呼</span> 並等待</div>
+          <div class="sb-c">
+            <div class="sb-c-head">如果 <span class="sb-hex"><span class="sb-var-pill">_id</span> &gt; 1</span> 那麼（自動排除本尊0與老師1）</div>
+            <div class="sb-c-body"><div class="sb looks">說出 <span class="sb-oval">Hello! 老師好！</span> 1.8 秒</div></div>
+            <div class="sb-c-foot"></div>
+          </div>
+        </div>`,
+        tip: '一個條件 `_id > 1` 就能精準指揮所有學生分身同時齊呼，本尊(0)與老師(1)自動排除！'
+      },
+      {
+        type:'end', t:'老師說「全員到齊，開始上課！」',
+        blocks: `<div class="sb-stack"><div class="sb looks">說出 <span class="sb-oval">全員到齊，開始上課！</span> 2 秒</div></div>`,
+        tip: '全員齊呼結束後，老師自然銜接結尾台詞，整段演出零搶話、零錯位！'
+      }
     ]
   }
 };
 
-function renderHSFlowchart(cfg) {
+function renderHSFlowchart(uid, cfg) {
   const STEP_Y = 82, TOP_Y = 54;
   const rows = Math.max(cfg.left.length, cfg.right.length);
   const svgH = TOP_Y + rows * STEP_Y + 26;
@@ -2779,6 +3168,7 @@ function renderHSFlowchart(cfg) {
     <text x="858" y="32" text-anchor="middle" font-size="13.5" font-weight="900" fill="#6b21a8">${esc(cfg.rightTitle)}</text>`;
 
   function drawLane(nodes, cx, isLeft) {
+    const side = isLeft ? 'left' : 'right';
     nodes.forEach((n, idx) => {
       const cy = TOP_Y + idx * STEP_Y + 34, w = 368, h = 54, x = cx - w / 2, y = cy - h / 2;
       if (idx < nodes.length - 1) {
@@ -2791,6 +3181,7 @@ function renderHSFlowchart(cfg) {
                   <text x="${cx + 12}" y="${(y1 + y2) / 2 + 3}" font-size="10.5" font-weight="900" fill="#15803d">${esc(n.yesLbl)}</text>`;
         }
       }
+      svg += `<g class="flow-node" data-uid="${uid}" data-side="${side}" data-idx="${idx}">`;
       if (n.type === 'start') {
         svg += `<rect x="${x + 26}" y="${y + 4}" width="${w - 52}" height="${h - 8}" rx="23" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
                 <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="13" font-weight="900" fill="#92400e">${esc(n.t)}</text>`;
@@ -2808,17 +3199,18 @@ function renderHSFlowchart(cfg) {
         svg += `<polygon points="${cx},${cy - dy} ${cx + dx},${cy} ${cx},${cy + dy} ${cx - dx},${cy}" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
                 <text x="${cx}" y="${n.s ? cy - 3 : cy + 4}" text-anchor="middle" font-size="11.8" font-weight="900" fill="#92400e">${esc(n.t)}</text>
                 ${n.s ? `<text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b45309">${esc(n.s)}</text>` : ''}`;
-        if (n.noLoop) {
-          const lx = cx - dx;
-          svg += `<path d="M ${lx} ${cy} C ${lx - 38} ${cy}, ${lx - 38} ${cy - 32}, ${lx - 6} ${cy - 20}" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#hs-amb)"/>
-                  <rect x="${isLeft ? 20 : 616}" y="${cy - 38}" width="92" height="17" rx="5" fill="#fef3c7" stroke="#fcd34d"/>
-                  <text x="${(isLeft ? 20 : 616) + 46}" y="${cy - 26}" text-anchor="middle" font-size="10" font-weight="900" fill="#92400e">${esc(n.noLoop)}</text>`;
-        }
       } else {
         const st = catStyle[n.cat] || catStyle.motion;
         svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${st.fill}" stroke="${st.stroke}" stroke-width="2"/>
                 <text x="${cx}" y="${n.s ? cy - 4 : cy + 4}" text-anchor="middle" font-size="12.2" font-weight="900" fill="${st.text}">${esc(n.t)}</text>
                 ${n.s ? `<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.6" font-weight="700" fill="#475569">${esc(n.s)}</text>` : ''}`;
+      }
+      svg += `</g>`;
+      if (n.type === 'dec' && n.noLoop) {
+        const dx = 186, lx = cx - dx;
+        svg += `<path d="M ${lx} ${cy} C ${lx - 38} ${cy}, ${lx - 38} ${cy - 32}, ${lx - 6} ${cy - 20}" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#hs-amb)"/>
+                <rect x="${isLeft ? 20 : 616}" y="${cy - 38}" width="92" height="17" rx="5" fill="#fef3c7" stroke="#fcd34d"/>
+                <text x="${(isLeft ? 20 : 616) + 46}" y="${cy - 26}" text-anchor="middle" font-size="10" font-weight="900" fill="#92400e">${esc(n.noLoop)}</text>`;
       }
       if (typeof n.loopBack === 'number') {
         const targetCy = TOP_Y + n.loopBack * STEP_Y + 34, loopX = 34;
@@ -2837,6 +3229,46 @@ function renderHSFlowchart(cfg) {
   return svg;
 }
 
+const flowPopEl = document.getElementById('flowPop');
+const flowPopHead = document.getElementById('flowPopHead');
+const flowPopBody = document.getElementById('flowPopBody');
+const flowPopTip = document.getElementById('flowPopTip');
+
+function positionFlowPop(clientX, clientY) {
+  const pad = 14;
+  const rect = flowPopEl.getBoundingClientRect();
+  const w = rect.width || 340;
+  const h = rect.height || 140;
+  let left = clientX + 18;
+  let top = clientY - h * 0.45;
+  if (left + w + pad > window.innerWidth) {
+    left = clientX - w - 18;
+  }
+  if (left < pad) left = pad;
+  if (top + h + pad > window.innerHeight) {
+    top = window.innerHeight - h - pad;
+  }
+  if (top < pad) top = pad;
+  flowPopEl.style.left = left + 'px';
+  flowPopEl.style.top = top + 'px';
+}
+
+function showFlowPop(nodeData, clientX, clientY) {
+  if (!nodeData || !nodeData.blocks) return;
+  flowPopHead.textContent = `🧱 對應積木：${nodeData.t}`;
+  flowPopBody.innerHTML = nodeData.blocks;
+  flowPopTip.textContent = nodeData.tip ? `💡 ${nodeData.tip}` : '';
+  flowPopTip.style.display = nodeData.tip ? 'block' : 'none';
+  flowPopEl.classList.add('show');
+  flowPopEl.setAttribute('aria-hidden', 'false');
+  positionFlowPop(clientX, clientY);
+}
+
+function hideFlowPop() {
+  flowPopEl.classList.remove('show');
+  flowPopEl.setAttribute('aria-hidden', 'true');
+}
+
 function mountAllFlowcharts() {
   Object.entries(HS_FLOWCHARTS).forEach(([uid, cfg]) => {
     const panel = document.getElementById('panel-' + uid);
@@ -2845,7 +3277,7 @@ function mountAllFlowcharts() {
     sec.className = 'flow-sec';
     sec.innerHTML = `
       <div class="card-bar">
-        <span>🔀 角色程式流程圖（優化後標準架構）</span>
+        <span>🔀 角色程式流程圖（優化後標準架構）<span style="font-size:0.76rem;color:#2563eb;font-weight:800;margin-left:8px;">💡 滑鼠移到方塊上可預覽對應 Scratch 積木！</span></span>
         <div class="flow-legend">
           <span class="fl-dot" style="background:#fef3c7;border-color:#f59e0b;color:#92400e;">🟡 事件起點</span>
           <span class="fl-dot" style="background:#eff6ff;border-color:#3b82f6;color:#1e40af;">🟦 處理動作</span>
@@ -2854,10 +3286,28 @@ function mountAllFlowcharts() {
           <span class="fl-dot" style="background:#1e293b;border-color:#0f172a;color:#fff;">⬛ 結束</span>
         </div>
       </div>
-      <div class="flow-canvas-wrap">${renderHSFlowchart(cfg)}</div>
+      <div class="flow-canvas-wrap">${renderHSFlowchart(uid, cfg)}</div>
     `;
     panel.appendChild(sec);
+
+    sec.querySelectorAll('.flow-node').forEach(g => {
+      const side = g.dataset.side;
+      const idx = Number(g.dataset.idx);
+      const nodeData = cfg[side]?.[idx];
+      if (!nodeData) return;
+      g.addEventListener('mouseenter', e => showFlowPop(nodeData, e.clientX, e.clientY));
+      g.addEventListener('mousemove', e => {
+        if (flowPopEl.classList.contains('show')) positionFlowPop(e.clientX, e.clientY);
+      });
+      g.addEventListener('mouseleave', hideFlowPop);
+      g.addEventListener('click', e => {
+        e.stopPropagation();
+        showFlowPop(nodeData, e.clientX, e.clientY);
+      });
+    });
   });
+  document.addEventListener('click', hideFlowPop);
+  window.addEventListener('scroll', hideFlowPop, { passive: true });
 }
 
 // ==================== MAIN ANIMATION LOOP ====================
