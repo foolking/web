@@ -1791,49 +1791,7 @@
     <div class="quiz-list" id="quizList"></div>
   </section>
 
-  <!-- 相關參考網頁與延伸學習 -->
-  <section class="hs-ref-sec">
-    <div style="font-weight:900;font-size:1rem;color:#0f172a;">🔗 相關參考網頁與延伸學習資源</div>
-    <div class="hs-ref-grid">
-      <a class="hs-ref-card" href="https://scratch.mit.edu/projects/1304930854/editor" target="_blank" rel="noopener">
-        <strong>🧩 原版 Scratch 專案 #1304930854</strong>
-        <span>開啟原專案對照 5 個角色的原始積木與常見新手地雷。</span>
-      </a>
-      <a class="hs-ref-card" href="https://docs.google.com/document/d/1x9jSJ0w9HGsdSw-09ymuKbXB8wYJryxUwxn1ccJEoMI/edit" target="_blank" rel="noopener">
-        <strong>📄 本單元 Google 教學文件</strong>
-        <span>查閱完整課堂教案、優化說明與課後延伸練習題。</span>
-      </a>
-      <a class="hs-ref-card" href="./hello_scratch_教學講義.md" target="_blank" rel="noopener">
-        <strong>📝 下載本單元 Markdown 教學講義</strong>
-        <span>完整文字版除錯對照表與教學重點整理。</span>
-      </a>
-      <a class="hs-ref-card" href="https://en.scratch-wiki.info/wiki/Broadcast" target="_blank" rel="noopener">
-        <strong>🌐 Scratch Wiki：Broadcast（廣播並等待機制）</strong>
-        <span>了解為何多角色對話接力應優先採用廣播並等待而非手算秒數。</span>
-      </a>
-      <a class="hs-ref-card" href="../clone-magic/index.html">
-        <strong>✨ 站內進階：《clone》九大分身粒子特效教室</strong>
-        <span>把分身 _id 與事件架構延伸應用在 9 種超炫粒子特效！</span>
-      </a>
-      <a class="hs-ref-card" href="../index.html">
-        <strong>👼 返回 nkes_angel 互動教學教室</strong>
-        <span>瀏覽泡泡排序、角色動畫生成器與更多 Scratch 互動教材。</span>
-      </a>
-    </div>
-  </section>
-
 </main>
-
-<div class="hs-lb" id="hsLb" role="dialog" aria-modal="true">
-  <img id="hsLbImg" src="" alt="" />
-  <div class="hs-lb-bar">
-    <button class="hs-lb-btn" id="hsLbPrev">← 上一張</button>
-    <span id="hsLbCap"></span>
-    <button class="hs-lb-btn" id="hsLbNext">下一張 →</button>
-    <a class="hs-lb-btn" id="hsLbDl" download>⬇️ 下載圖片</a>
-    <button class="hs-lb-btn" id="hsLbClose">✕ 關閉 (Esc)</button>
-  </div>
-</div>
 
 <!-- ==================== 3-LEVEL DRAG-BLOCK MISSION LIGHTBOX ==================== -->
 <div class="mq-overlay" id="mqModal" role="dialog" aria-modal="true" aria-labelledby="mqModalTitle">
@@ -2940,48 +2898,11 @@ requestAnimationFrame(loop);
   }
   function unlock(id) { if (!cleared.has(id)) { cleared.add(id); renderChips(); } }
 
-  // 為 5 個單元自動掛載對應角色資訊圖解卡
-  let lbIdx = 0;
-  function openLb(i) {
-    lbIdx = (i + ROLES.length) % ROLES.length;
-    const it = ROLES[lbIdx];
-    document.getElementById('hsLbImg').src = it.img;
-    document.getElementById('hsLbCap').textContent = `${lbIdx + 1}/${ROLES.length} · ${it.title}`;
-    document.getElementById('hsLbDl').href = it.img;
-    document.getElementById('hsLb').classList.add('open');
-  }
-  function closeLb() { document.getElementById('hsLb').classList.remove('open'); }
-  document.getElementById('hsLbPrev').addEventListener('click', () => openLb(lbIdx - 1));
-  document.getElementById('hsLbNext').addEventListener('click', () => openLb(lbIdx + 1));
-  document.getElementById('hsLbClose').addEventListener('click', closeLb);
-  document.getElementById('hsLb').addEventListener('click', e => { if (e.target.id === 'hsLb') closeLb(); });
-  window.addEventListener('keydown', e => {
-    if (!document.getElementById('hsLb').classList.contains('open')) return;
-    if (e.key === 'Escape') closeLb();
-    if (e.key === 'ArrowLeft') openLb(lbIdx - 1);
-    if (e.key === 'ArrowRight') openLb(lbIdx + 1);
-  });
-
-  ROLES.forEach((r, idx) => {
+  ROLES.forEach(r => {
     const panel = document.getElementById('panel-' + r.id);
     if (!panel) return;
     panel.addEventListener('click', () => unlock(r.id), { once: true });
-    const sec = document.createElement('section');
-    sec.className = 'hs-role-sec';
-    sec.innerHTML = `
-      <div class="hs-role-bar">
-        <span>📚 教學文件對應角色資訊圖片：${r.title}</span>
-        <div style="display:flex;gap:8px;">
-          <button class="btn" data-hslb="${idx}" style="padding:4px 10px;font-size:0.78rem;">🔍 放大燈箱</button>
-          <a class="btn" href="${r.img}" download style="padding:4px 10px;font-size:0.78rem;text-decoration:none;">⬇️ 下載 PNG</a>
-        </div>
-      </div>
-      <div class="hs-role-body">
-        <img src="${r.img}" alt="${r.title}" data-hslb="${idx}" loading="lazy" />
-      </div>`;
-    panel.appendChild(sec);
   });
-  document.querySelectorAll('[data-hslb]').forEach(el => el.addEventListener('click', () => openLb(Number(el.dataset.hslb))));
   renderChips();
 })();
 </script>
