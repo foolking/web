@@ -883,25 +883,17 @@
 <link rel="stylesheet" href="../../assets/frog-chicken-theme.css">
 <script defer src="../../assets/frog-chicken-theme.js"></script>
 <!-- FROG-CHICKEN-THEME-END -->
+<!-- ANGEL-V3-KIT-START -->
+<link rel="stylesheet" href="../../assets/angel-v3-kit.css">
+<script defer src="../../assets/angel-v3-kit.js"></script>
+<!-- ANGEL-V3-KIT-END -->
 </head>
 <body>
 
 <header>
-  <div class="hero-wrap">
+  <div class="hero-wrap" style="justify-content:center;text-align:center;max-width:1220px;margin:0 auto;">
     <div>
-      <div class="hero-badges">
-        <span class="h-badge gold">🫧 國小生演算法 × Scratch 3.0</span>
-        <span class="h-badge">🎬 整合 6 支國內外教學影片精華</span>
-        <span class="h-badge">⚡ 尾端縮減 ＋ 提前收工雙優化</span>
-      </div>
       <h1>🫧 國小生 Scratch 泡泡排序法互動教室</h1>
-      <p>從「相鄰比大小、三杯水交換」到 Scratch 雙重優化積木與新手 3 大地雷除錯，附高解析資訊圖表與優化版 <code>.sb3</code> 專案檔！</p>
-    </div>
-    <div class="hero-btns">
-      <a class="h-btn" href="../index.html">👼 回分類首頁</a>
-      <a class="h-btn primary" href="./bubble_sort_optimized.sb3" download>⬇️ 下載優化版 .sb3</a>
-      <button class="h-btn" onclick="switchTab('playgame')">🕹️ 玩遊戲學排序</button>
-      <button class="h-btn" onclick="switchTab('flowref')">🔀 流程圖與參考</button>
     </div>
   </div>
 </header>
@@ -912,7 +904,7 @@
     <button class="nav-tab" data-tab="playgame">🕹️ 親手排泡泡遊戲</button>
     <button class="nav-tab" data-tab="cups">🧪 三杯水交換模擬</button>
     <button class="nav-tab" data-tab="blocks">🧱 Scratch 積木對照</button>
-    <button class="nav-tab" data-tab="flowref">🔀 流程圖・角色・參考</button>
+    <button class="nav-tab" data-tab="flowref">🔀 程式流程圖</button>
     <button class="nav-tab" data-tab="bugs">⚠️ 新手 3 大地雷</button>
     <button class="nav-tab" data-tab="infographic">📊 整理後資訊圖表</button>
     <button class="nav-tab" data-tab="videos">🎬 6 支影片分析＋測驗</button>
@@ -1475,62 +1467,9 @@
       <div class="bs-flow-wrap" id="bsFlowHost"></div>
     </div>
 
-    <div class="card">
-      <h2>🧩 教學文件對應角色與核心變數圖解卡（4 大主角）</h2>
-      <p class="sub-note">搞懂 Scratch 專案內 4 個分工明確的「虛擬角色與變數」，自己重寫也不會卡關！</p>
-      <div class="bs-role-grid">
-        <div class="bs-role-card">
-          <div style="font-size:1.9rem;">📋</div>
-          <strong>角色 1：清單（數列）</strong>
-          <span style="font-size:0.82rem;color:#475569;">存放所有待排序數字的泡泡容器，長度為 <code>N</code>，索引從 <code>1</code> 到 <code>N</code>。</span>
-        </div>
-        <div class="bs-role-card">
-          <div style="font-size:1.9rem;">👆</div>
-          <strong>角色 2：比較指針（i / 索引）</strong>
-          <span style="font-size:0.82rem;color:#475569;">每一輪從 <code>1</code> 走到 <code>未排序長度 - 1</code>，專門比對第 <code>i</code> 項與第 <code>i+1</code> 項（絕不越界）。</span>
-        </div>
-        <div class="bs-role-card">
-          <div style="font-size:1.9rem;">🥤</div>
-          <strong>角色 3：三杯水空杯（暫存）</strong>
-          <span style="font-size:0.82rem;color:#475569;">交換兩個數值時負責先接住左邊的數字，避免直接覆寫造成「兩格變一樣」慘劇。</span>
-        </div>
-        <div class="bs-role-card">
-          <div style="font-size:1.9rem;">🚩</div>
-          <strong>角色 4：早停哨兵（已交換）</strong>
-          <span style="font-size:0.82rem;color:#475569;">每輪開始設為 <code>0</code>，只要發生交換改為 <code>1</code>；若走完一輪仍為 <code>0</code> 就立刻提早結束！</span>
-        </div>
-      </div>
-    </div>
+    
 
-    <div class="card">
-      <h2>🔗 相關參考網頁與延伸學習資源</h2>
-      <div class="bs-ref-grid">
-        <a class="bs-ref-card" href="./bubble_sort_教學講義.md" target="_blank" rel="noopener">
-          <strong>📄 本單元完整教學講義（Markdown）</strong>
-          <span>含完整三版本演算法步驟、課堂提問與 6 支影片精華摘要。</span>
-        </a>
-        <a class="bs-ref-card" href="https://en.scratch-wiki.info/wiki/Sorting_Values" target="_blank" rel="noopener">
-          <strong>🐱 Scratch Wiki：Sorting Values</strong>
-          <span>官方維基比較泡泡排序、插入排序與快速排序在 Scratch 的實作方式。</span>
-        </a>
-        <a class="bs-ref-card" href="https://visualgo.net/zh/sorting" target="_blank" rel="noopener">
-          <strong>📊 VisuAlgo 排序演算法動態視覺化</strong>
-          <span>新加坡國立大學互動教學網站，可一步步對照各種經典排序演算法。</span>
-        </a>
-        <a class="bs-ref-card" href="https://www.csunplugged.org/en/topics/sorting-networks/" target="_blank" rel="noopener">
-          <strong>🎲 CS Unplugged：不插電排序遊戲</strong>
-          <span>適合國小生在操場或教室用身體與卡片體驗比較與交換的活動教案。</span>
-        </a>
-        <a class="bs-ref-card" href="../clone-magic/index.html">
-          <strong>✨ 站內延伸：《clone》九大分身粒子特效教室</strong>
-          <span>進一步掌握 Scratch 分身管理與數學物理視覺特效！</span>
-        </a>
-        <a class="bs-ref-card" href="../index.html">
-          <strong>👼 返回 nkes_angel 互動教學教室</strong>
-          <span>瀏覽更多 Scratch 優化教材與動畫分鏡互動網頁。</span>
-        </a>
-      </div>
-    </div>
+    
   </section>
 </main>
 

@@ -200,28 +200,23 @@
 <link rel="stylesheet" href="../../assets/frog-chicken-theme.css">
 <script defer src="../../assets/frog-chicken-theme.js"></script>
 <!-- FROG-CHICKEN-THEME-END -->
+<!-- ANGEL-V3-KIT-START -->
+<link rel="stylesheet" href="../../assets/angel-v3-kit.css">
+<script defer src="../../assets/angel-v3-kit.js"></script>
+<!-- ANGEL-V3-KIT-END -->
 </head>
 <body>
+<div hidden aria-hidden="true" style="display:none!important"><div id="refsGrid"></div></div>
 <div class="container">
   <header class="hero">
-    <div class="hero-top">
-      <div>
-        <div class="pill-row">
-          <span class="pill">Scratch 3.0 遊戲開發核心機制</span>
-          <span class="pill cyan">11 個專案（含 SB2 升級）11 合 1 整合</span>
-          <span class="pill green">僅 1.37 MB · 100% 純前端離線教室</span>
-        </div>
-        <h1>經典遊戲機制 11 合 1 大全（射擊・迷宮・血條・跳躍・Pong）</h1>
-        <p class="hero-desc">一次精通 11 種經典遊戲系統：四邊生成射擊、變數裝箱、防卡牆大迷宮、手繪藍盾進化、+1 飄字、獨立血條、分子爆炸、動態迷宮、Hitbox 跳躍、蜘蛛連點與單角色 Pong！</p>
-      </div>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="./game_mechanics_11_optimized.sb3" download>⬇ 下載 11 合 1 優化版 .sb3</a>
-        <a class="btn btn-ghost" href="./game_mechanics_11_infographic.png" download>⬇ 下載總覽資訊圖表 PNG</a>
-        <a class="btn btn-ghost" href="../index.html">← 返回南崁小天使教室</a>
-      </div>
+  <div class="hero-wrap" style="justify-content:center;text-align:center;max-width:1220px;margin:0 auto;">
+    <div>
+      <h1>經典遊戲機制 11 合 1 大全（射擊・迷宮・血條・跳躍・Pong）</h1>
     </div>
-
-    <div class="quest-bar">
+  </div>
+</header>
+<div class="av3-xp-carrier">
+<div class="quest-bar">
       <div>
         <div class="xp-head">
           <span id="xpLabel">學習探險進度：3 / 110 XP（探索全部 11 關＋除錯測驗解鎖 5 枚勳章！）</span>
@@ -237,7 +232,7 @@
         <span class="badge-item" id="bdg-quiz">★ 滿分除錯王</span>
       </div>
     </div>
-  </header>
+</div>
 
   <nav class="tabs">
     <button class="tab-btn active" data-tab="sim">🎮 11 關即時模擬舞台</button>
@@ -337,13 +332,7 @@
   </section>
 
   <!-- PILLAR 5: REFERENCES -->
-  <section class="refs-sec">
-    <div class="card">
-      <div class="sec-title">🔗 相關參考網頁與延伸學習資源</div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">完整收錄本次整合之 11 個原版 Scratch 專案連結、Scratch 官方技術百科，以及南崁小天使站內關聯互動教室。</p>
-      <div class="ref-grid" id="refsGrid"></div>
-    </div>
-  </section>
+  
 </div>
 
 <div class="lb" id="lightbox" onclick="if(event.target===this)closeLightbox()">

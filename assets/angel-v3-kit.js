@@ -154,25 +154,15 @@
 
     function enhanceSvg(svg) {
       if (!svg || svg.dataset.av3FlowBound === '1') return;
-      // 僅針對流程圖 SVG（寬度大於 260 且含文字與形狀）
+      // 隱藏分頁內的 SVG (display:none) getBBox() 會是 0，須等可見後再綁定！
+      const rectVis = svg.getBoundingClientRect();
+      if (!rectVis || rectVis.width < 120 || rectVis.height < 60) return;
+
       const vb = svg.viewBox && svg.viewBox.baseVal;
       if (vb && vb.width < 260) return;
       const shapes = Array.from(svg.querySelectorAll('rect, polygon, ellipse'));
       const texts = Array.from(svg.querySelectorAll('text'));
       if (shapes.length < 3 || texts.length < 3) return;
-
-      // 標記已處理，並幫外層標題補上提示膠囊
-      svg.dataset.av3FlowBound = '1';
-      const parentCard = svg.closest('section, .card, .flow-sec, .panel, div');
-      if (parentCard) {
-        const bar = parentCard.querySelector('.card-bar, .sec-title, h3, h2');
-        if (bar && !bar.querySelector('.av3-flow-hint-pill') && /流程圖/.test(bar.textContent || '')) {
-          const pill = document.createElement('span');
-          pill.className = 'av3-flow-hint-pill';
-          pill.textContent = '💡 滑鼠移到方塊上可預覽對應 Scratch 積木';
-          bar.appendChild(pill);
-        }
-      }
 
       // 取得每個 text 的中心點
       const textBoxes = texts.map(t => {
@@ -185,6 +175,7 @@
       }).filter(Boolean);
 
       const usedTextEls = new Set();
+      let boundCount = 0;
 
       shapes.forEach(sh => {
         if (sh.closest('.av3-flow-node') || sh.closest('.flow-node')) return;
@@ -232,7 +223,22 @@
           e.stopPropagation();
           showPop(title, sub, shapeType, fill, e.clientX, e.clientY);
         });
+        boundCount++;
       });
+
+      if (boundCount > 0) {
+        svg.dataset.av3FlowBound = '1';
+        const parentCard = svg.closest('section, .card, .flow-sec, .panel, div');
+        if (parentCard) {
+          const bar = parentCard.querySelector('.card-bar, .sec-title, h3, h2');
+          if (bar && !bar.querySelector('.av3-flow-hint-pill') && /流程圖/.test(bar.textContent || '')) {
+            const pill = document.createElement('span');
+            pill.className = 'av3-flow-hint-pill';
+            pill.textContent = '💡 滑鼠移到方塊上可預覽對應 Scratch 積木';
+            bar.appendChild(pill);
+          }
+        }
+      }
     }
 
     function scanAllSvgs() {
@@ -243,10 +249,10 @@
     let timer = null;
     const obs = new MutationObserver(() => {
       clearTimeout(timer);
-      timer = setTimeout(scanAllSvgs, 120);
+      timer = setTimeout(scanAllSvgs, 100);
     });
-    obs.observe(document.body, { childList: true, subtree: true });
-    document.addEventListener('click', hidePop);
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    document.addEventListener('click', () => { hidePop(); setTimeout(scanAllSvgs, 60); });
     window.addEventListener('scroll', hidePop, { passive: true });
   }
 

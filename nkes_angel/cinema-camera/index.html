@@ -201,28 +201,23 @@
 <link rel="stylesheet" href="../../assets/frog-chicken-theme.css">
 <script defer src="../../assets/frog-chicken-theme.js"></script>
 <!-- FROG-CHICKEN-THEME-END -->
+<!-- ANGEL-V3-KIT-START -->
+<link rel="stylesheet" href="../../assets/angel-v3-kit.css">
+<script defer src="../../assets/angel-v3-kit.js"></script>
+<!-- ANGEL-V3-KIT-END -->
 </head>
 <body>
+<div hidden aria-hidden="true" style="display:none!important"><div id="refsGrid"></div></div>
 <div class="container">
   <header class="hero">
-    <div class="hero-top">
-      <div>
-        <div class="pill-row">
-          <span class="pill">Scratch 3.0 2D 虛擬攝影機系統</span>
-          <span class="pill cyan">專案 #1450190991 全面深度重構</span>
-          <span class="pill green">直接渲染原版向量美術 · 純離線互動教室</span>
-        </div>
-        <h1>《電影運鏡技能包》2D 攝影機引擎優化互動教室</h1>
-        <p class="hero-desc">親手執導 6 大電影運鏡（Zoom In/Out、Pan、Tilt、Tracking 跟拍、Camera Shake 震動＋空白鍵一鏡到底）！即時切換「❌ 原版 Bug 模擬」目擊小貓倒立走路與熱氣球黏頂邊穿幫，並搭配世界座標取景器小地圖秒懂鏡頭公式！</p>
-      </div>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="./cinema_camera_optimized.sb3" download>⬇ 下載優化版 .sb3 (10.9 KB)</a>
-        <a class="btn btn-ghost" href="./cinema_camera_infographic.png" download>⬇ 下載總覽資訊圖表 PNG</a>
-        <a class="btn btn-ghost" href="../index.html">← 返回南崁小天使教室</a>
-      </div>
+  <div class="hero-wrap" style="justify-content:center;text-align:center;max-width:1220px;margin:0 auto;">
+    <div>
+      <h1>《電影運鏡技能包》2D 攝影機引擎優化互動教室</h1>
     </div>
-
-    <div class="quest-bar">
+  </div>
+</header>
+<div class="av3-xp-carrier">
+<div class="quest-bar">
       <div>
         <div class="xp-head">
           <span id="xpLabel">導演訓練進度：0 / 100 XP（試玩全部 6 大運鏡、抓包原版 Bug 與測驗解鎖勳章！）</span>
@@ -238,7 +233,7 @@
         <span class="badge-item" id="bdg-quiz">★ 金獎除錯大師</span>
       </div>
     </div>
-  </header>
+</div>
 
   <nav class="tabs">
     <button class="tab-btn active" data-tab="sim">🎬 電影攝影機即時舞台</button>
@@ -349,12 +344,7 @@
   </section>
 
   <!-- PILLAR 5: REFERENCES -->
-  <section class="refs-sec">
-    <div class="card">
-      <div class="sec-title">🔗 相關參考網頁與延伸學習資源</div>
-      <div class="ref-grid" id="refsGrid"></div>
-    </div>
-  </section>
+  
 </div>
 
 <div class="lb" id="lightbox" onclick="if(event.target===this)closeLb()">
