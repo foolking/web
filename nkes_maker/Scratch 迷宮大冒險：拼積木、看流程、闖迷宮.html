@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Scratch 迷宮大冒險：拼積木、看流程、闖迷宮</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FDF7E1;
+      --accent-yellow: #FFD35E;
+      --accent-blue: #6CA6FD;
+      --sc-event: #FFBF00;
+      --sc-control: #FFAB19;
+      --sc-motion: #4C97FF;
+      --sc-looks: #9966FF;
+      --sc-sensing: #5CB1D6;
+      --sc-operator: #59C059;
+      --sc-var: #FF8C1A;
+      --sc-myblock: #FF6680;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#E8DEC0 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      color: #332E2A;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* 卡片與手繪插畫風格陰影 */
+    .card-box {
+      background: #FFFFFF;
+      border-radius: 22px;
+      border: 3px solid #F0E4C3;
+      box-shadow: 0 6px 0 #EDE0BE, 0 10px 20px rgba(85, 65, 30, 0.06);
+    }
+
+    /* 真實感 Scratch 積木樣式 */
+    .sc-block {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.86rem;
+      line-height: 1.35;
+      position: relative;
+      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.16), 0 2px 4px rgba(0,0,0,0.1);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      user-select: none;
+    }
+
+    .sc-hat {
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding-top: 9px;
+    }
+
+    .sc-event { background-color: var(--sc-event); color: #3D2B00; }
+    .sc-control { background-color: var(--sc-control); }
+    .sc-motion { background-color: var(--sc-motion); }
+    .sc-looks { background-color: var(--sc-looks); }
+    .sc-sensing { background-color: var(--sc-sensing); }
+    .sc-operator { background-color: var(--sc-operator); }
+    .sc-var { background-color: var(--sc-var); }
+    .sc-myblock { background-color: var(--sc-myblock); }
+
+    .sc-input {
+      background: #FFFFFF;
+      color: #333;
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.15);
+    }
+
+    .sc-dropdown {
+      background: rgba(0,0,0,0.16);
+      color: #FFF;
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 0.8rem;
+    }
+
+    .sc-event .sc-dropdown {
+      color: #3D2B00;
+      background: rgba(255,255,255,0.45);
+    }
+
+    .sc-pill-var {
+      background: var(--sc-var);
+      color: #FFF;
+      border: 1.5px solid rgba(255,255,255,0.65);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 0.78rem;
+    }
+
+    .sc-hex {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0% 50%);
+      font-size: 0.78rem;
+    }
+
+    .sc-color-dot {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #FFF;
+      vertical-align: middle;
+    }
+
+    .sc-c-wrap {
+      border-left: 10px solid var(--sc-control);
+      padding-left: 8px;
+      margin-left: 4px;
+      margin-top: -2px;
+      margin-bottom: -2px;
+      padding-top: 5px;
+      padding-bottom: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+    }
+
+    .sc-c-foot {
+      height: 12px;
+      width: 125px;
+      background-color: var(--sc-control);
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+      border-top-right-radius: 6px;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.16);
+    }
+
+    /* 互動流程圖節點 */
+    .flow-node {
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      position: relative;
+      user-select: none;
+    }
+    .flow-node:hover, .flow-node.flow-active {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 6px 14px rgba(108, 166, 253, 0.35);
+      border-color: #4B85E0 !important;
+    }
+    .flow-decision {
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFF7D6 0%, #FFE89E 100%);
+      border: 2.5px solid #E5B234;
+      color: #4A3500;
+    }
+    .flow-action {
+      border-radius: 14px;
+      background: linear-gradient(180deg, #F0F7FF 0%, #DCEBFF 100%);
+      border: 2.5px solid #6CA6FD;
+      color: #1D438A;
+    }
+    .flow-start {
+      border-radius: 999px;
+      background: linear-gradient(180deg, #E8FCE8 0%, #C8F5C8 100%);
+      border: 2.5px solid #59C059;
+      color: #1B5E20;
+    }
+
+    /* 流程圖浮動泡泡 Tooltip */
+    #flowTooltip {
+      position: fixed;
+      z-index: 90;
+      width: min(330px, calc(100vw - 24px));
+      pointer-events: auto;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    /* 拉積木區：空槽與可拖曳積木 */
+    .drop-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 175px;
+      min-height: 38px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 2.5px dashed #A89A82;
+      background: rgba(255, 255, 255, 0.85);
+      color: #7A6F62;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .drop-slot.drag-over {
+      border-color: #4C97FF;
+      background: #E8F2FF;
+      transform: scale(1.03);
+    }
+    .drop-slot.slot-hint {
+      border-color: #FF8C1A;
+      background: #FFF3D6;
+      box-shadow: 0 0 0 4px rgba(255, 140, 26, 0.25);
+      animation: pulseHint 1s infinite;
+    }
+    .drop-slot.slot-filled {
+      border: 2.5px solid #59C059;
+      background: #EBFCEB;
+      padding: 3px;
+      cursor: default;
+    }
+
+    .drag-chip {
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .drag-chip:active {
+      cursor: grabbing;
+    }
+    .drag-chip.selected-chip {
+      outline: 4px solid #FFD35E;
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 8px 16px rgba(255, 171, 25, 0.35);
+    }
+    .drag-chip.used-chip {
+      opacity: 0.35;
+      pointer-events: none;
+      filter: grayscale(0.6);
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake-anim {
+      animation: shakeError 0.38s ease;
+    }
+
+    @keyframes blockGlow {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 211, 94, 0.9); filter: brightness(1.1); }
+      40% { transform: scale(1.04); box-shadow: 0 0 0 8px rgba(255, 211, 94, 0.55), 0 0 18px rgba(255, 171, 25, 0.85); filter: brightness(1.18); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 211, 94, 0); filter: brightness(1); }
+    }
+    .block-active {
+      animation: blockGlow 0.65s ease-out;
+      outline: 3px solid #FFF275;
+      z-index: 10;
+    }
+
+    /* 遊戲畫布容器 */
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #FFFFFF;
+      border: 5px solid #3B332B;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 0 #E5D6B3, 0 12px 22px rgba(0,0,0,0.1);
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* 觸控方向鍵盤 */
+    .dpad-btn {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      border: 3px solid #6CA6FD;
+      border-radius: 16px;
+      box-shadow: 0 5px 0 #4B85E0;
+      transition: transform 0.08s, box-shadow 0.08s;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .dpad-btn:active, .dpad-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #4B85E0;
+      background: #E0EEFF;
+    }
+
+    .tab-btn {
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background-color: #6CA6FD;
+      color: #FFFFFF;
+      border-color: #4B85E0;
+      box-shadow: 0 3px 0 #4B85E0;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <!-- 單欄式最大寬度 920px 置中垂直排列 -->
+  <div class="max-w-[920px] mx-auto px-3 sm:px-5 pt-4 sm:pt-6 space-y-6">
+
+    <!-- ==================== 頂部標題、關卡切換列與老師演示模式 ==================== -->
+    <header class="card-box p-4 sm:p-5 bg-gradient-to-b from-[#FFFDF7] to-[#FFFFFF]">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#FFD35E] border-2 border-[#E5B234] flex items-center justify-center text-2xl shadow-sm shrink-0">
+            🐞
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-2xl font-black text-[#2E2720] tracking-tight">
+              Scratch 迷宮大冒險：拼積木、看流程、闖迷宮
+            </h1>
+            <p class="text-xs sm:text-sm text-[#7A6F62] font-medium">
+              三步驟學會程式邏輯：① 看懂流程圖 → ② 拼對積木解鎖 → ③ 操控小瓢蟲闖關！
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnMute" onclick="toggleMute()" class="px-3 py-2 rounded-xl bg-[#FDF7E1] hover:bg-[#FFEBB3] border-2 border-[#E6D5A7] text-xs sm:text-sm font-bold text-[#4A3F35] flex items-center gap-1.5 transition">
+            <span id="muteIcon">🔊</span>
+            <span id="muteText">音效開</span>
+          </button>
+          <button onclick="resetCurrentLevelPlay()" class="px-3 py-2 rounded-xl bg-[#6CA6FD] hover:bg-[#5794F0] border-2 border-[#4B85E0] text-xs sm:text-sm font-bold text-white shadow-[0_3px_0_#4B85E0] active:translate-y-0.5 transition">
+            🔄 重玩舞台
+          </button>
+        </div>
+      </div>
+
+      <!-- 關卡切換列 -->
+      <div class="mt-4 grid grid-cols-3 gap-2.5">
+        <button id="lvlTab1" onclick="trySelectStage(1)" class="py-2.5 px-2 rounded-2xl border-2 text-xs sm:text-sm font-black transition text-center"></button>
+        <button id="lvlTab2" onclick="trySelectStage(2)" class="py-2.5 px-2 rounded-2xl border-2 text-xs sm:text-sm font-black transition text-center"></button>
+        <button id="lvlTab3" onclick="trySelectStage(3)" class="py-2.5 px-2 rounded-2xl border-2 text-xs sm:text-sm font-black transition text-center"></button>
+      </div>
+
+      <!-- 即時狀態條 -->
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-[#FDF7E1] rounded-xl px-3.5 py-2 border border-[#EDE0BE] text-xs sm:text-sm font-bold">
+        <div class="flex items-center gap-3 flex-wrap">
+          <div id="hudVarLevel" class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-[#E5D6B3]">
+            <span class="text-[#7A6F62]">變數</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#FF8C1A] text-white text-xs">level</span>
+            <span id="hudLevelVal" class="text-[#FF8C1A] text-base font-black">1</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-[#E5D6B3]">
+            <span class="text-[#7A6F62]">pleyer</span>
+            <span class="text-[#4C97FF]">x: <span id="hudX">10</span></span>
+            <span class="text-[#4C97FF]">y: <span id="hudY">165</span></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 區塊 1：互動程式流程圖（含積木泡泡提示） ==================== -->
+    <section class="card-box p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#FFD35E] text-[#4A3500] text-xs font-black mb-1">步驟 1 / 3</span>
+          <h2 id="flowTitle" class="text-base sm:text-xl font-black text-[#2E2720]">
+            🗺️ 互動程式流程圖
+          </h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1.5 rounded-full bg-[#EEF6FF] text-[#2456A6] border border-[#C6DFFF]">
+          👆 滑鼠移到（或點擊）任一流程節點，看對應積木泡泡！
+        </span>
+      </div>
+
+      <!-- 視覺化流程圖容器 -->
+      <div id="flowchartContainer" class="bg-[#FDFBF5] border-2 border-[#EFE5C8] rounded-2xl p-4 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+        <!-- 由 JS 動態渲染該關卡流程節點與箭頭 -->
+      </div>
+    </section>
+
+    <!-- ==================== 區塊 2：拉積木區（拖曳 + 點擊拼裝，拼對解鎖迷宮） ==================== -->
+    <section id="builderSection" class="card-box p-4 sm:p-5 border-t-8 border-t-[#6CA6FD]">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#6CA6FD] text-white text-xs font-black mb-1">步驟 2 / 3</span>
+          <h2 id="builderTitle" class="text-base sm:text-xl font-black text-[#2E2720]">
+            🧩 拉積木區：把正確積木放進 3 個空槽！
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="giveBuilderHint()" class="px-3 py-1.5 rounded-xl bg-[#FFF4CC] hover:bg-[#FFE899] border-2 border-[#E5B234] text-xs sm:text-sm font-black text-[#5C4300] transition">
+            💡 給我提示
+          </button>
+          <button onclick="resetBuilder()" class="px-3 py-1.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] border-2 border-[#D1D5DB] text-xs sm:text-sm font-bold text-[#4B5563] transition">
+            🔄 重置積木
+          </button>
+        </div>
+      </div>
+
+      <!-- 互動回饋提示條 -->
+      <div id="builderFeedback" class="mb-4 p-3 rounded-xl bg-[#FFF8DB] border-2 border-[#FFD35E] text-xs sm:text-sm font-bold text-[#5C4300] flex items-center gap-2.5 transition-all">
+        <span id="builderFeedbackIcon" class="text-xl">💬</span>
+        <span id="builderFeedbackText">請用滑鼠「拖曳」下方積木到虛線空槽；平板／手機也可以「先點積木、再點空槽」放入喔！</span>
+      </div>
+
+      <!-- Scratch 程式骨架區（含 3 個虛線空槽） -->
+      <div id="skeletonContainer" class="bg-[#FAF6EC] border-2 border-[#EAE0C5] rounded-2xl p-4 space-y-1.5 overflow-x-auto">
+        <!-- 由 JS 渲染 -->
+      </div>
+
+      <!-- 候選積木池（5~6 個可拖曳/點擊積木） -->
+      <div class="mt-4">
+        <div class="text-xs font-black text-[#7A6F62] mb-2 flex items-center justify-between">
+          <span>📦 可用積木零件區（小心裡面有干擾積木喔！）：</span>
+          <span id="builderProgressText" class="text-[#4C97FF]">已完成：0 / 3</span>
+        </div>
+        <div id="candidatePool" class="flex flex-wrap gap-2.5 p-3.5 rounded-2xl bg-[#F4F8FF] border-2 border-dashed border-[#BBD6FF] min-h-[76px] items-center">
+          <!-- 由 JS 渲染 -->
+        </div>
+      </div>
+
+      <!-- 全部拼對後出現的「執行程式！開始闖關」按鈕 -->
+      <div id="launchBar" class="hidden mt-4 text-center">
+        <button onclick="launchStageGame()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-[#59C059] hover:bg-[#4BAE4B] text-white font-black text-base sm:text-lg shadow-[0_5px_0_#3B8E3B] active:translate-y-1 transition animate-bounce">
+          🚀 執行程式！開始闖關 ⬇️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 區塊 3：HTML5 Canvas 迷宮舞台 + 即時積木監控 ==================== -->
+    <section id="stageSection" class="card-box p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#59C059] text-white text-xs font-black mb-1">步驟 3 / 3</span>
+          <h2 id="stageTitle" class="text-base sm:text-xl font-black text-[#2E2720]">
+            🎮 迷宮執行舞台
+          </h2>
+        </div>
+        <span id="stageLockBadge" class="text-xs font-black px-3 py-1 rounded-full bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]">
+          🔒 尚未解鎖
+        </span>
+      </div>
+
+      <p id="stageMissionDesc" class="text-xs sm:text-sm text-[#574E44] mb-3 leading-relaxed"></p>
+
+      <!-- Canvas 舞台區（含鎖定遮罩） -->
+      <div class="canvas-frame">
+        <canvas id="gameCanvas" width="480" height="360"></canvas>
+
+        <!-- 遊戲內即時事件泡泡 -->
+        <div id="gameToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-[#2E2720]/90 text-white text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full shadow-lg opacity-0 transition-opacity duration-200 whitespace-nowrap">
+        </div>
+
+        <!-- 尚未拼對積木時的鎖定遮罩 -->
+        <div id="stageLockOverlay" class="absolute inset-0 bg-[#2E2720]/65 backdrop-blur-[2px] flex flex-col items-center justify-center p-5 text-center z-20">
+          <div class="bg-white rounded-3xl p-5 max-w-sm border-4 border-[#FFD35E] shadow-xl">
+            <div class="text-4xl mb-2">🔒</div>
+            <h3 class="text-base sm:text-lg font-black text-[#2E2720]">舞台目前鎖定中</h3>
+            <p class="text-xs sm:text-sm text-[#574E44] mt-1.5 leading-relaxed">
+              請先在上方 <b>「拉積木區」</b> 完成 3 個空槽的正確拼裝，才能啟動小瓢蟲闖迷宮喔！
+            </p>
+            <button onclick="document.getElementById('builderSection').scrollIntoView({behavior:'smooth'})" class="mt-3 px-4 py-2 rounded-xl bg-[#FFD35E] hover:bg-[#F5C542] text-[#4A3500] font-black text-xs sm:text-sm shadow-[0_3px_0_#D9A520] transition">
+              ⬆️ 回到拉積木區
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 操作說明 + 觸控方向鍵盤 -->
+      <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-4 px-1">
+        <div class="text-xs sm:text-sm text-[#6E6356] space-y-1 text-center sm:text-left">
+          <p class="font-bold text-[#332E2A]">🕹️ 操作方式：</p>
+          <p>電腦可用 <kbd class="px-1.5 py-0.5 bg-[#F1ECE1] border border-[#D8CCB0] rounded text-xs font-bold">↑↓←→</kbd> 或 <kbd class="px-1.5 py-0.5 bg-[#F1ECE1] border border-[#D8CCB0] rounded text-xs font-bold">WASD</kbd> 移動</p>
+          <p>平板／手機可直接按住右側方向鍵盤！</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 w-48 select-none">
+          <div></div>
+          <button id="btnUp" class="dpad-btn h-12 flex items-center justify-center text-xl font-black text-[#3B76D6]" aria-label="向上">▲</button>
+          <div></div>
+          <button id="btnLeft" class="dpad-btn h-12 flex items-center justify-center text-xl font-black text-[#3B76D6]" aria-label="向左">◀</button>
+          <button id="btnDown" class="dpad-btn h-12 flex items-center justify-center text-xl font-black text-[#3B76D6]" aria-label="向下">▼</button>
+          <button id="btnRight" class="dpad-btn h-12 flex items-center justify-center text-xl font-black text-[#3B76D6]" aria-label="向右">▶</button>
+        </div>
+      </div>
+
+      <!-- 即時亮燈的 Scratch 積木監控列 -->
+      <div class="mt-5 pt-4 border-t-2 border-dashed border-[#EDE0BE]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <h3 class="text-sm sm:text-base font-black text-[#2E2720] flex items-center gap-1.5">
+            <span>⚡</span> 即時積木監控列（遊玩時對應積木會發光！）
+          </h3>
+          <span id="liveExplainText" class="text-xs font-bold text-[#5C4300] bg-[#FFF8DB] px-3 py-1 rounded-full border border-[#FFD35E]">
+            等待啟動程式...
+          </span>
+        </div>
+        <div id="monitorBlocksContainer" class="flex flex-wrap gap-2.5 bg-[#FAF6EC] p-3 rounded-2xl border border-[#EAE0C5]">
+          <!-- 由 JS 渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 底部：8 大角色完整積木圖鑑（折疊卡片） ==================== -->
+    <section class="card-box p-4 sm:p-5">
+      <button onclick="toggleEncyclopedia()" class="w-full flex items-center justify-between text-left gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-[#2E2720] flex items-center gap-2">
+            <span>📚</span> 8 大角色完整積木圖鑑（點此展開／收合）
+          </h3>
+          <p class="text-xs sm:text-sm text-[#7A6F62] mt-0.5">
+            收錄 pleyer、key、door、刺、end、level、p1、p2 與舞台背景的完整程式邏輯！
+          </p>
+        </div>
+        <span id="encArrow" class="w-9 h-9 rounded-full bg-[#FDF7E1] border-2 border-[#E6D5A7] flex items-center justify-center font-black text-[#4A3F35] shrink-0 transition-transform">
+          ▼
+        </span>
+      </button>
+
+      <div id="encBody" class="hidden mt-4 pt-4 border-t-2 border-[#F0E4C3]">
+        <div id="encTabs" class="flex flex-wrap gap-2 mb-4"></div>
+        <div id="encContent" class="bg-[#FDFBF5] border-2 border-[#EFE5C8] rounded-2xl p-4"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== 流程圖懸停／點擊 積木泡泡 Tooltip ==================== -->
+  <div id="flowTooltip" class="hidden opacity-0 bg-white rounded-2xl border-3 border-[#6CA6FD] shadow-2xl p-3.5">
+    <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#EEF2F7]">
+      <span id="ttTitle" class="text-xs sm:text-sm font-black text-[#1D438A]">節點名稱</span>
+      <button onclick="hideFlowTooltip()" class="w-6 h-6 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] text-xs font-black text-[#4B5563] flex items-center justify-center" aria-label="關閉">✕</button>
+    </div>
+    <div id="ttBlocks" class="space-y-1 mb-2"></div>
+    <p id="ttDesc" class="text-xs text-[#4A3F35] leading-relaxed bg-[#FDF7E1] p-2 rounded-xl border border-[#EDE0BE]"></p>
+  </div>
+
+  <!-- ==================== 過關慶祝彈窗 Modal ==================== -->
+  <div id="winModal" class="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 border-4 border-[#FFD35E] shadow-2xl text-center">
+      <div id="modalEmoji" class="text-5xl mb-2">🎉</div>
+      <h3 id="modalTitle" class="text-xl sm:text-2xl font-black text-[#2E2720]">過關成功！</h3>
+      <p id="modalSub" class="text-sm text-[#574E44] mt-1.5 leading-relaxed"></p>
+      <div id="modalSummary" class="mt-4 text-left space-y-2 text-xs sm:text-sm bg-[#FDF7E1] p-3.5 rounded-2xl border border-[#EDE0BE]"></div>
+      <button id="modalNextBtn" onclick="proceedAfterWin()" class="mt-5 w-full py-3 rounded-2xl bg-[#59C059] hover:bg-[#4BAE4B] text-white font-black text-base shadow-[0_4px_0_#3B8E3B] active:translate-y-1 transition">
+        前往下一關 ➡️
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. Web Audio API 合成音效引擎
+       ========================================================================== */
+    let audioCtx = null;
+    let isMuted = false;
+    let lastStepSound = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('muteIcon').textContent = isMuted ? '🔇' : '🔊';
+      document.getElementById('muteText').textContent = isMuted ? '已靜音' : '音效開';
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const tone = (freq1, freq2, dur, wave = 'sine', vol = 0.15, delay = 0) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq1, now + delay);
+        if (freq2 !== freq1) osc.frequency.exponentialRampToValueAtTime(freq2, now + delay + dur);
+        gain.gain.setValueAtTime(vol, now + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + dur + 0.02);
+      };
+
+      if (type === 'snap') {
+        tone(520, 780, 0.09, 'triangle', 0.16, 0);
+        tone(780, 1040, 0.1, 'sine', 0.12, 0.05);
+      } else if (type === 'error') {
+        tone(220, 140, 0.16, 'sawtooth', 0.12, 0);
+        tone(170, 110, 0.18, 'sawtooth', 0.12, 0.12);
+      } else if (type === 'unlock') {
+        [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.18, 'triangle', 0.16, i * 0.07));
+      } else if (type === 'step') {
+        if (now - lastStepSound < 0.15) return;
+        lastStepSound = now;
+        tone(310, 220, 0.04, 'sine', 0.04, 0);
+      } else if (type === 'wall') {
+        tone(150, 80, 0.1, 'triangle', 0.18, 0);
+      } else if (type === 'spike') {
+        tone(380, 110, 0.24, 'sawtooth', 0.15, 0);
+      } else if (type === 'key') {
+        [587, 880, 1174].forEach((f, i) => tone(f, f, 0.18, 'sine', 0.15, i * 0.06));
+      } else if (type === 'door') {
+        tone(240, 480, 0.35, 'triangle', 0.1, 0);
+      } else if (type === 'portal') {
+        tone(280, 1200, 0.22, 'sine', 0.16, 0);
+      } else if (type === 'win') {
+        [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, f, 0.28, 'triangle', 0.17, i * 0.08));
+      }
+    }
+
+    /* ==========================================================================
+       2. 三關完整教學資料（流程圖、拉積木區、迷宮地圖、即時監控）
+       ========================================================================== */
+    const STAGES = {
+      1: {
+        shortName: '第 1 關',
+        name: '移動與防穿牆魔法',
+        stageDesc: '操作小瓢蟲 <b>pleyer</b> 穿越黑色迷宮牆壁，吃掉終點的 <b>墨西哥捲餅 (end)</b>！故意撞一下黑牆看看監控區的防穿牆積木怎麼發光！',
+        flowchart: [
+          {
+            label: '🚩 綠旗初始化', type: 'start',
+            blocks: `<div class="sc-block sc-hat sc-event">當 🚩 被點擊</div><div class="sc-block sc-var">變數 <span class="sc-dropdown">level ▾</span> 設為 <span class="sc-input">1</span></div><div class="sc-block sc-motion">定位到 x: <span class="sc-input">10</span> y: <span class="sc-input">165</span></div>`,
+            desc: '遊戲開始時，先將關卡變數 level 設為 1，並把小瓢蟲放到迷宮起點。'
+          },
+          {
+            label: '🔁 重複無限次', type: 'action',
+            blocks: `<div class="sc-block sc-control">重複無限次</div><div class="sc-c-wrap"><div class="sc-block sc-myblock">移動</div><div class="sc-block sc-myblock">碰撞</div></div><div class="sc-c-foot"></div>`,
+            desc: '不斷重複偵測玩家按鍵與碰撞，讓遊戲能持續即時反應！'
+          },
+          {
+            label: '❓ 按下方向鍵？', type: 'decision',
+            blocks: `<div class="sc-block sc-control">如果 <span class="sc-hex sc-sensing">向右 ▾ 鍵被按下？</span> 那麼</div>`,
+            desc: '偵測玩家是否按住鍵盤方向鍵（上下左右各有一組判斷）。'
+          },
+          {
+            label: '➡️ 座標改變 (+5)', type: 'action',
+            blocks: `<div class="sc-block sc-motion">x 改變 <span class="sc-input">5</span></div>`,
+            desc: '往右走時讓 x 座標增加 5（往左 -5、往上 y+5、往下 y-5）。'
+          },
+          {
+            label: '🧱 碰到黑牆？', type: 'decision',
+            blocks: `<div class="sc-block sc-control">如果 <span class="sc-hex sc-sensing">碰到顏色 <span class="sc-color-dot" style="background:#000"></span> ？</span> 那麼</div>`,
+            desc: '移動後馬上檢查：小瓢蟲是不是撞到黑色的迷宮牆壁了？'
+          },
+          {
+            label: '↩️ 反方向退回 (-5)', type: 'action',
+            blocks: `<div class="sc-block sc-motion">x 改變 <span class="sc-input">-5</span></div>`,
+            desc: '如果撞牆，立刻往反方向退回 5 步，人眼看起來就像被牆擋住、不會穿牆！'
+          },
+          {
+            label: '🌮 碰到終點 Taco？', type: 'decision',
+            blocks: `<div class="sc-block sc-control">如果 <span class="sc-hex sc-sensing">碰到 <span class="sc-dropdown">end ▾</span> ？</span> 那麼</div><div class="sc-c-wrap"><div class="sc-block sc-var">變數 <span class="sc-dropdown">level ▾</span> 改變 <span class="sc-input">1</span></div></div><div class="sc-c-foot"></div>`,
+            desc: '吃到終點墨西哥捲餅，關卡變數 level 加 1，準備進入下一關！'
+          }
+        ],
+        builder: {
+          skeletonHtml: `
+            <div class="sc-block sc-hat sc-myblock">定義 <span class="sc-dropdown">移動（向右示範）</span></div>
+            <div class="sc-block sc-control">如果 <span class="sc-hex sc-sensing">向右 ▾ 鍵被按下？</span> 那麼</div>
+            <div class="sc-c-wrap">
+              <div class="drop-slot" data-slot="0" onclick="handleSlotClick(0)">① 放入：向右移動積木</div>
+              <div class="sc-block sc-control">如果 <div class="drop-slot !min-w-[165px] !min-h-[32px]" data-slot="1" onclick="handleSlotClick(1)">② 放入：撞牆偵測</div> 那麼</div>
+              <div class="sc-c-wrap">
+                <div class="drop-slot" data-slot="2" onclick="handleSlotClick(2)">③ 放入：防穿牆退回積木</div>
+              </div>
+              <div class="sc-c-foot"></div>
+            </div>
+            <div class="sc-c-foot"></div>
+          `,
+          slots: [
+            { correctId: 'c1_move', hint: '按「向右鍵」時，要讓水平座標 x 增加 5 喔！', okMsg: '太棒了！「x 改變 5」會讓小瓢蟲往右移動 5 步！' },
+            { correctId: 'c1_wall', hint: '迷宮的牆壁是什麼顏色？找出「碰到顏色 [黑色] ?」的偵測積木！', okMsg: '答對了！用「碰到顏色 [黑色] ?」就能偵測是否撞到迷宮牆！' },
+            { correctId: 'c1_back', hint: '剛剛往右走了 +5 撞到牆，現在要往反方向退回，所以是 x 改變多少呢？', okMsg: '完美！撞牆後立刻「x 改變 -5」退回，就是防穿牆的秘密！' }
+          ],
+          candidates: [
+            { id: 'c1_move', html: `<div class="sc-block sc-motion">x 改變 <span class="sc-input">5</span></div>`, wrongReason: '這個是往右前進 +5 的積木，如果撞牆還 +5 會直接穿牆卡住喔！' },
+            { id: 'c1_wall', html: `<div class="sc-block sc-sensing sc-hex">碰到顏色 <span class="sc-color-dot" style="background:#000"></span> ？</div>`, wrongReason: '這是「條件偵測」積木，要放進「如果 ... 那麼」的六角形空槽裡喔！' },
+            { id: 'c1_back', html: `<div class="sc-block sc-motion">x 改變 <span class="sc-input">-5</span></div>`, wrongReason: '往右走時不能一開始就 -5，-5 是撞牆後用來「反方向退回」的喔！' },
+            { id: 'c1_d1', html: `<div class="sc-block sc-motion">y 改變 <span class="sc-input">5</span></div>`, wrongReason: '「y 改變 5」是往上移動，但我們現在按的是「向右鍵」，應該控制 x 座標喔！' },
+            { id: 'c1_d2', html: `<div class="sc-block sc-looks">隱藏</div>`, wrongReason: '如果撞牆就「隱藏」，小瓢蟲會直接消失不見啦！我們只要退回原位就好。' }
+          ]
+        },
+        monitor: [
+          { id: 'mon-move', html: `<div class="sc-block sc-motion">x / y 改變 <span class="sc-input">±5</span></div>` },
+          { id: 'mon-wall', html: `<div class="sc-block sc-control">碰到 <span class="sc-color-dot" style="background:#000"></span> → 退回 <span class="sc-input">∓5</span></div>` },
+          { id: 'mon-end', html: `<div class="sc-block sc-var">碰到 end → level 改變 <span class="sc-input">1</span></div>` }
+        ],
+        maze: {
+          start: { x: 52, y: 52 },
+          end: { x: 425, y: 305 },
+          walls: [
+            { x: 0, y: 0, w: 480, h: 16 }, { x: 0, y: 344, w: 480, h: 16 },
+            { x: 0, y: 0, w: 16, h: 360 }, { x: 464, y: 0, w: 16, h: 360 },
+            { x: 16, y: 100, w: 320, h: 16 },
+            { x: 140, y: 200, w: 324, h: 16 },
+            { x: 140, y: 200, w: 16, h: 85 },
+            { x: 280, y: 265, w: 16, h: 80 }
+          ],
+          spikes: [], key: null, door: null, p1: null, p2: null
+        },
+        winInfo: {
+          emoji: '🌮',
+          title: '第 1 關通關成功！',
+          sub: '你已經掌握了「移動」與「撞黑牆退回」的核心積木！',
+          points: [
+            '<b>x / y 改變 5</b>：控制角色上下左右移動。',
+            '<b>碰到黑色 → 退回 -5</b>：最經典的 Scratch 防穿牆技巧！'
+          ]
+        }
+      },
+
+      2: {
+        shortName: '第 2 關',
+        name: '巡邏紅刺與鑰匙廣播開門',
+        stageDesc: '小心上下滑行的 <b>紅色尖刺 (刺)</b>！先去拿金色 <b>鑰匙 (key)</b>，觸發「📢 廣播開門」讓 <b>門 (door)</b> 往上滑行打開，再吃掉終點捲餅！',
+        flowchart: [
+          {
+            label: '🔺 紅刺上下滑行', type: 'start',
+            blocks: `<div class="sc-block sc-control">重複無限次</div><div class="sc-c-wrap"><div class="sc-block sc-motion">滑行 <span class="sc-input">1</span> 秒到 y: <span class="sc-input">39</span></div><div class="sc-block sc-motion">滑行 <span class="sc-input">1</span> 秒到 y: <span class="sc-input">14</span></div></div><div class="sc-c-foot"></div>`,
+            desc: '在重複無限次裡放兩塊「滑行 1 秒」，紅刺就會在兩點之間平滑來回巡邏！'
+          },
+          {
+            label: '💥 碰到紅刺？', type: 'decision',
+            blocks: `<div class="sc-block sc-control">如果 <span class="sc-hex sc-sensing">碰到顏色 <span class="sc-color-dot" style="background:#EF4444"></span> ？</span> 那麼</div><div class="sc-c-wrap"><div class="sc-block sc-motion">定位到 x: <span class="sc-input">10</span> y: <span class="sc-input">165</span></div></div><div class="sc-c-foot"></div>`,
+            desc: '主角只要碰到紅色尖刺，就會立刻被傳送回起點重新挑戰！'
+          },
+          {
+            label: '🔑 碰到鑰匙 key？', type: 'decision',
+            blocks: `<div class="sc-block sc-control">如果 <span class="sc-hex sc-sensing">碰到 <span class="sc-dropdown">key ▾</span> ？</span> 那麼</div>`,
+            desc: '偵測主角是否走到金色鑰匙的位置。'
+          },
+          {
+            label: '📢 廣播「開門」', type: 'action',
+            blocks: `<div class="sc-block sc-event">廣播訊息 <span class="sc-dropdown">開門 ▾</span></div>`,
+            desc: '像拿大聲公喊話一樣，通知所有角色「門要打開囉」！'
+          },
+          {
+            label: '🚪 大門滑行並隱藏', type: 'action',
+            blocks: `<div class="sc-block sc-hat sc-event">當收到訊息 <span class="sc-dropdown">開門 ▾</span></div><div class="sc-block sc-control">停止 <span class="sc-dropdown">其它程式 ▾</span></div><div class="sc-block sc-motion">滑行 <span class="sc-input">1</span> 秒往上</div><div class="sc-block sc-looks">隱藏</div>`,
+            desc: 'door 收到開門廣播後，先停止原本的程式，花 1 秒往上滑開再隱藏！'
+          },
+          {
+            label: '🌮 抵達終點 Taco', type: 'start',
+            blocks: `<div class="sc-block sc-var">變數 <span class="sc-dropdown">level ▾</span> 改變 <span class="sc-input">1</span></div>`,
+            desc: '大門打開後，就能順利通過通道吃到終點捲餅過關！'
+          }
+        ],
+        builder: {
+          skeletonHtml: `
+            <div class="sc-block sc-hat sc-myblock">定義 <span class="sc-dropdown">碰撞（紅刺與開門）</span></div>
+            <div class="sc-block sc-control">如果 <span class="sc-hex sc-sensing">碰到顏色 <span class="sc-color-dot" style="background:#EF4444"></span> ？</span> 那麼</div>
+            <div class="sc-c-wrap">
+              <div class="drop-slot" data-slot="0" onclick="handleSlotClick(0)">① 放入：碰刺回起點</div>
+            </div>
+            <div class="sc-c-foot"></div>
+            <div class="sc-block sc-control mt-1">如果 <span class="sc-hex sc-sensing">碰到 <span class="sc-dropdown">key ▾</span> ？</span> 那麼</div>
+            <div class="sc-c-wrap">
+              <div class="drop-slot" data-slot="1" onclick="handleSlotClick(1)">② 放入：通知門打開</div>
+            </div>
+            <div class="sc-c-foot"></div>
+            <div class="sc-block sc-hat sc-event mt-2">角色 door：當收到訊息 <span class="sc-dropdown">開門 ▾</span></div>
+            <div class="sc-c-wrap">
+              <div class="drop-slot" data-slot="2" onclick="handleSlotClick(2)">③ 放入：大門滑開並隱藏</div>
+            </div>
+          `,
+          slots: [
+            { correctId: 'c2_reset', hint: '碰到危險的紅色尖刺時，要把小瓢蟲送回起點座標 (10, 165)！', okMsg: '正確！用「定位到 x: 10 y: 165」就能瞬間把主角送回起點重來！' },
+            { correctId: 'c2_cast', hint: '主角自己不能直接控制 door，要用哪一塊「大聲公」積木通知大家？', okMsg: '答對了！「廣播訊息 [開門]」可以跨角色傳遞訊號給鑰匙和大門！' },
+            { correctId: 'c2_door', hint: '大門收到「開門」後，要慢慢往上滑行 1 秒再消失不見喔！', okMsg: '太棒了！先滑行 1 秒做出開門動畫，再隱藏讓通道完全暢通！' }
+          ],
+          candidates: [
+            { id: 'c2_reset', html: `<div class="sc-block sc-motion">定位到 x: <span class="sc-input">10</span> y: <span class="sc-input">165</span></div>`, wrongReason: '這是把小瓢蟲送回起點的積木，應該放在「碰到紅色尖刺」裡面喔！' },
+            { id: 'c2_cast', html: `<div class="sc-block sc-event">廣播訊息 <span class="sc-dropdown">開門 ▾</span></div>`, wrongReason: '廣播訊息是用來通知別的角色的，應該放在「碰到 key」的條件裡面！' },
+            { id: 'c2_door', html: `<div class="sc-block sc-motion">滑行 <span class="sc-input">1</span> 秒往上打開並隱藏</div>`, wrongReason: '這是給大門 door 執行的開門動畫，請放進「當收到訊息 開門」底下！' },
+            { id: 'c2_d1', html: `<div class="sc-block sc-var">變數 <span class="sc-dropdown">level ▾</span> 改變 <span class="sc-input">1</span></div>`, wrongReason: '還沒吃到終點 Taco 喔！碰到紅刺或鑰匙不能直接把關卡加 1。' },
+            { id: 'c2_d2', html: `<div class="sc-block sc-looks">尺寸設為 <span class="sc-input">18</span> %</div>`, wrongReason: '縮小尺寸是給終點 Taco 用的，放這裡沒辦法開門或重來喔！' }
+          ]
+        },
+        monitor: [
+          { id: 'mon-spike', html: `<div class="sc-block sc-control">碰到 <span class="sc-color-dot" style="background:#EF4444"></span> → 定位回起點</div>` },
+          { id: 'mon-key', html: `<div class="sc-block sc-event">碰到 key → 廣播 <span class="sc-dropdown">開門</span></div>` },
+          { id: 'mon-door', html: `<div class="sc-block sc-motion">door 滑行 1 秒 → 隱藏</div>` },
+          { id: 'mon-end', html: `<div class="sc-block sc-var">碰到 end → 過關！</div>` }
+        ],
+        maze: {
+          start: { x: 52, y: 52 },
+          end: { x: 425, y: 300 },
+          walls: [
+            { x: 0, y: 0, w: 480, h: 16 }, { x: 0, y: 344, w: 480, h: 16 },
+            { x: 0, y: 0, w: 16, h: 360 }, { x: 464, y: 0, w: 16, h: 360 },
+            { x: 130, y: 16, w: 16, h: 245 },
+            { x: 310, y: 16, w: 16, h: 220 },
+            { x: 310, y: 320, w: 16, h: 24 },
+            { x: 146, y: 130, w: 100, h: 16 }
+          ],
+          spikes: [{ x: 225, y1: 180, y2: 300, r: 14, period: 2000 }],
+          key: { x: 225, y: 65, r: 14 },
+          door: { x: 310, y: 236, w: 16, h: 84, openOffsetY: -65 },
+          p1: null, p2: null
+        },
+        winInfo: {
+          emoji: '🔑',
+          title: '第 2 關通關成功！',
+          sub: '你學會了跨角色溝通的「廣播訊息」與「滑行」動畫！',
+          points: [
+            '<b>廣播訊息「開門」</b>：讓不同角色之間可以互相連動。',
+            '<b>滑行 1 秒</b>：做出巡邏紅刺與大門緩緩打開的流暢效果！'
+          ]
+        }
+      },
+
+      3: {
+        shortName: '第 3 關',
+        name: '傳送門瞬移與 level=5 終極通關',
+        stageDesc: '終點 <b>end</b> 被黑牆完全包圍了！先閃過紅刺、拿鑰匙開門，走進藍色傳送門 <b>p1</b> 瞬移到密室中的紫色 <b>p2</b>，吃掉捲餅觸發 <b>level = 5</b> 大破關！',
+        flowchart: [
+          {
+            label: '🌀 碰到傳送門 p1？', type: 'decision',
+            blocks: `<div class="sc-block sc-control">如果 <span class="sc-hex sc-sensing">碰到 <span class="sc-dropdown">p1 ▾</span> ？</span> 那麼</div>`,
+            desc: '偵測小瓢蟲是否走進藍色傳送門入口 p1。'
+          },
+          {
+            label: '✨ 定位到 p2 瞬移', type: 'action',
+            blocks: `<div class="sc-block sc-motion">定位到 <span class="sc-dropdown">p2 ▾</span> 位置</div>`,
+            desc: '一瞬間把小瓢蟲傳送到紫色出口 p2 的座標，直接穿越封閉黑牆！'
+          },
+          {
+            label: '🌮 碰到終點 Taco？', type: 'decision',
+            blocks: `<div class="sc-block sc-control">如果 <span class="sc-hex sc-sensing">碰到 <span class="sc-dropdown">end ▾</span> ？</span> 那麼</div>`,
+            desc: '進入密室後，吃到最後的終點墨西哥捲餅！'
+          },
+          {
+            label: '➕ 變數 level 改變 1', type: 'action',
+            blocks: `<div class="sc-block sc-var">變數 <span class="sc-dropdown">level ▾</span> 改變 <span class="sc-input">1</span></div>`,
+            desc: '讓關卡計數器加 1（原專案共 4 關，全部過完後會變成 level = 5）。'
+          },
+          {
+            label: '❓ 判斷 level = 5？', type: 'decision',
+            blocks: `<div class="sc-block sc-control">如果 <span class="sc-hex sc-operator"><span class="sc-pill-var">level</span> = <span class="sc-input">5</span></span> 那麼</div>`,
+            desc: '所有角色與背景都在重複無限次裡檢查：是不是已經破關（level = 5）了？'
+          },
+          {
+            label: '🏆 隱藏角色＋背景換 2', type: 'start',
+            blocks: `<div class="sc-block sc-looks">所有角色 隱藏</div><div class="sc-block sc-looks">背景換成 <span class="sc-dropdown">2 ▾</span></div>`,
+            desc: '大破關！所有迷宮角色自動隱藏，舞台切換成慶祝通關背景 2！'
+          }
+        ],
+        builder: {
+          skeletonHtml: `
+            <div class="sc-block sc-control">如果 <span class="sc-hex sc-sensing">碰到 <span class="sc-dropdown">p1 ▾</span> ？</span> 那麼</div>
+            <div class="sc-c-wrap">
+              <div class="drop-slot" data-slot="0" onclick="handleSlotClick(0)">① 放入：傳送門瞬移積木</div>
+            </div>
+            <div class="sc-c-foot"></div>
+            <div class="sc-block sc-control mt-1">如果 <span class="sc-hex sc-sensing">碰到 <span class="sc-dropdown">end ▾</span> ？</span> 那麼</div>
+            <div class="sc-c-wrap">
+              <div class="drop-slot" data-slot="1" onclick="handleSlotClick(1)">② 放入：關卡升級積木</div>
+            </div>
+            <div class="sc-c-foot"></div>
+            <div class="sc-block sc-control mt-1">如果 <span class="sc-hex sc-operator"><span class="sc-pill-var">level</span> = <span class="sc-input">5</span></span> 那麼</div>
+            <div class="sc-c-wrap">
+              <div class="drop-slot" data-slot="2" onclick="handleSlotClick(2)">③ 放入：終極通關畫面</div>
+            </div>
+            <div class="sc-c-foot"></div>
+          `,
+          slots: [
+            { correctId: 'c3_tp', hint: '走進傳送門 p1 後，要瞬間移動到哪一個出口的位置呢？', okMsg: '太神了！「定位到 p2 位置」就能瞬間飛進封閉的終點密室！' },
+            { correctId: 'c3_lvl', hint: '吃到終點 end 時，要讓變數 level 加 1 才會往前推進關卡！', okMsg: '沒錯！「變數 level 改變 1」是推進關卡與觸發通關的關鍵！' },
+            { correctId: 'c3_win', hint: '當 level = 5 全部破關時，舞台背景與所有角色該怎麼做呢？', okMsg: '大功告成！背景換成 2 並隱藏所有角色，呈現乾淨的慶祝通關畫面！' }
+          ],
+          candidates: [
+            { id: 'c3_tp', html: `<div class="sc-block sc-motion">定位到 <span class="sc-dropdown">p2 ▾</span> 位置</div>`, wrongReason: '這是傳送門的瞬移積木，要放進「碰到 p1」的條件裡面喔！' },
+            { id: 'c3_lvl', html: `<div class="sc-block sc-var">變數 <span class="sc-dropdown">level ▾</span> 改變 <span class="sc-input">1</span></div>`, wrongReason: '關卡加 1 必須在「碰到 end（終點）」時才能觸發喔！' },
+            { id: 'c3_win', html: `<div class="sc-block sc-looks">背景換成 <span class="sc-dropdown">2 ▾</span> 並隱藏所有角色</div>`, wrongReason: '這是最終破關的慶祝積木，要放進「如果 level = 5」裡面！' },
+            { id: 'c3_d1', html: `<div class="sc-block sc-motion">定位到 <span class="sc-dropdown">p1 ▾</span> 位置</div>`, wrongReason: '如果碰到 p1 又定位到 p1，小瓢蟲就會原地無限卡住喔！要定位到出口 p2！' },
+            { id: 'c3_d2', html: `<div class="sc-block sc-var">變數 <span class="sc-dropdown">level ▾</span> 設為 <span class="sc-input">1</span></div>`, wrongReason: '設為 1 會直接回到第 1 關重玩喔！過關應該要讓 level「改變 1」。' }
+          ]
+        },
+        monitor: [
+          { id: 'mon-key', html: `<div class="sc-block sc-event">碰到 key → 廣播開門</div>` },
+          { id: 'mon-portal', html: `<div class="sc-block sc-motion">碰到 p1 → 定位到 p2</div>` },
+          { id: 'mon-end', html: `<div class="sc-block sc-var">level = 5 → 背景換 2＋隱藏</div>` }
+        ],
+        maze: {
+          start: { x: 50, y: 52 },
+          end: { x: 415, y: 295 },
+          walls: [
+            { x: 0, y: 0, w: 480, h: 16 }, { x: 0, y: 344, w: 480, h: 16 },
+            { x: 0, y: 0, w: 16, h: 360 }, { x: 464, y: 0, w: 16, h: 360 },
+            { x: 16, y: 105, w: 230, h: 16 },
+            { x: 160, y: 195, w: 16, h: 150 },
+            { x: 325, y: 215, w: 139, h: 16 },
+            { x: 325, y: 215, w: 16, h: 130 }
+          ],
+          spikes: [{ x: 350, y1: 55, y2: 165, r: 14, period: 1800 }],
+          key: { x: 415, y: 65, r: 14 },
+          door: { x: 160, y: 121, w: 16, h: 74, openOffsetY: -55 },
+          p1: { x: 75, y: 280, r: 17 },
+          p2: { x: 370, y: 295, r: 17 }
+        },
+        winInfo: {
+          emoji: '🏆',
+          title: '恭喜全部通關！（level = 5）',
+          sub: '所有迷宮角色已自動隱藏，舞台背景已切換成慶祝通關畫面 2！',
+          points: [
+            '<b>定位到 p2 位置</b>：輕鬆做出神奇的傳送門瞬移效果。',
+            '<b>變數 level = 5</b>：用一個變數就能同步管理所有角色隱藏與背景切換！'
+          ]
+        }
+      }
+    };
+
+    /* ==========================================================================
+       3. 全局狀態與關卡切換
+       ========================================================================== */
+    let currentStage = 1;
+    let highestUnlocked = 1;
+    let clearedStages = { 1: false, 2: false, 3: false };
+
+    // 拉積木狀態
+    let slotFilled = [false, false, false];
+    let selectedChipId = null;
+    let stagePlayUnlocked = false;
+
+    // 遊戲物理狀態
+    const W = 480, H = 360, PLAYER_R = 11, MOVE_SPEED = 3.2;
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let player = { x: 52, y: 52, dir: 'right' };
+    let keysDown = {};
+    let keyCollected = false;
+    let doorState = 'closed';
+    let doorOpenStart = 0;
+    let doorCurrentY = 0;
+    let shakeFrames = 0;
+    let rippleEffect = null;
+    let portalCooldown = 0;
+    let isVictoryScreen = false;
+    let confetti = [];
+    let toastTimer = null;
+
+    function trySelectStage(stage) {
+      if (stage > highestUnlocked) {
+        playSound('error');
+        showToast(`🔒 請先完成第 ${stage - 1} 關，才能解鎖第 ${stage} 關喔！`);
+        return;
+      }
+      loadStage(stage);
+      playSound('step');
+    }
+
+    function updateStageTabs() {
+      [1, 2, 3].forEach(s => {
+        const btn = document.getElementById('lvlTab' + s);
+        const isUnlocked = s <= highestUnlocked;
+        const isCleared = clearedStages[s];
+        const isCurrent = s === currentStage;
+
+        let badge = isCleared ? '✅' : (isUnlocked ? '🟢' : '🔒');
+        btn.innerHTML = `${badge} 第 ${s} 關<br class="sm:hidden"><span class="hidden sm:inline">：</span>${STAGES[s].name.slice(0, 6)}...`;
+
+        if (isCurrent) {
+          btn.className = 'py-2.5 px-2 rounded-2xl border-2 text-xs sm:text-sm font-black transition text-center bg-[#FFD35E] border-[#E5B234] text-[#3D2B00] shadow-[0_3px_0_#E5B234]';
+        } else if (isUnlocked) {
+          btn.className = 'py-2.5 px-2 rounded-2xl border-2 text-xs sm:text-sm font-bold transition text-center bg-white border-[#E6D5A7] text-[#4A3F35] hover:bg-[#FDF7E1]';
+        } else {
+          btn.className = 'py-2.5 px-2 rounded-2xl border-2 text-xs sm:text-sm font-bold transition text-center bg-[#F3EFE4] border-[#E5DEC9] text-[#A89F91] cursor-not-allowed';
+        }
+      });
+    }
+
+    function loadStage(stage) {
+      currentStage = stage;
+      isVictoryScreen = false;
+      hideFlowTooltip();
+      document.getElementById('winModal').classList.add('hidden');
+      document.getElementById('winModal').classList.remove('flex');
+
+      const st = STAGES[stage];
+      document.getElementById('hudLevelVal').textContent = stage;
+      document.getElementById('hudVarLevel').style.opacity = '1';
+      document.getElementById('flowTitle').textContent = `🗺️ 第 ${stage} 關流程圖：${st.name}`;
+      document.getElementById('builderTitle').textContent = `🧩 第 ${stage} 關拉積木區：拼出正確程式解鎖舞台！`;
+      document.getElementById('stageTitle').textContent = `🎮 第 ${stage} 關迷宮舞台`;
+      document.getElementById('stageMissionDesc').innerHTML = st.stageDesc;
+
+      updateStageTabs();
+      renderFlowchart(stage);
+      resetBuilder();
+      renderMonitorBlocks(stage);
+      resetCurrentLevelPlay();
+    }
+
+    /* ==========================================================================
+       4. 區塊 1：互動程式流程圖 + 自動邊界偵測積木泡泡
+       ========================================================================== */
+    let pinnedFlowIdx = null;
+
+    function renderFlowchart(stage) {
+      const container = document.getElementById('flowchartContainer');
+      const nodes = STAGES[stage].flowchart;
+      container.innerHTML = nodes.map((n, idx) => {
+        const cls = n.type === 'decision' ? 'flow-decision' : (n.type === 'start' ? 'flow-start' : 'flow-action');
+        const arrow = idx < nodes.length - 1 ? `<span class="text-[#A89A82] font-black text-base select-none">➜</span>` : '';
+        return `
+          <div class="flow-node ${cls} px-3.5 py-2 text-xs sm:text-sm font-black shadow-sm"
+               data-flow-idx="${idx}"
+               onmouseenter="onFlowHover(event, ${idx})"
+               onmouseleave="onFlowLeave()"
+               onclick="onFlowClick(event, ${idx})">
+            ${n.label}
+          </div>
+          ${arrow}
+        `;
+      }).join('');
+    }
+
+    function showFlowTooltip(targetEl, idx) {
+      const node = STAGES[currentStage].flowchart[idx];
+      const tt = document.getElementById('flowTooltip');
+      document.getElementById('ttTitle').textContent = node.label;
+      document.getElementById('ttBlocks').innerHTML = node.blocks;
+      document.getElementById('ttDesc').textContent = node.desc;
+
+      tt.classList.remove('hidden');
+      tt.style.opacity = '1';
+
+      // 自動偵測視窗邊界避免裁切
+      const rect = targetEl.getBoundingClientRect();
+      const ttRect = tt.getBoundingClientRect();
+      let left = rect.left + rect.width / 2 - ttRect.width / 2;
+      let top = rect.bottom + 10;
+
+      if (left < 12) left = 12;
+      if (left + ttRect.width > window.innerWidth - 12) {
+        left = window.innerWidth - ttRect.width - 12;
+      }
+      if (top + ttRect.height > window.innerHeight - 12) {
+        top = rect.top - ttRect.height - 10;
+      }
+      if (top < 12) top = 12;
+
+      tt.style.left = left + 'px';
+      tt.style.top = top + 'px';
+    }
+
+    function hideFlowTooltip() {
+      pinnedFlowIdx = null;
+      const tt = document.getElementById('flowTooltip');
+      tt.style.opacity = '0';
+      tt.classList.add('hidden');
+      document.querySelectorAll('.flow-node').forEach(el => el.classList.remove('flow-active'));
+    }
+
+    function onFlowHover(e, idx) {
+      if (pinnedFlowIdx !== null) return;
+      showFlowTooltip(e.currentTarget, idx);
+    }
+
+    function onFlowLeave() {
+      if (pinnedFlowIdx !== null) return;
+      hideFlowTooltip();
+    }
+
+    function onFlowClick(e, idx) {
+      e.stopPropagation();
+      if (pinnedFlowIdx === idx) {
+        hideFlowTooltip();
+        return;
+      }
+      pinnedFlowIdx = idx;
+      document.querySelectorAll('.flow-node').forEach(el => el.classList.remove('flow-active'));
+      e.currentTarget.classList.add('flow-active');
+      showFlowTooltip(e.currentTarget, idx);
+    }
+
+    // 點擊頁面空白處或按 Esc 關閉泡泡
+    document.addEventListener('click', e => {
+      if (pinnedFlowIdx !== null && !e.target.closest('#flowTooltip') && !e.target.closest('.flow-node')) {
+        hideFlowTooltip();
+      }
+    });
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') hideFlowTooltip();
+    });
+
+    /* ==========================================================================
+       5. 區塊 2：拉積木區（支援滑鼠拖曳 + 平板點擊放置 + 即時錯誤回饋）
+       ========================================================================== */
+    function resetBuilder() {
+      const b = STAGES[currentStage].builder;
+      slotFilled = [false, false, false];
+      selectedChipId = null;
+      stagePlayUnlocked = false;
+
+      document.getElementById('skeletonContainer').innerHTML = b.skeletonHtml;
+      document.getElementById('launchBar').classList.add('hidden');
+      document.getElementById('builderProgressText').textContent = '已完成：0 / 3';
+      setBuilderFeedback('💬', '請用滑鼠「拖曳」下方積木到虛線空槽；平板／手機也可以「先點積木、再點空槽」放入喔！', 'neutral');
+
+      // 綁定空槽拖曳事件
+      document.querySelectorAll('.drop-slot').forEach(slotEl => {
+        slotEl.addEventListener('dragover', e => {
+          e.preventDefault();
+          if (!slotEl.classList.contains('slot-filled')) slotEl.classList.add('drag-over');
+        });
+        slotEl.addEventListener('dragleave', () => slotEl.classList.remove('drag-over'));
+        slotEl.addEventListener('drop', e => {
+          e.preventDefault();
+          slotEl.classList.remove('drag-over');
+          const chipId = e.dataTransfer.getData('text/plain');
+          const slotIdx = Number(slotEl.dataset.slot);
+          if (chipId) attemptPlaceChip(chipId, slotIdx);
+        });
+      });
+
+      // 洗牌候選積木並渲染
+      const shuffled = [...b.candidates].sort(() => Math.random() - 0.5);
+      const pool = document.getElementById('candidatePool');
+      pool.innerHTML = shuffled.map(c => `
+        <div class="drag-chip" draggable="true" data-chip-id="${c.id}"
+             onclick="selectChip('${c.id}')">
+          ${c.html}
+        </div>
+      `).join('');
+
+      pool.querySelectorAll('.drag-chip').forEach(chipEl => {
+        chipEl.addEventListener('dragstart', e => {
+          initAudio();
+          e.dataTransfer.setData('text/plain', chipEl.dataset.chipId);
+        });
+      });
+
+      lockStageUI(true);
+    }
+
+    function setBuilderFeedback(icon, text, styleType) {
+      const box = document.getElementById('builderFeedback');
+      document.getElementById('builderFeedbackIcon').textContent = icon;
+      document.getElementById('builderFeedbackText').textContent = text;
+      if (styleType === 'ok') {
+        box.className = 'mb-4 p-3 rounded-xl bg-[#E8F8E8] border-2 border-[#59C059] text-xs sm:text-sm font-bold text-[#1E6B1E] flex items-center gap-2.5 transition-all';
+      } else if (styleType === 'err') {
+        box.className = 'mb-4 p-3 rounded-xl bg-[#FEF2F2] border-2 border-[#EF4444] text-xs sm:text-sm font-bold text-[#991B1B] flex items-center gap-2.5 transition-all';
+      } else {
+        box.className = 'mb-4 p-3 rounded-xl bg-[#FFF8DB] border-2 border-[#FFD35E] text-xs sm:text-sm font-bold text-[#5C4300] flex items-center gap-2.5 transition-all';
+      }
+    }
+
+    function selectChip(chipId) {
+      initAudio();
+      const el = document.querySelector(`.drag-chip[data-chip-id="${chipId}"]`);
+      if (!el || el.classList.contains('used-chip')) return;
+
+      document.querySelectorAll('.drag-chip').forEach(c => c.classList.remove('selected-chip'));
+      if (selectedChipId === chipId) {
+        selectedChipId = null;
+        return;
+      }
+      selectedChipId = chipId;
+      el.classList.add('selected-chip');
+      setBuilderFeedback('👆', '已選取積木！現在請點選上方程式骨架中對應的虛線空槽放入！', 'neutral');
+    }
+
+    function handleSlotClick(slotIdx) {
+      if (slotFilled[slotIdx]) return;
+      if (!selectedChipId) {
+        const hint = STAGES[currentStage].builder.slots[slotIdx].hint;
+        setBuilderFeedback('💡', `空槽提示：${hint}`, 'neutral');
+        return;
+      }
+      attemptPlaceChip(selectedChipId, slotIdx);
+    }
+
+    function attemptPlaceChip(chipId, slotIdx) {
+      if (slotFilled[slotIdx]) return;
+      const b = STAGES[currentStage].builder;
+      const slotInfo = b.slots[slotIdx];
+      const chipInfo = b.candidates.find(c => c.id === chipId);
+      const slotEl = document.querySelector(`.drop-slot[data-slot="${slotIdx}"]`);
+      const chipEl = document.querySelector(`.drag-chip[data-chip-id="${chipId}"]`);
+
+      if (chipId === slotInfo.correctId) {
+        // 放對積木
+        slotFilled[slotIdx] = true;
+        selectedChipId = null;
+        slotEl.classList.remove('slot-hint');
+        slotEl.classList.add('slot-filled');
+        slotEl.innerHTML = chipInfo.html;
+        if (chipEl) {
+          chipEl.classList.remove('selected-chip');
+          chipEl.classList.add('used-chip');
+        }
+        playSound('snap');
+        setBuilderFeedback('✅', slotInfo.okMsg, 'ok');
+
+        const doneCount = slotFilled.filter(Boolean).length;
+        document.getElementById('builderProgressText').textContent = `已完成：${doneCount} / 3`;
+
+        if (doneCount === 3) {
+          playSound('unlock');
+          document.getElementById('launchBar').classList.remove('hidden');
+          setBuilderFeedback('🎉', '太厲害了！3 個空槽全部拼對！請點擊下方「🚀 執行程式！開始闖關」啟動迷宮！', 'ok');
+        }
+      } else {
+        // 放錯積木：震動 + 具體白話原因
+        playSound('error');
+        slotEl.classList.remove('shake-anim');
+        void slotEl.offsetWidth;
+        slotEl.classList.add('shake-anim');
+        setBuilderFeedback('❌', chipInfo ? chipInfo.wrongReason : '這個積木不太適合放這裡，再想想看喔！', 'err');
+      }
+    }
+
+    function giveBuilderHint() {
+      const nextIdx = slotFilled.findIndex(v => !v);
+      if (nextIdx === -1) {
+        setBuilderFeedback('🎉', '你已經全部拼對囉！快點下方綠色按鈕開始闖關吧！', 'ok');
+        return;
+      }
+      document.querySelectorAll('.drop-slot').forEach(el => el.classList.remove('slot-hint'));
+      const slotEl = document.querySelector(`.drop-slot[data-slot="${nextIdx}"]`);
+      if (slotEl) slotEl.classList.add('slot-hint');
+      setBuilderFeedback('💡', `第 ${nextIdx + 1} 格提示：${STAGES[currentStage].builder.slots[nextIdx].hint}`, 'neutral');
+      playSound('step');
+    }
+
+    function lockStageUI(locked) {
+      stagePlayUnlocked = !locked;
+      const overlay = document.getElementById('stageLockOverlay');
+      const badge = document.getElementById('stageLockBadge');
+      if (locked) {
+        overlay.classList.remove('hidden');
+        badge.textContent = '🔒 尚未解鎖';
+        badge.className = 'text-xs font-black px-3 py-1 rounded-full bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]';
+      } else {
+        overlay.classList.add('hidden');
+        badge.textContent = '🟢 程式執行中';
+        badge.className = 'text-xs font-black px-3 py-1 rounded-full bg-[#E8F8E8] text-[#1E6B1E] border border-[#B5E8B5]';
+      }
+    }
+
+    function launchStageGame() {
+      lockStageUI(false);
+      playSound('unlock');
+      document.getElementById('liveExplainText').textContent = '程式已啟動！用方向鍵控制小瓢蟲闖關吧！';
+      document.getElementById('stageSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    /* ==========================================================================
+       6. 區塊 3：HTML5 Canvas 迷宮引擎 + 即時積木監控
+       ========================================================================== */
+    function renderMonitorBlocks(stage) {
+      const c = document.getElementById('monitorBlocksContainer');
+      c.innerHTML = STAGES[stage].monitor.map(m => `<div id="${m.id}">${m.html}</div>`).join('');
+    }
+
+    function highlightMonitor(id, msg) {
+      if (msg) document.getElementById('liveExplainText').textContent = msg;
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('block-active');
+      void el.offsetWidth;
+      el.classList.add('block-active');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('gameToast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1500);
+    }
+
+    function resetCurrentLevelPlay() {
+      const m = STAGES[currentStage].maze;
+      player = { x: m.start.x, y: m.start.y, dir: 'right' };
+      keyCollected = false;
+      doorState = m.door ? 'closed' : 'open';
+      doorCurrentY = m.door ? m.door.y : 0;
+      rippleEffect = null;
+      portalCooldown = 0;
+      isVictoryScreen = false;
+      document.getElementById('hudX').textContent = Math.round(player.x - W / 2);
+      document.getElementById('hudY').textContent = Math.round(H / 2 - player.y);
+    }
+
+    function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
+      const closestX = Math.max(rx, Math.min(cx, rx + rw));
+      const closestY = Math.max(ry, Math.min(cy, ry + rh));
+      const dx = cx - closestX, dy = cy - closestY;
+      return (dx * dx + dy * dy) < (cr * cr);
+    }
+
+    function checkWalls(nx, ny, m) {
+      for (const w of m.walls) {
+        if (circleRectCollide(nx, ny, PLAYER_R, w.x, w.y, w.w, w.h)) return true;
+      }
+      if (m.door && doorState !== 'open') {
+        if (circleRectCollide(nx, ny, PLAYER_R, m.door.x, doorCurrentY, m.door.w, m.door.h)) return true;
+      }
+      return false;
+    }
+
+    function updateGame(ts) {
+      if (isVictoryScreen) {
+        for (const c of confetti) {
+          c.y += c.vy;
+          if (c.y > H) { c.y = -10; c.x = Math.random() * W; }
+        }
+        return;
+      }
+      if (!stagePlayUnlocked) return;
+
+      const m = STAGES[currentStage].maze;
+      let dx = 0, dy = 0;
+      if (keysDown['ArrowUp'] || keysDown['KeyW']) { dy -= MOVE_SPEED; player.dir = 'up'; }
+      if (keysDown['ArrowDown'] || keysDown['KeyS']) { dy += MOVE_SPEED; player.dir = 'down'; }
+      if (keysDown['ArrowLeft'] || keysDown['KeyA']) { dx -= MOVE_SPEED; player.dir = 'left'; }
+      if (keysDown['ArrowRight'] || keysDown['KeyD']) { dx += MOVE_SPEED; player.dir = 'right'; }
+
+      if (dx !== 0 || dy !== 0) {
+        playSound('step');
+        highlightMonitor('mon-move', '偵測到方向鍵！執行 x / y 座標改變。');
+      }
+
+      let hitWall = false;
+      if (dx !== 0) {
+        if (checkWalls(player.x + dx, player.y, m)) hitWall = true;
+        else player.x += dx;
+      }
+      if (dy !== 0) {
+        if (checkWalls(player.x, player.y + dy, m)) hitWall = true;
+        else player.y += dy;
+      }
+      if (hitWall && shakeFrames <= 0) {
+        playSound('wall');
+        shakeFrames = 8;
+        showToast('🧱 撞到黑牆！反方向退回，防穿牆成功！');
+        highlightMonitor('mon-wall', '撞到黑色牆壁！立刻反方向退回 5 步！');
+      }
+      if (shakeFrames > 0) shakeFrames--;
+
+      // 門滑行開啟動畫
+      if (m.door && doorState === 'opening') {
+        const p = Math.min(1, (ts - doorOpenStart) / 1000);
+        doorCurrentY = m.door.y + m.door.openOffsetY * p;
+        if (p >= 1) {
+          doorState = 'open';
+          highlightMonitor('mon-door', 'door 滑行 1 秒完成，執行「隱藏」！');
+        }
+      }
+
+      if (rippleEffect) {
+        rippleEffect.r += 5;
+        rippleEffect.alpha -= 0.025;
+        if (rippleEffect.alpha <= 0) rippleEffect = null;
+      }
+
+      // 巡邏紅刺
+      for (const sp of m.spikes) {
+        const t = (ts % sp.period) / sp.period;
+        const ratio = t < 0.5 ? t * 2 : (1 - t) * 2;
+        sp.currentY = sp.y1 + (sp.y2 - sp.y1) * ratio;
+        if (Math.hypot(player.x - sp.x, player.y - sp.currentY) < PLAYER_R + sp.r - 3) {
+          playSound('spike');
+          player.x = m.start.x; player.y = m.start.y;
+          shakeFrames = 12;
+          showToast('💥 碰到紅色尖刺！傳送回起點！');
+          highlightMonitor('mon-spike', '碰到紅色尖刺！執行「定位到起點」！');
+          return;
+        }
+      }
+
+      // 撿鑰匙
+      if (m.key && !keyCollected && Math.hypot(player.x - m.key.x, player.y - m.key.y) < PLAYER_R + m.key.r) {
+        keyCollected = true;
+        doorState = 'opening';
+        doorOpenStart = ts;
+        rippleEffect = { x: m.key.x, y: m.key.y, r: 10, alpha: 1 };
+        playSound('key');
+        playSound('door');
+        showToast('🔑 拿到鑰匙！廣播訊息「開門」！');
+        highlightMonitor('mon-key', '碰到鑰匙！廣播訊息「開門」，大門開始滑行！');
+      }
+
+      // 傳送門
+      if (portalCooldown > 0) portalCooldown--;
+      if (m.p1 && m.p2 && portalCooldown === 0 && Math.hypot(player.x - m.p1.x, player.y - m.p1.y) < PLAYER_R + m.p1.r - 2) {
+        playSound('portal');
+        player.x = m.p2.x; player.y = m.p2.y;
+        portalCooldown = 45;
+        showToast('🌀 進入 p1！瞬間定位到 p2 位置！');
+        highlightMonitor('mon-portal', '碰到傳送門 p1！立刻定位到 p2 位置完成瞬移！');
+      }
+
+      // 終點 Taco
+      if (Math.hypot(player.x - m.end.x, player.y - m.end.y) < PLAYER_R + 16) {
+        playSound('win');
+        highlightMonitor('mon-end', '吃到終點 Taco！過關成功！');
+        handleStageWin();
+      }
+
+      document.getElementById('hudX').textContent = Math.round(player.x - W / 2);
+      document.getElementById('hudY').textContent = Math.round(H / 2 - player.y);
+    }
+
+    function handleStageWin() {
+      keysDown = {};
+      stagePlayUnlocked = false;
+      clearedStages[currentStage] = true;
+      if (currentStage < 3 && highestUnlocked <= currentStage) {
+        highestUnlocked = currentStage + 1;
+      }
+      updateStageTabs();
+
+      if (currentStage === 3) {
+        isVictoryScreen = true;
+        document.getElementById('hudLevelVal').textContent = '5 (已隱藏)';
+        document.getElementById('hudVarLevel').style.opacity = '0.4';
+        confetti = Array.from({ length: 50 }, () => ({
+          x: Math.random() * W, y: Math.random() * H - H,
+          w: 6 + Math.random() * 6, h: 4 + Math.random() * 4,
+          vy: 1.8 + Math.random() * 2.5,
+          color: ['#FFBF00', '#4C97FF', '#FF6680', '#59C059', '#9966FF'][Math.floor(Math.random() * 5)]
+        }));
+      }
+
+      const info = STAGES[currentStage].winInfo;
+      document.getElementById('modalEmoji').textContent = info.emoji;
+      document.getElementById('modalTitle').textContent = info.title;
+      document.getElementById('modalSub').textContent = info.sub;
+      document.getElementById('modalSummary').innerHTML = info.points
+        .map(p => `<div class="flex items-start gap-2"><span class="text-[#59C059] font-black">✔</span><div>${p}</div></div>`).join('');
+      document.getElementById('modalNextBtn').textContent = currentStage < 3 ? `解鎖並前往第 ${currentStage + 1} 關 ➡️` : '太棒了！欣賞通關煙火 🎉';
+
+      const modal = document.getElementById('winModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function proceedAfterWin() {
+      document.getElementById('winModal').classList.add('hidden');
+      document.getElementById('winModal').classList.remove('flex');
+      if (currentStage < 3) {
+        loadStage(currentStage + 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function drawGame(ts) {
+      ctx.save();
+      if (shakeFrames > 0) ctx.translate((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5);
+
+      if (isVictoryScreen) {
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#FFF4B8'); grad.addColorStop(1, '#D7ECFF');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+        for (const c of confetti) { ctx.fillStyle = c.color; ctx.fillRect(c.x, c.y, c.w, c.h); }
+        ctx.fillStyle = '#2E2720'; ctx.font = '900 30px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🏆 恭喜全部破關！ 🏆', W / 2, H / 2 - 15);
+        ctx.fillStyle = '#4C97FF'; ctx.font = '700 15px "Noto Sans TC", sans-serif';
+        ctx.fillText('level = 5：所有角色已隱藏，背景換成 2！', W / 2, H / 2 + 22);
+        ctx.restore();
+        return;
+      }
+
+      // 淺格紋背景
+      ctx.fillStyle = '#FFFDF9'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#F3ECD8'; ctx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += 24) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (let gy = 0; gy < H; gy += 24) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+      const m = STAGES[currentStage].maze;
+
+      // 黑牆
+      ctx.fillStyle = '#1C1917';
+      for (const w of m.walls) ctx.fillRect(w.x, w.y, w.w, w.h);
+
+      // 門
+      if (m.door && doorState !== 'open') {
+        ctx.fillStyle = '#B45309'; ctx.fillRect(m.door.x, doorCurrentY, m.door.w, m.door.h);
+        ctx.strokeStyle = '#FCD34D'; ctx.lineWidth = 2; ctx.strokeRect(m.door.x + 1, doorCurrentY + 1, m.door.w - 2, m.door.h - 2);
+      }
+
+      // 傳送門
+      if (m.p1 && m.p2) {
+        drawPortal(m.p1.x, m.p1.y, m.p1.r, '#3B82F6', '#93C5FD', 'p1', ts);
+        drawPortal(m.p2.x, m.p2.y, m.p2.r, '#8B5CF6', '#DDD6FE', 'p2', -ts);
+      }
+
+      // 鑰匙
+      if (m.key && !keyCollected) {
+        ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🔑', m.key.x, m.key.y + Math.sin(ts / 220) * 3);
+      }
+
+      // 廣播波紋
+      if (rippleEffect) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 191, 0, ${rippleEffect.alpha})`; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(rippleEffect.x, rippleEffect.y, rippleEffect.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = `rgba(217, 119, 6, ${rippleEffect.alpha})`; ctx.font = '900 14px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('📢 開門！', rippleEffect.x, rippleEffect.y - rippleEffect.r - 6);
+        ctx.restore();
+      }
+
+      // 紅刺
+      for (const sp of m.spikes) {
+        const sy = sp.currentY || sp.y1;
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(sp.x, sp.y1); ctx.lineTo(sp.x, sp.y2); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.translate(sp.x, sy); ctx.rotate(ts / 400); ctx.fillStyle = '#EF4444';
+        ctx.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const r = i % 2 === 0 ? sp.r : sp.r * 0.48;
+          const a = (i * Math.PI) / 8;
+          i === 0 ? ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#991B1B'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+      }
+
+      // 終點 Taco
+      const scale = 1 + Math.sin(ts / 250) * 0.08;
+      ctx.save(); ctx.translate(m.end.x, m.end.y); ctx.scale(scale, scale);
+      ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🌮', 0, 0); ctx.restore();
+      ctx.fillStyle = '#B45309'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('end', m.end.x, m.end.y + 20);
+
+      // 小瓢蟲主角
+      drawLadybug(player.x, player.y, player.dir);
+      ctx.restore();
+    }
+
+    function drawPortal(x, y, r, outer, inner, label, t) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(t / 500);
+      ctx.fillStyle = outer; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = inner; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.arc(0, 0, r - 4, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = '#FFF'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y);
+    }
+
+    function drawLadybug(x, y, dir) {
+      ctx.save(); ctx.translate(x, y);
+      const angles = { right: 0, up: -Math.PI / 2, down: Math.PI / 2, left: Math.PI };
+      ctx.rotate(angles[dir] || 0);
+      ctx.fillStyle = '#EF4444'; ctx.beginPath(); ctx.arc(0, 0, PLAYER_R, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#292524'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = '#1C1917'; ctx.beginPath(); ctx.arc(PLAYER_R - 2, 0, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-PLAYER_R, 0); ctx.lineTo(PLAYER_R - 5, 0); ctx.stroke();
+      [[-4, -4], [-4, 4], [1, -5], [1, 5]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(dx, dy, 1.8, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = '#FFF';
+      ctx.beginPath(); ctx.arc(PLAYER_R, -2, 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(PLAYER_R, 2, 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function gameLoop(ts) {
+      updateGame(ts);
+      drawGame(ts);
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* ==========================================================================
+       7. 底部折疊：8 大角色完整積木圖鑑
+       ========================================================================== */
+    const ENCYCLOPEDIA = [
+      { id: 'pleyer', label: '🐞 pleyer', desc: '主角小瓢蟲：初始化 level=1、定位到起點，在重複無限次中呼叫「移動」與「碰撞」。', html: `<div class="sc-block sc-hat sc-event">當 🚩 被點擊</div> <div class="sc-block sc-var">變數 level 設為 1</div> <div class="sc-block sc-myblock">移動</div> <div class="sc-block sc-myblock">碰撞</div>` },
+      { id: 'key', label: '🔑 key', desc: '鑰匙：跟著 level 換造型；收到「開門」廣播後停止其它程式並隱藏。', html: `<div class="sc-block sc-hat sc-event">當收到訊息 開門</div> <div class="sc-block sc-control">停止 這個物件的其它程式</div> <div class="sc-block sc-looks">隱藏</div>` },
+      { id: 'door', label: '🚪 door', desc: '大門：收到「開門」廣播後，停止其它程式、滑行 1 秒往上打開並隱藏。', html: `<div class="sc-block sc-hat sc-event">當收到訊息 開門</div> <div class="sc-block sc-motion">滑行 1 秒往上</div> <div class="sc-block sc-looks">隱藏</div>` },
+      { id: 'spike', label: '🔺 刺', desc: '巡邏紅刺：重複無限次執行兩塊「滑行 1 秒」積木，在兩點間來回巡邏。', html: `<div class="sc-block sc-control">重複無限次</div> <div class="sc-block sc-motion">滑行 1 秒到 y:39</div> <div class="sc-block sc-motion">滑行 1 秒到 y:14</div>` },
+      { id: 'end', label: '🌮 end', desc: '終點捲餅：尺寸設為 18%，固定在終點等待主角，直到 level=5 隱藏。', html: `<div class="sc-block sc-looks">尺寸設為 18%</div> <div class="sc-block sc-motion">定位到 (29, -167)</div> <div class="sc-block sc-control">level=5 隱藏</div>` },
+      { id: 'level', label: '🧱 level', desc: '迷宮牆壁：每一關地圖畫在不同造型中，利用「造型換成 (level)」自動切換地圖！', html: `<div class="sc-block sc-control">重複無限次</div> <div class="sc-block sc-looks">造型換成 (level)</div> <div class="sc-block sc-control">level=5 隱藏</div>` },
+      { id: 'portals', label: '🌀 p1 & p2', desc: '傳送門出入口：固定在各自座標並依 level 換造型，主角碰到 p1 就會定位到 p2。', html: `<div class="sc-block sc-looks">造型換成 (level)</div> <div class="sc-block sc-motion">pleyer 碰到 p1 → 定位到 p2</div>` },
+      { id: 'stage', label: '🖼️ 舞台背景', desc: '遊戲開始換成背景 1；偵測到 level=5 時立刻切換成慶祝通關背景 2！', html: `<div class="sc-block sc-looks">背景換成 1</div> <div class="sc-block sc-control">如果 level=5 那麼</div> <div class="sc-block sc-looks">背景換成 2</div>` }
+    ];
+
+    function toggleEncyclopedia() {
+      const body = document.getElementById('encBody');
+      const arrow = document.getElementById('encArrow');
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function renderEncyclopedia(activeId) {
+      document.getElementById('encTabs').innerHTML = ENCYCLOPEDIA.map(item => `
+        <button onclick="renderEncyclopedia('${item.id}')"
+          class="tab-btn px-3 py-1.5 rounded-xl border-2 border-[#E6D5A7] bg-white text-xs sm:text-sm font-bold text-[#574E44] ${item.id === activeId ? 'active' : ''}">
+          ${item.label}
+        </button>
+      `).join('');
+      const active = ENCYCLOPEDIA.find(i => i.id === activeId);
+      document.getElementById('encContent').innerHTML = `
+        <p class="text-xs sm:text-sm font-bold text-[#3D352E] mb-3">${active.desc}</p>
+        <div class="flex flex-wrap gap-2">${active.html}</div>
+      `;
+    }
+
+    /* ==========================================================================
+       8. 鍵盤與觸控方向鍵事件
+       ========================================================================== */
+    window.addEventListener('keydown', e => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && stagePlayUnlocked) {
+        e.preventDefault();
+      }
+      keysDown[e.code] = true;
+    });
+    window.addEventListener('keyup', e => { keysDown[e.code] = false; });
+
+    function bindTouch(id, code) {
+      const btn = document.getElementById(id);
+      const down = e => { e.preventDefault(); initAudio(); keysDown[code] = true; btn.classList.add('pressed'); };
+      const up = e => { e.preventDefault(); keysDown[code] = false; btn.classList.remove('pressed'); };
+      btn.addEventListener('pointerdown', down);
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointerleave', up);
+      btn.addEventListener('pointercancel', up);
+    }
+
+    window.onload = function () {
+      bindTouch('btnUp', 'ArrowUp');
+      bindTouch('btnDown', 'ArrowDown');
+      bindTouch('btnLeft', 'ArrowLeft');
+      bindTouch('btnRight', 'ArrowRight');
+      renderEncyclopedia('pleyer');
+      loadStage(1);
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>河邊的字母牌｜運算思維互動學習</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入圓潤易讀的繁體中文字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* 自訂字體與木頭字母牌立體質感 */
+    body {
+      font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 35%, #fef9c3 100%);
+      min-height: 100vh;
+    }
+
+    .font-tile {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+
+    /* 木頭字母牌質感 */
+    .wood-tile {
+      background: linear-gradient(145deg, #f5d0a1 0%, #e5b278 100%);
+      border: 2px solid #c68b4b;
+      box-shadow: 0 5px 0 #a36d35, 0 8px 14px rgba(120, 72, 24, 0.22);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease;
+      user-select: none;
+    }
+
+    .wood-tile:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 0 #a36d35, 0 12px 18px rgba(120, 72, 24, 0.28);
+    }
+
+    .wood-tile:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #a36d35, 0 4px 8px rgba(120, 72, 24, 0.2);
+    }
+
+    /* 目標單字的淺色木牌 */
+    .target-tile {
+      background: linear-gradient(145deg, #fffbeb 0%, #fde68a 100%);
+      border: 2px solid #d97706;
+      box-shadow: 0 3px 0 #b45309;
+    }
+
+    /* 匹配成功的綠色高亮 */
+    .tile-matched {
+      background: linear-gradient(145deg, #bbf7d0 0%, #86efac 100%) !important;
+      border-color: #16a34a !important;
+      box-shadow: 0 5px 0 #15803d, 0 8px 14px rgba(21, 128, 61, 0.25) !important;
+    }
+
+    /* 刪除模式下的警示高亮 */
+    .mode-delete .wood-tile:hover {
+      background: linear-gradient(145deg, #fecaca 0%, #fca5a5 100%);
+      border-color: #dc2626;
+      box-shadow: 0 6px 0 #991b1b;
+      cursor: pointer;
+    }
+
+    /* 替換模式下的高亮 */
+    .mode-replace .wood-tile:hover {
+      background: linear-gradient(145deg, #fed7aa 0%, #fdba74 100%);
+      border-color: #ea580c;
+      box-shadow: 0 6px 0 #9a3412;
+      cursor: pointer;
+    }
+
+    /* 插入插槽樣式 */
+    .insert-slot {
+      transition: all 0.2s ease;
+    }
+    .insert-slot:hover {
+      transform: scale(1.15);
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    /* 河岸沙地背景 */
+    .riverbank-panel {
+      background: radial-gradient(circle at top, #fffdf5 0%, #f7ebd2 100%);
+      border: 3px solid #e3cfa6;
+    }
+
+    /* 進場彈跳動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 慶祝紙花動畫 */
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -10px;
+      z-index: 60;
+      pointer-events: none;
+      animation: fall 2.6s linear forwards;
+    }
+
+    /* 動物卡片選中效果 */
+    .animal-card {
+      transition: all 0.2s ease;
+    }
+    .animal-card.selected-delete {
+      border-color: #16a34a;
+      background-color: #f0fdf4;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2);
+      transform: translateY(-3px);
+    }
+    .animal-card.selected-insert {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+      transform: translateY(-3px);
+    }
+    .animal-card.selected-replace {
+      border-color: #ea580c;
+      background-color: #fff7ed;
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.2);
+      transform: translateY(-3px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-14">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-sky-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 border-2 border-amber-400 flex items-center justify-center font-tile font-bold text-amber-800 text-xl shadow-sm">
+          L
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black text-slate-800 tracking-tight">河邊的字母牌</h1>
+          <p class="text-xs text-slate-500">運算思維互動探索：找出最少回到河邊的次數</p>
+        </div>
+      </div>
+
+      <!-- 關卡切換與音效開關 -->
+      <div class="flex items-center gap-2">
+        <select id="levelSelect" class="text-sm font-bold bg-sky-50 border-2 border-sky-200 text-sky-900 rounded-xl px-3 py-1.5 focus:outline-none focus:border-sky-500 cursor-pointer">
+          <option value="0">主題題目：LEAVES → BLUEBERRIES</option>
+          <option value="1">暖身練習：CAT → COAT</option>
+          <option value="2">進階挑戰 1：WATER → BEAVER</option>
+          <option value="3">進階挑戰 2：SMILE → SIMPLE</option>
+        </select>
+        <button id="soundToggle" title="切換音效" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-200">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- 分頁切換列：第一頁（互動操作） / 第二頁（思考引導錦囊） -->
+    <nav class="flex items-center justify-center gap-2 sm:gap-3 bg-white/85 backdrop-blur-xs p-2 rounded-2xl shadow-sm border border-sky-200 max-w-xl mx-auto">
+      <button id="tabPage1" onclick="switchPage(1)" class="flex-1 py-2.5 px-4 rounded-xl text-sm sm:text-base font-black transition bg-sky-600 text-white shadow-sm">
+        🧩 第一頁：互動操作與作答
+      </button>
+      <button id="tabPage2" onclick="switchPage(2)" class="flex-1 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
+        🔒 第二頁：思考引導錦囊
+      </button>
+    </nav>
+
+    <!-- ================= 第一頁：互動操作與作答區 ================= -->
+    <div id="page1" class="space-y-6">
+
+    <!-- 情境故事卡片 -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-sky-100">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">📖 題目情境</span>
+          <p id="storyText" class="text-slate-700 text-sm sm:text-base leading-relaxed">
+            <strong class="text-slate-900">小刪</strong>、<strong class="text-slate-900">小加</strong>和<strong class="text-slate-900">小換</strong>每天起床就一起到河邊排字母牌，排完後離開。
+            今天早上排好的單字是 <span class="font-tile font-bold px-2 py-0.5 bg-amber-100 rounded text-amber-900" id="storyStartWord">LEAVES</span>，到了晚上變成了 <span class="font-tile font-bold px-2 py-0.5 bg-sky-100 rounded text-sky-900" id="storyTargetWord">BLUEBERRIES</span>。
+            <br class="hidden sm:inline" />
+            <strong class="text-rose-600">請問今天動物們合計最少回到河邊幾次？</strong>
+          </p>
+        </div>
+        <!-- 當前狀態計分板 -->
+        <div class="flex items-center gap-3 self-stretch md:self-auto shrink-0">
+          <div class="flex-1 md:flex-none bg-sky-50 border-2 border-sky-200 rounded-2xl px-4 py-2 text-center min-w-[96px]">
+            <div class="text-xs font-bold text-sky-600">目前次數</div>
+            <div id="stepCount" class="text-2xl font-black text-sky-900 font-tile">0</div>
+          </div>
+          <div class="flex-1 md:flex-none bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-4 py-2 text-center min-w-[96px]">
+            <div class="text-xs font-bold text-emerald-600">我的最佳</div>
+            <div id="bestCount" class="text-2xl font-black text-emerald-800 font-tile">--</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第一步：選擇要派出哪隻動物 -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs flex items-center justify-center">1</span>
+          點選要回到河邊的動物（工具）
+        </h2>
+        <span id="modeHintBadge" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800">
+          目前選擇：小加（點選 + 加入字母）
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <!-- 小刪：鴨嘴獸 SVG -->
+        <button id="btnModeDelete" onclick="setMode('delete')" class="animal-card text-left bg-white rounded-2xl p-4 border-2 border-slate-200 hover:border-green-400 flex items-center gap-3.5 shadow-sm">
+          <div class="w-16 h-16 shrink-0 bg-green-50 rounded-2xl flex items-center justify-center border border-green-200">
+            <svg viewBox="0 0 80 80" class="w-14 h-14">
+              <!-- 身體 -->
+              <ellipse cx="38" cy="48" rx="18" ry="22" fill="#6b4423"/>
+              <!-- 尾巴 -->
+              <ellipse cx="18" cy="56" rx="10" ry="6" transform="rotate(-20 18 56)" fill="#523318"/>
+              <!-- 頭 -->
+              <circle cx="38" cy="24" r="13" fill="#6b4423"/>
+              <!-- 鴨嘴 -->
+              <ellipse cx="52" cy="26" rx="11" ry="5.5" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+              <!-- 眼睛 -->
+              <circle cx="42" cy="21" r="2.2" fill="#1e293b"/>
+              <circle cx="42.7" cy="20.3" r="0.7" fill="#ffffff"/>
+              <!-- 向上綠色箭頭（代表拿走/刪除） -->
+              <path d="M58 62 L58 44 L51 44 L61 33 L71 44 L64 44 L64 62 Z" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-black text-lg text-slate-800">小刪</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-green-100 text-green-700">刪除</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5 leading-snug">總是<strong>刪除</strong>一個字母牌。<br>點選下方木牌即可拿走。</p>
+          </div>
+        </button>
+
+        <!-- 小加：河狸 SVG -->
+        <button id="btnModeInsert" onclick="setMode('insert')" class="animal-card text-left bg-white rounded-2xl p-4 border-2 border-slate-200 hover:border-blue-400 flex items-center gap-3.5 shadow-sm">
+          <div class="w-16 h-16 shrink-0 bg-blue-50 rounded-2xl flex items-center justify-center border border-blue-200">
+            <svg viewBox="0 0 80 80" class="w-14 h-14">
+              <!-- 河狸扁尾巴 -->
+              <ellipse cx="60" cy="52" rx="9" ry="17" transform="rotate(15 60 52)" fill="#4a311e"/>
+              <!-- 身體 -->
+              <ellipse cx="38" cy="49" rx="18" ry="20" fill="#7c4f2b"/>
+              <!-- 耳朵 -->
+              <circle cx="27" cy="17" r="4.5" fill="#5c381c"/>
+              <circle cx="49" cy="17" r="4.5" fill="#5c381c"/>
+              <!-- 頭 -->
+              <circle cx="38" cy="26" r="14" fill="#7c4f2b"/>
+              <!-- 門牙 -->
+              <rect x="34.5" y="31" width="3.2" height="5" rx="1" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.5"/>
+              <rect x="38.3" y="31" width="3.2" height="5" rx="1" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.5"/>
+              <!-- 鼻子與眼 -->
+              <ellipse cx="38" cy="28" rx="3.5" ry="2.2" fill="#291a0e"/>
+              <circle cx="32.5" cy="23" r="2" fill="#1e293b"/>
+              <circle cx="43.5" cy="23" r="2" fill="#1e293b"/>
+              <!-- 向下藍色箭頭（代表放入/加入） -->
+              <path d="M58 34 L58 51 L51 51 L61 62 L71 51 L64 51 L64 34 Z" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-black text-lg text-slate-800">小加</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-100 text-blue-700">加入</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5 leading-snug">總是<strong>加入</strong>一個字母牌。<br>點選木牌間的 <strong>+</strong> 號放入。</p>
+          </div>
+        </button>
+
+        <!-- 小換：土撥鼠/松鼠 SVG -->
+        <button id="btnModeReplace" onclick="setMode('replace')" class="animal-card text-left bg-white rounded-2xl p-4 border-2 border-slate-200 hover:border-orange-400 flex items-center gap-3.5 shadow-sm">
+          <div class="w-16 h-16 shrink-0 bg-orange-50 rounded-2xl flex items-center justify-center border border-orange-200">
+            <svg viewBox="0 0 80 80" class="w-14 h-14">
+              <!-- 身體 -->
+              <ellipse cx="38" cy="49" rx="18" ry="20" fill="#a07855"/>
+              <ellipse cx="38" cy="52" rx="11" ry="13" fill="#d6bea7"/>
+              <!-- 耳朵 -->
+              <circle cx="27" cy="18" r="4.5" fill="#8b6544"/>
+              <circle cx="49" cy="18" r="4.5" fill="#8b6544"/>
+              <!-- 頭 -->
+              <circle cx="38" cy="26" r="14" fill="#a07855"/>
+              <!-- 門牙 -->
+              <rect x="35.5" y="31" width="5" height="4.5" rx="1" fill="#ffffff"/>
+              <!-- 眼鼻 -->
+              <ellipse cx="38" cy="28" rx="3" ry="2" fill="#3b2615"/>
+              <circle cx="32.5" cy="23" r="2" fill="#1e293b"/>
+              <circle cx="43.5" cy="23" r="2" fill="#1e293b"/>
+              <!-- 雙向橘紅箭頭（代表替換） -->
+              <path d="M46 53 L53 46 L53 50 L63 50 L63 46 L70 53 L63 60 L63 56 L53 56 L53 60 Z" fill="#ea580c" stroke="#ffffff" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-black text-lg text-slate-800">小換</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-orange-100 text-orange-700">替換</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5 leading-snug">總是<strong>替換</strong>其中一個字母。<br>點選木牌換成新字母。</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 第二步：河邊字母牌互動工作台 -->
+    <section class="riverbank-panel rounded-3xl p-5 sm:p-7 shadow-lg space-y-6 relative overflow-hidden">
+      <!-- 裝飾河水波浪頂條 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/80 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-amber-600 text-white text-xs flex items-center justify-center font-bold">2</span>
+          <h2 class="font-extrabold text-amber-950 text-base sm:text-lg">河邊字母牌操作區</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-white/80 px-3 py-1.5 rounded-xl border border-amber-200 cursor-pointer select-none">
+            <input type="checkbox" id="toggleMatchHighlight" class="accent-emerald-600 w-4 h-4 rounded" checked />
+            標示已對齊字母
+          </label>
+          <button id="btnUndo" onclick="undoStep()" disabled class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+            ↩️ 復原一步
+          </button>
+          <button onclick="resetLevel()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition">
+            🔄 重新開始
+          </button>
+        </div>
+      </div>
+
+      <!-- 目標單字對照區 -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold text-amber-800">
+          <span>🌙 晚上變成的目標單字（共 <span id="targetLen">11</span> 個字母）</span>
+          <span class="text-emerald-700">🟢 綠色代表順序已對齊</span>
+        </div>
+        <div id="targetTilesContainer" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 p-3 rounded-2xl bg-white/60 border border-amber-200/70">
+          <!-- 動態產生目標字母牌 -->
+        </div>
+      </div>
+
+      <!-- 目前河邊的字母牌操作區 -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold text-amber-900">
+          <span>☀️ 目前河邊的字母牌（共 <span id="currentLen">6</span> 個字母）</span>
+          <span id="workspaceInstruction" class="text-sky-700">點選木牌間的 + 號加入新字母</span>
+        </div>
+        <div id="currentTilesContainer" class="min-h-[96px] flex flex-wrap items-center justify-center gap-y-3 gap-x-1 p-4 sm:p-5 rounded-2xl bg-amber-100/50 border-2 border-dashed border-amber-300">
+          <!-- 動態產生可互動的木頭字母牌與插槽 -->
+        </div>
+      </div>
+
+      <!-- 達成目標慶祝橫幅 -->
+      <div id="successBanner" class="hidden rounded-2xl p-4 sm:p-5 bg-emerald-50 border-2 border-emerald-400 shadow-md animate-pop flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="text-3xl">🎉</div>
+          <div>
+            <div id="successTitle" class="font-black text-emerald-900 text-base sm:text-lg">太棒了！你成功排出目標單字了！</div>
+            <div id="successDesc" class="text-xs sm:text-sm text-emerald-800 font-medium mt-0.5"></div>
+          </div>
+        </div>
+        <button onclick="resetLevel()" class="shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          再挑戰一次
+        </button>
+      </div>
+    </section>
+
+    <!-- 第三步：來訪紀錄與最終作答區 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- 左欄：動物來訪紀錄 -->
+      <section class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-md border border-sky-100 flex flex-col">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+          <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+            📝 動物來訪紀錄
+          </h3>
+          <span id="historyCount" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 次</span>
+        </div>
+        <div id="historyList" class="flex-1 max-h-64 overflow-y-auto space-y-2 pr-1 text-sm">
+          <p class="text-slate-400 text-xs text-center py-8">尚未有動物回到河邊。<br>請點選上方工具開始操作木牌！</p>
+        </div>
+      </section>
+
+      <!-- 右欄：最終作答區與第二頁提示入口 -->
+      <section class="lg:col-span-7 space-y-5">
+        <!-- 最終答案檢核區 -->
+        <div class="bg-gradient-to-br from-sky-50 to-indigo-50 rounded-3xl p-5 shadow-md border-2 border-sky-200 space-y-3">
+          <h3 class="font-extrabold text-sky-950 flex items-center gap-2">
+            🎯 回答題目：動物們合計最少回到河邊幾次？
+          </h3>
+          <div class="flex flex-wrap items-center gap-3">
+            <input
+              type="number"
+              id="answerInput"
+              min="1"
+              max="30"
+              placeholder="輸入最少次數"
+              class="w-36 px-4 py-2.5 rounded-xl border-2 border-sky-300 bg-white font-tile font-bold text-lg text-center text-sky-900 focus:outline-none focus:border-sky-600"
+            />
+            <button onclick="checkFinalAnswer()" class="px-5 py-2.5 rounded-xl font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition">
+              檢查答案
+            </button>
+          </div>
+          <div id="answerFeedback" class="hidden text-sm font-bold p-3 rounded-xl"></div>
+        </div>
+
+        <!-- 引導前往第二頁的卡片 -->
+        <div class="bg-white rounded-3xl p-5 shadow-md border border-indigo-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-indigo-950 flex items-center gap-2">
+              💡 卡關了嗎？需要思考線索？
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              「思考引導錦囊」已移至第二頁，向老師取得密碼後即可解鎖查看！
+            </p>
+          </div>
+          <button onclick="switchPage(2)" class="shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+            前往第二頁 🔐
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 第四部分：運算思維大解密（解答與編輯距離原理，預設收合或答對後展開） -->
+    <section id="explanationSection" class="hidden bg-white rounded-3xl p-6 shadow-lg border-2 border-emerald-200 space-y-4 animate-pop">
+      <div class="flex items-center justify-between flex-wrap gap-2 border-b border-emerald-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🧠</span>
+          <h2 class="text-lg sm:text-xl font-black text-emerald-900">運算思維大解密：為什麼最少一定是 <span id="expMinSteps">7</span> 次？</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">核心概念：編輯距離 (Edit Distance)</span>
+      </div>
+
+      <div id="explanationContent" class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm text-slate-700 leading-relaxed">
+        <!-- 動態填入對應關卡的詳細解析 -->
+      </div>
+    </section>
+
+    </div><!-- 結束 #page1 -->
+
+    <!-- ================= 第二頁：思考引導錦囊（密碼保護） ================= -->
+    <div id="page2" class="hidden space-y-6">
+
+      <!-- 尚未解鎖時的密碼輸入畫面 -->
+      <section id="hintLockScreen" class="max-w-md mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-indigo-100 text-center space-y-5 animate-pop">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-3xl shadow-xs">
+          🔐
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-xl font-black text-indigo-950">思考引導錦囊（已上鎖）</h2>
+          <p class="text-sm text-slate-500 leading-relaxed">
+            請先在第一頁動手嘗試看看！<br>若需要進一步的思考線索，請輸入解鎖密碼。
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <input
+            type="password"
+            id="hintPasswordInput"
+            inputmode="numeric"
+            placeholder="請輸入密碼"
+            class="w-full px-4 py-3 rounded-xl border-2 border-indigo-200 bg-slate-50 focus:bg-white font-tile font-bold text-lg text-center tracking-widest text-indigo-950 focus:outline-none focus:border-indigo-500"
+          />
+          <button onclick="unlockHints()" class="w-full py-3 rounded-xl font-black text-base bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition">
+            🔓 解鎖思考引導錦囊
+          </button>
+          <div id="passwordError" class="hidden text-xs sm:text-sm font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <button onclick="switchPage(1)" class="text-sm font-bold text-slate-500 hover:text-sky-600 transition">
+            ⬅️ 返回第一頁繼續操作
+          </button>
+        </div>
+      </section>
+
+      <!-- 解鎖後的思考引導錦囊內容 -->
+      <section id="hintUnlockedContent" class="hidden max-w-3xl mx-auto bg-white rounded-3xl p-5 sm:p-7 shadow-lg border-2 border-indigo-100 space-y-5 animate-pop">
+        <div class="flex items-center justify-between flex-wrap gap-3 border-b border-indigo-100 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-indigo-950 flex items-center gap-2">
+              💡 思考引導錦囊（一步步發現秘密）
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              目前關卡：<span id="page2LevelBadge" class="font-tile font-bold text-indigo-700">LEAVES → BLUEBERRIES</span>
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="revealNextHint()" id="btnNextHint" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+              打開下一個提示 (0/3)
+            </button>
+            <button onclick="lockHints()" title="重新上鎖" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+              🔒 上鎖
+            </button>
+          </div>
+        </div>
+
+        <div id="hintsContainer" class="space-y-3 text-sm sm:text-base">
+          <p class="text-slate-500 text-sm">卡關了，或不確定自己找到的是不是「最少」次數嗎？點擊上方按鈕，循序漸進獲得思考線索！</p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end">
+          <button onclick="switchPage(1)" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition">
+            ⬅️ 回到第一頁操作木牌
+          </button>
+        </div>
+      </section>
+
+    </div><!-- 結束 #page2 -->
+
+  </main>
+
+  <!-- 字母選擇彈窗（供「小加」與「小換」使用） -->
+  <div id="letterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-2 border-amber-200 animate-pop space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="font-black text-lg text-slate-800">請選擇要放入的字母</h3>
+        <button onclick="closeLetterModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- 常用目標字母快速選擇 -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-amber-700">⭐ 目標單字中出現的字母（快速選擇）</div>
+        <div id="quickLetters" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- 完整 A-Z 鍵盤 -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-400">全部英文字母 A - Z</div>
+        <div id="allLetters" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <div class="text-right">
+        <button onclick="closeLetterModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-100">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司訊息 -->
+  <div id="toastMsg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-2xl bg-slate-800 text-white text-sm font-bold shadow-xl"></div>
+
+  <script>
+    /* =========================================================================
+       資料設定：包含原題目（LEAVES -> BLUEBERRIES）與延伸練習關卡
+    ========================================================================= */
+    const LEVELS = [
+      {
+        id: 0,
+        title: "主題題目",
+        start: "LEAVES",
+        target: "BLUEBERRIES",
+        optimalSteps: 7,
+        hints: [
+          {
+            title: "線索 1：先比比看長度！",
+            body: "原本的 <strong>LEAVES</strong> 有 6 個字母，目標 <strong>BLUEBERRIES</strong> 有 11 個字母。光是補足長度差距，就至少需要請「小加」來 <strong>11 - 6 = 5 次</strong>！"
+          },
+          {
+            title: "線索 2：找找看誰是「不速之客」？",
+            body: "仔細檢查 LEAVES 裡的每個字母：<strong>A</strong> 和 <strong>V</strong> 在 BLUEBERRIES 裡面完全沒有出現！所以這兩個字母不可能留下來。"
+          },
+          {
+            title: "線索 3：用「小換」取代「先刪再加」！",
+            body: "保留順序相同的 <strong>L、E、E、S</strong>（共 4 個字）。把不要的 <strong>A</strong> 和 <strong>V</strong> 直接請「小換」換成目標需要的字母（只要 2 次，比先刪再加省了一半！），再加上 5 次「小加」，總共就是 <strong>2 + 5 = 7 次</strong>！"
+          }
+        ],
+        demoSteps: [
+          { op: 'insert', index: 0, letter: 'B', desc: '小加 在最前面加入 B' },
+          { op: 'insert', index: 2, letter: 'U', desc: '小加 在 L 後面加入 U' },
+          { op: 'replace', index: 4, letter: 'B', desc: '小換 把 A 替換成 B' },
+          { op: 'replace', index: 5, letter: 'E', desc: '小換 把 V 替換成 E' },
+          { op: 'insert', index: 6, letter: 'R', desc: '小加 在 E 後面加入 R' },
+          { op: 'insert', index: 7, letter: 'R', desc: '小加 再加入一個 R' },
+          { op: 'insert', index: 8, letter: 'I', desc: '小加 加入 I，完成 BLUEBERRIES！' }
+        ],
+        explanationHTML: `
+          <div class="space-y-2.5 bg-emerald-50/70 p-4 rounded-2xl border border-emerald-100">
+            <h4 class="font-black text-emerald-900">1. 為什麼不可能少於 7 次？</h4>
+            <p>我們可以先把兩個單字中<strong>順序相同、可以保留</strong>的字母對齊：</p>
+            <div class="font-tile bg-white p-3 rounded-xl border border-emerald-200 text-center tracking-widest text-base">
+              <div class="text-slate-400">_ <span class="text-emerald-600 font-bold">L</span> _ <span class="text-emerald-600 font-bold">E</span> <span class="text-orange-500 font-bold">A</span> <span class="text-orange-500 font-bold">V</span> _ _ _ <span class="text-emerald-600 font-bold">E</span> <span class="text-emerald-600 font-bold">S</span></div>
+              <div class="text-sky-800 font-bold">B <span class="text-emerald-600">L</span> U <span class="text-emerald-600">E</span> <span class="text-orange-600">B</span> <span class="text-orange-600">E</span> R R I <span class="text-emerald-600">E</span> <span class="text-emerald-600">S</span></div>
+            </div>
+            <p>因為 <strong>A</strong> 和 <strong>V</strong> 根本不在 BLUEBERRIES 裡，最多只能保留 <strong>4 個字母（L、E、E、S）</strong>。目標共有 11 個字母，扣掉保留的 4 個，剩下的 <strong>11 - 4 = 7 個位置</strong>，每個位置至少都需要 1 次操作（小加或小換）才能產生！</p>
+          </div>
+          <div class="space-y-2.5 bg-sky-50/70 p-4 rounded-2xl border border-sky-100">
+            <h4 class="font-black text-sky-900">2. 這在電腦科學裡叫什麼？</h4>
+            <p>這個題目源自國際運算思維挑戰賽（Bebras），背後對應的經典演算法概念叫做<strong>「編輯距離」（Levenshtein Distance / Edit Distance）</strong>。</p>
+            <p>它用來計算「把一個字串變成另一個字串，最少需要幾次插入、刪除或替換」。生活中有非常多應用：</p>
+            <ul class="list-disc list-inside space-y-1 text-slate-600">
+              <li><strong>拼字檢查</strong>：打錯字時，電腦會找「編輯距離最小」的單字建議給你。</li>
+              <li><strong>DNA 序列比對</strong>：生物資訊學用來比對兩段基因的相似程度。</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 1,
+        title: "暖身練習",
+        start: "CAT",
+        target: "COAT",
+        optimalSteps: 1,
+        hints: [
+          { title: "線索 1：觀察兩個字", body: "CAT 和 COAT 幾乎一模一樣，只差了中間的一個字母！" },
+          { title: "線索 2：該派誰上場？", body: "只需要請「小加」在 C 和 A 中間加入一個 <strong>O</strong> 就完成囉！" },
+          { title: "線索 3：答案呼之欲出", body: "最少只需要 <strong>1 次</strong>！" }
+        ],
+        demoSteps: [
+          { op: 'insert', index: 1, letter: 'O', desc: '小加 在 C 與 A 中間加入 O' }
+        ],
+        explanationHTML: `
+          <div class="md:col-span-2 bg-emerald-50/70 p-4 rounded-2xl border border-emerald-100 space-y-2">
+            <h4 class="font-black text-emerald-900">解析：CAT → COAT（最少 1 次）</h4>
+            <p>C、A、T 三個字母順序完全保留，只需請<strong>小加</strong>在 C 後面插入 O，1 次就能完成！</p>
+          </div>
+        `
+      },
+      {
+        id: 2,
+        title: "進階挑戰 1",
+        start: "WATER",
+        target: "BEAVER",
+        optimalSteps: 3,
+        hints: [
+          { title: "線索 1：找找共同保留的字母", body: "WATER 和 BEAVER 都有 <strong>A</strong>，而且結尾都是 <strong>E、R</strong>！" },
+          { title: "線索 2：處理前面的字母", body: "把 W 替換成 B（或先加 B 再換），再把 T 替換成 V，看看需要幾步？" },
+          { title: "線索 3：算算最少次數", body: "W→B（小換）、插入 E（小加）、T→V（小換），總共只要 <strong>3 次</strong>！" }
+        ],
+        demoSteps: [
+          { op: 'replace', index: 0, letter: 'B', desc: '小換 把 W 替換成 B' },
+          { op: 'insert', index: 1, letter: 'E', desc: '小加 在 B 後面加入 E' },
+          { op: 'replace', index: 3, letter: 'V', desc: '小換 把 T 替換成 V' }
+        ],
+        explanationHTML: `
+          <div class="md:col-span-2 bg-emerald-50/70 p-4 rounded-2xl border border-emerald-100 space-y-2">
+            <h4 class="font-black text-emerald-900">解析：WATER → BEAVER（最少 3 次）</h4>
+            <p>保留 <strong>A、E、R</strong> 三個共同字母，剩下的三個位置用 2 次「小換」（W→B、T→V）與 1 次「小加」（加入 E），共 <strong>3 次</strong>即為最佳解！</p>
+          </div>
+        `
+      },
+      {
+        id: 3,
+        title: "進階挑戰 2",
+        start: "SMILE",
+        target: "SIMPLE",
+        optimalSteps: 2,
+        hints: [
+          { title: "線索 1：不要被相似的拼法騙了！", body: "SMILE 和 SIMPLE 的 M 和 I 順序不一樣喔！觀察一下哪些字母順序一致？" },
+          { title: "線索 2：保留 S、I、L、E", body: "如果把 <strong>M</strong> 刪掉（或移到後面），我們其實只需要在 I 後面加 M 和 P...等等，還有更快的嗎？" },
+          { title: "線索 3：檢查最長共同子序列", body: "保留 <strong>S、M、L、E</strong>（4個字）：只要在 S 後面加 <strong>I</strong>（變成 SIMILE），再把第 4 個 I 換成 <strong>P</strong>（變成 SIMPLE）！只要 <strong>2 次</strong>！" }
+        ],
+        demoSteps: [
+          { op: 'insert', index: 1, letter: 'I', desc: '小加 在 S 後面加入 I → SIMILE' },
+          { op: 'replace', index: 3, letter: 'P', desc: '小換 把後面的 I 替換成 P → SIMPLE' }
+        ],
+        explanationHTML: `
+          <div class="md:col-span-2 bg-emerald-50/70 p-4 rounded-2xl border border-emerald-100 space-y-2">
+            <h4 class="font-black text-emerald-900">解析：SMILE → SIMPLE（最少 2 次）</h4>
+            <p>這題很巧妙！如果保留 <strong>S、M、L、E</strong> 四個字，只要先「小加」I 在 S 後面變成 <code>SIMILE</code>，再把原本的 I 用「小換」換成 P，就變成 <code>SIMPLE</code>，總共只要 <strong>2 次</strong>！</p>
+          </div>
+        `
+      }
+    ];
+
+    /* =========================================================================
+       應用程式狀態管理
+    ========================================================================= */
+    let currentLevelIdx = 0;
+    let tiles = [];             // 目前河邊的字母陣列
+    let history = [];           // 操作歷史紀錄 [{ prevTiles, op, desc, animal }]
+    let currentMode = 'insert'; // 'delete' | 'insert' | 'replace'
+    let pendingAction = null;   // 等待選字母的動作 { op, index }
+    let hintsRevealed = 0;
+    let hintsUnlocked = false;  // 第二頁思考錦囊是否已解鎖
+    const HINT_PASSWORD = '61399';
+    let bestScores = {};        // 記錄每關的最佳步數 { levelId: minSteps }
+    let soundEnabled = true;
+
+    /* =========================================================================
+       Web Audio API 簡易木頭音效（無須外部音檔）
+    ========================================================================= */
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'wood') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'delete') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.12);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === 'success') {
+          // 輕快三連音
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.09);
+            g.gain.setValueAtTime(0.18, now + i * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
+            o.start(now + i * 0.09);
+            o.stop(now + i * 0.09 + 0.25);
+          });
+        }
+      } catch (e) {
+        // 忽略不支援音訊的環境錯誤
+      }
+    }
+
+    /* =========================================================================
+       核心演算法：計算最長共同子序列 (LCS) 索引，用於「標示已對齊字母」輔助視覺
+    ========================================================================= */
+    function computeLCSMatches(srcArr, tgtArr) {
+      const m = srcArr.length;
+      const n = tgtArr.length;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          if (srcArr[i - 1] === tgtArr[j - 1]) {
+            dp[i][j] = dp[i - 1][j - 1] + 1;
+          } else {
+            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+          }
+        }
+      }
+
+      // 回溯找出匹配的索引集合
+      const srcMatched = new Set();
+      const tgtMatched = new Set();
+      let i = m, j = n;
+      while (i > 0 && j > 0) {
+        if (srcArr[i - 1] === tgtArr[j - 1]) {
+          srcMatched.add(i - 1);
+          tgtMatched.add(j - 1);
+          i--;
+          j--;
+        } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+          i--;
+        } else {
+          j--;
+        }
+      }
+      return { srcMatched, tgtMatched, count: dp[m][n] };
+    }
+
+    /* =========================================================================
+       初始化與關卡載入
+    ========================================================================= */
+    function loadLevel(idx) {
+      currentLevelIdx = idx;
+      const level = LEVELS[idx];
+      tiles = level.start.split('');
+      history = [];
+      hintsRevealed = 0;
+
+      // 更新文字內容
+      document.getElementById('storyStartWord').textContent = level.start;
+      document.getElementById('storyTargetWord').textContent = level.target;
+      document.getElementById('page2LevelBadge').textContent = `${level.start} → ${level.target}`;
+      document.getElementById('targetLen').textContent = level.target.length;
+      document.getElementById('expMinSteps').textContent = level.optimalSteps;
+      document.getElementById('explanationContent').innerHTML = level.explanationHTML;
+
+      // 重設介面狀態
+      document.getElementById('hintsContainer').innerHTML =
+        '<p class="text-slate-500 text-sm">卡關了，或不確定自己找到的是不是「最少」次數嗎？點擊上方按鈕，循序漸進獲得思考線索！</p>';
+      const btnHint = document.getElementById('btnNextHint');
+      btnHint.textContent = `打開下一個提示 (0/${level.hints.length})`;
+      btnHint.disabled = false;
+      btnHint.classList.remove('opacity-50', 'cursor-not-allowed');
+      document.getElementById('answerInput').value = '';
+      document.getElementById('answerFeedback').classList.add('hidden');
+      document.getElementById('explanationSection').classList.add('hidden');
+      document.getElementById('successBanner').classList.add('hidden');
+
+      updateBestDisplay();
+      setMode('insert');
+      renderAll();
+    }
+
+    function resetLevel() {
+      const level = LEVELS[currentLevelIdx];
+      tiles = level.start.split('');
+      history = [];
+      document.getElementById('successBanner').classList.add('hidden');
+      playSound('wood');
+      renderAll();
+    }
+
+    /* =========================================================================
+       工具模式切換（小刪 / 小加 / 小換）
+    ========================================================================= */
+    function setMode(mode) {
+      currentMode = mode;
+      const btnDel = document.getElementById('btnModeDelete');
+      const btnIns = document.getElementById('btnModeInsert');
+      const btnRep = document.getElementById('btnModeReplace');
+      const badge = document.getElementById('modeHintBadge');
+      const inst = document.getElementById('workspaceInstruction');
+
+      btnDel.classList.remove('selected-delete');
+      btnIns.classList.remove('selected-insert');
+      btnRep.classList.remove('selected-replace');
+
+      if (mode === 'delete') {
+        btnDel.classList.add('selected-delete');
+        badge.className = 'text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-green-100 text-green-800';
+        badge.textContent = '目前選擇：小刪（點選木牌刪除）';
+        if (inst) inst.textContent = '點選任意木頭字母牌即可將它刪除';
+      } else if (mode === 'insert') {
+        btnIns.classList.add('selected-insert');
+        badge.className = 'text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800';
+        badge.textContent = '目前選擇：小加（點選 + 加入字母）';
+        if (inst) inst.textContent = '點選木牌間的藍色 + 號放入新字母';
+      } else {
+        btnRep.classList.add('selected-replace');
+        badge.className = 'text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-orange-100 text-orange-800';
+        badge.textContent = '目前選擇：小換（點選木牌替換）';
+        if (inst) inst.textContent = '點選要更換的木頭字母牌';
+      }
+
+      renderWorkspace();
+    }
+
+    function updateBestDisplay() {
+      const level = LEVELS[currentLevelIdx];
+      const best = bestScores[level.id];
+      document.getElementById('bestCount').textContent = best !== undefined ? best : '--';
+    }
+
+    /* =========================================================================
+       畫面渲染：工作台木牌、目標對照列與歷史紀錄
+    ========================================================================= */
+    function renderAll() {
+      renderWorkspace();
+      renderHistory();
+    }
+
+    function renderWorkspace() {
+      const level = LEVELS[currentLevelIdx];
+      const targetArr = level.target.split('');
+      const showMatch = document.getElementById('toggleMatchHighlight').checked;
+      const { srcMatched, tgtMatched } = computeLCSMatches(tiles, targetArr);
+
+      // 更新計數與復原按鈕狀態
+      document.getElementById('stepCount').textContent = history.length;
+      document.getElementById('currentLen').textContent = tiles.length;
+      document.getElementById('btnUndo').disabled = history.length === 0;
+
+      // 1. 繪製目標單字木牌
+      const targetContainer = document.getElementById('targetTilesContainer');
+      targetContainer.innerHTML = '';
+      targetArr.forEach((ch, idx) => {
+        const div = document.createElement('div');
+        const matched = showMatch && tgtMatched.has(idx);
+        div.className = `target-tile font-tile font-bold w-8 h-9 sm:w-10 sm:h-11 rounded-lg flex items-center justify-center text-base sm:text-lg text-amber-950 ${matched ? 'tile-matched' : ''}`;
+        div.textContent = ch;
+        targetContainer.appendChild(div);
+      });
+
+      // 2. 繪製目前河邊木牌與插槽
+      const currentContainer = document.getElementById('currentTilesContainer');
+      currentContainer.innerHTML = '';
+      currentContainer.classList.remove('mode-delete', 'mode-replace');
+      if (currentMode === 'delete') currentContainer.classList.add('mode-delete');
+      if (currentMode === 'replace') currentContainer.classList.add('mode-replace');
+
+      // 建立插入點按鈕輔助函式
+      const createInsertSlot = (insertIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = '在此加入字母';
+        btn.className = 'insert-slot w-7 h-10 sm:w-8 sm:h-12 rounded-xl bg-blue-100 text-blue-700 border-2 border-dashed border-blue-400 font-black text-lg flex items-center justify-center cursor-pointer mx-0.5';
+        btn.textContent = '+';
+        btn.onclick = () => openLetterModal('insert', insertIdx);
+        return btn;
+      };
+
+      if (currentMode === 'insert') {
+        currentContainer.appendChild(createInsertSlot(0));
+      }
+
+      if (tiles.length === 0 && currentMode !== 'insert') {
+        const emptyHint = document.createElement('div');
+        emptyHint.className = 'text-xs sm:text-sm font-bold text-amber-700 py-3';
+        emptyHint.textContent = '河邊目前沒有字母牌了，請選擇「小加」來放入新字母！';
+        currentContainer.appendChild(emptyHint);
+      }
+
+      tiles.forEach((ch, idx) => {
+        const tileBtn = document.createElement('button');
+        tileBtn.type = 'button';
+        const matched = showMatch && srcMatched.has(idx);
+        tileBtn.className = `wood-tile font-tile font-bold w-11 h-14 sm:w-14 sm:h-16 rounded-xl flex items-center justify-center text-2xl sm:text-3xl text-slate-900 mx-0.5 ${matched ? 'tile-matched' : ''}`;
+        tileBtn.textContent = ch;
+
+        if (currentMode === 'delete') {
+          tileBtn.title = `刪除 ${ch}`;
+          tileBtn.onclick = () => handleDeleteTile(idx);
+        } else if (currentMode === 'replace') {
+          tileBtn.title = `替換 ${ch}`;
+          tileBtn.onclick = () => openLetterModal('replace', idx);
+        } else {
+          tileBtn.onclick = () => showToast('請點選木牌旁邊的藍色「+」號加入字母，或切換到小刪／小換！');
+        }
+
+        currentContainer.appendChild(tileBtn);
+
+        if (currentMode === 'insert') {
+          currentContainer.appendChild(createInsertSlot(idx + 1));
+        }
+      });
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      const countEl = document.getElementById('historyCount');
+      countEl.textContent = `${history.length} 次`;
+
+      if (history.length === 0) {
+        list.innerHTML = '<p class="text-slate-400 text-xs text-center py-8">尚未有動物回到河邊。<br>請點選上方工具開始操作木牌！</p>';
+        return;
+      }
+
+      list.innerHTML = '';
+      history.forEach((item, idx) => {
+        const row = document.createElement('div');
+        const badgeColor =
+          item.op === 'delete' ? 'bg-green-100 text-green-800' :
+          item.op === 'insert' ? 'bg-blue-100 text-blue-800' :
+          'bg-orange-100 text-orange-800';
+
+        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs sm:text-sm';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="font-tile font-bold text-slate-400 w-5">#${idx + 1}</span>
+            <span class="px-2 py-0.5 rounded-md font-bold text-xs ${badgeColor}">${item.animal}</span>
+            <span class="text-slate-700 font-medium">${item.desc}</span>
+          </div>
+          <span class="font-tile font-bold text-slate-500 text-xs tracking-wider">${item.afterWord}</span>
+        `;
+        list.appendChild(row);
+      });
+      list.scrollTop = list.scrollHeight;
+    }
+
+    /* =========================================================================
+       操作執行：刪除、加入、替換、復原與過關檢查
+    ========================================================================= */
+    function handleDeleteTile(index) {
+      const prevTiles = [...tiles];
+      const removed = tiles[index];
+      tiles.splice(index, 1);
+
+      history.push({
+        prevTiles,
+        op: 'delete',
+        animal: '小刪',
+        desc: `刪除了第 ${index + 1} 個字母 ${removed}`,
+        afterWord: tiles.join('') || '(空)'
+      });
+
+      playSound('delete');
+      renderAll();
+      checkWinCondition();
+    }
+
+    function openLetterModal(op, index) {
+      pendingAction = { op, index };
+      const level = LEVELS[currentLevelIdx];
+      const modal = document.getElementById('letterModal');
+      const title = document.getElementById('modalTitle');
+
+      title.textContent = op === 'insert'
+        ? '小加：請選擇要加入的字母'
+        : `小換：要把「${tiles[index]}」替換成哪個字母？`;
+
+      // 快速選擇：目標單字中不重複的字母
+      const quickWrap = document.getElementById('quickLetters');
+      quickWrap.innerHTML = '';
+      const uniqueTargetLetters = [...new Set(level.target.split(''))];
+      uniqueTargetLetters.forEach((ch) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wood-tile font-tile font-bold w-10 h-10 rounded-xl text-lg text-slate-900 flex items-center justify-center cursor-pointer';
+        btn.textContent = ch;
+        btn.onclick = () => applyLetterAction(ch);
+        quickWrap.appendChild(btn);
+      });
+
+      // 完整 A-Z 鍵盤
+      const allWrap = document.getElementById('allLetters');
+      allWrap.innerHTML = '';
+      for (let c = 65; c <= 90; c++) {
+        const ch = String.fromCharCode(c);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'py-2 rounded-lg bg-slate-100 hover:bg-amber-200 font-tile font-bold text-slate-800 transition cursor-pointer';
+        btn.textContent = ch;
+        btn.onclick = () => applyLetterAction(ch);
+        allWrap.appendChild(btn);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLetterModal() {
+      pendingAction = null;
+      const modal = document.getElementById('letterModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyLetterAction(letter) {
+      if (!pendingAction) return;
+      const { op, index } = pendingAction;
+      const prevTiles = [...tiles];
+
+      if (op === 'insert') {
+        tiles.splice(index, 0, letter);
+        history.push({
+          prevTiles,
+          op: 'insert',
+          animal: '小加',
+          desc: `在第 ${index + 1} 個位置加入 ${letter}`,
+          afterWord: tiles.join('')
+        });
+      } else if (op === 'replace') {
+        const oldChar = tiles[index];
+        if (oldChar === letter) {
+          closeLetterModal();
+          showToast('選擇了相同的字母，不算一次操作喔！');
+          return;
+        }
+        tiles[index] = letter;
+        history.push({
+          prevTiles,
+          op: 'replace',
+          animal: '小換',
+          desc: `把 ${oldChar} 替換成 ${letter}`,
+          afterWord: tiles.join('')
+        });
+      }
+
+      closeLetterModal();
+      playSound('wood');
+      renderAll();
+      checkWinCondition();
+    }
+
+    function undoStep() {
+      if (history.length === 0) return;
+      const last = history.pop();
+      tiles = last.prevTiles;
+      document.getElementById('successBanner').classList.add('hidden');
+      playSound('wood');
+      renderAll();
+    }
+
+    function checkWinCondition() {
+      const level = LEVELS[currentLevelIdx];
+      const banner = document.getElementById('successBanner');
+
+      if (tiles.join('') === level.target) {
+        const steps = history.length;
+        if (bestScores[level.id] === undefined || steps < bestScores[level.id]) {
+          bestScores[level.id] = steps;
+          updateBestDisplay();
+        }
+
+        const titleEl = document.getElementById('successTitle');
+        const descEl = document.getElementById('successDesc');
+
+        if (steps <= level.optimalSteps) {
+          titleEl.textContent = `🏆 完美通關！只用了最少次數 ${steps} 次！`;
+          descEl.textContent = '你找到了最佳解法！快到下方輸入答案並解鎖「運算思維大解密」吧！';
+          launchConfetti();
+        } else {
+          titleEl.textContent = `🎉 成功排出 ${level.target}！（共使用 ${steps} 次）`;
+          descEl.textContent = `做得很好！不過動物們還可以更省力喔（可以少於 ${steps} 次），試著按「再挑戰一次」挑戰更少次數吧！`;
+        }
+
+        banner.classList.remove('hidden');
+        playSound('success');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    /* =========================================================================
+       分頁切換與第二頁密碼解鎖控制
+    ========================================================================= */
+    function switchPage(pageNum) {
+      const p1 = document.getElementById('page1');
+      const p2 = document.getElementById('page2');
+      const tab1 = document.getElementById('tabPage1');
+      const tab2 = document.getElementById('tabPage2');
+
+      if (pageNum === 1) {
+        p1.classList.remove('hidden');
+        p2.classList.add('hidden');
+        tab1.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm sm:text-base font-black transition bg-sky-600 text-white shadow-sm';
+        tab2.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition text-slate-600 hover:bg-indigo-50 hover:text-indigo-700';
+      } else {
+        p1.classList.add('hidden');
+        p2.classList.remove('hidden');
+        tab1.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition text-slate-600 hover:bg-sky-50 hover:text-sky-700';
+        tab2.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm sm:text-base font-black transition bg-indigo-600 text-white shadow-sm';
+
+        // 若尚未解鎖，自動聚焦密碼輸入框
+        if (!hintsUnlocked) {
+          document.getElementById('passwordError').classList.add('hidden');
+          setTimeout(() => document.getElementById('hintPasswordInput').focus(), 50);
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function unlockHints() {
+      const input = document.getElementById('hintPasswordInput');
+      const errBox = document.getElementById('passwordError');
+      const val = input.value.trim();
+
+      if (val === HINT_PASSWORD) {
+        hintsUnlocked = true;
+        errBox.classList.add('hidden');
+        input.value = '';
+        document.getElementById('hintLockScreen').classList.add('hidden');
+        document.getElementById('hintUnlockedContent').classList.remove('hidden');
+        document.getElementById('tabPage2').textContent = '🔓 第二頁：思考引導錦囊';
+        playSound('success');
+        showToast('🔓 密碼正確！已解鎖思考引導錦囊');
+      } else {
+        errBox.textContent = '❌ 密碼錯誤，請再確認一次！';
+        errBox.classList.remove('hidden');
+        input.select();
+        playSound('delete');
+      }
+    }
+
+    function lockHints() {
+      hintsUnlocked = false;
+      document.getElementById('hintUnlockedContent').classList.add('hidden');
+      document.getElementById('hintLockScreen').classList.remove('hidden');
+      document.getElementById('tabPage2').textContent = '🔒 第二頁：思考引導錦囊';
+      document.getElementById('passwordError').classList.add('hidden');
+      playSound('wood');
+      showToast('🔒 已重新上鎖思考引導錦囊');
+    }
+
+    /* =========================================================================
+       階層式思考提示
+    ========================================================================= */
+    function revealNextHint() {
+      const level = LEVELS[currentLevelIdx];
+      if (hintsRevealed >= level.hints.length) return;
+
+      const container = document.getElementById('hintsContainer');
+      if (hintsRevealed === 0) container.innerHTML = '';
+
+      const hint = level.hints[hintsRevealed];
+      const card = document.createElement('div');
+      card.className = 'p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200 animate-pop';
+      card.innerHTML = `
+        <div class="font-bold text-indigo-900 text-xs mb-1">✨ ${hint.title}</div>
+        <div class="text-slate-700 leading-relaxed">${hint.body}</div>
+      `;
+      container.appendChild(card);
+
+      hintsRevealed++;
+      const btn = document.getElementById('btnNextHint');
+      if (hintsRevealed >= level.hints.length) {
+        btn.textContent = `已顯示全部提示 (${hintsRevealed}/${level.hints.length})`;
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        btn.textContent = `打開下一個提示 (${hintsRevealed}/${level.hints.length})`;
+      }
+      playSound('wood');
+    }
+
+    /* =========================================================================
+       答案檢核與解析展開
+    ========================================================================= */
+    function checkFinalAnswer() {
+      const level = LEVELS[currentLevelIdx];
+      const val = parseInt(document.getElementById('answerInput').value, 10);
+      const fb = document.getElementById('answerFeedback');
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-800', 'bg-amber-100', 'text-amber-900');
+
+      if (isNaN(val) || val <= 0) {
+        fb.classList.add('bg-amber-100', 'text-amber-900');
+        fb.textContent = '請先輸入一個正整數喔！';
+        return;
+      }
+
+      if (val === level.optimalSteps) {
+        fb.classList.add('bg-emerald-100', 'text-emerald-900');
+        fb.innerHTML = `🎉 答對了！最少需要 <strong>${level.optimalSteps} 次</strong>！下方已為你解鎖「運算思維大解密」。`;
+        playSound('success');
+        launchConfetti();
+        openExplanationSection();
+      } else if (val < level.optimalSteps) {
+        fb.classList.add('bg-rose-100', 'text-rose-800');
+        fb.textContent = `🤔 ${val} 次好像不太夠喔！想想看兩個單字的長度差距與不相同的字母，試著在上方工作台驗證看看！`;
+        playSound('delete');
+      } else {
+        fb.classList.add('bg-amber-100', 'text-amber-900');
+        fb.textContent = `💡 ${val} 次雖然可以完成，但還能更少喔！試著前往第二頁解鎖「思考引導錦囊」，或看看能不能把先刪再加改成「小換」。`;
+        playSound('delete');
+      }
+    }
+
+    function openExplanationSection() {
+      const sec = document.getElementById('explanationSection');
+      sec.classList.remove('hidden');
+      sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /* =========================================================================
+       輔助工具：Toast 訊息與慶祝紙花
+    ========================================================================= */
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function launchConfetti() {
+      const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece rounded-sm';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.width = (8 + Math.random() * 6) + 'px';
+        piece.style.height = (8 + Math.random() * 6) + 'px';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = (Math.random() * 0.5) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3200);
+      }
+    }
+
+    /* =========================================================================
+       事件綁定與啟動
+    ========================================================================= */
+    document.getElementById('levelSelect').addEventListener('change', (e) => {
+      loadLevel(parseInt(e.target.value, 10));
+    });
+
+    document.getElementById('toggleMatchHighlight').addEventListener('change', () => {
+      renderWorkspace();
+    });
+
+    document.getElementById('soundToggle').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? '已開啟音效' : '已靜音');
+    });
+
+    // 點擊彈窗背景關閉
+    document.getElementById('letterModal').addEventListener('click', (e) => {
+      if (e.target.id === 'letterModal') closeLetterModal();
+    });
+
+    // 支援 Enter 鍵檢查答案
+    document.getElementById('answerInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkFinalAnswer();
+    });
+
+    // 支援 Enter 鍵解鎖第二頁密碼
+    document.getElementById('hintPasswordInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') unlockHints();
+    });
+
+    // 頁面載入後啟動主題關卡
+    window.onload = function () {
+      loadLevel(0);
+    };
+  </script>
+</body>
+</html>
