@@ -15,6 +15,245 @@
   --av3-operator: #59C059; --av3-operator-d: #389438;
   --av3-var: #FF8C1A;      --av3-var-d: #DB6E00;
   --av3-pen: #0FBD8C;      --av3-pen-d: #0B8E69;
+
+  /* 規則 02：覆寫舊暗色系頁面殘留之淺色文字變數，確保淺底深字高對比 (WCAG AA) */
+  --text: #3B2F2F;
+  --ink: #3B2F2F;
+  --muted: #5D534A;
+  --sub: #5D534A;
+  --cyan: #0369a1;
+  --emerald: #047857;
+  --amber: #b45309;
+}
+
+/* ==================== 規則 02：高對比可讀性保底樣式層 ==================== */
+header h1,
+.hero h1 {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #3B2F2F !important;
+  color: #3B2F2F !important;
+}
+
+/* 搬移至頁首下方的 XP 進度條卡片高對比承接 */
+.av3-xp-carrier .quest-bar,
+.av3-xp-carrier .xp-bar-box,
+.av3-xp-carrier .xp-box {
+  margin-top: 0 !important;
+  padding: 14px 18px !important;
+  background: #FFFDF7 !important;
+  border: 2px solid #93c5fd !important;
+  border-radius: 16px !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.1) !important;
+  color: #1e293b !important;
+}
+.av3-xp-carrier .xp-head,
+.av3-xp-carrier .xp-head span {
+  color: #1e293b !important;
+  font-weight: 800 !important;
+}
+.av3-xp-carrier .xp-track {
+  background: #e2e8f0 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+.av3-xp-carrier .badge-item,
+.av3-xp-carrier .bdg {
+  background: #f1f5f9 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+.av3-xp-carrier .badge-item.unlocked,
+.av3-xp-carrier .bdg.unlocked,
+.av3-xp-carrier .bdg.on,
+.av3-xp-carrier .bdg.lit {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25) !important;
+}
+
+/* 舊暗色頁頁籤、單元按鈕、模式切換與任務橫幅高對比修正 */
+.tabs {
+  background: #FFFDF7 !important;
+  border: 1.5px solid #bfdbfe !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08) !important;
+}
+.tabs .tab-btn {
+  color: #334155 !important;
+  background: transparent !important;
+}
+.tabs .tab-btn:hover {
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+}
+.tabs .tab-btn.active {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+  color: #ffffff !important;
+  border-color: #1d4ed8 !important;
+}
+
+.u-btn,
+.unit-btn {
+  background: #FFFDF7 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #1e293b !important;
+}
+.u-btn:hover,
+.unit-btn:hover {
+  border-color: #3b82f6 !important;
+  background: #eff6ff !important;
+}
+.u-btn.active,
+.unit-btn.active {
+  background: #dbeafe !important;
+  border-color: #2563eb !important;
+  color: #1e3a8a !important;
+}
+.u-btn .u-key,
+.unit-btn .u-key {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+}
+.u-btn.active .u-key,
+.unit-btn.active .u-key {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+.u-btn .u-name,
+.unit-btn .u-name { color: #0f172a !important; }
+.u-btn .u-sub,
+.unit-btn .u-sub  { color: #475569 !important; }
+
+.mode-switch {
+  background: #e2e8f0 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+.mode-btn { color: #334155 !important; }
+.mode-btn.active-good { background: #dcfce7 !important; color: #15803d !important; }
+.mode-btn.active-bad  { background: #fee2e2 !important; color: #b91c1c !important; }
+
+.mission-banner {
+  background: #fffbeb !important;
+  border: 1.5px solid #f59e0b !important;
+  color: #92400e !important;
+}
+.mission-banner.done {
+  background: #dcfce7 !important;
+  border-color: #16a34a !important;
+  color: #14532d !important;
+}
+
+.stage-controls {
+  background: #f8fafc !important;
+  border: 1.5px solid #cbd5e1 !important;
+}
+.ctrl-grp { color: #1e293b !important; }
+.mini-btn {
+  background: #eff6ff !important;
+  border: 1.5px solid #3b82f6 !important;
+  color: #1d4ed8 !important;
+}
+.mini-btn:hover {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+.card .sec-title,
+.card h2,
+.card h3,
+.qcard h4,
+.info-head h3,
+.stage-head h2 { color: #1e293b !important; }
+.card p,
+.cmp-box p,
+.fc-legend,
+.info-meta,
+.ctrl-group { color: #334155 !important; }
+.info-meta a { color: #1d4ed8 !important; font-weight: 700; }
+.panel {
+  background: #FFFDF7 !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+.cmp-bad {
+  background: #fef2f2 !important;
+  border: 1.5px solid #fecaca !important;
+}
+.cmp-good {
+  background: #f0fdf4 !important;
+  border: 1.5px solid #bbf7d0 !important;
+}
+.cmp-bad h4 { color: #b91c1c !important; }
+.cmp-good h4 { color: #15803d !important; }
+
+.main-tabs {
+  background: #FFFDF7 !important;
+  border: 1.5px solid #bfdbfe !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08) !important;
+}
+.main-tabs .mtab {
+  color: #334155 !important;
+  background: transparent !important;
+}
+.main-tabs .mtab:hover {
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+}
+.main-tabs .mtab.active {
+  background: linear-gradient(135deg, #2563eb, #3b82f6) !important;
+  border-color: #1d4ed8 !important;
+  color: #ffffff !important;
+}
+.mbtn {
+  background: #FFFDF7 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #1e293b !important;
+}
+.mbtn:hover { background: #eff6ff !important; border-color: #3b82f6 !important; color: #1d4ed8 !important; }
+.mbtn .mkey {
+  background: #e0f2fe !important;
+  border-color: #93c5fd !important;
+  color: #0369a1 !important;
+}
+.mbtn .mtitle { color: #0f172a !important; }
+.mbtn .msub { color: #475569 !important; }
+.mbtn.active,
+.mbtn.on { background: #2563eb !important; border-color: #1d4ed8 !important; color: #ffffff !important; }
+.mbtn.active .mkey,
+.mbtn.on .mkey { background: #fde047 !important; border-color: #f59e0b !important; color: #1e293b !important; }
+.mbtn.active .mtitle,
+.mbtn.on .mtitle { color: #ffffff !important; }
+.mbtn.active .msub,
+.mbtn.on .msub { color: #dbeafe !important; }
+
+.ver-toggle {
+  background: #e2e8f0 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+.ver-toggle .vt { color: #334155 !important; }
+.ver-toggle .vt.opt.active { background: #dcfce7 !important; color: #15803d !important; }
+.ver-toggle .vt.bug.active { background: #fee2e2 !important; color: #b91c1c !important; }
+.mprog {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border: 1px solid #f59e0b !important;
+}
+.ctrl-group label {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+.fc-tabs button,
+.flow-tabs button {
+  background: #FFFDF7 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #1e293b !important;
+}
+.fc-tabs button.active,
+.flow-tabs button.active {
+  background: #2563eb !important;
+  border-color: #1d4ed8 !important;
+  color: #ffffff !important;
 }
 
 /* 1. Scratch 3.0 Visual Blocks (self-contained inside tooltip & modal) */

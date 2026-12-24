@@ -1,49 +1,28 @@
-# nkes_angel 互動教學網頁設計規則（v3.0 最新標準）
+# `nkes_angel` 互動教學網頁設計規則總索引（v3.1 模組化原子規則版）
 
-凡建立、擴充或重構 `D:\fo01king\antigravity\web\nkes_angel\` 下的所有互動教學網頁（含 Scratch 3.0 互動教室、動畫與分鏡工具、程式演算法教學等），**一律以本最新版規則（v3.0）為核心設計標準**：
+本分類之設計規則已拆分為 **12 條單一職責的超細原子規則**，存放於 `.agents/rules/`（由 Antigravity 原生自動發現且**僅作用於 `nkes_angel/` 目錄**，不影響 `nkes_maker/`）。
 
-## 一、極簡中心焦點頁首規範（Clean Hero Header）
+> 需要調整任一細節時，只需單獨修改對應的小規則檔案即可，互不干擾。
 
-- 頁首 `<header>` **僅保留** 蛙雞皇冠 IP 主角插畫（由 `frog-chicken-theme.js` 自動掛載）與 **置中主標題 `<h1>`**。
-- **一律刪除／不顯示** 以下頁首冗余欄位，讓視覺聚焦於主角與教學操作：
-  - ❌ 頁首標籤列（badges / pills / 專案編號與快捷鍵提示標籤）
-  - ❌ 頁首副標題長段說明文字（`header p`）
-  - ❌ 頁首按鈕列（hero buttons / 外部連結與下載按鈕列）
+## 原子規則清單（共 12 條）
 
-## 二、三大核心教學互動方向
+| 啟用 | 編號 | 規則檔 | 單一職責摘要 |
+| :---: | :---: | :--- | :--- |
+| `[x]` | **01** | [01-theme-frog-chicken.md](./.agents/rules/01-theme-frog-chicken.md) | 可愛蛙雞手繪教育風配色、方格紙底紋、IP 插畫與 `frog-chicken-theme.css/js` |
+| `[x]` | **02** | [02-typography-and-contrast.md](./.agents/rules/02-typography-and-contrast.md) | `Noto Sans TC` 字型規範與高對比可讀性保底（修正舊暗色頁透明 `h1` 與白字淺底） |
+| `[x]` | **03** | [03-clean-hero-header.md](./.agents/rules/03-clean-hero-header.md) | 極簡中心焦點頁首：`<header>` 只留蛙雞 IP 與置中 `<h1>`，移除標籤／副標／按鈕列 |
+| `[x]` | **04** | [04-interactive-stage-480x360.md](./.agents/rules/04-interactive-stage-480x360.md) | 480×360 即時互動舞台、原版地雷 vs 優化標準切換、快捷鍵 `1~N` 與 XP 勳章 |
+| `[x]` | **05** | [05-drag-block-quest-3level.md](./.agents/rules/05-drag-block-quest-3level.md) | 拖曳積木三關任務燈箱（3 階提示／拖曳排序含地雷／WYSIWYG 即時舞台／嚴格鎖關） |
+| `[x]` | **06** | [06-svg-flowchart.md](./.agents/rules/06-svg-flowchart.md) | 純離線雙軌標準 SVG 程式流程圖（起點／處理／判斷／跨軌／結束符號） |
+| `[x]` | **07** | [07-flowchart-hover-bubble.md](./.agents/rules/07-flowchart-hover-bubble.md) | 流程圖節點滑鼠懸停（手機點擊）智慧定位泡泡，顯示對應 Scratch 3.0 彩色積木 |
+| `[x]` | **08** | [08-infographic-overview.md](./.agents/rules/08-infographic-overview.md) | 重點整理總覽資訊圖表（高解析 PNG 嵌入與一鍵下載） |
+| `[x]` | **09** | [09-no-role-image-gallery.md](./.agents/rules/09-no-role-image-gallery.md) | 版面禁令 A：移除各單元下方「教學文件對應角色資訊圖片」區塊 |
+| `[x]` | **10** | [10-no-reference-links.md](./.agents/rules/10-no-reference-links.md) | 版面禁令 B：移除頁面底部「相關參考網頁與延伸學習資源」區塊 |
+| `[x]` | **11** | [11-admin-notes-tab.md](./.agents/rules/11-admin-notes-tab.md) | 加密管理員筆記頁籤（`admin-notes.js`：PBKDF2＋AES-256-GCM＋Closed Shadow DOM） |
+| `[x]` | **12** | [12-offline-rwd-and-publish.md](./.agents/rules/12-offline-rwd-and-publish.md) | 純前端離線 0 Token、RWD、0 console error 驗收、首頁補卡與 GitHub 自動同步 |
 
-1. **互動遊戲學習（玩遊戲就學會）＋ 三關拖曳積木任務燈箱（必備）**
-   - 以遊戲化任務、即時操作回饋、進度條與勳章成就機制包裝學習目標，支援「親手觸發原版地雷 → 切換優化版驗證」。
-   - **三關拖曳積木任務燈箱（WYSIWYG）**：每個教學網頁皆須在導覽列或進度橫幅提供「🧩 拖曳積木三關任務」燈箱入口，並內建以下完整功能：
-     - **三關循序漸進任務關卡**：結合本頁核心程式邏輯，提供可拖曳的 Scratch 3.0 彩色積木（含正確積木與原版地雷干擾積木）。
-     - **多段漸進提示**：每關提供 3 階漸進提示按鈕（`💡 觀看提示 (0/3)`）與即時除錯診斷訊息。
-     - **可拖曳積木與自由排序**：支援滑鼠拖曳加入／上下重排／拖回刪除，並提供點擊加入與 `▲/▼/✕` 觸控輔助按鈕。
-     - **所見即所得（WYSIWYG）燈箱即時舞台**：右側內建 480×360 即時模擬舞台，每次拖放或調整積木順序立即自動重跑演出對／錯結果與變數監控。
-     - **嚴格鎖關／解鎖機制**：預設僅解鎖第 1 關，必須完成前一關才解鎖下一關（點擊未解鎖關卡時搖晃並提示），進度自動寫入 `localStorage` 並附「🔄 重置進度」按鈕。
+## 對應共用前端套件
 
-2. **程式流程圖 ＋ 節點滑鼠懸停積木泡泡（必備）**
-   - 每個主題或核心角色皆須內建純離線標準 SVG 程式流程圖（優先採雙軌架構：本尊主控軌 ∥ 分身／事件平行軌）。
-   - 使用標準流程圖符號：開始／事件膠囊、處理矩形、判斷菱形、子程序雙邊框、迴圈回跳箭頭與結束膠囊。
-   - **滑鼠懸停積木泡泡（Hover Tooltip）**：每個流程圖方塊／節點在滑鼠移入（`hover`，手機／平板支援點擊）時，必須彈出智慧定位（自動避開螢幕四邊界）的浮動泡泡，直接顯示該節點相對應的 **Scratch 3.0 彩色積木組合** 與一句白話教學註解。
-
-3. **重點整理的資訊圖片**
-   - 產出並嵌入高解析度重點整理總覽資訊圖表（PNG），涵蓋知識架構、原版 vs 優化對照、核心公式與黃金法則。
-   - 網頁內可支援檢視與一鍵下載。
-
-## 三、移除冗餘區塊規範（精簡版面）
-
-- **❌ 不顯示「教學文件對應角色資訊圖片」區塊**：刪除各單元下方個別角色資訊圖卡（如 `.hs-role-sec` 等）與其附屬單圖燈箱。
-- **❌ 不顯示「相關參考網頁與延伸學習資源」區塊**：刪除頁面底部的外部參考連結卡片區塊（如 `.hs-ref-sec` 等），維持課堂專注度與簡潔版面。
-
-## 四、視覺設計規範（可愛蛙雞手繪教育風）
-
-- **全站統一風格**：一律採用 [DESIGN_SPEC.md](../DESIGN_SPEC.md) 定義之 **「可愛蛙雞風格（Hand-drawn EdTech Style）」**：
-  - **配色**：暖和鵝黃背景 `#FDF7E1` 搭配淺藍色微型方格底紋、程式事件黃 `#FFD35E` 為主色、動作邏輯藍 `#6CA6FD` 為輔助色。
-  - **版面與 IP 焦點**：中心焦點式構圖，將水彩手繪質感「配戴雞頭套與皇冠的青蛙 IP 角色（`assets/frog-chicken-mascot.png`）」居中，搭配環繞放射狀浮動 Scratch 彩色凹凸積木與圓角變量框。
-  - **字型**：Google Fonts `Noto Sans TC`（標題 Bold 字距 `+2%`，內文 Regular 行高 `1.6`），並引入共用主題 `assets/frog-chicken-theme.css` 與 `assets/frog-chicken-theme.js`。
-- **加密管理員筆記頁籤**：透過共用 `frog-chicken-theme.js` 自動掛載 `assets/admin-notes.js`，每頁皆具備「本頁互動教材 ∥ 管理員筆記（支援 `Ctrl+V` 直接貼截圖與文字）」雙頁籤，採零明文 PBKDF2 雜湊驗證、AES-256-GCM 靜態加密、Closed Shadow DOM 與 F12 自動上鎖保護。
-
-## 五、發佈與同步規範
-
-- 所有教材網頁維持純前端離線可用（0 Token、RWD 支援手機與桌機）。
-- 新增或修改後，務必同步更新總站 `web/index.html` 與分類首頁 `web/nkes_angel/index.html` 卡片，並執行 `D:\fo01king\antigravity\scripts\sync_web_to_github.ps1` 推送至 GitHub。
+- 視覺與管理員筆記：`../../assets/frog-chicken-theme.css`、`../../assets/frog-chicken-theme.js`（自動載入 `admin-notes.js`）
+- v3.1 互動與對比度增強：`../../assets/angel-v3-kit.css`、`../../assets/angel-v3-kit.js`
+- 全站視覺設計規格：[../DESIGN_SPEC.md](../DESIGN_SPEC.md)
