@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧭 5 分鐘入門診斷分流 ＋ 個人學習護照｜南崁小天使 nkes_angel</title>
+<style>
+  :root {
+    --bg-cream: #FDF7E1;
+    --bg-grid: rgba(217, 179, 108, 0.22);
+    --card-bg: #FFFFFF;
+    --ink: #1E293B;
+    --ink-sub: #475569;
+    --line: #CBD5E1;
+    --line-dark: #334155;
+    --blue: #2563EB;
+    --blue-soft: #EFF6FF;
+    --gold: #F59E0B;
+    --gold-soft: #FEF3C7;
+    --green: #16A34A;
+    --green-soft: #DCFCE7;
+    --red: #DC2626;
+    --red-soft: #FEE2E2;
+    --purple: #7C3AED;
+    --purple-soft: #F3E8FF;
+    --pink: #DB2777;
+    --radius: 18px;
+    --shadow: 0 8px 24px rgba(30, 41, 59, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    color: var(--ink);
+    background-color: var(--bg-cream);
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 26px 26px;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  .pp-header {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    border-bottom: 3px dashed #D97706;
+    padding: 16px 20px;
+  }
+  .pp-head-in {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .pp-brand { display: flex; align-items: center; gap: 14px; }
+  .pp-brand img {
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 3px solid #D97706; background: #fff; object-fit: cover;
+  }
+  .pp-brand h1 { margin: 0; font-size: 1.55rem; color: #1E293B; font-weight: 900; letter-spacing: -0.01em; }
+  .pp-brand p { margin: 2px 0 0; font-size: 0.88rem; color: #78350F; font-weight: 700; }
+
+  .pp-nav-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pp-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 15px; border-radius: 999px; border: 2px solid var(--line-dark);
+    background: #fff; color: var(--ink); font-weight: 800; font-size: 0.86rem;
+    text-decoration: none; cursor: pointer; font-family: inherit;
+    transition: transform .12s ease, box-shadow .12s ease;
+    box-shadow: 0 2px 0 var(--line-dark);
+  }
+  .pp-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 0 var(--line-dark); }
+  .pp-btn.primary { background: var(--blue); color: #fff; border-color: #1E40AF; box-shadow: 0 2px 0 #1E40AF; }
+  .pp-btn.gold { background: #FCD34D; color: #1E293B; }
+  .pp-btn.green { background: #16A34A; color: #fff; border-color: #14532D; box-shadow: 0 2px 0 #14532D; }
+  .pp-btn.purple { background: #7C3AED; color: #fff; border-color: #4C1D95; box-shadow: 0 2px 0 #4C1D95; }
+  .pp-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  main { max-width: 1200px; margin: 20px auto 48px; padding: 0 16px; }
+
+  /* Profile strip (zero PII) */
+  .profile-bar {
+    background: #fff; border: 2px solid var(--line-dark); border-radius: 16px;
+    padding: 12px 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .profile-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pf-group { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 800; color: #1E3A8A; }
+  .pf-input {
+    border: 2px solid #CBD5E1; border-radius: 10px; padding: 6px 10px;
+    font-size: 0.88rem; font-weight: 800; color: var(--ink); font-family: inherit;
+    width: 105px; background: #F8FAFC;
+  }
+  .pf-input:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .pf-note { font-size: 0.78rem; color: #15803D; background: #F0FDF4; border: 1.5px solid #86EFAC; padding: 4px 10px; border-radius: 999px; font-weight: 800; }
+
+  /* Mode Tabs */
+  .mode-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+    background: #fff; padding: 8px; border-radius: 16px;
+    border: 2px solid var(--line-dark); box-shadow: var(--shadow);
+  }
+  .mode-tab {
+    flex: 1 1 210px; padding: 11px 14px; border: 2px solid transparent; border-radius: 12px;
+    background: transparent; color: var(--ink); font-weight: 900; font-size: 0.94rem;
+    cursor: pointer; font-family: inherit; transition: all .15s ease;
+  }
+  .mode-tab:hover { background: #F1F5F9; }
+  .mode-tab.active { background: var(--blue); color: #fff; border-color: #1E3A8A; box-shadow: 0 3px 0 #1E3A8A; }
+  .mode-panel { display: none; }
+  .mode-panel.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg); border: 2px solid var(--line-dark); border-radius: var(--radius);
+    box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden;
+  }
+  .card-bar {
+    background: #F8FAFC; border-bottom: 2px solid #E2E8F0;
+    padding: 13px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; font-weight: 900; font-size: 1.02rem; color: var(--ink);
+  }
+  .card-pad { padding: 18px; }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi {
+    background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 14px;
+    padding: 14px; text-align: center;
+  }
+  .kpi .k-lbl { font-size: 0.8rem; color: var(--ink-sub); font-weight: 800; }
+  .kpi .k-val { font-size: 1.55rem; font-weight: 900; margin: 4px 0 2px; color: var(--ink); }
+  .kpi .k-sub { font-size: 0.78rem; color: var(--ink-sub); font-weight: 700; }
+  .kpi.good { background: #F0FDF4; border-color: #4ADE80; }
+  .kpi.good .k-val { color: #15803D; }
+  .kpi.gold { background: #FFFBEB; border-color: #FBBF24; }
+  .kpi.gold .k-val { color: #B45309; }
+  .kpi.blue { background: #EFF6FF; border-color: #60A5FA; }
+  .kpi.blue .k-val { color: #1D4ED8; }
+  .kpi.purple { background: #FAF5FF; border-color: #C084FC; }
+  .kpi.purple .k-val { color: #6D28D9; }
+
+  /* Scratch 3.0 CSS Colored Blocks */
+  .sb-stage {
+    background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 14px;
+    padding: 14px 16px; margin: 12px 0 16px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  }
+  .sb-blk {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px;
+    padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 800;
+    color: #fff; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2);
+    max-width: 100%;
+  }
+  .sb-hat { border-radius: 18px 18px 8px 8px; }
+  .sb-event { background: #D97706; border: 1.5px solid #92400E; }
+  .sb-control { background: #EA580C; border: 1.5px solid #9A3412; }
+  .sb-motion { background: #2563EB; border: 1.5px solid #1E40AF; }
+  .sb-looks { background: #7C3AED; border: 1.5px solid #5B21B6; }
+  .sb-sensing { background: #0284C7; border: 1.5px solid #075985; }
+  .sb-var { background: #C2410C; border: 1.5px solid #7C2D12; }
+  .sb-op { background: #16A34A; border: 1.5px solid #166534; }
+  .sb-indent { margin-left: 22px; }
+  .sb-indent-2 { margin-left: 44px; }
+  .sb-pill {
+    background: #fff; color: #1E293B; border-radius: 999px;
+    padding: 1px 8px; font-size: 0.82rem; font-weight: 900;
+  }
+  .sb-hex {
+    background: #16A34A; color: #fff; border: 1.5px solid #14532D;
+    border-radius: 999px; padding: 1px 9px; font-size: 0.82rem;
+  }
+
+  /* Quiz UI */
+  .q-progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .q-prog-bg { flex: 1; height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; border: 1.5px solid #CBD5E1; }
+  .q-prog-fill { height: 100%; background: linear-gradient(90deg, #2563EB, #7C3AED); border-radius: 999px; transition: width .25s ease; }
+  .q-step-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .q-dot {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid #CBD5E1;
+    background: #fff; font-weight: 900; font-size: 0.8rem; color: var(--ink-sub);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-family: inherit;
+  }
+  .q-dot.answered { background: #DCFCE7; border-color: #16A34A; color: #14532D; }
+  .q-dot.current { background: #2563EB; border-color: #1E3A8A; color: #fff; transform: scale(1.08); }
+
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .q-chip {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 900; background: var(--blue-soft); color: #1D4ED8; border: 1.5px solid #93C5FD;
+  }
+  .q-chip.code { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+  .q-title { margin: 4px 0 6px; font-size: 1.15rem; font-weight: 900; color: var(--ink); }
+
+  .opt-list { display: grid; gap: 10px; margin-top: 12px; }
+  .opt-btn {
+    text-align: left; padding: 13px 16px; border-radius: 14px;
+    border: 2px solid #CBD5E1; background: #fff; cursor: pointer;
+    font-family: inherit; font-size: 0.94rem; font-weight: 700; color: var(--ink);
+    display: flex; align-items: flex-start; gap: 10px; transition: all .14s ease;
+  }
+  .opt-btn:hover { border-color: var(--blue); background: #F8FAFC; }
+  .opt-btn.selected {
+    border-color: var(--blue); background: var(--blue-soft);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+  }
+  .opt-letter {
+    flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+    background: #E2E8F0; color: #1E293B; font-weight: 900; font-size: 0.84rem;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .opt-btn.selected .opt-letter { background: var(--blue); color: #fff; }
+  .q-nav-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 2px dashed #E2E8F0; }
+
+  /* Result grid */
+  .result-grid { display: grid; grid-template-columns: minmax(290px, 420px) 1fr; gap: 22px; align-items: center; }
+  @media (max-width: 860px) { .result-grid { grid-template-columns: 1fr; } }
+  .radar-wrap { display: flex; justify-content: center; align-items: center; }
+  .radar-wrap svg { width: 100%; max-width: 410px; height: auto; }
+
+  .rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 10px; }
+  .rec-card {
+    background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 14px; padding: 14px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .rec-card h4 { margin: 0; font-size: 1rem; color: #1E293B; }
+  .rec-card p { margin: 0; font-size: 0.84rem; color: #475569; font-weight: 600; }
+
+  .review-list { display: flex; flex-direction: column; gap: 10px; }
+  .rev-item {
+    border: 2px solid #CBD5E1; border-left: 6px solid #16A34A; border-radius: 12px;
+    padding: 12px 14px; background: #fff;
+  }
+  .rev-item.wrong { border-left-color: #DC2626; background: #FEF2F2; }
+  .rev-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-weight: 900; font-size: 0.92rem; }
+  .rev-body { margin: 6px 0 0; font-size: 0.85rem; color: #334155; }
+
+  /* Passport Group Progress Bars */
+  .grp-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .grp-bar-item {
+    background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 10px 12px;
+  }
+  .grp-bar-top { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 900; margin-bottom: 6px; }
+  .bar-bg { height: 10px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width .3s ease; }
+
+  /* Passport Filters & 38-Unit Stamp Grid */
+  .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .f-chip {
+    padding: 6px 13px; border-radius: 999px; border: 2px solid #CBD5E1;
+    background: #fff; color: var(--ink); font-weight: 800; font-size: 0.82rem;
+    cursor: pointer; font-family: inherit;
+  }
+  .f-chip.active { background: #FFD35E; border-color: #334155; color: #1E293B; }
+
+  .unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }
+  .unit-card {
+    background: #fff; border: 2px solid #CBD5E1; border-radius: 14px; padding: 13px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    transition: transform .12s ease, border-color .12s ease;
+  }
+  .unit-card:hover { transform: translateY(-2px); border-color: var(--blue); }
+  .unit-card.completed { border-color: #16A34A; background: #F0FDF4; }
+  .unit-card.recommended { border-color: #F59E0B; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25); }
+  .u-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .u-badge { font-size: 0.72rem; font-weight: 900; padding: 2px 8px; border-radius: 999px; color: #fff; }
+  .u-auto { font-size: 0.7rem; font-weight: 900; padding: 2px 7px; border-radius: 999px; background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
+  .u-rec-tag { font-size: 0.7rem; font-weight: 900; padding: 2px 7px; border-radius: 999px; background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+  .u-title { margin: 0; font-size: 0.96rem; font-weight: 900; color: var(--ink); }
+  .u-meta { font-size: 0.78rem; color: var(--ink-sub); font-weight: 700; }
+  .u-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px dashed #CBD5E1; }
+
+  .star-btns { display: inline-flex; gap: 2px; align-items: center; }
+  .star-btn {
+    border: none; background: transparent; cursor: pointer; font-size: 1.25rem;
+    line-height: 1; padding: 2px; filter: grayscale(1) opacity(0.35); transition: transform .1s ease;
+  }
+  .star-btn.on { filter: none; }
+  .star-btn:hover { transform: scale(1.2); }
+  .star-clear {
+    border: none; background: transparent; color: #94A3B8; font-size: 0.75rem;
+    cursor: pointer; font-weight: 800; padding: 2px 4px;
+  }
+  .star-clear:hover { color: #DC2626; }
+
+  .u-go {
+    font-size: 0.78rem; font-weight: 900; color: #1D4ED8; text-decoration: none;
+    background: #EFF6FF; border: 1.5px solid #93C5FD; padding: 4px 10px; border-radius: 999px;
+  }
+  .u-go:hover { background: #2563EB; color: #fff; }
+
+  /* Backup box */
+  .backup-box {
+    background: #F8FAFC; border: 2px dashed #94A3B8; border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .backup-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .backup-txt {
+    width: 100%; min-height: 64px; border: 2px solid #CBD5E1; border-radius: 10px;
+    padding: 8px 10px; font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem;
+    background: #fff; color: var(--ink); resize: vertical;
+  }
+  .toast {
+    display: none; padding: 9px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 800;
+  }
+  .toast.ok { display: block; background: #DCFCE7; border: 1.5px solid #4ADE80; color: #14532D; }
+  .toast.err { display: block; background: #FEE2E2; border: 1.5px solid #F87171; color: #991B1B; }
+
+  /* Certificate Canvas */
+  .cert-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .cert-wrap canvas {
+    width: 100%; max-width: 960px; height: auto;
+    border-radius: 16px; border: 3px solid var(--line-dark); box-shadow: var(--shadow);
+    background: #FDF7E1;
+  }
+
+  footer {
+    text-align: center; padding: 20px 16px; color: #64748B; font-size: 0.82rem; font-weight: 700;
+    border-top: 2px dashed #D97706; background: rgba(255, 251, 235, 0.7);
+  }
+
+  @media print {
+    .pp-nav-btns, .mode-bar, .no-print { display: none !important; }
+    body { background: #fff !important; }
+    .card { box-shadow: none !important; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="pp-header">
+  <div class="pp-head-in">
+    <div class="pp-brand">
+      <img src="../assets/frog-chicken-mascot.png" alt="南崁小天使蛙雞主角" id="mascotImg" onerror="this.style.display='none'">
+      <div>
+        <h1>🧭 5 分鐘入門診斷分流 ＋ 個人學習護照</h1>
+        <p>10 題免開 Scratch 迷思檢測・精準推薦起點單元・整合全站 38 單元集章與證書圖卡</p>
+      </div>
+    </div>
+    <div class="pp-nav-btns">
+      <a class="pp-btn" href="./index.html">📚 回課程總覽</a>
+      <a class="pp-btn" href="./sb3-clinic.html">🩺 .sb3 健檢診所</a>
+      <a class="pp-btn gold" href="./teacher-board.html">📌 老師重點公布欄</a>
+      <a class="pp-btn" href="../index.html">🏠 回總站</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Zero-PII Profile Bar -->
+  <section class="profile-bar" aria-label="班級代碼與座號設定">
+    <div class="profile-fields">
+      <label class="pf-group">🏫 班級代碼
+        <input class="pf-input" type="text" id="inputClassCode" maxlength="16" placeholder="angel" value="angel">
+      </label>
+      <label class="pf-group">🪑 座號（選填）
+        <input class="pf-input" type="text" id="inputSeatNo" maxlength="8" placeholder="例如 07">
+      </label>
+      <span class="pf-note">🔒 零個資保護：不收真實姓名與照片，資料僅存於本機瀏覽器</span>
+    </div>
+    <div style="font-size:0.84rem;font-weight:900;color:#1E3A8A;" id="topSyncBadge">
+      🔄 已自動同步站內既有進度
+    </div>
+  </section>
+
+  <!-- 3 Mode Tabs -->
+  <nav class="mode-bar" aria-label="診斷與護照功能切換">
+    <button type="button" class="mode-tab active" data-mode="diag">🧪 5 分鐘入門診斷（10 題分流）</button>
+    <button type="button" class="mode-tab" data-mode="passport">🛂 個人學習護照（38 單元集章）</button>
+    <button type="button" class="mode-tab" data-mode="cert">🏅 下載護照證書圖卡（PNG）</button>
+  </nav>
+
+  <!-- ==================== TAB 1: DIAGNOSTIC QUIZ ==================== -->
+  <section class="mode-panel active" id="panel-diag">
+    <div class="card" id="diagIntroCard">
+      <div class="card-bar">
+        <span>🎯 不開 Scratch、不計時、無壓力測出你的最佳起點！</span>
+        <span style="font-size:0.82rem;color:#475569;" id="diagLastSummary">尚未進行診斷</span>
+      </div>
+      <div class="card-pad">
+        <div class="q-progress-wrap">
+          <strong style="font-size:0.88rem;min-width:92px;" id="qProgText">第 1 / 10 題</strong>
+          <div class="q-prog-bg"><div class="q-prog-fill" id="qProgFill" style="width:10%;"></div></div>
+          <span style="font-size:0.82rem;color:#475569;font-weight:800;" id="qAnsweredCount">已答 0 題</span>
+        </div>
+        <div class="q-step-dots" id="qStepDots"></div>
+        <div id="quizQuestionHost"></div>
+        <div class="q-nav-row">
+          <button type="button" class="pp-btn" id="btnPrevQ">⬅️ 上一題</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="pp-btn" id="btnNextQ">下一題 ➡️</button>
+            <button type="button" class="pp-btn green" id="btnSubmitDiag">✨ 送出診斷並產生分流建議</button>
+          </div>
+        </div>
+        <div class="toast" id="diagWarn" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <div id="diagResultWrap" style="display:none;">
+      <div class="card">
+        <div class="card-bar">
+          <span id="diagResultHeading">🧭 個人診斷分流報告</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <button type="button" class="pp-btn" id="btnRetakeDiag">🔄 重新測驗</button>
+            <button type="button" class="pp-btn primary" id="btnGoPassportFromDiag">🛂 前往我的 38 單元護照</button>
+            <button type="button" class="pp-btn gold" id="btnGoCertFromDiag">🏅 下載證書圖卡</button>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="kpi-grid" id="diagKpis"></div>
+          <div class="result-grid">
+            <div>
+              <div style="font-weight:900;font-size:0.95rem;color:#1E3A8A;text-align:center;margin-bottom:4px;">📊 五大 Scratch 概念能力雷達圖</div>
+              <div class="radar-wrap" id="diagRadar"></div>
+            </div>
+            <div>
+              <div style="font-weight:900;font-size:0.98rem;color:#92400E;margin-bottom:6px;">🚀 依據你的迷思落點，推薦接下來優先練這 3 個單元：</div>
+              <div class="rec-grid" id="diagRecUnits"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-bar">
+          <span>🔎 逐題迷思診斷與白話解析（10 題全公開）</span>
+        </div>
+        <div class="card-pad">
+          <div class="review-list" id="diagReviewList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 38-UNIT PASSPORT ==================== -->
+  <section class="mode-panel" id="panel-passport">
+    <div class="card">
+      <div class="card-bar">
+        <span>🛂 我的南崁小天使學習護照總覽（38 單元全紀錄）</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="pp-btn" id="btnResyncAuto">🔄 重新偵測站內進度</button>
+          <button type="button" class="pp-btn gold" id="btnJumpCert">🏅 預覽證書圖卡</button>
+        </div>
+      </div>
+      <div class="card-pad">
+        <div class="kpi-grid" id="passKpis"></div>
+        <div style="font-weight:900;font-size:0.92rem;color:#1E3A8A;margin-bottom:8px;">📈 六大主題集章完成度</div>
+        <div class="grp-bars" id="passGroupBars"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-bar">
+        <span>⭐ 38 單元集章牆（點擊星星即可集章；cover 10 課與進階教室 13 課會自動同步）</span>
+      </div>
+      <div class="card-pad">
+        <div class="filter-row" id="passFilters"></div>
+        <div class="unit-grid" id="passUnitGrid"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-bar">
+        <span>💾 換電腦不遺失：免帳號護照備份碼（複製／貼上即可還原）</span>
+      </div>
+      <div class="card-pad">
+        <div class="backup-box">
+          <div class="backup-row">
+            <button type="button" class="pp-btn primary" id="btnGenBackup">📋 產生並複製護照備份碼</button>
+            <button type="button" class="pp-btn green" id="btnRestoreBackup">📥 從下方貼上的備份碼還原</button>
+            <button type="button" class="pp-btn" id="btnExportPassJson">⬇️ 下載 JSON 備份檔</button>
+          </div>
+          <textarea class="backup-txt" id="backupText" placeholder="按「產生並複製護照備份碼」後可存到記事本；換電腦時把 NKES-PASS-v1:... 代碼貼在這裡按「還原」即可！"></textarea>
+          <div class="toast" id="backupToast"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: CERTIFICATE PNG ==================== -->
+  <section class="mode-panel" id="panel-cert">
+    <div class="card">
+      <div class="card-bar">
+        <span>🏅 南崁小天使 Scratch 學習護照證書（1200×820 高解析 PNG）</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+          <button type="button" class="pp-btn" id="btnRefreshCert">🔄 重新繪製預覽</button>
+          <button type="button" class="pp-btn green" id="btnDownloadCert">🖼️ 下載護照 PNG 圖卡</button>
+          <button type="button" class="pp-btn primary" id="btnPrintCert">🖨️ 列印護照</button>
+        </div>
+      </div>
+      <div class="card-pad">
+        <div class="cert-wrap">
+          <canvas id="certCanvas" width="1200" height="820"></canvas>
+          <p style="margin:0;font-size:0.84rem;color:#475569;font-weight:700;">
+            💡 小提示：本證書圖卡 100% 由瀏覽器本機即時繪製，僅標示班級代碼與座號，可安心交給老師驗收或留作學習歷程檔案！
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  南崁小天使（nkes_angel）5 分鐘入門診斷分流 ＋ 個人學習護照・100% 純前端離線運算・零個資收集・適用開學分流與全學期集章
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const PASSPORT_KEY = 'nkes_passport_v1';
+
+  // ==================== 1. FULL 38-UNIT CATALOG ====================
+  const GROUP_META = {
+    hello_scratch: { label: 'hello_scratch', color: '#2563EB' },
+    sin:           { label: 'sin 波浪魔法',  color: '#D97706' },
+    cover:         { label: 'cover 視差物理', color: '#7C3AED' },
+    Nested_loop:   { label: 'Nested_loop 巢狀迴圈', color: '#16A34A' },
+    '其他':        { label: '灑花粒子特效',  color: '#DB2777' },
+    '進階教室':    { label: '進階互動教室 (14)', color: '#0284C7' }
+  };
+
+  const COURSE_CATALOG = [
+    // hello_scratch (5)
+    { id: 'hs-1', group: 'hello_scratch', title: '基本移動與觸碰偵測', href: './hello_scratch/基本移動與觸碰偵測/學生版/基本移動與觸碰偵測.html', tags: ['座標移動', '防抖', '觸碰偵測'], diff: 1, mins: 15, axis: 'basic' },
+    { id: 'hs-2', group: 'hello_scratch', title: '造型名稱當開關', href: './hello_scratch/造型名稱當開關/學生版/造型名稱當開關.html', tags: ['狀態開關', '條件判斷'], diff: 1, mins: 15, axis: 'basic' },
+    { id: 'hs-3', group: 'hello_scratch', title: '變數設為造型名稱', href: './hello_scratch/變數設為造型名稱/學生版/變數設為造型名稱.html', tags: ['變數存狀態', '資料驅動'], diff: 1, mins: 15, axis: 'eventVar' },
+    { id: 'hs-4', group: 'hello_scratch', title: '旋渦吸入', href: './hello_scratch/旋渦吸入/學生版/旋渦吸入.html', tags: ['旗標變數', '重複直到'], diff: 2, mins: 20, axis: 'eventVar' },
+    { id: 'hs-5', group: 'hello_scratch', title: '廣播應用', href: './hello_scratch/廣播應用/學生版/廣播應用.html', tags: ['廣播並等待', '_id 分流'], diff: 2, mins: 20, axis: 'eventVar' },
+    // sin (4)
+    { id: 'sin-1', group: 'sin', title: '晃晃打字機', href: './sin/晃晃打字機/學生版/晃晃打字機.html', tags: ['sin 搖擺', '自訂積木'], diff: 2, mins: 20, axis: 'mathAnim' },
+    { id: 'sin-2', group: 'sin', title: '基礎波浪與擺動', href: './sin/基礎波浪與擺動/學生版/基礎波浪與擺動.html', tags: ['三頻耦合', 'sin 波浪'], diff: 2, mins: 20, axis: 'mathAnim' },
+    { id: 'sin-3', group: 'sin', title: '黃金擺動公式', href: './sin/黃金擺動公式/學生版/黃金擺動公式.html', tags: ['sin/cos/tan', '分身'], diff: 2, mins: 20, axis: 'mathAnim' },
+    { id: 'sin-4', group: 'sin', title: '動畫引擎', href: './sin/動畫引擎/學生版/動畫引擎.html', tags: ['分層分身', '相位差'], diff: 3, mins: 25, axis: 'mathAnim' },
+    // cover (10) - auto-sync wave1-cover-<slug>-star1..3
+    { id: 'cov-1', group: 'cover', title: '封面視差與軌跡', href: './cover/封面視差與軌跡/學生版/封面視差與軌跡.html', tags: ['分身圖層', '視差', '清單軌跡'], diff: 2, mins: 20, axis: 'mathAnim', coverSlug: 'feng-mian-shi-chai' },
+    { id: 'cov-2', group: 'cover', title: '風景視差引擎', href: './cover/風景視差引擎/學生版/風景視差引擎.html', tags: ['深度除數', '平滑趨近'], diff: 2, mins: 20, axis: 'mathAnim', coverSlug: 'feng-jing-shi-chai' },
+    { id: 'cov-3', group: 'cover', title: '雕刻浮雕特效', href: './cover/雕刻浮雕特效/學生版/雕刻浮雕特效.html', tags: ['圖章', '光源方向'], diff: 2, mins: 20, axis: 'mathAnim', coverSlug: 'diao-ke-fu-diao' },
+    { id: 'cov-4', group: 'cover', title: '毛絨筆刷', href: './cover/毛絨筆刷/學生版/毛絨筆刷.html', tags: ['隨機取樣', '圖章'], diff: 2, mins: 20, axis: 'mathAnim', coverSlug: 'mao-rong-bi-shua' },
+    { id: 'cov-5', group: 'cover', title: '賀圖波動文字', href: './cover/賀圖波動文字/學生版/賀圖波動文字.html', tags: ['分身字母', '相位差'], diff: 2, mins: 20, axis: 'mathAnim', coverSlug: 'he-tu-bo-dong' },
+    { id: 'cov-6', group: 'cover', title: '彈簧按鈕', href: './cover/彈簧按鈕/學生版/彈簧按鈕.html', tags: ['彈簧趨近', '自訂積木'], diff: 2, mins: 20, axis: 'mathAnim', coverSlug: 'dan-huang-an-niu' },
+    { id: 'cov-7', group: 'cover', title: '阻尼震動', href: './cover/阻尼震動/學生版/阻尼震動.html', tags: ['阻尼衰減', '參數化積木'], diff: 3, mins: 25, axis: 'mathAnim', coverSlug: 'zu-ni-zhen-dong' },
+    { id: 'cov-8', group: 'cover', title: '反彈開始鍵', href: './cover/反彈開始鍵/學生版/反彈開始鍵.html', tags: ['碰撞反彈', '速度反轉'], diff: 2, mins: 20, axis: 'mathAnim', coverSlug: 'fan-dan-kai-shi' },
+    { id: 'cov-9', group: 'cover', title: '彈性對照平滑', href: './cover/彈性對照平滑/學生版/彈性對照平滑.html', tags: ['彈性 vs 平滑'], diff: 2, mins: 20, axis: 'mathAnim', coverSlug: 'dan-xing-dui-zhao' },
+    { id: 'cov-10', group: 'cover', title: '遊戲選單引擎', href: './cover/遊戲選單引擎/學生版/遊戲選單引擎.html', tags: ['分身身分', '平滑滑行'], diff: 3, mins: 25, axis: 'engAdv', coverSlug: 'you-xi-xuan-dan' },
+    // Nested_loop (4)
+    { id: 'nl-1', group: 'Nested_loop', title: '分身排隊', href: './Nested_loop/分身排隊/學生版/分身排隊.html', tags: ['巢狀迴圈', '_id 編號'], diff: 2, mins: 20, axis: 'cloneLoop' },
+    { id: 'nl-2', group: 'Nested_loop', title: '221隻龍龍', href: './Nested_loop/221隻龍龍/學生版/221隻龍龍.html', tags: ['17×13 陣列', '分身波浪'], diff: 2, mins: 20, axis: 'cloneLoop' },
+    { id: 'nl-3', group: 'Nested_loop', title: '漸層調色盤', href: './Nested_loop/漸層調色盤/學生版/漸層調色盤.html', tags: ['雙層迴圈', '圖章彩虹'], diff: 2, mins: 20, axis: 'cloneLoop' },
+    { id: 'nl-4', group: 'Nested_loop', title: '飄揚地毯', href: './Nested_loop/飄揚地毯/學生版/飄揚地毯.html', tags: ['分身繼承', '旋轉地毯'], diff: 3, mins: 25, axis: 'cloneLoop' },
+    // 其他 (1)
+    { id: 'oth-1', group: '其他', title: '灑花', href: './灑花/灑花.html', tags: ['分身粒子', '函式參數', '刪除此分身'], diff: 3, mins: 25, axis: 'engAdv' },
+    // 進階教室 (14) - 13 auto-sync av3_mq_<slug>_v1
+    { id: 'adv-1', group: '進階教室', title: '角色動畫互動網頁生成器', href: './anim-studio.html', tags: ['造型動畫', '互動工具'], diff: 2, mins: 20, axis: 'engAdv' },
+    { id: 'adv-2', group: '進階教室', title: '國小生 Scratch 泡泡排序法互動教室', href: './bubble-sort-scratch/index.html', tags: ['清單演算法', '泡泡排序'], diff: 3, mins: 30, axis: 'engAdv', av3Slug: 'bubble-sort-scratch' },
+    { id: 'adv-3', group: '進階教室', title: '攝影機運鏡引擎 6 合 1 遊戲互動教室', href: './camera-movement-6/index.html', tags: ['3D 排序', 'FOV 鏡頭'], diff: 3, mins: 30, axis: 'engAdv', av3Slug: 'camera-movement-6' },
+    { id: 'adv-4', group: '進階教室', title: '《電影運鏡技能包》2D 攝影機引擎優化', href: './cinema-camera/index.html', tags: ['2D 攝影機', '震動與推軌'], diff: 3, mins: 25, axis: 'engAdv', av3Slug: 'cinema-camera' },
+    { id: 'adv-5', group: '進階教室', title: '《clone》九大分身粒子特效優化', href: './clone-magic/index.html', tags: ['9 大分身特效', '分身回收'], diff: 3, mins: 30, axis: 'cloneLoop', av3Slug: 'clone-magic' },
+    { id: 'adv-6', group: '進階教室', title: '經典遊戲機制 11 合 1 互動教室', href: './game-mechanics-11/index.html', tags: ['射擊', '迷宮', '血條', '跳躍'], diff: 3, mins: 35, axis: 'engAdv', av3Slug: 'game-mechanics-11' },
+    { id: 'adv-7', group: '進階教室', title: '片頭片尾動態設計實驗室', href: './intro-outro-lab/index.html', tags: ['緩動動畫', '片頭設計'], diff: 2, mins: 25, axis: 'mathAnim', av3Slug: 'intro-outro-lab' },
+    { id: 'adv-8', group: '進階教室', title: 'Scratch 3.0 多幕動畫系統範本', href: './multi-scene-anim/index.html', tags: ['廣播排程', '多幕轉場'], diff: 2, mins: 25, axis: 'eventVar', av3Slug: 'multi-scene-anim' },
+    { id: 'adv-9', group: '進階教室', title: '粒子物理・煙火與火焰引擎 8 合 1', href: './particles-8in1/index.html', tags: ['重力向量', '粒子物理'], diff: 3, mins: 30, axis: 'engAdv', av3Slug: 'particles-8in1' },
+    { id: 'adv-10', group: '進階教室', title: '100% 畫筆生成藝術 6 合 1', href: './pen-art-6/index.html', tags: ['畫筆演算法', '生成藝術'], diff: 3, mins: 30, axis: 'mathAnim', av3Slug: 'pen-art-6' },
+    { id: 'adv-11', group: '進階教室', title: '平台動作物理三大引擎（三合一）', href: './platform-physics-3in1/index.html', tags: ['重力落地', '防穿牆'], diff: 3, mins: 35, axis: 'engAdv', av3Slug: 'platform-physics-3in1' },
+    { id: 'adv-12', group: '進階教室', title: 'Scratch 10 大經典街機遊戲互動教室', href: './scratch-10-games/index.html', tags: ['街機十合輯', '完整架構'], diff: 3, mins: 40, axis: 'engAdv', av3Slug: 'scratch-10-games' },
+    { id: 'adv-13', group: '進階教室', title: '畫筆蓋章 × 3D 層疊引擎', href: './stamp-3d-lab/index.html', tags: ['偽 3D 層疊', '畫筆蓋章'], diff: 3, mins: 25, axis: 'mathAnim', av3Slug: 'stamp-3d-lab' },
+    { id: 'adv-14', group: '進階教室', title: '3×3 世界地圖 × 5 大電影過場引擎', href: './worldmap-transition/index.html', tags: ['世界地圖捲動', '電影過場'], diff: 3, mins: 30, axis: 'engAdv', av3Slug: 'worldmap-transition' }
+  ];
+
+  const UNIT_BY_ID = Object.fromEntries(COURSE_CATALOG.map(u => [u.id, u]));
+
+  const AXES = [
+    { key: 'basic',     label: '基礎控制', color: '#2563EB' },
+    { key: 'eventVar',  label: '事件變數', color: '#EA580C' },
+    { key: 'cloneLoop', label: '分身迴圈', color: '#16A34A' },
+    { key: 'mathAnim',  label: '數學動畫', color: '#7C3AED' },
+    { key: 'engAdv',    label: '工程進階', color: '#DB2777' }
+  ];
+
+  // ==================== 2. 10-QUESTION NO-SCRATCH DIAGNOSTIC ====================
+  const DIAG_QUESTIONS = [
+    {
+      id: 'q1', axis: 'basic', concept: '座標移動與防抖', code: 'M-STEP-JITTER', recId: 'hs-1',
+      prompt: '小貓咪要跟隨滑鼠，寫成下面這段積木。當貓咪快碰到滑鼠時會發生什麼事？',
+      blocksHtml: `
+        <div class="sb-blk sb-control">重複無限次</div>
+        <div class="sb-blk sb-control sb-indent">如果 <span class="sb-hex">與鼠標的距離 &gt; 5</span> 那麼</div>
+        <div class="sb-blk sb-motion sb-indent-2">面朝 <span class="sb-pill">鼠標</span> 方向</div>
+        <div class="sb-blk sb-motion sb-indent-2">移動 <span class="sb-pill">10</span> 點</div>
+      `,
+      options: [
+        '貓咪會安穩停在距離滑鼠 5 點的位置不動',
+        '貓咪在滑鼠附近來回瘋狂抽搐抖動，因為一步走 10 點超過門檻 5 點',
+        '貓咪永遠不會移動，因為距離不可能大於 5',
+        '貓咪會飛出舞台邊界並消失'
+      ],
+      ans: 1,
+      explain: '防抖黃金不等式是「停步門檻 ≥ 單步移動點數」！當距離是 6 時會往前跨 10 點跑到滑鼠另一側（距離變 4 或更大），導致來回抽搐；應把門檻改成 ≥ 10，或改用緩動「距離 / 6」。'
+    },
+    {
+      id: 'q2', axis: 'basic', concept: '狀態開關與條件', code: 'M-STATE-TOGGLE', recId: 'hs-2',
+      prompt: '你想做一顆「點一下開燈、再點一下關燈」的按鈕，哪一種寫法最穩定、不會按下去立刻又關掉？',
+      blocksHtml: `
+        <div class="sb-blk sb-hat sb-event">當角色被點擊</div>
+        <div class="sb-blk sb-control">如果 <span class="sb-hex">造型名稱 = 開燈</span> 那麼 ... 否則 ...</div>
+      `,
+      options: [
+        '用兩個分開的「如果」：第一個如果開燈就關燈，下面緊接第二個如果關燈就開燈',
+        '用一個「如果…那麼…否則」：若目前是「開燈」就切「關燈」，否則切「開燈」',
+        '在「當角色被點擊」裡面放「重複無限次」一直切換造型',
+        '把角色隱藏起來就能自動記錄開關狀態'
+      ],
+      ans: 1,
+      explain: '兩個連續「如果」會在同一瞬間先改狀態又立刻被第二個「如果」改回來！使用「如果…否則」搭配造型名稱當狀態開關，才是單一職責且穩定的寫法。'
+    },
+    {
+      id: 'q3', axis: 'eventVar', concept: '變數設為 vs 改變', code: 'M-VAR-OVERWRITE', recId: 'hs-3',
+      prompt: '小貓咪吃到 1 顆星星想加 10 分，但誤放成下面這塊積木。吃掉第 3 顆星星時，「分數」會是多少？',
+      blocksHtml: `
+        <div class="sb-blk sb-control">如果 <span class="sb-hex">碰到星星？</span> 那麼</div>
+        <div class="sb-blk sb-var sb-indent">變數 <span class="sb-pill">分數</span> 設為 <span class="sb-pill">10</span></div>
+      `,
+      options: [
+        '30 分，因為吃了 3 次',
+        '還是 10 分，因為「設為」會直接覆蓋舊數值，累加應該用「改變 10」',
+        '0 分，因為沒有按下綠旗',
+        '1000 分，因為每次會乘以 10'
+      ],
+      ans: 1,
+      explain: '「設為」＝直接寫死新數字（用來初始化歸零）；「改變」＝在原本的數字上累加或減少。吃星星加分必須用「變數 分數 改變 10」！'
+    },
+    {
+      id: 'q4', axis: 'eventVar', concept: '重複直到與浮點數', code: 'M-FLOAT-EQ', recId: 'hs-4',
+      prompt: '角色正在進行旋轉縮小特效，如果用「重複直到 (x 座標 = 0)」來判斷何時結束，為什麼常常停不下來？',
+      blocksHtml: `
+        <div class="sb-blk sb-control">重複直到 <span class="sb-hex">x 座標 = 0</span></div>
+        <div class="sb-blk sb-motion sb-indent">移動 <span class="sb-pill">3.5</span> 點</div>
+      `,
+      options: [
+        '因為移動步數或滑行過程常產生小數（例如 -0.5 跳到 +3.0），剛好錯過精準的 0',
+        '因為 Scratch 的舞台沒有 x = 0 這條線',
+        '因為「重複直到」最多只能跑 10 次',
+        '因為 x 座標不能放進綠色等號積木裡面'
+      ],
+      ans: 0,
+      explain: '座標與計時器常帶有小數，用精準等號「=」極易一跨跳過永遠不成立！實務上應改用「> / <」範圍判斷，或用狀態旗標變數（如 吸入中 = 0）控制結束。'
+    },
+    {
+      id: 'q5', axis: 'eventVar', concept: '廣播與同步接力', code: 'M-BCAST-NOWAIT', recId: 'hs-5',
+      prompt: '角色 A 說完話後要交棒給角色 B 說話，為什麼優先用「廣播並等待」而不是只用「廣播」？',
+      blocksHtml: `
+        <div class="sb-blk sb-event">廣播訊息 <span class="sb-pill">換B說話</span> 並等待</div>
+        <div class="sb-blk sb-looks">說出 <span class="sb-pill">輪回我接話囉！</span> 持續 <span class="sb-pill">2</span> 秒</div>
+      `,
+      options: [
+        '「廣播」只能傳給自己，「廣播並等待」才能傳給別的角色',
+        '「廣播並等待」會暫停往下執行，直到接收端全部跑完才繼續，避免兩人同時搶話',
+        '「廣播並等待」會自動把畫面變暗 1 秒',
+        '兩者效果完全一模一樣，只是名字比較長'
+      ],
+      ans: 1,
+      explain: '普通「廣播」發出後立刻往下跑，會造成 A 跟 B 同時疊在一起說話；「廣播並等待」會自動等對方腳本收尾再接續，以後修改台詞秒數也不用重算等待時間！'
+    },
+    {
+      id: 'q6', axis: 'cloneLoop', concept: '分身私有變數 _id', code: 'M-CLONE-NO-ID', recId: 'nl-1',
+      prompt: '場上已經建立了 5 隻分身。送出廣播「向前走」後，竟然連「本尊」和全部 5 隻分身都一起動了！怎麼做到「只點名第 3 隻分身」？',
+      blocksHtml: `
+        <div class="sb-blk sb-hat sb-event">當收到訊息 <span class="sb-pill">點名移動</span></div>
+        <div class="sb-blk sb-control">如果 <span class="sb-hex">_id = 3</span> 那麼</div>
+        <div class="sb-blk sb-motion sb-indent">移動 <span class="sb-pill">30</span> 點</div>
+      `,
+      options: [
+        '建立「僅適用此角色（私有）」的變數 _id，本尊設為 0、分身依序設為 1～5，收到廣播先檢查 _id',
+        '把全部角色的名字都改叫「分身3」',
+        '建立一個「適用所有角色（全域）」變數，大家共用同一個號碼',
+        'Scratch 無法區分個別分身，一定會全部一起動'
+      ],
+      ans: 0,
+      explain: '「僅適用此角色」的私有變數，每位分身出生時都會複製一份獨立身分證！若是全域變數，所有分身讀到的都是最後被改寫的同一個數字，無法個別點名。'
+    },
+    {
+      id: 'q7', axis: 'cloneLoop', concept: '巢狀迴圈總次數', code: 'M-NESTED-ADD', recId: 'nl-2',
+      prompt: '下面這組巢狀迴圈執行完畢後，舞台上一共會建立出幾隻分身？',
+      blocksHtml: `
+        <div class="sb-blk sb-control">重複 <span class="sb-pill">3</span> 次</div>
+        <div class="sb-blk sb-control sb-indent">重複 <span class="sb-pill">4</span> 次</div>
+        <div class="sb-blk sb-control sb-indent-2">建立 <span class="sb-pill">自己</span> 的分身</div>
+      `,
+      options: [
+        '7 隻（3 + 4）',
+        '12 隻（3 × 4）',
+        '4 隻（只看最裡面）',
+        '3 隻（只看最外面）'
+      ],
+      ans: 1,
+      explain: '外層每跑 1 排，內層就會完整跑完 4 次，所以總次數是「乘法」3 × 4 = 12 隻（就像 3 排 × 每排 4 人）！這就是《分身排隊》與《221隻龍龍》陣列排版的秘密。'
+    },
+    {
+      id: 'q8', axis: 'mathAnim', concept: 'sin 波浪與相位差', code: 'M-PHASE-SYNC', recId: 'sin-2',
+      prompt: '我們把 5 個字母分身排成一橫排，想讓它們像「海浪一樣一左一右依序上下起伏」，而不是 5 個字同時上、同時下，公式裡最關鍵要加上什麼？',
+      blocksHtml: `
+        <div class="sb-blk sb-motion">y 設為 <span class="sb-op">sin( 計時器 × 200 + ___ ) × 20</span></div>
+      `,
+      options: [
+        '大家全部加上同一個固定數字 50',
+        '加上「分身編號 _id × 角度間隔（相位差）」，讓每個字在波浪上的進度錯開',
+        '把 sin 改成加號',
+        '讓每個字母每隔 5 秒隱藏一次'
+      ],
+      ans: 1,
+      explain: '大家都算相同的角度時會同步上下跳；只要在角度裡加上「_id × 30（相位差）」，每個字母就會比前一個慢半拍，瞬間織出流暢的波浪文字與飄揚地毯！'
+    },
+    {
+      id: 'q9', axis: 'mathAnim', concept: '平滑趨近（緩動）', code: 'M-LERP-CONST', recId: 'cov-2',
+      prompt: '封面視差與按鈕動畫常用到這行經典數學積木，角色移動時會有什麼視覺手感？',
+      blocksHtml: `
+        <div class="sb-blk sb-control">重複無限次</div>
+        <div class="sb-blk sb-motion sb-indent">x 改變 <span class="sb-op">( 鼠標 x - x 座標 ) ÷ 5</span></div>
+      `,
+      options: [
+        '等速直線衝過去，撞到目標瞬間急煞',
+        '離目標越遠走越快、越靠近目標越慢，產生絲滑優雅的減速煞車感',
+        '角色會越走越遠，永遠不會靠近鼠標',
+        '角色會瞬間瞬移到鼠標上完全沒有動畫過程'
+      ],
+      ans: 1,
+      explain: '這就是遊戲開發最常用的平滑趨近（Lerp）公式！每一幀只移動「剩餘距離的 1/5」，所以剛起步很快、快到終點時柔和煞車，質感瞬間升級。'
+    },
+    {
+      id: 'q10', axis: 'engAdv', concept: '分身生命週期回收', code: 'M-CLONE-LEAK', recId: 'oth-1',
+      prompt: '煙火與灑花粒子特效在粒子淡出消失後，如果只用「隱藏」而忘記放「刪除此分身」，玩了 10 秒後會發生什麼災難？',
+      blocksHtml: `
+        <div class="sb-blk sb-hat sb-control">當分身產生</div>
+        <div class="sb-blk sb-looks">虛像效果增加 10（重複 10 次）</div>
+        <div class="sb-blk sb-looks">隱藏  ← 忘記「刪除此分身」！</div>
+      `,
+      options: [
+        '完全沒問題，隱藏起來的分身不會佔用任何名額',
+        '隱形的幽靈分身很快塞滿 Scratch 300 個分身上限，導致後續煙火與子彈再也生不出來',
+        '角色會自動變成舞台背景',
+        '遊戲畫面會自動加快 2 倍速'
+      ],
+      ans: 1,
+      explain: 'Scratch 3.0 全場硬上限就是 300 個分身！「隱藏」只是看不見，分身還活在記憶體裡佔名額；任務結束一定要執行「刪除此分身」回收名額。'
+    }
+  ];
+
+  // ==================== 3. STATE & AUTO-SYNC ENGINE ====================
+  const defaultState = () => ({
+    classCode: 'angel',
+    seatNo: '',
+    diag: null, // { answers: [], score: 0, tierIdx: 0, axisScores: {}, wrongIds: [], recIds: [], at: '' }
+    manualStars: {} // { [unitId]: 0..3 }
+  });
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PASSPORT_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        return {
+          classCode: typeof raw.classCode === 'string' ? raw.classCode : 'angel',
+          seatNo: typeof raw.seatNo === 'string' ? raw.seatNo : '',
+          diag: raw.diag || null,
+          manualStars: raw.manualStars && typeof raw.manualStars === 'object' ? raw.manualStars : {}
+        };
+      }
+    } catch (_) {}
+    return defaultState();
+  }
+
+  let state = loadState();
+  let autoStarMap = {}; // { [unitId]: { stars: 0..3, source: 'cover'|'av3' } }
+
+  function saveState() {
+    try { localStorage.setItem(PASSPORT_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function scanAutoProgress() {
+    autoStarMap = {};
+    let autoUnits = 0;
+    COURSE_CATALOG.forEach(u => {
+      if (u.coverSlug) {
+        let s = 0;
+        for (let i = 1; i <= 3; i++) {
+          try {
+            if (localStorage.getItem(`wave1-cover-${u.coverSlug}-star${i}`) === '1') s++;
+          } catch (_) {}
+        }
+        if (s > 0) {
+          autoStarMap[u.id] = { stars: s, source: 'cover' };
+          autoUnits++;
+        }
+      } else if (u.av3Slug) {
+        try {
+          const raw = JSON.parse(localStorage.getItem(`av3_mq_${u.av3Slug}_v1`) || 'null');
+          if (raw && Array.isArray(raw.cleared) && raw.cleared.length > 0) {
+            autoStarMap[u.id] = { stars: Math.min(3, raw.cleared.length), source: 'av3' };
+            autoUnits++;
+          }
+        } catch (_) {}
+      }
+    });
+    const badge = document.getElementById('topSyncBadge');
+    if (badge) {
+      badge.textContent = autoUnits > 0
+        ? `🔄 已自動同步站內 ${autoUnits} 個單元的真實闖關星等`
+        : '🔄 支援自動同步 cover（10課）與進階教室（13課）闖關紀錄';
+    }
+    return autoUnits;
+  }
+
+  function getUnitStars(unitId) {
+    const m = Number(state.manualStars[unitId] || 0);
+    const a = autoStarMap[unitId] ? autoStarMap[unitId].stars : 0;
+    return { stars: Math.max(m, a), isAuto: a > 0 && a >= m, autoStars: a, manualStars: m };
+  }
+
+  function getTierByScore(score) {
+    if (score >= 9) return { idx: 3, emoji: '🏆', name: 'L4 校隊挑戰大師', desc: '你的 Scratch 基礎與進階架構觀念都非常扎實！直接挑戰 14 項進階互動教室，並用 .sb3 作品健檢診所打磨競賽級作品吧！', color: '#7C3AED' };
+    if (score >= 7) return { idx: 2, emoji: '⚡', name: 'L3 演算法魔法師', desc: '核心流程與分身概念已經穩固！推薦進攻 sin 波浪魔法、cover 物理視差與灑花粒子特效，鍛鍊數學動畫手感。', color: '#2563EB' };
+    if (score >= 4) return { idx: 1, emoji: '🚀', name: 'L2 結構建築師', desc: '已具備基本移動與條件概念，下一階段請優先把「廣播同步」與「Nested_loop 巢狀迴圈＋分身 _id」徹底打通！', color: '#D97706' };
+    return { idx: 0, emoji: '🌱', name: 'L1 啟蒙探險家', desc: '歡迎來到南崁小天使！建議從 hello_scratch 第 1 課《基本移動與觸碰偵測》循序建立防抖、開關與變數基本功。', color: '#16A34A' };
+  }
+
+  function computeRecommendedUnits(diag) {
+    const recs = [];
+    const seen = new Set();
+    const pushRec = (id, reason) => {
+      if (recs.length >= 3 || seen.has(id) || !UNIT_BY_ID[id]) return;
+      seen.add(id);
+      recs.push({ unit: UNIT_BY_ID[id], reason });
+    };
+    if (diag && Array.isArray(diag.wrongIds)) {
+      diag.wrongIds.forEach(qid => {
+        const q = DIAG_QUESTIONS.find(x => x.id === qid);
+        if (q) pushRec(q.recId, `對症補救：迷思 ${q.code}（${q.concept}）`);
+      });
+    }
+    const tierDefaults = [
+      ['hs-1', 'hs-2', 'hs-3'],
+      ['hs-5', 'nl-1', 'nl-2'],
+      ['sin-2', 'cov-2', 'oth-1'],
+      ['adv-2', 'adv-11', 'adv-12']
+    ];
+    const tIdx = diag ? diag.tierIdx : 0;
+    (tierDefaults[tIdx] || tierDefaults[0]).forEach(id => pushRec(id, '依目前能力落點推薦的進階必練課'));
+    return recs;
+  }
+
+  // ==================== 4. SVG 5-AXIS RADAR CHART ====================
+  function renderAxisRadarSvg(axisScores) {
+    const cx = 215, cy = 175, R = 100;
+    const n = AXES.length;
+    const pt = (idx, ratio) => {
+      const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / n;
+      return [cx + Math.cos(ang) * R * ratio, cy + Math.sin(ang) * R * ratio];
+    };
+
+    let svg = `<svg viewBox="0 0 430 350" xmlns="http://www.w3.org/2000/svg">`;
+    [0.33, 0.66, 1].forEach((r, gi) => {
+      const pts = AXES.map((_, i) => pt(i, r).map(v => v.toFixed(1)).join(',')).join(' ');
+      svg += `<polygon points="${pts}" fill="${gi === 2 ? '#F8FAFC' : 'none'}" stroke="#CBD5E1" stroke-width="${gi === 2 ? 1.8 : 1.1}" stroke-dasharray="${gi < 2 ? '4 3' : ''}"/>`;
+    });
+
+    AXES.forEach((ax, i) => {
+      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+      const cosA = Math.cos(ang), sinA = Math.sin(ang);
+      const [x2, y2] = pt(i, 1);
+      const anchor = cosA > 0.25 ? 'start' : (cosA < -0.25 ? 'end' : 'middle');
+      const lx = cx + cosA * (R + (anchor === 'middle' ? 0 : 14));
+      const ly = cy + sinA * (R + (anchor === 'middle' ? 26 : 18));
+      const pct = Math.round((axisScores[ax.key] || 0) * 100);
+      svg += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#CBD5E1" stroke-width="1.2"/>`;
+      svg += `<text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}" font-size="13" font-weight="900" fill="#1E293B">${esc(ax.label)}</text>
+              <text x="${lx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="${ax.color}">${pct}%</text>`;
+    });
+
+    const dataPts = AXES.map((ax, i) => pt(i, Math.max(0.12, axisScores[ax.key] || 0)).map(v => v.toFixed(1)).join(',')).join(' ');
+    svg += `<polygon points="${dataPts}" fill="rgba(37,99,235,0.22)" stroke="#2563EB" stroke-width="2.8"/>`;
+    AXES.forEach((ax, i) => {
+      const [px, py] = pt(i, Math.max(0.12, axisScores[ax.key] || 0));
+      svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${ax.color}" stroke="#fff" stroke-width="1.8"/>`;
+    });
+    svg += `</svg>`;
+    return svg;
+  }
+
+  // ==================== 5. PROFILE & MODE TABS ====================
+  const inputClass = document.getElementById('inputClassCode');
+  const inputSeat = document.getElementById('inputSeatNo');
+  inputClass.value = state.classCode || 'angel';
+  inputSeat.value = state.seatNo || '';
+
+  const onProfileChange = () => {
+    state.classCode = inputClass.value.trim() || 'angel';
+    state.seatNo = inputSeat.value.trim();
+    saveState();
+    drawCertCanvas();
+  };
+  inputClass.addEventListener('input', onProfileChange);
+  inputSeat.addEventListener('input', onProfileChange);
+
+  function switchMode(m) {
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    document.querySelectorAll('.mode-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + m));
+    if (m === 'passport') { scanAutoProgress(); renderPassport(); }
+    if (m === 'cert') { scanAutoProgress(); drawCertCanvas(); }
+  }
+  document.querySelectorAll('.mode-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+  });
+
+  // ==================== 6. TAB 1: DIAGNOSTIC QUIZ UI ====================
+  let curQIdx = 0;
+  let draftAnswers = Array(DIAG_QUESTIONS.length).fill(null);
+  if (state.diag && Array.isArray(state.diag.answers) && state.diag.answers.length === DIAG_QUESTIONS.length) {
+    draftAnswers = state.diag.answers.slice();
+  }
+
+  function renderQuizQuestion() {
+    const q = DIAG_QUESTIONS[curQIdx];
+    const answered = draftAnswers.filter(x => x !== null).length;
+    document.getElementById('qProgText').textContent = `第 ${curQIdx + 1} / ${DIAG_QUESTIONS.length} 題`;
+    document.getElementById('qProgFill').style.width = `${Math.round(((curQIdx + 1) / DIAG_QUESTIONS.length) * 100)}%`;
+    document.getElementById('qAnsweredCount').textContent = `已答 ${answered} / ${DIAG_QUESTIONS.length} 題`;
+
+    const dotsHost = document.getElementById('qStepDots');
+    dotsHost.innerHTML = DIAG_QUESTIONS.map((item, i) => {
+      const cls = ['q-dot', i === curQIdx ? 'current' : '', draftAnswers[i] !== null ? 'answered' : ''].join(' ');
+      return `<button type="button" class="${cls}" data-qjump="${i}" aria-label="前往第 ${i + 1} 題">${i + 1}</button>`;
+    }).join('');
+    dotsHost.querySelectorAll('[data-qjump]').forEach(b => {
+      b.addEventListener('click', () => { curQIdx = Number(b.dataset.qjump); renderQuizQuestion(); });
+    });
+
+    const letters = ['A', 'B', 'C', 'D'];
+    const host = document.getElementById('quizQuestionHost');
+    host.innerHTML = `
+      <div class="q-meta">
+        <span class="q-chip">檢測概念：${esc(q.concept)}</span>
+        <span class="q-chip code">迷思碼：${esc(q.code)}</span>
+      </div>
+      <h3 class="q-title">Q${curQIdx + 1}. ${esc(q.prompt)}</h3>
+      <div class="sb-stage" aria-label="Scratch 積木情境圖示">${q.blocksHtml}</div>
+      <div class="opt-list">
+        ${q.options.map((txt, oi) => `
+          <button type="button" class="opt-btn ${draftAnswers[curQIdx] === oi ? 'selected' : ''}" data-opt="${oi}">
+            <span class="opt-letter">${letters[oi]}</span>
+            <span>${esc(txt)}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    host.querySelectorAll('[data-opt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        draftAnswers[curQIdx] = Number(btn.dataset.opt);
+        document.getElementById('diagWarn').className = 'toast';
+        renderQuizQuestion();
+      });
+    });
+
+    document.getElementById('btnPrevQ').disabled = curQIdx === 0;
+    document.getElementById('btnNextQ').disabled = curQIdx === DIAG_QUESTIONS.length - 1;
+  }
+
+  document.getElementById('btnPrevQ').addEventListener('click', () => {
+    if (curQIdx > 0) { curQIdx--; renderQuizQuestion(); }
+  });
+  document.getElementById('btnNextQ').addEventListener('click', () => {
+    if (curQIdx < DIAG_QUESTIONS.length - 1) { curQIdx++; renderQuizQuestion(); }
+  });
+
+  function evaluateDiagnostic() {
+    const unansweredIdx = draftAnswers.findIndex(x => x === null);
+    const warn = document.getElementById('diagWarn');
+    if (unansweredIdx !== -1) {
+      warn.textContent = `⚠️ 第 ${unansweredIdx + 1} 題尚未作答喔！請完成全部 10 題再送出診斷。`;
+      warn.className = 'toast err';
+      curQIdx = unansweredIdx;
+      renderQuizQuestion();
+      return;
+    }
+    warn.className = 'toast';
+
+    let score = 0;
+    const wrongIds = [];
+    const axisCorrect = {};
+    const axisTotal = {};
+    AXES.forEach(a => { axisCorrect[a.key] = 0; axisTotal[a.key] = 0; });
+
+    DIAG_QUESTIONS.forEach((q, i) => {
+      axisTotal[q.axis] = (axisTotal[q.axis] || 0) + 1;
+      if (draftAnswers[i] === q.ans) {
+        score++;
+        axisCorrect[q.axis] = (axisCorrect[q.axis] || 0) + 1;
+      } else {
+        wrongIds.push(q.id);
+      }
+    });
+
+    const axisScores = {};
+    AXES.forEach(a => {
+      axisScores[a.key] = axisTotal[a.key] ? axisCorrect[a.key] / axisTotal[a.key] : 0;
+    });
+
+    const tier = getTierByScore(score);
+    const diagObj = {
+      answers: draftAnswers.slice(),
+      score,
+      tierIdx: tier.idx,
+      axisScores,
+      wrongIds,
+      at: new Date().toISOString().slice(0, 10)
+    };
+    const recs = computeRecommendedUnits(diagObj);
+    diagObj.recIds = recs.map(r => r.unit.id);
+
+    state.diag = diagObj;
+    saveState();
+    renderDiagResult();
+  }
+
+  document.getElementById('btnSubmitDiag').addEventListener('click', evaluateDiagnostic);
+
+  function renderDiagResult() {
+    const d = state.diag;
+    const wrap = document.getElementById('diagResultWrap');
+    const summaryEl = document.getElementById('diagLastSummary');
+    if (!d) {
+      wrap.style.display = 'none';
+      summaryEl.textContent = '尚未進行診斷';
+      return;
+    }
+    const tier = getTierByScore(d.score);
+    summaryEl.textContent = `最近診斷：${d.score}/10 題（${tier.emoji} ${tier.name}・${d.at}）`;
+    document.getElementById('diagIntroCard').style.display = 'none';
+    wrap.style.display = 'block';
+    document.getElementById('diagResultHeading').textContent = `🧭 個人診斷分流報告：${tier.emoji} ${tier.name}`;
+
+    const wrongCnt = d.wrongIds.length;
+    document.getElementById('diagKpis').innerHTML = `
+      <div class="kpi gold"><div class="k-lbl">分流落點稱號</div><div class="k-val">${tier.emoji} ${esc(tier.name)}</div><div class="k-sub">${esc(d.at)} 完成診斷</div></div>
+      <div class="kpi ${d.score >= 7 ? 'good' : 'blue'}"><div class="k-lbl">概念診斷得分</div><div class="k-val">${d.score} / 10 題</div><div class="k-sub">正確率 ${d.score * 10}%（無時間壓力）</div></div>
+      <div class="kpi ${wrongCnt === 0 ? 'good' : 'purple'}"><div class="k-lbl">待補救迷思數</div><div class="k-val">${wrongCnt} 項</div><div class="k-sub">${wrongCnt === 0 ? '概念零盲點，直攻進階！' : '已自動配對下方補救單元'}</div></div>
+    `;
+
+    document.getElementById('diagRadar').innerHTML = renderAxisRadarSvg(d.axisScores);
+
+    const recs = computeRecommendedUnits(d);
+    document.getElementById('diagRecUnits').innerHTML = recs.map((r, idx) => `
+      <div class="rec-card">
+        <div>
+          <div style="font-size:0.75rem;font-weight:900;color:#B45309;margin-bottom:4px;">優先第 ${idx + 1} 站・${esc(r.unit.group)}</div>
+          <h4>${esc(r.unit.title)}</h4>
+          <p>${esc(r.reason)}</p>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+          <span style="font-size:0.78rem;color:#64748B;font-weight:800;">約 ${r.unit.mins} 分鐘</span>
+          <a class="pp-btn primary" style="padding:5px 12px;font-size:0.8rem;" href="${r.unit.href}" target="_blank" rel="noopener">🚀 開始這課</a>
+        </div>
+      </div>
+    `).join('');
+
+    const letters = ['A', 'B', 'C', 'D'];
+    document.getElementById('diagReviewList').innerHTML = DIAG_QUESTIONS.map((q, i) => {
+      const userAns = d.answers[i];
+      const ok = userAns === q.ans;
+      const recU = UNIT_BY_ID[q.recId];
+      return `
+        <div class="rev-item ${ok ? '' : 'wrong'}">
+          <div class="rev-head">
+            <span>${ok ? '✅' : '❌'} Q${i + 1}・${esc(q.concept)}（${esc(q.code)}）</span>
+            <span style="color:${ok ? '#15803D' : '#B91C1C'};">
+              你的選擇：${letters[userAns] ?? '-'} ${ok ? '正確' : `｜正解：${letters[q.ans]}`}
+            </span>
+          </div>
+          <p class="rev-body">💡 <strong>概念解析：</strong>${esc(q.explain)}</p>
+          ${recU ? `<p class="rev-body" style="margin-top:4px;"><a href="${recU.href}" target="_blank" rel="noopener" style="color:#1D4ED8;font-weight:900;">👉 前往對應練習單元：《${esc(recU.title)}》 ↗</a></p>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('btnRetakeDiag').addEventListener('click', () => {
+    curQIdx = 0;
+    draftAnswers = Array(DIAG_QUESTIONS.length).fill(null);
+    document.getElementById('diagIntroCard').style.display = 'block';
+    document.getElementById('diagResultWrap').style.display = 'none';
+    renderQuizQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  document.getElementById('btnGoPassportFromDiag').addEventListener('click', () => switchMode('passport'));
+  document.getElementById('btnGoCertFromDiag').addEventListener('click', () => switchMode('cert'));
+
+  // ==================== 7. TAB 2: 38-UNIT PASSPORT ====================
+  let activePassFilter = 'ALL';
+
+  function computePassportSummary() {
+    let totalStars = 0;
+    let completedUnits = 0;
+    let autoCount = 0;
+    const perGroup = {};
+    Object.keys(GROUP_META).forEach(g => { perGroup[g] = { total: 0, done: 0, stars: 0, maxStars: 0 }; });
+
+    COURSE_CATALOG.forEach(u => {
+      const info = getUnitStars(u.id);
+      totalStars += info.stars;
+      if (info.stars > 0) completedUnits++;
+      if (info.isAuto) autoCount++;
+      const pg = perGroup[u.group];
+      pg.total++;
+      pg.maxStars += 3;
+      pg.stars += info.stars;
+      if (info.stars > 0) pg.done++;
+    });
+
+    return { totalStars, maxStars: COURSE_CATALOG.length * 3, completedUnits, totalUnits: COURSE_CATALOG.length, autoCount, perGroup };
+  }
+
+  function renderPassport() {
+    const sum = computePassportSummary();
+    const tier = state.diag ? getTierByScore(state.diag.score) : null;
+    const pct = Math.round((sum.totalStars / sum.maxStars) * 100);
+
+    document.getElementById('passKpis').innerHTML = `
+      <div class="kpi gold"><div class="k-lbl">總收集星星數</div><div class="k-val">★ ${sum.totalStars} / ${sum.maxStars}</div><div class="k-sub">全站總進度 ${pct}%</div></div>
+      <div class="kpi good"><div class="k-lbl">已集章單元</div><div class="k-val">${sum.completedUnits} / ${sum.totalUnits}</div><div class="k-sub">含自動偵測 ${sum.autoCount} 課</div></div>
+      <div class="kpi blue"><div class="k-lbl">入門診斷落點</div><div class="k-val">${tier ? `${tier.emoji} ${tier.name.split(' ')[0]}` : '尚未測驗'}</div><div class="k-sub">${state.diag ? `${state.diag.score} / 10 題 (${state.diag.at})` : '點上方分頁 5 分鐘速測'}</div></div>
+      <div class="kpi purple"><div class="k-lbl">護照持有人</div><div class="k-val">${esc(state.classCode || 'angel')} ${state.seatNo ? '#' + esc(state.seatNo) : ''}</div><div class="k-sub">零個資・本機儲存</div></div>
+    `;
+
+    document.getElementById('passGroupBars').innerHTML = Object.entries(GROUP_META).map(([gKey, meta]) => {
+      const pg = sum.perGroup[gKey];
+      const gPct = pg.maxStars ? Math.round((pg.stars / pg.maxStars) * 100) : 0;
+      return `
+        <div class="grp-bar-item">
+          <div class="grp-bar-top">
+            <span style="color:${meta.color};">${esc(meta.label)}</span>
+            <span>${pg.done}/${pg.total} 課・★${pg.stars}/${pg.maxStars}</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${gPct}%;background:${meta.color};"></div></div>
+        </div>
+      `;
+    }).join('');
+
+    const recSet = new Set(state.diag?.recIds || []);
+    const filterDefs = [
+      { key: 'ALL', label: `全部 (${COURSE_CATALOG.length})` },
+      ...(recSet.size > 0 ? [{ key: 'REC', label: `🎯 診斷推薦 (${recSet.size})` }] : []),
+      ...Object.entries(GROUP_META).map(([k, m]) => ({ key: k, label: `${m.label} (${sum.perGroup[k].total})` }))
+    ];
+
+    const fHost = document.getElementById('passFilters');
+    fHost.innerHTML = filterDefs.map(f =>
+      `<button type="button" class="f-chip ${activePassFilter === f.key ? 'active' : ''}" data-pf="${esc(f.key)}">${esc(f.label)}</button>`
+    ).join('');
+    fHost.querySelectorAll('[data-pf]').forEach(btn => {
+      btn.addEventListener('click', () => { activePassFilter = btn.dataset.pf; renderPassport(); });
+    });
+
+    const filtered = COURSE_CATALOG.filter(u => {
+      if (activePassFilter === 'ALL') return true;
+      if (activePassFilter === 'REC') return recSet.has(u.id);
+      return u.group === activePassFilter;
+    });
+
+    const gHost = document.getElementById('passUnitGrid');
+    gHost.innerHTML = filtered.map(u => {
+      const info = getUnitStars(u.id);
+      const gm = GROUP_META[u.group];
+      const isRec = recSet.has(u.id);
+      const diffTxt = '🔥'.repeat(u.diff);
+      return `
+        <article class="unit-card ${info.stars > 0 ? 'completed' : ''} ${isRec ? 'recommended' : ''}">
+          <div>
+            <div class="u-top">
+              <span class="u-badge" style="background:${gm.color};">${esc(u.group)}</span>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                ${isRec ? '<span class="u-rec-tag">🎯 優先推薦</span>' : ''}
+                ${info.isAuto ? '<span class="u-auto">🔄 自動同步</span>' : ''}
+              </div>
+            </div>
+            <h4 class="u-title" style="margin-top:6px;">${esc(u.title)}</h4>
+            <div class="u-meta">${u.tags.map(t => '#' + esc(t)).join(' ')} ・ 難度 ${diffTxt} ・ 約 ${u.mins} 分</div>
+          </div>
+          <div class="u-bottom">
+            <div class="star-btns" aria-label="設定 ${esc(u.title)} 集章星數">
+              ${[1, 2, 3].map(n => `<button type="button" class="star-btn ${info.stars >= n ? 'on' : ''}" data-uid="${u.id}" data-star="${n}" title="集章 ${n} 顆星">⭐</button>`).join('')}
+              ${info.manualStars > 0 ? `<button type="button" class="star-clear" data-clear-uid="${u.id}" title="清除手動星等">✕</button>` : ''}
+            </div>
+            <a class="u-go" href="${u.href}" target="_blank" rel="noopener">🚀 練習 ↗</a>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    gHost.querySelectorAll('[data-star]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const uid = btn.dataset.uid;
+        const val = Number(btn.dataset.star);
+        state.manualStars[uid] = val;
+        saveState();
+        renderPassport();
+      });
+    });
+    gHost.querySelectorAll('[data-clear-uid]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        delete state.manualStars[btn.dataset.clearUid];
+        saveState();
+        renderPassport();
+      });
+    });
+  }
+
+  document.getElementById('btnResyncAuto').addEventListener('click', () => {
+    scanAutoProgress();
+    renderPassport();
+  });
+  document.getElementById('btnJumpCert').addEventListener('click', () => switchMode('cert'));
+
+  // Portable Base64 UTF-8 Backup & Restore
+  function encodePassportCode(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return 'NKES-PASS-v1:' + btoa(bin);
+  }
+  function decodePassportCode(codeStr) {
+    const trimmed = String(codeStr || '').trim();
+    if (!trimmed.startsWith('NKES-PASS-v1:')) throw new Error('備份碼格式不符（需以 NKES-PASS-v1: 開頭）');
+    const b64 = trimmed.slice('NKES-PASS-v1:'.length);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const obj = JSON.parse(new TextDecoder().decode(bytes));
+    if (!obj || typeof obj !== 'object' || typeof obj.manualStars !== 'object') {
+      throw new Error('備份內容結構不完整');
+    }
+    return obj;
+  }
+
+  function showBackupToast(msg, ok = true) {
+    const el = document.getElementById('backupToast');
+    el.textContent = msg;
+    el.className = 'toast ' + (ok ? 'ok' : 'err');
+  }
+
+  document.getElementById('btnGenBackup').addEventListener('click', async () => {
+    // Merge auto stars into snapshot so switching computers preserves everything
+    const mergedStars = { ...state.manualStars };
+    COURSE_CATALOG.forEach(u => {
+      const info = getUnitStars(u.id);
+      if (info.stars > 0) mergedStars[u.id] = info.stars;
+    });
+    const payload = { ...state, manualStars: mergedStars };
+    const code = encodePassportCode(payload);
+    const box = document.getElementById('backupText');
+    box.value = code;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(code);
+        showBackupToast('✅ 已產生護照備份碼並自動複製到剪貼簿！換電腦時貼上即可還原全部進度。', true);
+      } else {
+        showBackupToast('✅ 已產生護照備份碼，請全選上方文字複製保存！', true);
+      }
+    } catch (_) {
+      showBackupToast('✅ 已產生護照備份碼（請手動複製上方文字保存）。', true);
+    }
+  });
+
+  document.getElementById('btnRestoreBackup').addEventListener('click', () => {
+    const raw = document.getElementById('backupText').value;
+    try {
+      const restored = decodePassportCode(raw);
+      state = {
+        classCode: restored.classCode || 'angel',
+        seatNo: restored.seatNo || '',
+        diag: restored.diag || null,
+        manualStars: restored.manualStars || {}
+      };
+      saveState();
+      inputClass.value = state.classCode;
+      inputSeat.value = state.seatNo;
+      if (state.diag && Array.isArray(state.diag.answers)) {
+        draftAnswers = state.diag.answers.slice();
+      }
+      renderDiagResult();
+      renderPassport();
+      drawCertCanvas();
+      showBackupToast('🎉 護照備份碼還原成功！已恢復座號、診斷落點與所有集章星等。', true);
+    } catch (err) {
+      showBackupToast('❌ 還原失敗：' + err.message, false);
+    }
+  });
+
+  document.getElementById('btnExportPassJson').addEventListener('click', () => {
+    const mergedStars = { ...state.manualStars };
+    COURSE_CATALOG.forEach(u => {
+      const info = getUnitStars(u.id);
+      if (info.stars > 0) mergedStars[u.id] = info.stars;
+    });
+    const blob = new Blob([JSON.stringify({ ...state, manualStars: mergedStars }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `nkes_passport_${state.classCode || 'angel'}_${state.seatNo || '00'}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
+  // ==================== 8. TAB 3: 1200x820 CANVAS CERTIFICATE ====================
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawCertCanvas() {
+    const canvas = document.getElementById('certCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const sum = computePassportSummary();
+    const tier = state.diag ? getTierByScore(state.diag.score) : { emoji: '🌱', name: '探險準備中（尚未診斷）', color: '#2563EB' };
+
+    // Cream notebook grid background
+    ctx.fillStyle = '#FDF7E1';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(217, 179, 108, 0.28)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Outer decorative card border
+    roundRectPath(ctx, 26, 26, W - 52, H - 52, 28);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#D97706';
+    ctx.stroke();
+
+    roundRectPath(ctx, 40, 40, W - 80, H - 80, 20);
+    ctx.setLineDash([10, 8]);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#F59E0B';
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Top banner
+    roundRectPath(ctx, 64, 62, W - 128, 124, 20);
+    const grad = ctx.createLinearGradient(64, 62, W - 64, 186);
+    grad.addColorStop(0, '#FEF3C7');
+    grad.addColorStop(1, '#DBEAFE');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#334155';
+    ctx.stroke();
+
+    // Mascot circle
+    const mascot = document.getElementById('mascotImg');
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(134, 124, 44, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#D97706';
+    ctx.stroke();
+    ctx.clip();
+    if (mascot && mascot.complete && mascot.naturalWidth > 0) {
+      try { ctx.drawImage(mascot, 90, 80, 88, 88); } catch (_) {}
+    } else {
+      ctx.fillStyle = '#16A34A';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🐸', 134, 126);
+    }
+    ctx.restore();
+
+    // Header Titles
+    ctx.fillStyle = '#1E293B';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '900 34px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText('南崁小天使 Scratch 學習護照證書', 198, 114);
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 20px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    const holder = `班級代碼：${state.classCode || 'angel'}    座號：${state.seatNo || '未填'}    簽發日期：${new Date().toISOString().slice(0, 10)}`;
+    ctx.fillText(holder, 198, 152);
+
+    // Tier pill on right
+    roundRectPath(ctx, 845, 92, 265, 62, 31);
+    ctx.fillStyle = tier.color || '#2563EB';
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.font = '900 22px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`${tier.emoji} ${tier.name.slice(0, 10)}`, 977, 131);
+
+    // 3 KPI summary cards
+    const kpis = [
+      { lbl: '總收集星等', val: `★ ${sum.totalStars} / ${sum.maxStars}`, sub: `全站完成率 ${Math.round((sum.totalStars / sum.maxStars) * 100)}%`, bg: '#FFFBEB', bd: '#F59E0B', c: '#B45309' },
+      { lbl: '已集章單元', val: `${sum.completedUnits} / ${sum.totalUnits} 課`, sub: '涵蓋 24 核心課 ＋ 14 進階教室', bg: '#F0FDF4', bd: '#16A34A', c: '#15803D' },
+      { lbl: '5 分鐘概念診斷', val: state.diag ? `${state.diag.score} / 10 題` : '尚未施測', sub: state.diag ? `最近施測：${state.diag.at}` : '完成診斷自動點亮五軸雷達', bg: '#EFF6FF', bd: '#2563EB', c: '#1D4ED8' }
+    ];
+    kpis.forEach((k, i) => {
+      const kx = 64 + i * 366;
+      roundRectPath(ctx, kx, 208, 340, 108, 16);
+      ctx.fillStyle = k.bg;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = k.bd;
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#475569';
+      ctx.font = '800 17px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText(k.lbl, kx + 170, 238);
+      ctx.fillStyle = k.c;
+      ctx.font = '900 32px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText(k.val, kx + 170, 278);
+      ctx.fillStyle = '#64748B';
+      ctx.font = '700 15px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText(k.sub, kx + 170, 303);
+    });
+
+    // Left panel: 5-Axis Radar Chart on Canvas
+    roundRectPath(ctx, 64, 338, 495, 396, 18);
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#CBD5E1';
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#1E3A8A';
+    ctx.font = '900 21px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText('📊 五大 Scratch 概念能力雷達', 311, 374);
+
+    const rcx = 311, rcy = 556, rR = 114;
+    const axisScores = state.diag?.axisScores || { basic: 0.2, eventVar: 0.2, cloneLoop: 0.2, mathAnim: 0.2, engAdv: 0.2 };
+    const rPt = (idx, ratio) => {
+      const a = -Math.PI / 2 + (idx * 2 * Math.PI) / AXES.length;
+      return [rcx + Math.cos(a) * rR * ratio, rcy + Math.sin(a) * rR * ratio];
+    };
+    [0.33, 0.66, 1].forEach((rr, gi) => {
+      ctx.beginPath();
+      AXES.forEach((_, i) => {
+        const [px, py] = rPt(i, rr);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = gi === 2 ? 2 : 1.2;
+      ctx.stroke();
+    });
+    AXES.forEach((ax, i) => {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / AXES.length;
+      const cosA = Math.cos(a), sinA = Math.sin(a);
+      const [x2, y2] = rPt(i, 1);
+      ctx.beginPath(); ctx.moveTo(rcx, rcy); ctx.lineTo(x2, y2); ctx.strokeStyle = '#CBD5E1'; ctx.stroke();
+      const align = cosA > 0.25 ? 'left' : (cosA < -0.25 ? 'right' : 'center');
+      const lx = rcx + cosA * (rR + (align === 'center' ? 0 : 16));
+      const ly = rcy + sinA * (rR + (align === 'center' ? 30 : 20));
+      ctx.textAlign = align;
+      ctx.fillStyle = '#1E293B';
+      ctx.font = '900 17px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText(ax.label, lx, ly);
+      ctx.fillStyle = ax.color;
+      ctx.font = '800 15px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText(`${Math.round((axisScores[ax.key] || 0) * 100)}%`, lx, ly + 20);
+    });
+    ctx.beginPath();
+    AXES.forEach((ax, i) => {
+      const [px, py] = rPt(i, Math.max(0.14, axisScores[ax.key] || 0));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(37, 99, 235, 0.24)';
+    ctx.fill();
+    ctx.strokeStyle = '#2563EB';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Right panel: 6 Theme Stamp Bars
+    roundRectPath(ctx, 582, 338, 554, 396, 18);
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#CBD5E1';
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#1E3A8A';
+    ctx.font = '900 21px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText('🏆 六大課程主題集章進度', 610, 374);
+
+    Object.entries(GROUP_META).forEach(([gKey, meta], idx) => {
+      const pg = sum.perGroup[gKey];
+      const by = 414 + idx * 52;
+      const pct = pg.maxStars ? pg.stars / pg.maxStars : 0;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1E293B';
+      ctx.font = '900 17px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText(meta.label, 610, by);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#475569';
+      ctx.font = '800 15px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText(`${pg.done}/${pg.total} 課  ★${pg.stars}/${pg.maxStars}`, 1108, by);
+
+      roundRectPath(ctx, 610, by + 10, 498, 16, 8);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fill();
+      if (pct > 0) {
+        roundRectPath(ctx, 610, by + 10, Math.max(16, Math.round(498 * pct)), 16, 8);
+        ctx.fillStyle = meta.color;
+        ctx.fill();
+      }
+    });
+
+    // Footer stamp line
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#64748B';
+    ctx.font = '700 15px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText('南崁小天使 Scratch 互動教學網（nkes_angel）認證發行・100% 純本機運算零個資外洩', W / 2, 766);
+  }
+
+  document.getElementById('btnRefreshCert').addEventListener('click', () => { scanAutoProgress(); drawCertCanvas(); });
+  document.getElementById('btnPrintCert').addEventListener('click', () => window.print());
+  document.getElementById('btnDownloadCert').addEventListener('click', () => {
+    drawCertCanvas();
+    const canvas = document.getElementById('certCanvas');
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `南崁小天使學習護照_${state.classCode || 'angel'}_${state.seatNo || '00'}.png`;
+    a.click();
+  });
+
+  // ==================== 9. INITIALIZE ====================
+  scanAutoProgress();
+  renderQuizQuestion();
+  renderDiagResult();
+  renderPassport();
+  const mascotEl = document.getElementById('mascotImg');
+  if (mascotEl && !mascotEl.complete) {
+    mascotEl.addEventListener('load', () => drawCertCanvas());
+  }
+  drawCertCanvas();
+})();
+</script>
+</body>
+</html>
