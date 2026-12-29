@@ -657,7 +657,7 @@ function showPanel(id){
   document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.id===id); });
   if (id === "p-teacher" && !teacherLoaded){
     teacherLoaded = true;
-    document.getElementById("teacherFrame").src = "https://muse.ai/s/lao-shi-zhong-dian-gong-bu-lan-hb8wamtxd6xfxn/Pfp-xTWABwDmzuadBHnBYUG9sVbIB_AQ2oNLFrQRS3E?unit=11#unit=11";
+    document.getElementById("teacherFrame").src = "../../../teacher-board.html?course=cover&unit=%E9%A2%A8%E6%99%AF%E8%A6%96%E5%B7%AE%E5%BC%95%E6%93%8E";
   }
   if (id === "p-l1") requestAnimationFrame(drawArrow);
 }

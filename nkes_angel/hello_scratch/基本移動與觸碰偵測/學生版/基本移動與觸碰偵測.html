@@ -284,7 +284,7 @@ kbd{background:#FFF6D6;border:1.5px solid var(--line);border-bottom-width:3px;bo
 .extend-checks li .box{width:26px;height:26px;flex:none;display:grid;place-items:center;border:2.5px solid var(--line);border-radius:8px;background:#FFF6D6;font-weight:900;color:var(--green)}
 .extend-checks li.done{color:var(--ink);border-style:solid;border-color:var(--green)}
 .extend-checks li.done .box{border-color:var(--green);background:color-mix(in srgb,var(--green) 16%,#FFFDF5)}
-/* 老師重點公布欄（單元1，串接老師重點公布欄伺服器） */
+/* 老師重點公布欄（基本移動與觸碰偵測） */
 #view-teacher [hidden]{display:none!important}
 .tb-strip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;background:linear-gradient(135deg,#FFF6D6,var(--card) 65%);border:2.5px dashed var(--line);border-radius:26px;box-shadow:var(--shadow);padding:16px 20px}
 .tb-strip .tb-strip-text{flex:1;min-width:220px}
@@ -502,7 +502,7 @@ footer a{color:var(--blue-d);font-weight:700;padding:6px 2px}
 
     <section class="tb-strip" aria-label="老師重點">
       <div class="tb-strip-text">
-        <h3>📌 老師重點（單元 1）</h3>
+        <h3>📌 老師重點：基本移動與觸碰偵測</h3>
         <p>老師公布的截圖和重點都在這裡，闖關前先看一眼。</p>
       </div>
       <button class="btn warm" data-goto="teacher">看老師重點 →</button>
@@ -678,12 +678,12 @@ footer a{color:var(--blue-d);font-weight:700;padding:6px 2px}
         <p>這裡只會出現老師<b>已發布</b>的截圖和重點。學生不用登入、也不能改；老師登入後才能貼截圖、寫重點和發布。</p>
       </div>
       <div class="tb-head-actions">
-        <a class="btn warm" href="https://muse.ai/s/lao-shi-zhong-dian-gong-bu-lan-hb8wamtxd6xfxn/Pfp-xTWABwDmzuadBHnBYUG9sVbIB_AQ2oNLFrQRS3E?unit=1#unit=1" target="_blank" rel="noopener">在新視窗開啟公布欄</a>
+        <a class="btn warm" href="../../../teacher-board.html?course=hello_scratch&unit=%E5%9F%BA%E6%9C%AC%E7%A7%BB%E5%8B%95%E8%88%87%E8%A7%B8%E7%A2%B0%E5%81%B5%E6%B8%AC" target="_blank" rel="noopener">在新視窗開啟公布欄</a>
       </div>
     </div>
 
     <section aria-label="已公布的老師重點">
-      <iframe title="單元 1 老師重點公布欄" src="https://muse.ai/s/lao-shi-zhong-dian-gong-bu-lan-hb8wamtxd6xfxn/Pfp-xTWABwDmzuadBHnBYUG9sVbIB_AQ2oNLFrQRS3E?unit=1#unit=1" loading="lazy"
+      <iframe title="基本移動與觸碰偵測 老師重點公布欄" src="../../../teacher-board.html?embed=1&course=hello_scratch&unit=%E5%9F%BA%E6%9C%AC%E7%A7%BB%E5%8B%95%E8%88%87%E8%A7%B8%E7%A2%B0%E5%81%B5%E6%B8%AC" loading="lazy"
         style="display:block;width:100%;height:min(78vh,820px);min-height:560px;border:3px dashed #E8C96A;border-radius:22px;background:#FFF9E3"></iframe>
       <p class="small muted" style="margin:12px 0 0">如果上面是空白的，請按「在新視窗開啟公布欄」。老師在公布欄裡登入後即可貼截圖、寫重點和發布；學生不用登入、也不能改。</p>
     </section>

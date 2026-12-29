@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📌 南崁小天使｜老師重點公布欄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FDF7E1;
+    --grid: rgba(108, 166, 253, 0.20);
+    --card: #FFFDF7;
+    --ink: #3B2F2F;
+    --muted: #6B5E52;
+    --yellow: #FFD35E;
+    --yellow-d: #D9A441;
+    --blue: #6CA6FD;
+    --blue-d: #2563EB;
+    --border: #C5DDFC;
+    --shadow: 0 7px 0 rgba(108, 166, 253, 0.16), 0 12px 26px rgba(92, 68, 30, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Embed Mode (inside lesson iframe) */
+  body.embed-mode {
+    background: #FFFDF7;
+    min-height: auto;
+  }
+  body.embed-mode .tb-header,
+  body.embed-mode .tb-sidebar,
+  body.embed-mode .tb-footer { display: none !important; }
+  body.embed-mode .tb-shell {
+    max-width: 100%;
+    padding: 10px 12px 16px;
+    grid-template-columns: 1fr;
+  }
+
+  /* Header */
+  .tb-header {
+    background: radial-gradient(circle at 50% 40%, rgba(255, 211, 94, 0.42) 0%, rgba(253, 247, 225, 0.94) 60%, rgba(234, 243, 255, 0.92) 100%);
+    border-bottom: 4px dashed var(--yellow-d);
+    padding: 18px 20px;
+  }
+  .tb-head-in {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tb-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .tb-brand img {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: 3px solid var(--yellow-d);
+    background: #fff;
+    object-fit: cover;
+  }
+  .tb-brand h1 {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+  .tb-brand p {
+    margin: 2px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .tb-top-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .tb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 2px solid var(--blue);
+    background: #FFFDF7;
+    color: #1d4ed8;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 3px 0 rgba(108, 166, 253, 0.28);
+    transition: all 0.15s ease;
+  }
+  .tb-btn:hover { background: var(--blue); color: #fff; transform: translateY(-1px); }
+  .tb-btn.gold {
+    background: var(--yellow);
+    border-color: #43351F;
+    color: #3B2F2F;
+    box-shadow: 0 3px 0 rgba(217, 164, 65, 0.55);
+  }
+  .tb-btn.gold:hover { background: #fde047; color: #1e293b; }
+  .tb-btn.unlocked {
+    background: #16a34a;
+    border-color: #15803d;
+    color: #fff;
+    box-shadow: 0 3px 0 rgba(22, 163, 74, 0.32);
+  }
+
+  /* Main Layout */
+  .tb-shell {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .tb-shell { grid-template-columns: 1fr; }
+  }
+
+  /* Sidebar: Courses accordion */
+  .tb-sidebar {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 14px;
+    position: sticky;
+    top: 14px;
+    max-height: calc(100vh - 28px);
+    overflow-y: auto;
+  }
+  @media (max-width: 900px) {
+    .tb-sidebar { position: static; max-height: none; }
+  }
+  .tb-search {
+    width: 100%;
+    padding: 9px 13px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-weight: 700;
+    font-family: inherit;
+    margin-bottom: 12px;
+    outline: none;
+  }
+  .tb-search:focus { border-color: var(--blue-d); }
+
+  .course-group {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .course-group summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 10px 13px;
+    font-weight: 900;
+    font-size: 0.9rem;
+    color: #1e293b;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    user-select: none;
+    transition: background 0.14s;
+  }
+  .course-group summary::-webkit-details-marker { display: none; }
+  .course-group summary:hover { background: #eff6ff; }
+  .course-group[open] summary {
+    border-bottom: 1.5px solid #e2e8f0;
+    background: #FFF7D6;
+    color: #3B2F2F;
+  }
+  .course-pill {
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .course-units {
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .unit-item {
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid transparent;
+    background: transparent;
+    color: #334155;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    transition: all 0.14s;
+  }
+  .unit-item:hover { background: #eff6ff; color: #1d4ed8; }
+  .unit-item.active {
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #fff;
+    border-color: #1d4ed8;
+    font-weight: 900;
+  }
+  .unit-cnt {
+    font-size: 0.71rem;
+    font-weight: 900;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #475569;
+    flex-shrink: 0;
+  }
+  .unit-cnt.has { background: #dcfce7; color: #15803d; }
+  .unit-item.active .unit-cnt { background: rgba(255,255,255,0.26); color: #fff; }
+
+  /* Content Board */
+  .tb-main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .tb-unit-banner {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tb-course-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    padding: 3px 11px;
+    border-radius: 999px;
+    color: #fff;
+    margin-bottom: 5px;
+  }
+  .tb-unit-banner h2 {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .tb-banner-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Published Posts Grid */
+  .tb-posts {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .tb-post {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+  .tb-post-head {
+    background: #f8fafc;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding: 11px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tb-post-title {
+    font-weight: 900;
+    font-size: 1rem;
+    color: #1e3a8a;
+  }
+  .tb-post-time {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .tb-post-body {
+    padding: 14px 18px 16px;
+  }
+  .tb-post-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.94rem;
+    color: #1e293b;
+    line-height: 1.72;
+    margin: 0;
+  }
+  .tb-post-imgs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .tb-post-imgs img {
+    width: 100%;
+    max-height: 380px;
+    object-fit: contain;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    cursor: zoom-in;
+    transition: transform 0.14s;
+  }
+  .tb-post-imgs img:hover { transform: scale(1.01); }
+
+  .tb-empty {
+    background: var(--card);
+    border: 2px dashed #cbd5e1;
+    border-radius: 18px;
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .tb-empty .emo { font-size: 2.6rem; margin-bottom: 6px; }
+  .tb-empty strong { display: block; font-size: 1.02rem; color: var(--ink); margin-bottom: 4px; }
+
+  /* Image Lightbox */
+  .tb-lb {
+    position: fixed; inset: 0; z-index: 10050;
+    background: rgba(15, 23, 42, 0.9);
+    display: none; align-items: center; justify-content: center;
+    flex-direction: column; padding: 20px;
+  }
+  .tb-lb.open { display: flex; }
+  .tb-lb img {
+    max-width: 94vw; max-height: 84vh;
+    border-radius: 12px; background: #fff; padding: 6px;
+  }
+  .tb-lb button {
+    margin-top: 12px; padding: 7px 18px; border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.16); color: #fff;
+    font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .tb-lb button:hover { background: #fff; color: #0f172a; }
+
+  .tb-footer {
+    text-align: center;
+    padding: 18px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    border-top: 1.5px dashed #e2e8f0;
+  }
+</style>
+</head>
+<body>
+
+<header class="tb-header">
+  <div class="tb-head-in">
+    <div class="tb-brand">
+      <img src="../assets/frog-chicken-mascot.png" alt="南崁小天使蛙雞主角" onerror="this.style.display='none'">
+      <div>
+        <h1>📌 南崁小天使｜老師重點公布欄</h1>
+        <p>依主要課程收攏各單元重點與截圖・學生專心閱讀・老師登入即貼即發</p>
+      </div>
+    </div>
+    <div class="tb-top-btns">
+      <a class="tb-btn" href="./index.html">📚 回課程總覽</a>
+      <a class="tb-btn" href="../index.html">🏠 回總站</a>
+      <button type="button" class="tb-btn gold" id="teacherAuthBtn">🔐 教師登入管理</button>
+    </div>
+  </div>
+</header>
+
+<main class="tb-shell">
+  <aside class="tb-sidebar" aria-label="主要課程與單元導覽">
+    <input type="search" class="tb-search" id="unitSearch" placeholder="🔎 搜尋課程或單元名稱…" aria-label="搜尋課程或單元名稱">
+    <div id="courseTree"></div>
+  </aside>
+
+  <section class="tb-main">
+    <div class="tb-unit-banner">
+      <div>
+        <div class="tb-course-tag" id="curCourseTag">hello_scratch</div>
+        <h2 id="curUnitTitle">基本移動與觸碰偵測</h2>
+      </div>
+      <div class="tb-banner-acts" id="curBannerActs"></div>
+    </div>
+
+    <!-- Closed Shadow DOM Host for Teacher Editor (invisible in F12 Elements) -->
+    <div id="teacherPanelHost"></div>
+
+    <div class="tb-posts" id="postsHost"></div>
+  </section>
+</main>
+
+<!-- Closed Shadow DOM Host for Login Modal -->
+<div id="teacherAuthHost"></div>
+
+<div class="tb-lb" id="tbLb" role="dialog" aria-modal="true">
+  <img id="tbLbImg" src="" alt="老師重點截圖放大">
+  <button type="button" id="tbLbClose">✕ 關閉預覽 (Esc)</button>
+</div>
+
+<footer class="tb-footer">
+  南崁小天使（nkes_angel）老師重點公布欄・純靜態 GitHub Pages 託管・零明文密碼驗證保護
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== 1. 主要課程與單元名稱對照表（直接以單元名稱呈現） ====================
+  const COURSES = [
+    {
+      id: 'hello_scratch',
+      name: 'hello_scratch',
+      color: '#3B82F6',
+      units: [
+        { name: '基本移動與觸碰偵測', href: './hello_scratch/基本移動與觸碰偵測/學生版/基本移動與觸碰偵測.html', legacyId: '1' },
+        { name: '造型名稱當開關',     href: './hello_scratch/造型名稱當開關/學生版/造型名稱當開關.html',         legacyId: '2' },
+        { name: '變數設為造型名稱',   href: './hello_scratch/變數設為造型名稱/學生版/變數設為造型名稱.html',     legacyId: '3' },
+        { name: '旋渦吸入',           href: './hello_scratch/旋渦吸入/學生版/旋渦吸入.html',                     legacyId: '4' },
+        { name: '廣播應用',           href: './hello_scratch/廣播應用/學生版/廣播應用.html',                     legacyId: '5' }
+      ]
+    },
+    {
+      id: 'sin',
+      name: 'sin',
+      color: '#D97706',
+      units: [
+        { name: '晃晃打字機',     href: './sin/晃晃打字機/學生版/晃晃打字機.html',         legacyId: '6' },
+        { name: '基礎波浪與擺動', href: './sin/基礎波浪與擺動/學生版/基礎波浪與擺動.html', legacyId: '7' },
+        { name: '黃金擺動公式',   href: './sin/黃金擺動公式/學生版/黃金擺動公式.html',     legacyId: '8' },
+        { name: '動畫引擎',       href: './sin/動畫引擎/學生版/動畫引擎.html',             legacyId: '9' }
+      ]
+    },
+    {
+      id: 'cover',
+      name: 'cover',
+      color: '#7C3AED',
+      units: [
+        { name: '封面視差與軌跡', href: './cover/封面視差與軌跡/學生版/封面視差與軌跡.html', legacyId: '10' },
+        { name: '風景視差引擎',   href: './cover/風景視差引擎/學生版/風景視差引擎.html',     legacyId: '11' },
+        { name: '雕刻浮雕特效',   href: './cover/雕刻浮雕特效/學生版/雕刻浮雕特效.html',     legacyId: '12' },
+        { name: '毛絨筆刷',       href: './cover/毛絨筆刷/學生版/毛絨筆刷.html',             legacyId: '13' },
+        { name: '賀圖波動文字',   href: './cover/賀圖波動文字/學生版/賀圖波動文字.html',     legacyId: '14' },
+        { name: '彈簧按鈕',       href: './cover/彈簧按鈕/學生版/彈簧按鈕.html',             legacyId: '15' },
+        { name: '阻尼震動',       href: './cover/阻尼震動/學生版/阻尼震動.html',             legacyId: '16' },
+        { name: '反彈開始鍵',     href: './cover/反彈開始鍵/學生版/反彈開始鍵.html',         legacyId: '17' },
+        { name: '彈性對照平滑',   href: './cover/彈性對照平滑/學生版/彈性對照平滑.html',     legacyId: '18' },
+        { name: '遊戲選單引擎',   href: './cover/遊戲選單引擎/學生版/遊戲選單引擎.html',     legacyId: '19' }
+      ]
+    },
+    {
+      id: 'Nested_loop',
+      name: 'Nested_loop',
+      color: '#16A34A',
+      units: [
+        { name: '分身排隊',   href: './Nested_loop/分身排隊/學生版/分身排隊.html',     legacyId: '20' },
+        { name: '221隻龍龍',  href: './Nested_loop/221隻龍龍/學生版/221隻龍龍.html',   legacyId: '21' },
+        { name: '漸層調色盤', href: './Nested_loop/漸層調色盤/學生版/漸層調色盤.html', legacyId: '22' },
+        { name: '飄揚地毯',   href: './Nested_loop/飄揚地毯/學生版/飄揚地毯.html',     legacyId: '23' }
+      ]
+    },
+    {
+      id: '其他',
+      name: '其他',
+      color: '#DB2777',
+      units: [
+        { name: '灑花', href: './灑花/灑花.html', legacyId: '24' }
+      ]
+    },
+    {
+      id: '進階教室',
+      name: '進階教室',
+      color: '#0284C7',
+      collapsedByDefault: true,
+      units: [
+        { name: '泡泡排序法互動教室',   href: './bubble-sort-scratch/index.html' },
+        { name: '攝影機運鏡引擎 6 合 1', href: './camera-movement-6/index.html' },
+        { name: '電影運鏡技能包',       href: './cinema-camera/index.html' },
+        { name: '九大分身粒子特效',     href: './clone-magic/index.html' },
+        { name: '經典遊戲機制 11 合 1', href: './game-mechanics-11/index.html' },
+        { name: '片頭片尾動態設計',     href: './intro-outro-lab/index.html' },
+        { name: '多幕動畫系統範本',     href: './multi-scene-anim/index.html' },
+        { name: '粒子物理與煙火 8 合 1', href: './particles-8in1/index.html' },
+        { name: '畫筆生成藝術 6 合 1',   href: './pen-art-6/index.html' },
+        { name: '平台動作物理三大引擎', href: './platform-physics-3in1/index.html' },
+        { name: 'Scratch 10 大經典街機', href: './scratch-10-games/index.html' },
+        { name: '畫筆蓋章 × 3D 層疊',    href: './stamp-3d-lab/index.html' },
+        { name: '3×3 世界地圖 × 過場',   href: './worldmap-transition/index.html' },
+        { name: '角色動畫互動生成器',   href: './anim-studio.html' }
+      ]
+    }
+  ];
+
+  // 鍵值格式：「主要課程名稱::單元名稱」
+  const makeKey = (courseId, unitName) => `${courseId}::${unitName}`;
+
+  const allFlat = [];
+  COURSES.forEach(c => c.units.forEach(u => allFlat.push({ course: c, unit: u, key: makeKey(c.id, u.name) })));
+
+  // ==================== 2. 零明文 PBKDF2-SHA256 密碼驗證（絕不儲存明文） ====================
+  const _S = '730f4466acb08a8c6e85cf786d98c40a';
+  const _H = '7571a8265d4efb3943af62cd8ef644f0401850564b2484ee3e1bc1e208764b42';
+  const _IT = 150000;
+
+  function hexToBytes(hex) {
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+  function bytesToHex(buf) {
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  function constTimeEq(a, b) {
+    if (a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= (a.charCodeAt(i) ^ b.charCodeAt(i));
+    return diff === 0;
+  }
+
+  // Pure-JS SHA-256 + PBKDF2 fallback (only used on non-secure file:// protocol where crypto.subtle is unavailable)
+  const _K = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  function sha256Bytes(msg) {
+    const l = msg.length;
+    const bitLen = l * 8;
+    const padLen = ((l + 9 + 63) >> 6) << 6;
+    const buf = new Uint8Array(padLen);
+    buf.set(msg);
+    buf[l] = 0x80;
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+    dv.setUint32(padLen - 4, bitLen >>> 0, false);
+    let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+    const w = new Uint32Array(64);
+    for (let i = 0; i < padLen; i += 64) {
+      for (let j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4, false);
+      for (let j = 16; j < 64; j++) {
+        const s0 = ((w[j-15]>>>7)|(w[j-15]<<25))^((w[j-15]>>>18)|(w[j-15]<<14))^(w[j-15]>>>3);
+        const s1 = ((w[j-2]>>>17)|(w[j-2]<<15))^((w[j-2]>>>19)|(w[j-2]<<13))^(w[j-2]>>>10);
+        w[j] = (w[j-16] + s0 + w[j-7] + s1) >>> 0;
+      }
+      let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+      for (let j = 0; j < 64; j++) {
+        const S1 = ((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + _K[j] + w[j]) >>> 0;
+        const S0 = ((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+      }
+      h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+      h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+    }
+    const out = new Uint8Array(32);
+    const odv = new DataView(out.buffer);
+    [h0,h1,h2,h3,h4,h5,h6,h7].forEach((v, idx) => odv.setUint32(idx * 4, v, false));
+    return out;
+  }
+  function hmacSha256(keyBytes, msgBytes) {
+    let k = keyBytes.length > 64 ? sha256Bytes(keyBytes) : keyBytes;
+    const oPad = new Uint8Array(64).fill(0x5c);
+    const iPad = new Uint8Array(64).fill(0x36);
+    for (let i = 0; i < k.length; i++) { oPad[i] ^= k[i]; iPad[i] ^= k[i]; }
+    const inner = new Uint8Array(64 + msgBytes.length);
+    inner.set(iPad); inner.set(msgBytes, 64);
+    const ih = sha256Bytes(inner);
+    const outer = new Uint8Array(96);
+    outer.set(oPad); outer.set(ih, 64);
+    return sha256Bytes(outer);
+  }
+  function pbkdf2Fallback(pwdBytes, saltBytes, iters) {
+    const block = new Uint8Array(saltBytes.length + 4);
+    block.set(saltBytes); block[saltBytes.length + 3] = 1;
+    let u = hmacSha256(pwdBytes, block);
+    const out = new Uint8Array(u);
+    for (let i = 1; i < iters; i++) {
+      u = hmacSha256(pwdBytes, u);
+      for (let j = 0; j < 32; j++) out[j] ^= u[j];
+    }
+    return out;
+  }
+
+  async function verifyTeacherPassword(input) {
+    const enc = new TextEncoder();
+    const pwdBytes = enc.encode(input);
+    const saltBytes = hexToBytes(_S);
+    if (window.crypto && window.crypto.subtle) {
+      const key = await crypto.subtle.importKey('raw', pwdBytes, 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBytes, iterations: _IT, hash: 'SHA-256' }, key, 256);
+      return constTimeEq(bytesToHex(bits), _H);
+    }
+    return constTimeEq(bytesToHex(pbkdf2Fallback(pwdBytes, saltBytes, _IT)), _H);
+  }
+
+  // ==================== 3. 儲存引擎（公開 JSON ＋ 本機 IndexedDB 合併） ====================
+  const DB_NAME = 'nkes_angel_teacher_board_v1';
+  const STORE_NAME = 'board';
+  let boardData = { version: 1, updatedAt: '', notes: {} };
+  let isTeacher = false;
+  let failCount = 0;
+  let lockUntil = 0;
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE_NAME)) req.result.createObjectStore(STORE_NAME);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function idbGet(key) {
+    try {
+      const db = await openDb();
+      return await new Promise((res, rej) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const r = tx.objectStore(STORE_NAME).get(key);
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    } catch (_) { return null; }
+  }
+  async function idbSet(key, val) {
+    try {
+      const db = await openDb();
+      return await new Promise((res, rej) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(val, key);
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => rej(tx.error);
+      });
+    } catch (_) { return false; }
+  }
+
+  async function loadBoardData() {
+    let remote = null;
+    try {
+      const resp = await fetch('./teacher-board-data.json?t=' + Date.now(), { cache: 'no-store' });
+      if (resp.ok) remote = await resp.json();
+    } catch (_) {}
+    const local = await idbGet('data');
+    if (remote && remote.notes && local && local.notes) {
+      // 依 updatedAt 決定較新者，並合併各自擁有的單元
+      const rTime = Date.parse(remote.updatedAt || 0) || 0;
+      const lTime = Date.parse(local.updatedAt || 0) || 0;
+      boardData = lTime >= rTime
+        ? { version: 1, updatedAt: local.updatedAt, notes: { ...remote.notes, ...local.notes } }
+        : { version: 1, updatedAt: remote.updatedAt, notes: { ...local.notes, ...remote.notes } };
+    } else if (local && local.notes) {
+      boardData = local;
+    } else if (remote && remote.notes) {
+      boardData = remote;
+    }
+  }
+
+  async function saveBoardData() {
+    boardData.updatedAt = new Date().toISOString();
+    await idbSet('data', boardData);
+  }
+
+  // ==================== 4. URL 路由與嵌入式模式 ====================
+  const params = new URLSearchParams(location.search);
+  const isEmbed = params.get('embed') === '1';
+  if (isEmbed) document.body.classList.add('embed-mode');
+
+  function resolveInitialSelection() {
+    const pCourse = params.get('course') || '';
+    const pUnit = params.get('unit') || '';
+    if (pUnit) {
+      // 優先比對「課程＋單元名稱」
+      let found = allFlat.find(x => (!pCourse || x.course.id === pCourse) && x.unit.name === pUnit);
+      if (found) return found;
+      // 其次相容舊數字參數，自動對應至真實單元名稱
+      found = allFlat.find(x => x.unit.legacyId === pUnit);
+      if (found) return found;
+    }
+    if (pCourse) {
+      const found = allFlat.find(x => x.course.id === pCourse);
+      if (found) return found;
+    }
+    return allFlat[0];
+  }
+
+  let current = resolveInitialSelection();
+
+  function selectItem(item, pushUrl = true) {
+    current = item;
+    if (pushUrl && !isEmbed) {
+      const u = new URL(location.href);
+      u.searchParams.set('course', item.course.id);
+      u.searchParams.set('unit', item.unit.name);
+      history.replaceState(null, '', u.toString());
+    }
+    renderTree();
+    renderCurrentUnit();
+    renderTeacherEditor();
+  }
+
+  // ==================== 5. 渲染左側主要課程收攏樹與右側已公布重點 ====================
+  const treeEl = document.getElementById('courseTree');
+  const searchEl = document.getElementById('unitSearch');
+  const courseTagEl = document.getElementById('curCourseTag');
+  const unitTitleEl = document.getElementById('curUnitTitle');
+  const bannerActsEl = document.getElementById('curBannerActs');
+  const postsHostEl = document.getElementById('postsHost');
+  const authBtnEl = document.getElementById('teacherAuthBtn');
+
+  function renderTree() {
+    const kw = (searchEl.value || '').trim().toLowerCase();
+    treeEl.innerHTML = '';
+    COURSES.forEach(c => {
+      const matchedUnits = c.units.filter(u =>
+        !kw || u.name.toLowerCase().includes(kw) || c.name.toLowerCase().includes(kw)
+      );
+      if (matchedUnits.length === 0) return;
+
+      const det = document.createElement('details');
+      det.className = 'course-group';
+      const containsCurrent = c.id === current.course.id;
+      if (kw || containsCurrent || (!c.collapsedByDefault && c.id === 'hello_scratch')) {
+        det.open = true;
+      }
+
+      const coursePostsTotal = c.units.reduce((acc, u) => acc + ((boardData.notes[makeKey(c.id, u.name)] || []).length), 0);
+      const sum = document.createElement('summary');
+      sum.innerHTML = `
+        <span>📂 ${c.name}</span>
+        <span class="course-pill" style="background:${c.color}">${matchedUnits.length} 單元${coursePostsTotal > 0 ? ' · ' + coursePostsTotal + ' 重點' : ''}</span>
+      `;
+      det.appendChild(sum);
+
+      const list = document.createElement('div');
+      list.className = 'course-units';
+      matchedUnits.forEach(u => {
+        const key = makeKey(c.id, u.name);
+        const cnt = (boardData.notes[key] || []).length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'unit-item' + (key === current.key ? ' active' : '');
+        btn.innerHTML = `<span>${u.name}</span><span class="unit-cnt ${cnt > 0 ? 'has' : ''}">${cnt > 0 ? cnt + ' 則' : '待發布'}</span>`;
+        btn.addEventListener('click', () => selectItem({ course: c, unit: u, key }));
+        list.appendChild(btn);
+      });
+      det.appendChild(list);
+      treeEl.appendChild(det);
+    });
+  }
+
+  searchEl.addEventListener('input', renderTree);
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderCurrentUnit() {
+    courseTagEl.textContent = current.course.name;
+    courseTagEl.style.background = current.course.color;
+    unitTitleEl.textContent = current.unit.name;
+
+    if (isEmbed) {
+      const fullUrl = `./teacher-board.html?course=${encodeURIComponent(current.course.id)}&unit=${encodeURIComponent(current.unit.name)}`;
+      bannerActsEl.innerHTML = `<a class="tb-btn gold" href="${fullUrl}" target="_blank" rel="noopener">↗ 在新視窗開啟完整公布欄</a>`;
+    } else {
+      bannerActsEl.innerHTML = `<a class="tb-btn" href="${current.unit.href}">🎮 前往「${escHtml(current.unit.name)}」練習 →</a>`;
+    }
+
+    const posts = boardData.notes[current.key] || [];
+    postsHostEl.innerHTML = '';
+    if (posts.length === 0) {
+      postsHostEl.innerHTML = `
+        <div class="tb-empty">
+          <div class="emo">📋</div>
+          <strong>「${escHtml(current.unit.name)}」目前尚未發布老師重點</strong>
+          <div>老師登入後可於此貼上截圖與文字重點，發布後全班學生即可直接檢視！</div>
+        </div>
+      `;
+      return;
+    }
+
+    posts.forEach((p, idx) => {
+      const card = document.createElement('article');
+      card.className = 'tb-post';
+      const imgsHtml = (p.images && p.images.length)
+        ? `<div class="tb-post-imgs">${p.images.map(src => `<img src="${src}" alt="老師重點截圖" loading="lazy">`).join('')}</div>`
+        : '';
+      card.innerHTML = `
+        <div class="tb-post-head">
+          <div class="tb-post-title">📌 ${escHtml(p.title || current.unit.name + ' 重點整理')}</div>
+          <div class="tb-post-time">${escHtml(p.time || '')}</div>
+        </div>
+        <div class="tb-post-body">
+          ${p.text ? `<p class="tb-post-text">${escHtml(p.text)}</p>` : ''}
+          ${imgsHtml}
+        </div>
+      `;
+      card.querySelectorAll('.tb-post-imgs img').forEach(img => {
+        img.addEventListener('click', () => {
+          document.getElementById('tbLbImg').src = img.src;
+          document.getElementById('tbLb').classList.add('open');
+        });
+      });
+      postsHostEl.appendChild(card);
+    });
+  }
+
+  // Lightbox close
+  const lb = document.getElementById('tbLb');
+  document.getElementById('tbLbClose').addEventListener('click', () => lb.classList.remove('open'));
+  lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+  // ==================== 6. Closed Shadow DOM 教師登入與編輯器（F12 無法檢視結構與密碼） ====================
+  const authShadow = document.getElementById('teacherAuthHost').attachShadow({ mode: 'closed' });
+  const editorShadow = document.getElementById('teacherPanelHost').attachShadow({ mode: 'closed' });
+
+  authShadow.innerHTML = `
+    <style>
+      .ov { position:fixed; inset:0; z-index:10080; background:rgba(15,23,42,.82); backdrop-filter:blur(5px); display:none; align-items:center; justify-content:center; padding:16px; font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif; }
+      .ov.open { display:flex; }
+      .box { width:min(420px,100%); background:#FFFDF7; border:3px solid #6CA6FD; border-radius:20px; padding:22px; box-shadow:0 20px 50px rgba(15,23,42,.4); color:#3B2F2F; }
+      h3 { margin:0 0 6px; font-size:1.12rem; font-weight:900; color:#1e3a8a; }
+      p { margin:0 0 14px; font-size:0.84rem; color:#64748b; line-height:1.5; }
+      input { width:100%; box-sizing:border-box; padding:10px 13px; border-radius:12px; border:2px solid #cbd5e1; font-size:0.95rem; font-family:inherit; outline:none; }
+      input:focus { border-color:#2563eb; }
+      .err { margin-top:8px; font-size:0.82rem; font-weight:800; color:#dc2626; min-height:20px; }
+      .row { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+      button { padding:9px 18px; border-radius:999px; font-weight:900; font-size:0.86rem; cursor:pointer; font-family:inherit; border:2px solid transparent; }
+      .ok { background:#2563eb; color:#fff; }
+      .ok:hover { background:#1d4ed8; }
+      .cc { background:#f1f5f9; color:#334155; border-color:#cbd5e1; }
+    </style>
+    <div class="ov" id="ov">
+      <div class="box">
+        <h3>🔐 教師身分驗證</h3>
+        <p>輸入教師密碼解鎖「新增／編輯／貼截圖／匯出公開資料」管理功能（驗證採 PBKDF2-SHA256 零明文雜湊）。</p>
+        <form id="f" autocomplete="off">
+          <input type="password" id="pw" placeholder="請輸入教師密碼…" autocomplete="new-password" required>
+          <div class="err" id="err"></div>
+          <div class="row">
+            <button type="button" class="cc" id="cc">取消</button>
+            <button type="submit" class="ok" id="sb">解鎖管理</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+
+  const ovEl = authShadow.getElementById('ov');
+  const pwEl = authShadow.getElementById('pw');
+  const errEl = authShadow.getElementById('err');
+  const sbEl = authShadow.getElementById('sb');
+
+  function openLogin() {
+    if (isEmbed) return;
+    if (isTeacher) {
+      lockTeacher('🔒 已手動登出教師管理模式');
+      return;
+    }
+    errEl.textContent = '';
+    pwEl.value = '';
+    ovEl.classList.add('open');
+    setTimeout(() => pwEl.focus(), 40);
+  }
+  function closeLogin() {
+    pwEl.value = '';
+    ovEl.classList.remove('open');
+  }
+  authShadow.getElementById('cc').addEventListener('click', closeLogin);
+  ovEl.addEventListener('click', e => { if (e.target === ovEl) closeLogin(); });
+
+  authShadow.getElementById('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const now = Date.now();
+    if (now < lockUntil) {
+      errEl.textContent = `⏳ 錯誤次數過多，請於 ${Math.ceil((lockUntil - now) / 1000)} 秒後再試`;
+      return;
+    }
+    const val = pwEl.value;
+    pwEl.value = '';
+    sbEl.disabled = true;
+    sbEl.textContent = '驗證中…';
+    try {
+      const ok = await verifyTeacherPassword(val);
+      if (ok) {
+        failCount = 0;
+        isTeacher = true;
+        closeLogin();
+        updateAuthButton();
+        renderTeacherEditor();
+      } else {
+        failCount++;
+        if (failCount >= 5) {
+          lockUntil = Date.now() + 30000;
+          failCount = 0;
+          errEl.textContent = '❌ 連續錯誤 5 次，已鎖定 30 秒。';
+        } else {
+          errEl.textContent = `❌ 密碼錯誤（剩餘 ${5 - failCount} 次機會）`;
+        }
+      }
+    } finally {
+      sbEl.disabled = false;
+      sbEl.textContent = '解鎖管理';
+    }
+  });
+
+  function updateAuthButton() {
+    if (!authBtnEl) return;
+    if (isTeacher) {
+      authBtnEl.className = 'tb-btn unlocked';
+      authBtnEl.textContent = '🔓 教師已登入（點擊登出）';
+    } else {
+      authBtnEl.className = 'tb-btn gold';
+      authBtnEl.textContent = '🔐 教師登入管理';
+    }
+  }
+  authBtnEl.addEventListener('click', openLogin);
+
+  function lockTeacher(reason) {
+    if (!isTeacher) return;
+    isTeacher = false;
+    updateAuthButton();
+    renderTeacherEditor();
+    if (reason) {
+      try { console.clear(); } catch (_) {}
+    }
+  }
+
+  // ==================== 7. 教師編輯器（Closed Shadow DOM：支援 Ctrl+V 貼截圖＋匯出 GitHub 公開 JSON） ====================
+  let pendingImgs = [];
+
+  function compressImageBlob(blob) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(cv.toDataURL('image/webp', 0.82));
+        };
+        img.onerror = reject;
+        img.src = fr.result;
+      };
+      fr.onerror = reject;
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  function renderTeacherEditor() {
+    if (!isTeacher || isEmbed) {
+      editorShadow.innerHTML = '';
+      pendingImgs = [];
+      return;
+    }
+    const posts = boardData.notes[current.key] || [];
+    editorShadow.innerHTML = `
+      <style>
+        .ed { background:#FFFDF7; border:2.5px solid #16a34a; border-radius:18px; padding:16px 18px; box-shadow:0 8px 24px rgba(22,163,74,.14); font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif; color:#1e293b; }
+        .top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+        .top h3 { margin:0; font-size:0.98rem; font-weight:900; color:#15803d; }
+        .sync-row { display:flex; flex-wrap:wrap; gap:6px; }
+        input[type=text], textarea { width:100%; box-sizing:border-box; padding:9px 12px; border-radius:11px; border:1.5px solid #cbd5e1; font-family:inherit; font-size:0.88rem; margin-bottom:9px; outline:none; }
+        input[type=text]:focus, textarea:focus { border-color:#2563eb; }
+        textarea { min-height:92px; resize:vertical; }
+        .drop { border:2px dashed #60a5fa; background:#eff6ff; border-radius:12px; padding:12px; text-align:center; font-size:0.83rem; font-weight:800; color:#1d4ed8; cursor:pointer; margin-bottom:10px; }
+        .previews { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+        .pv { position:relative; width:110px; height:82px; border-radius:9px; overflow:hidden; border:1.5px solid #94a3b8; background:#fff; }
+        .pv img { width:100%; height:100%; object-fit:cover; }
+        .pv button { position:absolute; top:2px; right:2px; border:none; background:#ef4444; color:#fff; width:20px; height:20px; border-radius:50%; cursor:pointer; font-size:11px; font-weight:900; }
+        .btn { padding:7px 14px; border-radius:999px; font-weight:800; font-size:0.82rem; cursor:pointer; font-family:inherit; border:1.5px solid transparent; }
+        .btn-pub { background:#16a34a; color:#fff; }
+        .btn-pub:hover { background:#15803d; }
+        .btn-exp { background:#2563eb; color:#fff; }
+        .btn-imp { background:#fff; border-color:#94a3b8; color:#334155; }
+        .btn-del { background:#fee2e2; color:#b91c1c; border-color:#fca5a5; padding:4px 10px; font-size:0.75rem; }
+        .mgr-list { margin-top:12px; border-top:1.5px dashed #cbd5e1; padding-top:10px; display:flex; flex-direction:column; gap:6px; }
+        .mgr-row { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:7px 11px; font-size:0.82rem; font-weight:700; }
+        .tip { margin-top:8px; font-size:0.76rem; color:#64748b; }
+      </style>
+      <div class="ed">
+        <div class="top">
+          <h3>✏️ 教師編輯區｜目前單元：${escHtml(current.course.name)} / ${escHtml(current.unit.name)}</h3>
+          <div class="sync-row">
+            <button type="button" class="btn btn-exp" id="btnExport">📤 匯出公開檔 teacher-board-data.json（同步 GitHub）</button>
+            <button type="button" class="btn btn-imp" id="btnImport">📥 匯入備份</button>
+            <input type="file" id="impFile" accept=".json" hidden>
+          </div>
+        </div>
+        <input type="text" id="pTitle" placeholder="重點標題（例如：本單元常見地雷與解題關鍵）">
+        <textarea id="pText" placeholder="輸入文字重點…（直接按 Ctrl+V 即可貼上剪貼簿截圖！）"></textarea>
+        <div class="drop" id="dropZone">📸 點此選擇截圖、拖曳圖片到此，或直接按 Ctrl+V 貼上截圖</div>
+        <input type="file" id="imgPick" accept="image/*" multiple hidden>
+        <div class="previews" id="pvWrap"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-pub" id="btnPublish">✅ 發布到「${escHtml(current.unit.name)}」</button>
+          <span class="tip">💡 發布後會即時儲存於本機；按「匯出公開檔」覆蓋 <code>web\\nkes_angel\\teacher-board-data.json</code> 並同步 GitHub，全班學生即刻看到！</span>
+        </div>
+        ${posts.length > 0 ? `
+          <div class="mgr-list">
+            <div style="font-size:0.8rem;font-weight:900;color:#475569;">📋 管理本單元已發布重點（共 ${posts.length} 則）：</div>
+            ${posts.map((p, i) => `
+              <div class="mgr-row">
+                <span>${i + 1}. ${escHtml(p.title || '未命名重點')}（${(p.images || []).length} 張圖）</span>
+                <button type="button" class="btn btn-del" data-del="${i}">🗑️ 刪除</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    const pvWrap = editorShadow.getElementById('pvWrap');
+    function drawPreviews() {
+      pvWrap.innerHTML = '';
+      pendingImgs.forEach((src, i) => {
+        const d = document.createElement('div');
+        d.className = 'pv';
+        d.innerHTML = `<img src="${src}"><button type="button" title="移除">✕</button>`;
+        d.querySelector('button').addEventListener('click', () => { pendingImgs.splice(i, 1); drawPreviews(); });
+        pvWrap.appendChild(d);
+      });
+    }
+    drawPreviews();
+
+    async function handleFiles(fileList) {
+      for (const f of Array.from(fileList || [])) {
+        if (!f.type.startsWith('image/')) continue;
+        const dataUrl = await compressImageBlob(f);
+        pendingImgs.push(dataUrl);
+      }
+      drawPreviews();
+    }
+
+    const drop = editorShadow.getElementById('dropZone');
+    const pick = editorShadow.getElementById('imgPick');
+    drop.addEventListener('click', () => pick.click());
+    pick.addEventListener('change', () => { handleFiles(pick.files); pick.value = ''; });
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.background = '#dbeafe'; });
+    drop.addEventListener('dragleave', () => { drop.style.background = '#eff6ff'; });
+    drop.addEventListener('drop', e => { e.preventDefault(); drop.style.background = '#eff6ff'; handleFiles(e.dataTransfer.files); });
+
+    editorShadow.getElementById('btnPublish').addEventListener('click', async () => {
+      const title = editorShadow.getElementById('pTitle').value.trim();
+      const text = editorShadow.getElementById('pText').value.trim();
+      if (!title && !text && pendingImgs.length === 0) return;
+      if (!boardData.notes[current.key]) boardData.notes[current.key] = [];
+      boardData.notes[current.key].unshift({
+        id: 'p_' + Date.now(),
+        title: title || `${current.unit.name} 重點整理`,
+        text,
+        images: [...pendingImgs],
+        time: new Date().toLocaleString('zh-TW', { hour12: false })
+      });
+      pendingImgs = [];
+      await saveBoardData();
+      renderTree();
+      renderCurrentUnit();
+      renderTeacherEditor();
+    });
+
+    editorShadow.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const idx = Number(btn.dataset.del);
+        boardData.notes[current.key].splice(idx, 1);
+        if (boardData.notes[current.key].length === 0) delete boardData.notes[current.key];
+        await saveBoardData();
+        renderTree();
+        renderCurrentUnit();
+        renderTeacherEditor();
+      });
+    });
+
+    editorShadow.getElementById('btnExport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(boardData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'teacher-board-data.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+
+    const impFile = editorShadow.getElementById('impFile');
+    editorShadow.getElementById('btnImport').addEventListener('click', () => impFile.click());
+    impFile.addEventListener('change', async () => {
+      const f = impFile.files[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        if (parsed && parsed.notes) {
+          boardData = parsed;
+          await saveBoardData();
+          renderTree();
+          renderCurrentUnit();
+          renderTeacherEditor();
+        }
+      } catch (_) {}
+      impFile.value = '';
+    });
+  }
+
+  // 全域 Ctrl+V 支援貼截圖（僅教師登入時生效）
+  window.addEventListener('paste', async e => {
+    if (!isTeacher || isEmbed) return;
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    const blobs = [];
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) {
+        const b = it.getAsFile();
+        if (b) blobs.push(b);
+      }
+    }
+    if (blobs.length > 0) {
+      for (const b of blobs) pendingImgs.push(await compressImageBlob(b));
+      renderTeacherEditor();
+    }
+  });
+
+  // ==================== 8. F12 / DevTools 防窺與自動上鎖保護 ====================
+  window.addEventListener('keydown', e => {
+    const k = (e.key || '').toUpperCase();
+    const isDevKey = (e.key === 'F12') ||
+      (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(k)) ||
+      (e.ctrlKey && k === 'U');
+    if (isDevKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      lockTeacher('🔒 偵測到開發者工具快捷鍵，已自動鎖定教師模式');
+    }
+  }, true);
+
+  setInterval(() => {
+    if (!isTeacher) return;
+    const wDiff = Math.abs(window.outerWidth - window.innerWidth);
+    const hDiff = Math.abs(window.outerHeight - window.innerHeight);
+    if (wDiff > 180 || hDiff > 180) {
+      lockTeacher('🔒 偵測到開發者工具視窗，已自動上鎖');
+    }
+  }, 900);
+
+  // ==================== 9. 啟動 ====================
+  loadBoardData().then(() => {
+    renderTree();
+    renderCurrentUnit();
+  });
+})();
+</script>
+</body>
+</html>
