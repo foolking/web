@@ -18,6 +18,14 @@
     document.head.appendChild(adminSc);
   }
 
+  // 自動載入全站浮動積木字典抽屜與成對迷思急救卡
+  if (!document.querySelector('script[src*="block-dict-drawer.js"]')) {
+    const dictSc = document.createElement('script');
+    dictSc.src = base + 'block-dict-drawer.js';
+    dictSc.defer = true;
+    document.head.appendChild(dictSc);
+  }
+
   function mountFrogChicken() {
     // 1. 若頁面的 header / .hero 尚未內建 .fc-center-stage，自動在頂部注入中心焦點蛙雞 IP 與環繞積木
     const hero = document.querySelector('header, .hero');
