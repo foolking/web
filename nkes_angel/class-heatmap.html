@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 全班進度熱力圖 ＋ 迷思分布戰情室｜南崁小天使 nkes_angel</title>
+<style>
+  :root {
+    --bg-cream: #FDF7E1;
+    --bg-grid: rgba(217, 179, 108, 0.22);
+    --ink: #1E293B;
+    --line-dark: #334155;
+    --blue: #2563EB;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    color: var(--ink);
+    background-color: var(--bg-cream);
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 26px 26px;
+    line-height: 1.55;
+  }
+  .hm-header {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    border-bottom: 3px dashed #D97706;
+    padding: 15px 20px;
+  }
+  .hm-head-in {
+    max-width: 1320px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .hm-brand { display: flex; align-items: center; gap: 13px; }
+  .hm-brand img {
+    width: 54px; height: 54px; border-radius: 50%;
+    border: 3px solid #D97706; background: #fff; object-fit: cover;
+  }
+  .hm-brand h1 { margin: 0; font-size: 1.48rem; font-weight: 900; color: #1E293B; }
+  .hm-brand p { margin: 2px 0 0; font-size: 0.85rem; color: #78350F; font-weight: 700; }
+  .hm-nav { display: flex; flex-wrap: wrap; gap: 7px; }
+  .hm-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 13px; border-radius: 999px; border: 2px solid var(--line-dark);
+    background: #fff; color: var(--ink); font-weight: 800; font-size: 0.83rem;
+    text-decoration: none; cursor: pointer; font-family: inherit;
+    box-shadow: 0 2px 0 var(--line-dark); transition: transform .12s ease;
+  }
+  .hm-btn:hover { transform: translateY(-2px); }
+  .hm-btn.gold { background: #FCD34D; }
+
+  main { max-width: 1320px; margin: 22px auto 48px; padding: 0 16px; }
+
+  /* Lock Screen */
+  .lock-card {
+    max-width: 520px; margin: 32px auto;
+    background: #FFFFFF; border: 3px solid var(--line-dark); border-radius: 22px;
+    padding: 28px 26px; box-shadow: 0 12px 32px rgba(30,41,59,0.12);
+    text-align: center;
+  }
+  .lock-icon { font-size: 3rem; margin-bottom: 6px; }
+  .lock-card h2 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 900; color: #1E293B; }
+  .lock-card p { margin: 0 0 18px; font-size: 0.88rem; color: #475569; font-weight: 700; }
+  .lock-form { display: flex; flex-direction: column; gap: 10px; }
+  .lock-input {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    border: 2px solid #94A3B8; font-size: 1rem; font-weight: 800;
+    text-align: center; font-family: inherit;
+  }
+  .lock-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.18); }
+  .lock-submit {
+    padding: 12px 18px; border-radius: 12px; border: 2px solid #1E3A8A;
+    background: var(--blue); color: #fff; font-size: 0.98rem; font-weight: 900;
+    cursor: pointer; font-family: inherit; box-shadow: 0 3px 0 #1E3A8A;
+  }
+  .lock-submit:hover { background: #1D4ED8; }
+  .lock-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+  .lock-err {
+    display: none; padding: 9px 12px; border-radius: 10px;
+    background: #FEE2E2; border: 1.5px solid #FCA5A5; color: #991B1B;
+    font-size: 0.84rem; font-weight: 800;
+  }
+  .lock-err.show { display: block; }
+  .sec-badges {
+    margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  }
+  .sec-badge {
+    font-size: 0.74rem; font-weight: 800; color: #15803D;
+    background: #F0FDF4; border: 1.5px solid #86EFAC; padding: 3px 9px; border-radius: 999px;
+  }
+
+  footer {
+    text-align: center; padding: 18px 16px; color: #64748B; font-size: 0.82rem; font-weight: 700;
+    border-top: 2px dashed #D97706; background: rgba(255, 251, 235, 0.7);
+  }
+</style>
+</head>
+<body>
+
+<header class="hm-header">
+  <div class="hm-head-in">
+    <div class="hm-brand">
+      <img src="../assets/frog-chicken-mascot.png" alt="南崁小天使蛙雞主角" onerror="this.style.display='none'">
+      <div>
+        <h1>🔥 全班進度熱力圖 ＋ 迷思分布戰情室</h1>
+        <p>座號 × 38 單元紅黃綠熱力矩陣・全班 Top 5 迷思補救導流・支援雲端 GAS 與離線批次匯入</p>
+      </div>
+    </div>
+    <nav class="hm-nav" aria-label="快速導覽">
+      <a class="hm-btn" href="./index.html">📚 課程總覽</a>
+      <a class="hm-btn" href="./placement-passport.html">🧭 診斷與護照</a>
+      <a class="hm-btn" href="./sb3-clinic.html">🩺 .sb3 診所</a>
+      <a class="hm-btn" href="./block-dictionary.html">📖 積木字典</a>
+      <a class="hm-btn gold" href="./teacher-board.html">📌 老師公布欄</a>
+      <a class="hm-btn" href="../index.html">🏠 總站</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="lock-card" id="lockGate">
+    <div class="lock-icon">🔐</div>
+    <h2>老師戰情室身分驗證</h2>
+    <p>請輸入南崁小天使教師管理密碼以解鎖全班熱力圖與迷思分布儀表板（與「老師重點公布欄」同組密碼）</p>
+    <form class="lock-form" id="lockForm">
+      <input class="lock-input" type="password" id="pwdInput" placeholder="請輸入教師密碼" autocomplete="current-password" required>
+      <button class="lock-submit" type="submit" id="btnUnlock">🔓 驗證並開啟戰情室</button>
+      <div class="lock-err" id="lockErr"></div>
+    </form>
+    <div class="sec-badges">
+      <span class="sec-badge">🛡️ PBKDF2-SHA256 (150,000 次)</span>
+      <span class="sec-badge">🔒 Closed Shadow DOM 隔離</span>
+      <span class="sec-badge">🚫 嚴守零學生個資原則</span>
+    </div>
+  </section>
+
+  <!-- 解鎖後戰情室將掛載於此容器的 Closed Shadow DOM 內 -->
+  <div id="warRoomHost"></div>
+</main>
+
+<footer>
+  南崁小天使（nkes_angel）全班進度熱力圖戰情室・PBKDF2 零明文加密・支援免費 GAS 試算表與完全離線批次匯入
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  // ==================== 1. PBKDF2-SHA256 零明文密碼驗證（與 teacher-board.html 同源） ====================
+  const _S = '730f4466acb08a8c6e85cf786d98c40a';
+  const _H = '7571a8265d4efb3943af62cd8ef644f0401850564b2484ee3e1bc1e208764b42';
+  const _IT = 150000;
+
+  function hexToBytes(hex) {
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+  function bytesToHex(buf) {
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  function constTimeEq(a, b) {
+    if (a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= (a.charCodeAt(i) ^ b.charCodeAt(i));
+    return diff === 0;
+  }
+
+  // Pure-JS SHA-256 + PBKDF2 fallback (for non-secure file:// protocol)
+  const _K = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  function sha256Bytes(msg) {
+    const l = msg.length, bitLen = l * 8, padLen = ((l + 9 + 63) >> 6) << 6;
+    const buf = new Uint8Array(padLen); buf.set(msg); buf[l] = 0x80;
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+    dv.setUint32(padLen - 4, bitLen >>> 0, false);
+    let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+    const w = new Uint32Array(64);
+    for (let i = 0; i < padLen; i += 64) {
+      for (let j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4, false);
+      for (let j = 16; j < 64; j++) {
+        const s0 = ((w[j-15]>>>7)|(w[j-15]<<25))^((w[j-15]>>>18)|(w[j-15]<<14))^(w[j-15]>>>3);
+        const s1 = ((w[j-2]>>>17)|(w[j-2]<<15))^((w[j-2]>>>19)|(w[j-2]<<13))^(w[j-2]>>>10);
+        w[j] = (w[j-16] + s0 + w[j-7] + s1) >>> 0;
+      }
+      let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+      for (let j = 0; j < 64; j++) {
+        const S1 = ((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + _K[j] + w[j]) >>> 0;
+        const S0 = ((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+      }
+      h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+      h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+    }
+    const out = new Uint8Array(32), odv = new DataView(out.buffer);
+    [h0,h1,h2,h3,h4,h5,h6,h7].forEach((v, idx) => odv.setUint32(idx * 4, v, false));
+    return out;
+  }
+  function hmacSha256(keyBytes, msgBytes) {
+    let k = keyBytes.length > 64 ? sha256Bytes(keyBytes) : keyBytes;
+    const oPad = new Uint8Array(64).fill(0x5c), iPad = new Uint8Array(64).fill(0x36);
+    for (let i = 0; i < k.length; i++) { oPad[i] ^= k[i]; iPad[i] ^= k[i]; }
+    const inner = new Uint8Array(64 + msgBytes.length); inner.set(iPad); inner.set(msgBytes, 64);
+    const outer = new Uint8Array(96); outer.set(oPad); outer.set(sha256Bytes(inner), 64);
+    return sha256Bytes(outer);
+  }
+  function pbkdf2Fallback(pwdBytes, saltBytes, iters) {
+    const block = new Uint8Array(saltBytes.length + 4);
+    block.set(saltBytes); block[saltBytes.length + 3] = 1;
+    let u = hmacSha256(pwdBytes, block);
+    const out = new Uint8Array(u);
+    for (let i = 1; i < iters; i++) {
+      u = hmacSha256(pwdBytes, u);
+      for (let j = 0; j < 32; j++) out[j] ^= u[j];
+    }
+    return out;
+  }
+  async function verifyTeacherPassword(input) {
+    const enc = new TextEncoder();
+    const pwdBytes = enc.encode(input);
+    const saltBytes = hexToBytes(_S);
+    if (window.crypto && window.crypto.subtle) {
+      const key = await crypto.subtle.importKey('raw', pwdBytes, 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBytes, iterations: _IT, hash: 'SHA-256' }, key, 256);
+      return constTimeEq(bytesToHex(bits), _H);
+    }
+    return constTimeEq(bytesToHex(pbkdf2Fallback(pwdBytes, saltBytes, _IT)), _H);
+  }
+
+  // ==================== 2. 課程與迷思代碼目錄 ====================
+  const UNITS = [
+    { id: 'hs-1', grp: 'hello_scratch', short: '基本移動', title: '基本移動與觸碰偵測', myth: 'M-STEP-JITTER', href: './hello_scratch/基本移動與觸碰偵測/學生版/基本移動與觸碰偵測.html' },
+    { id: 'hs-2', grp: 'hello_scratch', short: '造型開關', title: '造型名稱當開關', myth: 'M-STATE-TOGGLE', href: './hello_scratch/造型名稱當開關/學生版/造型名稱當開關.html' },
+    { id: 'hs-3', grp: 'hello_scratch', short: '變數造型', title: '變數設為造型名稱', myth: 'M-VAR-OVERWRITE', href: './hello_scratch/變數設為造型名稱/學生版/變數設為造型名稱.html' },
+    { id: 'hs-4', grp: 'hello_scratch', short: '旋渦吸入', title: '旋渦吸入', myth: 'M-FLOAT-EQ', href: './hello_scratch/旋渦吸入/學生版/旋渦吸入.html' },
+    { id: 'hs-5', grp: 'hello_scratch', short: '廣播應用', title: '廣播應用', myth: 'M-BCAST-NOWAIT', href: './hello_scratch/廣播應用/學生版/廣播應用.html' },
+    { id: 'sin-1', grp: 'sin', short: '晃晃打字', title: '晃晃打字機', href: './sin/晃晃打字機/學生版/晃晃打字機.html' },
+    { id: 'sin-2', grp: 'sin', short: '基礎波浪', title: '基礎波浪與擺動', myth: 'M-PHASE-SYNC', href: './sin/基礎波浪與擺動/學生版/基礎波浪與擺動.html' },
+    { id: 'sin-3', grp: 'sin', short: '黃金擺動', title: '黃金擺動公式', href: './sin/黃金擺動公式/學生版/黃金擺動公式.html' },
+    { id: 'sin-4', grp: 'sin', short: '動畫引擎', title: '動畫引擎', href: './sin/動畫引擎/學生版/動畫引擎.html' },
+    { id: 'cov-1', grp: 'cover', short: '封面視差', title: '封面視差與軌跡', href: './cover/封面視差與軌跡/學生版/封面視差與軌跡.html' },
+    { id: 'cov-2', grp: 'cover', short: '風景視差', title: '風景視差引擎', myth: 'M-LERP-CONST', href: './cover/風景視差引擎/學生版/風景視差引擎.html' },
+    { id: 'cov-3', grp: 'cover', short: '雕刻浮雕', title: '雕刻浮雕特效', href: './cover/雕刻浮雕特效/學生版/雕刻浮雕特效.html' },
+    { id: 'cov-4', grp: 'cover', short: '毛絨筆刷', title: '毛絨筆刷', href: './cover/毛絨筆刷/學生版/毛絨筆刷.html' },
+    { id: 'cov-5', grp: 'cover', short: '波動文字', title: '賀圖波動文字', href: './cover/賀圖波動文字/學生版/賀圖波動文字.html' },
+    { id: 'cov-6', grp: 'cover', short: '彈簧按鈕', title: '彈簧按鈕', href: './cover/彈簧按鈕/學生版/彈簧按鈕.html' },
+    { id: 'cov-7', grp: 'cover', short: '阻尼震動', title: '阻尼震動', href: './cover/阻尼震動/學生版/阻尼震動.html' },
+    { id: 'cov-8', grp: 'cover', short: '反彈開始', title: '反彈開始鍵', href: './cover/反彈開始鍵/學生版/反彈開始鍵.html' },
+    { id: 'cov-9', grp: 'cover', short: '彈性平滑', title: '彈性對照平滑', href: './cover/彈性對照平滑/學生版/彈性對照平滑.html' },
+    { id: 'cov-10', grp: 'cover', short: '選單引擎', title: '遊戲選單引擎', href: './cover/遊戲選單引擎/學生版/遊戲選單引擎.html' },
+    { id: 'nl-1', grp: 'Nested_loop', short: '分身排隊', title: '分身排隊', myth: 'M-CLONE-NO-ID', href: './Nested_loop/分身排隊/學生版/分身排隊.html' },
+    { id: 'nl-2', grp: 'Nested_loop', short: '221龍龍', title: '221隻龍龍', myth: 'M-NESTED-ADD', href: './Nested_loop/221隻龍龍/學生版/221隻龍龍.html' },
+    { id: 'nl-3', grp: 'Nested_loop', short: '漸層調色', title: '漸層調色盤', href: './Nested_loop/漸層調色盤/學生版/漸層調色盤.html' },
+    { id: 'nl-4', grp: 'Nested_loop', short: '飄揚地毯', title: '飄揚地毯', href: './Nested_loop/飄揚地毯/學生版/飄揚地毯.html' },
+    { id: 'oth-1', grp: '其他', short: '灑花', title: '灑花', myth: 'M-CLONE-LEAK', href: './灑花/灑花.html' },
+    { id: 'adv-1', grp: '進階教室', short: '動畫生成', title: '角色動畫互動網頁生成器', href: './anim-studio.html' },
+    { id: 'adv-2', grp: '進階教室', short: '泡泡排序', title: '泡泡排序法互動教室', href: './bubble-sort-scratch/index.html' },
+    { id: 'adv-3', grp: '進階教室', short: '運鏡6合1', title: '攝影機運鏡引擎 6 合 1', href: './camera-movement-6/index.html' },
+    { id: 'adv-4', grp: '進階教室', short: '電影運鏡', title: '2D 攝影機引擎優化', href: './cinema-camera/index.html' },
+    { id: 'adv-5', grp: '進階教室', short: '九大分身', title: '九大分身粒子特效優化', href: './clone-magic/index.html' },
+    { id: 'adv-6', grp: '進階教室', short: '遊戲11合1', title: '經典遊戲機制 11 合 1', href: './game-mechanics-11/index.html' },
+    { id: 'adv-7', grp: '進階教室', short: '片頭片尾', title: '片頭片尾動態設計實驗室', href: './intro-outro-lab/index.html' },
+    { id: 'adv-8', grp: '進階教室', short: '多幕動畫', title: '多幕動畫系統範本', href: './multi-scene-anim/index.html' },
+    { id: 'adv-9', grp: '進階教室', short: '粒子8合1', title: '粒子物理 8 合 1', href: './particles-8in1/index.html' },
+    { id: 'adv-10', grp: '進階教室', short: '畫筆6合1', title: '畫筆生成藝術 6 合 1', href: './pen-art-6/index.html' },
+    { id: 'adv-11', grp: '進階教室', short: '平台物理', title: '平台動作物理三大引擎', href: './platform-physics-3in1/index.html' },
+    { id: 'adv-12', grp: '進階教室', short: '街機10合一', title: '10 大經典街機遊戲', href: './scratch-10-games/index.html' },
+    { id: 'adv-13', grp: '進階教室', short: '3D蓋章', title: '畫筆蓋章 × 3D 層疊', href: './stamp-3d-lab/index.html' },
+    { id: 'adv-14', grp: '進階教室', short: '世界地圖', title: '3×3 世界地圖與過場', href: './worldmap-transition/index.html' }
+  ];
+
+  const MYTH_META = {
+    'M-STEP-JITTER':   { name: '防抖門檻小於步長（滑鼠抽搐）', unit: 'hs-1', dict: './block-dictionary.html' },
+    'M-STATE-TOGGLE':  { name: '雙連續「如果」取代如果否則', unit: 'hs-2', dict: './block-dictionary.html' },
+    'M-VAR-OVERWRITE': { name: '變數「設為」覆蓋取代「改變」', unit: 'hs-3', dict: './block-dictionary.html' },
+    'M-FLOAT-EQ':      { name: '重複直到座標精準等於 0 陷阱', unit: 'hs-4', dict: './block-dictionary.html' },
+    'M-BCAST-NOWAIT':  { name: '廣播未等待造成搶話撞車', unit: 'hs-5', dict: './block-dictionary.html' },
+    'M-CLONE-NO-ID':   { name: '分身未設私有 _id 導致全體暴動', unit: 'nl-1', dict: './block-dictionary.html' },
+    'M-NESTED-ADD':    { name: '巢狀迴圈誤算加法 (3+4=7)', unit: 'nl-2', dict: './block-dictionary.html' },
+    'M-PHASE-SYNC':    { name: 'sin 波浪漏加編號相位差', unit: 'sin-2', dict: './block-dictionary.html' },
+    'M-LERP-CONST':    { name: '平滑趨近緩動公式理解偏差', unit: 'cov-2', dict: './block-dictionary.html' },
+    'M-CLONE-LEAK':    { name: '只隱藏忘記「刪除此分身」爆 300', unit: 'oth-1', dict: './block-dictionary.html' },
+    'DEAD_CODE':       { name: '.sb3 孤立斷開積木堆', unit: 'hs-1', dict: './sb3-clinic.html' },
+    'MISSING_INIT':    { name: '.sb3 缺少啟動初始化', unit: 'hs-1', dict: './sb3-clinic.html' },
+    'CLONE_NO_DELETE': { name: '.sb3 建立分身無刪除此分身', unit: 'oth-1', dict: './block-dictionary.html' },
+    'CLONE_STORM':     { name: '.sb3 無節流分身風暴', unit: 'oth-1', dict: './block-dictionary.html' }
+  };
+
+  const QID_TO_MYTH = {
+    q1: 'M-STEP-JITTER', q2: 'M-STATE-TOGGLE', q3: 'M-VAR-OVERWRITE', q4: 'M-FLOAT-EQ',
+    q5: 'M-BCAST-NOWAIT', q6: 'M-CLONE-NO-ID', q7: 'M-NESTED-ADD', q8: 'M-PHASE-SYNC',
+    q9: 'M-LERP-CONST', q10: 'M-CLONE-LEAK'
+  };
+
+  const TIER_NAMES = ['🌱 L1 啟蒙', '🚀 L2 建築', '⚡ L3 魔法', '🏆 L4 校隊'];
+
+  // ==================== 3. 28 人示範班產生器（固定種子，呈現真實課堂分布） ====================
+  function buildDemoClass(classCode = 'angel') {
+    const coreIds = UNITS.slice(0, 24).map(u => u.id);
+    const demoMythsPool = [
+      'M-CLONE-NO-ID', 'M-CLONE-NO-ID', 'M-CLONE-NO-ID',
+      'M-VAR-OVERWRITE', 'M-VAR-OVERWRITE',
+      'M-CLONE-LEAK', 'M-CLONE-LEAK',
+      'M-NESTED-ADD', 'M-NESTED-ADD',
+      'M-BCAST-NOWAIT', 'M-STEP-JITTER', 'M-FLOAT-EQ', 'M-PHASE-SYNC', 'M-LERP-CONST'
+    ];
+    const students = [];
+    for (let s = 1; s <= 28; s++) {
+      const seatNo = String(s).padStart(2, '0');
+      const seed = (s * 37 + 13) % 100;
+      const diagScore = seed < 18 ? 3 : (seed < 48 ? 6 : (seed < 80 ? 8 : 9));
+      const tierIdx = diagScore >= 9 ? 3 : (diagScore >= 7 ? 2 : (diagScore >= 4 ? 1 : 0));
+      const wrongCnt = 10 - diagScore;
+      const wrongMyths = [];
+      for (let k = 0; k < Math.min(wrongCnt, 4); k++) {
+        const mc = demoMythsPool[(s * 3 + k * 5) % demoMythsPool.length];
+        if (!wrongMyths.includes(mc)) wrongMyths.push(mc);
+      }
+      const stars = {};
+      const reach = Math.min(24, 4 + ((s * 7) % 18));
+      for (let u = 0; u < reach; u++) {
+        const uid = coreIds[u];
+        const unitObj = UNITS[u];
+        if (unitObj.myth && wrongMyths.includes(unitObj.myth)) {
+          stars[uid] = (s % 2 === 0) ? 1 : 0; // 卡關呈現黃或紅
+        } else {
+          stars[uid] = (u < reach - 3) ? 3 : ((s + u) % 3) + 1;
+        }
+      }
+      if (tierIdx >= 2) {
+        stars['adv-2'] = (s % 3) + 1;
+        if (tierIdx === 3) { stars['adv-5'] = 3; stars['adv-11'] = 2; }
+      }
+      const sb3Health = Math.max(48, Math.min(100, 56 + diagScore * 4 + (s % 7)));
+      students.push({
+        classCode, seatNo, diagScore, tierIdx, wrongMyths, stars,
+        sb3Health, sb3CtTotal: Math.min(18, 8 + diagScore),
+        sb3Smells: sb3Health < 75 ? ['CLONE_NO_DELETE', 'MISSING_INIT'] : [],
+        updatedAt: '2026-12-30T07:20:00Z'
+      });
+    }
+    return students;
+  }
+
+  // ==================== 4. 離線解碼學生護照（JSON 或 NKES-PASS-v1: 備份碼） ====================
+  function parsePassportBackupCode(str) {
+    const t = String(str || '').trim();
+    if (!t.startsWith('NKES-PASS-v1:')) return null;
+    const bin = atob(t.slice('NKES-PASS-v1:'.length));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function normalizeImportedRecord(obj, fallbackClass = 'angel') {
+    if (!obj || typeof obj !== 'object') return null;
+    // Format 1: placement-passport.html export (nkes_passport_v1)
+    if (obj.manualStars && typeof obj.manualStars === 'object') {
+      const seatNo = String(obj.seatNo || '').trim() || '未填';
+      const classCode = String(obj.classCode || fallbackClass).trim() || fallbackClass;
+      const diagScore = obj.diag && typeof obj.diag.score === 'number' ? obj.diag.score : null;
+      const tierIdx = obj.diag && typeof obj.diag.tierIdx === 'number' ? obj.diag.tierIdx : null;
+      const wrongMyths = obj.diag && Array.isArray(obj.diag.wrongIds)
+        ? obj.diag.wrongIds.map(qid => QID_TO_MYTH[qid] || qid).filter(Boolean)
+        : [];
+      return {
+        classCode, seatNo, diagScore, tierIdx, wrongMyths,
+        stars: { ...obj.manualStars },
+        sb3Health: null, sb3CtTotal: null, sb3Smells: [],
+        updatedAt: (obj.diag && obj.diag.at) || new Date().toISOString().slice(0, 10)
+      };
+    }
+    // Format 2: sb3-clinic.html single JSON report
+    if (obj.ct && obj.diag && obj.fileName) {
+      const seatMatch = String(obj.fileName).match(/\b(\d{1,2})\b/);
+      return {
+        classCode: fallbackClass,
+        seatNo: seatMatch ? seatMatch[1].padStart(2, '0') : obj.fileName.slice(0, 8),
+        diagScore: null, tierIdx: null,
+        wrongMyths: Array.from(new Set((obj.diag.smells || []).map(s => s.code))),
+        stars: {},
+        sb3Health: obj.diag.health,
+        sb3CtTotal: obj.ct.total,
+        sb3Smells: Array.from(new Set((obj.diag.smells || []).map(s => s.code))),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      };
+    }
+    return null;
+  }
+
+  // ==================== 5. CLOSED SHADOW DOM 戰情室主體 ====================
+  const WAR_ROOM_CSS = `
+    :host { all: initial; display: block; font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; color: #1E293B; }
+    * { box-sizing: border-box; }
+    .card {
+      background: #FFFFFF; border: 2px solid #334155; border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(30,41,59,0.08); margin-bottom: 18px; overflow: hidden;
+    }
+    .card-bar {
+      background: #F8FAFC; border-bottom: 2px solid #E2E8F0; padding: 12px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; font-weight: 900; font-size: 0.98rem; color: #1E293B;
+    }
+    .card-pad { padding: 16px 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .inp {
+      border: 2px solid #CBD5E1; border-radius: 10px; padding: 7px 11px;
+      font-size: 0.85rem; font-weight: 800; color: #1E293B; font-family: inherit; background: #F8FAFC;
+    }
+    .inp:focus { outline: none; border-color: #2563EB; background: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 13px; border-radius: 999px; border: 2px solid #334155;
+      background: #fff; color: #1E293B; font-weight: 800; font-size: 0.82rem;
+      cursor: pointer; font-family: inherit; text-decoration: none;
+      box-shadow: 0 2px 0 #334155;
+    }
+    .btn:hover { background: #F1F5F9; }
+    .btn.blue { background: #2563EB; color: #fff; border-color: #1E3A8A; box-shadow: 0 2px 0 #1E3A8A; }
+    .btn.green { background: #16A34A; color: #fff; border-color: #14532D; box-shadow: 0 2px 0 #14532D; }
+    .btn.gold { background: #FCD34D; color: #1E293B; }
+    .btn.red { background: #FEE2E2; color: #991B1B; border-color: #DC2626; box-shadow: 0 2px 0 #DC2626; }
+    .status-bar {
+      margin-top: 10px; padding: 8px 12px; border-radius: 10px;
+      font-size: 0.83rem; font-weight: 800; background: #EFF6FF; color: #1E40AF; border: 1.5px solid #93C5FD;
+    }
+    .status-bar.ok { background: #F0FDF4; color: #14532D; border-color: #86EFAC; }
+    .status-bar.err { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 14px; padding: 12px; text-align: center; }
+    .kpi .kl { font-size: 0.78rem; color: #475569; font-weight: 800; }
+    .kpi .kv { font-size: 1.55rem; font-weight: 900; margin: 3px 0; color: #1E293B; }
+    .kpi .ks { font-size: 0.75rem; color: #64748B; font-weight: 700; }
+    .kpi.good { background: #F0FDF4; border-color: #4ADE80; } .kpi.good .kv { color: #15803D; }
+    .kpi.warn { background: #FFFBEB; border-color: #FBBF24; } .kpi.warn .kv { color: #B45309; }
+    .kpi.bad { background: #FEF2F2; border-color: #F87171; } .kpi.bad .kv { color: #DC2626; }
+
+    /* Top 5 Myths */
+    .myth-row {
+      display: grid; grid-template-columns: minmax(220px, 1.4fr) minmax(120px, 1fr) auto;
+      gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px;
+      background: #FFFBEB; border: 1.5px solid #FDE68A; margin-bottom: 8px;
+    }
+    @media (max-width: 760px) { .myth-row { grid-template-columns: 1fr; } }
+    .myth-bar-bg { height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .myth-bar-fill { height: 100%; background: linear-gradient(90deg, #F59E0B, #DC2626); border-radius: 999px; }
+
+    /* Filter Tabs & Legend */
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+    .chip {
+      padding: 5px 12px; border-radius: 999px; border: 2px solid #CBD5E1;
+      background: #fff; color: #1E293B; font-size: 0.8rem; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .chip.active { background: #FFD35E; border-color: #334155; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.78rem; font-weight: 800; color: #475569; margin-bottom: 10px; }
+    .leg-box { display: inline-flex; align-items: center; gap: 4px; }
+    .sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid rgba(0,0,0,0.2); }
+
+    /* Heatmap Matrix Table */
+    .tbl-wrap { overflow-x: auto; border: 1.5px solid #CBD5E1; border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 7px 6px; border: 1px solid #E2E8F0; text-align: center; white-space: nowrap; }
+    th { background: #F1F5F9; font-weight: 900; color: #1E293B; position: sticky; top: 0; z-index: 2; }
+    th.sticky-col, td.sticky-col { position: sticky; left: 0; background: #FFFBEB; z-index: 3; font-weight: 900; border-right: 2px solid #CBD5E1; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover td.sticky-col { background: #FDE68A; }
+    tbody tr.hl-row td.sticky-col { background: #FEE2E2; color: #991B1B; }
+
+    .cell-3 { background: #DCFCE7; color: #15803D; font-weight: 900; }
+    .cell-mid { background: #FEF3C7; color: #B45309; font-weight: 900; }
+    .cell-red { background: #FEE2E2; color: #DC2626; font-weight: 900; }
+    .cell-0 { background: #F8FAFC; color: #94A3B8; }
+
+    /* Detail Drawer & Panels */
+    .detail-box {
+      display: none; background: #EFF6FF; border: 2px solid #3B82F6; border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 14px;
+    }
+    .detail-box.show { display: block; }
+    .panel-box {
+      display: none; background: #F8FAFC; border: 2px dashed #64748B; border-radius: 14px;
+      padding: 14px 16px; margin-top: 12px;
+    }
+    .panel-box.show { display: block; }
+    textarea.code-area {
+      width: 100%; min-height: 92px; border: 2px solid #CBD5E1; border-radius: 10px;
+      padding: 8px 10px; font-family: ui-monospace, Consolas, monospace; font-size: 0.78rem;
+      background: #fff; color: #1E293B; margin: 8px 0;
+    }
+  `;
+
+  function mountWarRoom() {
+    document.getElementById('lockGate').style.display = 'none';
+    const host = document.getElementById('warRoomHost');
+    const sr = host.attachShadow({ mode: 'closed' });
+
+    const styleEl = document.createElement('style');
+    styleEl.textContent = WAR_ROOM_CSS;
+    sr.appendChild(styleEl);
+
+    const root = document.createElement('div');
+    root.innerHTML = `
+      <div class="card">
+        <div class="card-bar">
+          <span>🎛️ 戰情室資料來源控制（雲端 GAS ／ 離線匯入 ／ 28 人示範班）</span>
+          <div class="toolbar">
+            <button type="button" class="btn gold" id="btnDemo">🧪 載入 28 人示範班</button>
+            <button type="button" class="btn" id="btnToggleImport">📥 離線批次匯入</button>
+            <button type="button" class="btn" id="btnToggleGasHelp">📋 GAS 3 分鐘部署教學</button>
+            <button type="button" class="btn green" id="btnCsv">📥 匯出全班 CSV</button>
+            <button type="button" class="btn red" id="btnLock">🔒 鎖定登出</button>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="toolbar">
+            <label style="font-size:0.84rem;font-weight:900;">🏫 班級代碼
+              <input class="inp" id="inClass" value="angel" style="width:92px;">
+            </label>
+            <label style="font-size:0.84rem;font-weight:900;flex:1 1 280px;display:flex;align-items:center;gap:6px;">☁️ GAS 網址
+              <input class="inp" id="inGasUrl" placeholder="https://script.google.com/macros/s/.../exec（選填）" style="flex:1;">
+            </label>
+            <button type="button" class="btn blue" id="btnFetchGas">🔄 同步雲端試算表</button>
+          </div>
+          <div class="status-bar" id="statusBar">💡 尚未載入班級資料：可直接點「🧪 載入 28 人示範班」體驗，或點「📥 離線批次匯入」貼入學生護照備份碼／JSON，或貼上 GAS 網址同步雲端！</div>
+
+          <!-- Offline Import Panel -->
+          <div class="panel-box" id="importPanel">
+            <div style="font-weight:900;font-size:0.9rem;color:#1E3A8A;margin-bottom:6px;">📥 免 GAS 離線批次匯入（支援多份護照 JSON / .sb3 報告 JSON / 多行 NKES-PASS-v1: 備份碼）</div>
+            <div class="toolbar" style="margin-bottom:8px;">
+              <input type="file" id="importFiles" accept=".json,.txt" multiple>
+              <button type="button" class="btn blue" id="btnParseCodes">✨ 解析下方貼上的備份碼</button>
+              <button type="button" class="btn" id="btnClearRoster">🗑️ 清空目前名單</button>
+            </div>
+            <textarea class="code-area" id="importCodesTxt" placeholder="每行貼上一筆學生的 NKES-PASS-v1:... 備份碼（或 JSON 陣列），按下「解析」立即合併進熱力圖！"></textarea>
+          </div>
+
+          <!-- GAS Setup Wizard Panel -->
+          <div class="panel-box" id="gasHelpPanel">
+            <div style="font-weight:900;font-size:0.92rem;color:#1E3A8A;margin-bottom:6px;">📋 3 分鐘架設免費 Google 試算表後端（零伺服器費）</div>
+            <ol style="margin:4px 0 8px 18px;padding:0;font-size:0.83rem;font-weight:700;color:#334155;">
+              <li>開一個新的 Google 試算表 → 上方選單「擴充功能 → Apps Script」。</li>
+              <li>清空編輯器，點下方按鈕複製完整 <code>gas-class-telemetry.gs</code> 程式碼貼上並儲存。</li>
+              <li>右上角「部署 → 新增部署作業 → 網頁應用程式」，執行身分選「我」、誰可存取選「所有人」。</li>
+              <li>把產生的 <code>.../exec</code> 網址貼到上方「☁️ GAS 網址」框即可即時同步（也可填進 <code>telemetry-config.json</code> 讓全班自動回傳）。</li>
+            </ol>
+            <div class="toolbar">
+              <button type="button" class="btn green" id="btnCopyGasCode">📋 一鍵複製完整 GAS 程式碼</button>
+              <a class="btn" href="./gas-class-telemetry.gs" target="_blank" rel="noopener">📄 檢視原始 .gs 檔 ↗</a>
+            </div>
+            <textarea class="code-area" id="gasCodePreview" readonly style="min-height:110px;"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div id="dashContent" style="display:none;">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="card">
+          <div class="card-bar">
+            <span>📊 全班 Top 5 高頻迷思排行（下一節課前 5 分鐘補救教學重點）</span>
+            <span id="mythFilterNote" style="font-size:0.8rem;color:#DC2626;"></span>
+          </div>
+          <div class="card-pad" id="topMythsHost"></div>
+        </div>
+
+        <div class="detail-box" id="studentDetail"></div>
+
+        <div class="card">
+          <div class="card-bar">
+            <span id="matrixTitle">🗺️ 全班座號 × 單元 紅黃綠熱力矩陣</span>
+            <div class="toolbar" id="clearMythWrap" style="display:none;">
+              <button type="button" class="btn red" id="btnClearMyth">✕ 取消迷思篩選</button>
+            </div>
+          </div>
+          <div class="card-pad">
+            <div class="tabs" id="groupTabs"></div>
+            <div class="legend">
+              <span class="leg-box"><span class="sw" style="background:#DCFCE7;"></span> ★★★ 3星精熟</span>
+              <span class="leg-box"><span class="sw" style="background:#FEF3C7;"></span> ★～★★ 進行中</span>
+              <span class="leg-box"><span class="sw" style="background:#FEE2E2;"></span> ⚠️ 迷思卡關（優先補救）</span>
+              <span class="leg-box"><span class="sw" style="background:#F8FAFC;"></span> — 尚未開始</span>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead id="hmHead"></thead>
+                <tbody id="hmBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    sr.appendChild(root);
+
+    // State inside Closed Shadow DOM
+    let students = [];
+    let activeGroup = 'CORE24';
+    let activeMythFilter = null;
+    let selectedSeat = null;
+
+    const $ = id => sr.getElementById(id);
+    const setStatus = (msg, cls = '') => {
+      const el = $('statusBar');
+      el.textContent = msg;
+      el.className = 'status-bar' + (cls ? ' ' + cls : '');
+    };
+
+    // Load saved GAS URL from telemetry-config.json or localStorage
+    (async () => {
+      try {
+        const ov = localStorage.getItem('nkes_gas_url_override_v1');
+        if (ov) $('inGasUrl').value = ov;
+        else if (location.protocol !== 'file:') {
+          const r = await fetch('./telemetry-config.json?t=' + Date.now());
+          if (r.ok) {
+            const j = await r.json();
+            if (j.gasUrl) $('inGasUrl').value = j.gasUrl;
+            if (j.defaultClass) $('inClass').value = j.defaultClass;
+          }
+        }
+      } catch (_) {}
+    })();
+
+    function upsertStudents(list) {
+      const map = new Map(students.map(s => [`${s.classCode}::${s.seatNo}`, s]));
+      list.forEach(item => {
+        if (!item) return;
+        const k = `${item.classCode}::${item.seatNo}`;
+        const prev = map.get(k);
+        if (!prev) {
+          map.set(k, item);
+        } else {
+          const mergedStars = { ...prev.stars };
+          Object.entries(item.stars || {}).forEach(([uid, v]) => {
+            mergedStars[uid] = Math.max(Number(mergedStars[uid] || 0), Number(v || 0));
+          });
+          map.set(k, {
+            ...prev,
+            diagScore: item.diagScore !== null ? item.diagScore : prev.diagScore,
+            tierIdx: item.tierIdx !== null ? item.tierIdx : prev.tierIdx,
+            wrongMyths: Array.from(new Set([...(prev.wrongMyths || []), ...(item.wrongMyths || [])])),
+            stars: mergedStars,
+            sb3Health: item.sb3Health !== null ? item.sb3Health : prev.sb3Health,
+            sb3CtTotal: item.sb3CtTotal !== null ? item.sb3CtTotal : prev.sb3CtTotal,
+            sb3Smells: Array.from(new Set([...(prev.sb3Smells || []), ...(item.sb3Smells || [])])),
+            updatedAt: item.updatedAt || prev.updatedAt
+          });
+        }
+      });
+      students = Array.from(map.values()).sort((a, b) => String(a.seatNo).localeCompare(String(b.seatNo), 'zh-Hant', { numeric: true }));
+    }
+
+    function getVisibleUnits() {
+      if (activeGroup === 'CORE24') return UNITS.slice(0, 24);
+      if (activeGroup === 'RED_ONLY') return UNITS.slice(0, 24);
+      return UNITS.filter(u => u.grp === activeGroup);
+    }
+
+    function renderAll() {
+      if (students.length === 0) {
+        $('dashContent').style.display = 'none';
+        return;
+      }
+      $('dashContent').style.display = 'block';
+
+      const n = students.length;
+      const totalStarsArr = students.map(s => Object.values(s.stars || {}).reduce((a, b) => a + (Number(b) || 0), 0));
+      const avgStars = (totalStarsArr.reduce((a, b) => a + b, 0) / n).toFixed(1);
+      const diagList = students.filter(s => typeof s.diagScore === 'number');
+      const avgDiag = diagList.length ? (diagList.reduce((a, s) => a + s.diagScore, 0) / diagList.length).toFixed(1) : '—';
+      const redStudents = students.filter(s => (s.wrongMyths || []).length >= 2 || (typeof s.sb3Health === 'number' && s.sb3Health < 70));
+
+      $('kpiGrid').innerHTML = `
+        <div class="kpi"><div class="kl">已報到學生數</div><div class="kv">${n} 人</div><div class="ks">班級：${esc($('inClass').value || 'angel')}</div></div>
+        <div class="kpi good"><div class="kl">全班平均集章星數</div><div class="kv">★ ${avgStars}</div><div class="ks">滿分 114 ★（38 課）</div></div>
+        <div class="kpi warn"><div class="kl">入門診斷均分</div><div class="kv">${avgDiag} / 10</div><div class="ks">已施測 ${diagList.length} / ${n} 人</div></div>
+        <div class="kpi ${redStudents.length > 0 ? 'bad' : 'good'}"><div class="kl">紅燈迷思待補救</div><div class="kv">${redStudents.length} 人</div><div class="ks">點擊下方迷思可高亮座號</div></div>
+      `;
+
+      // Top 5 Myths
+      const mythMap = new Map();
+      students.forEach(s => {
+        Array.from(new Set(s.wrongMyths || [])).forEach(code => {
+          if (!mythMap.has(code)) mythMap.set(code, []);
+          mythMap.get(code).push(s.seatNo);
+        });
+      });
+      const top5 = Array.from(mythMap.entries()).sort((a, b) => b[1].length - a[1].length).slice(0, 5);
+      if (top5.length === 0) {
+        $('topMythsHost').innerHTML = '<div style="font-weight:900;color:#15803D;">🎉 太棒了！目前全班沒有檢出高頻待補救迷思！</div>';
+      } else {
+        $('topMythsHost').innerHTML = top5.map(([code, seats]) => {
+          const meta = MYTH_META[code] || { name: code, dict: './block-dictionary.html' };
+          const pct = Math.round((seats.length / n) * 100);
+          const isAct = activeMythFilter === code;
+          return `
+            <div class="myth-row" style="${isAct ? 'border-color:#DC2626;background:#FEF2F2;' : ''}">
+              <div>
+                <div style="font-weight:900;font-size:0.88rem;color:#1E293B;">🔥 ${esc(code)}｜${esc(meta.name)}</div>
+                <div style="font-size:0.76rem;color:#64748B;font-weight:700;">座號：${esc(seats.slice(0, 12).map(x => '#' + x).join('、'))}${seats.length > 12 ? '…' : ''}</div>
+              </div>
+              <div>
+                <div style="font-size:0.78rem;font-weight:900;color:#B91C1C;margin-bottom:3px;">${seats.length} / ${n} 人 (${pct}%)</div>
+                <div class="myth-bar-bg"><div class="myth-bar-fill" style="width:${pct}%;"></div></div>
+              </div>
+              <div class="toolbar">
+                <button type="button" class="btn ${isAct ? 'red' : ''}" data-myth-btn="${esc(code)}">${isAct ? '✅ 篩選中' : '🎯 標出座號'}</button>
+                <a class="btn blue" href="${meta.dict}" target="_blank" rel="noopener">📖 投影急救卡 ↗</a>
+              </div>
+            </div>
+          `;
+        }).join('');
+        $('topMythsHost').querySelectorAll('[data-myth-btn]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const c = btn.dataset.mythBtn;
+            activeMythFilter = (activeMythFilter === c) ? null : c;
+            renderAll();
+          });
+        });
+      }
+
+      $('mythFilterNote').textContent = activeMythFilter ? `🎯 目前篩選迷思：${activeMythFilter}` : '';
+      $('clearMythWrap').style.display = activeMythFilter ? 'flex' : 'none';
+
+      // Group Tabs
+      const grpDefs = [
+        ['CORE24', '核心 24 課'],
+        ['hello_scratch', 'hello_scratch (5)'],
+        ['sin', 'sin (4)'],
+        ['cover', 'cover (10)'],
+        ['Nested_loop', 'Nested_loop (4)'],
+        ['進階教室', '進階教室 (14)'],
+        ['RED_ONLY', '🔴 只看紅燈待補救座號']
+      ];
+      $('groupTabs').innerHTML = grpDefs.map(([k, lbl]) =>
+        `<button type="button" class="chip ${activeGroup === k ? 'active' : ''}" data-grp="${k}">${lbl}</button>`
+      ).join('');
+      $('groupTabs').querySelectorAll('[data-grp]').forEach(b => {
+        b.addEventListener('click', () => { activeGroup = b.dataset.grp; renderAll(); });
+      });
+
+      // Heatmap Table
+      const visUnits = getVisibleUnits();
+      let visStudents = students.slice();
+      if (activeGroup === 'RED_ONLY') {
+        visStudents = visStudents.filter(s => (s.wrongMyths || []).length >= 2 || (typeof s.sb3Health === 'number' && s.sb3Health < 70));
+      }
+      if (activeMythFilter) {
+        visStudents = visStudents.filter(s => (s.wrongMyths || []).includes(activeMythFilter));
+      }
+
+      $('hmHead').innerHTML = `<tr>
+        <th class="sticky-col">座號</th>
+        <th>診斷</th>
+        <th>總星</th>
+        <th>.sb3</th>
+        ${visUnits.map(u => `<th title="${esc(u.title)}">${esc(u.short)}</th>`).join('')}
+      </tr>`;
+
+      $('hmBody').innerHTML = visStudents.map(s => {
+        const totS = Object.values(s.stars || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+        const hasRed = (s.wrongMyths || []).length >= 2;
+        const cells = visUnits.map(u => {
+          const st = Number((s.stars && s.stars[u.id]) || 0);
+          const stuckMyth = u.myth && (s.wrongMyths || []).includes(u.myth);
+          if (st >= 3) return `<td class="cell-3" title="${esc(u.title)}：3星精熟">★★★</td>`;
+          if (stuckMyth && st < 2) return `<td class="cell-red" title="${esc(u.title)}：偵測到迷思 ${u.myth}">⚠️</td>`;
+          if (st > 0) return `<td class="cell-mid" title="${esc(u.title)}：${st}星進行中">${'★'.repeat(st)}</td>`;
+          return `<td class="cell-0">—</td>`;
+        }).join('');
+        return `<tr class="${hasRed ? 'hl-row' : ''}" data-seat="${esc(s.seatNo)}">
+          <td class="sticky-col">#${esc(s.seatNo)}</td>
+          <td>${typeof s.diagScore === 'number' ? `${s.diagScore}/10` : '—'}</td>
+          <td><strong>★${totS}</strong></td>
+          <td>${typeof s.sb3Health === 'number' ? `${s.sb3Health}分` : '—'}</td>
+          ${cells}
+        </tr>`;
+      }).join('');
+
+      $('hmBody').querySelectorAll('tr[data-seat]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          selectedSeat = tr.dataset.seat;
+          renderStudentDetail();
+        });
+      });
+      renderStudentDetail();
+    }
+
+    function renderStudentDetail() {
+      const box = $('studentDetail');
+      const s = students.find(x => x.seatNo === selectedSeat);
+      if (!s) { box.classList.remove('show'); return; }
+      box.classList.add('show');
+      const totS = Object.values(s.stars || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+      const tierTxt = typeof s.tierIdx === 'number' ? TIER_NAMES[s.tierIdx] : '尚未分流';
+      const mythBadges = (s.wrongMyths || []).length
+        ? s.wrongMyths.map(m => `<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#FEE2E2;color:#991B1B;font-weight:900;font-size:0.76rem;margin:2px;">⚠️ ${esc(m)}（${esc(MYTH_META[m]?.name || '')}）</span>`).join('')
+        : '<span style="color:#15803D;font-weight:900;">✅ 無待補救迷思</span>';
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <strong style="font-size:1rem;color:#1E3A8A;">🪑 ${esc(s.classCode)} 班・座號 #${esc(s.seatNo)} 個人學習診斷明細</strong>
+          <button type="button" class="btn" id="btnCloseDetail">✕ 收合明細</button>
+        </div>
+        <div style="font-size:0.84rem;font-weight:800;color:#334155;margin-bottom:6px;">
+          分流等級：${tierTxt} ｜ 診斷得分：${typeof s.diagScore === 'number' ? s.diagScore + ' / 10' : '未施測'} ｜ 護照星數：★${totS} ｜ .sb3 健康度：${typeof s.sb3Health === 'number' ? s.sb3Health + ' 分（CT ' + (s.sb3CtTotal ?? '-') + '/18）' : '未交件'} ｜ 更新：${esc(s.updatedAt || '—')}
+        </div>
+        <div style="font-size:0.82rem;font-weight:800;">待補救迷思：${mythBadges}</div>
+      `;
+      $('btnCloseDetail').addEventListener('click', () => { selectedSeat = null; box.classList.remove('show'); });
+    }
+
+    // Event bindings inside Closed Shadow DOM
+    $('btnDemo').addEventListener('click', () => {
+      const cls = $('inClass').value.trim() || 'angel';
+      students = buildDemoClass(cls);
+      activeMythFilter = null;
+      selectedSeat = null;
+      setStatus(`🧪 已載入「${cls} 班」28 位模擬學生示範資料！可點擊 Top 5 迷思按鈕或任一座號體驗完整戰情室功能。`, 'ok');
+      renderAll();
+    });
+
+    $('btnToggleImport').addEventListener('click', () => {
+      $('importPanel').classList.toggle('show');
+      $('gasHelpPanel').classList.remove('show');
+    });
+
+    $('btnToggleGasHelp').addEventListener('click', async () => {
+      const p = $('gasHelpPanel');
+      p.classList.toggle('show');
+      $('importPanel').classList.remove('show');
+      if (p.classList.contains('show') && !$('gasCodePreview').value) {
+        try {
+          const r = await fetch('./gas-class-telemetry.gs');
+          $('gasCodePreview').value = r.ok ? await r.text() : '// 請直接開啟同目錄下的 gas-class-telemetry.gs 檔案複製完整程式碼';
+        } catch (_) {
+          $('gasCodePreview').value = '// 本機 file:// 模式請直接開啟 D:\\fo01king\\antigravity\\web\\nkes_angel\\gas-class-telemetry.gs 複製';
+        }
+      }
+    });
+
+    $('btnCopyGasCode').addEventListener('click', async () => {
+      const txt = $('gasCodePreview').value;
+      if (navigator.clipboard && txt) await navigator.clipboard.writeText(txt).catch(() => {});
+      setStatus('✅ 已複製 GAS 後端程式碼！請貼至 Google 試算表「擴充功能 → Apps Script」。', 'ok');
+    });
+
+    $('importFiles').addEventListener('change', async e => {
+      const cls = $('inClass').value.trim() || 'angel';
+      const parsed = [];
+      for (const f of Array.from(e.target.files || [])) {
+        try {
+          const text = await f.text();
+          if (text.trim().startsWith('NKES-PASS-v1:')) {
+            const rec = normalizeImportedRecord(parsePassportBackupCode(text), cls);
+            if (rec) parsed.push(rec);
+          } else {
+            const j = JSON.parse(text);
+            const arr = Array.isArray(j) ? j : [j];
+            arr.forEach(item => { const r = normalizeImportedRecord(item, cls); if (r) parsed.push(r); });
+          }
+        } catch (_) {}
+      }
+      e.target.value = '';
+      if (parsed.length) {
+        upsertStudents(parsed);
+        setStatus(`✅ 離線檔案匯入成功！新增／合併 ${parsed.length} 筆學生紀錄（目前共 ${students.length} 人）。`, 'ok');
+        renderAll();
+      } else {
+        setStatus('⚠️ 檔案內找不到有效的護照 JSON 或 .sb3 報告格式。', 'err');
+      }
+    });
+
+    $('btnParseCodes').addEventListener('click', () => {
+      const cls = $('inClass').value.trim() || 'angel';
+      const lines = $('importCodesTxt').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const parsed = [];
+      lines.forEach(line => {
+        try {
+          if (line.startsWith('NKES-PASS-v1:')) {
+            const rec = normalizeImportedRecord(parsePassportBackupCode(line), cls);
+            if (rec) parsed.push(rec);
+          } else if (line.startsWith('{') || line.startsWith('[')) {
+            const j = JSON.parse(line);
+            (Array.isArray(j) ? j : [j]).forEach(it => { const r = normalizeImportedRecord(it, cls); if (r) parsed.push(r); });
+          }
+        } catch (_) {}
+      });
+      if (parsed.length) {
+        upsertStudents(parsed);
+        $('importCodesTxt').value = '';
+        setStatus(`✅ 已成功解析並合併 ${parsed.length} 筆護照備份碼（目前全班共 ${students.length} 人）！`, 'ok');
+        renderAll();
+      } else {
+        setStatus('⚠️ 未偵測到有效的 NKES-PASS-v1:... 備份碼或 JSON，請確認貼上內容。', 'err');
+      }
+    });
+
+    $('btnClearRoster').addEventListener('click', () => {
+      students = []; activeMythFilter = null; selectedSeat = null;
+      setStatus('🗑️ 已清空目前戰情室名單。');
+      renderAll();
+    });
+
+    $('btnFetchGas').addEventListener('click', async () => {
+      const url = $('inGasUrl').value.trim();
+      const cls = $('inClass').value.trim() || 'angel';
+      if (!/^https:\/\/script\.google\.com\//.test(url)) {
+        setStatus('⚠️ 請先填入有效的 Google Apps Script 網頁應用程式網址（https://script.google.com/macros/s/.../exec）。', 'err');
+        return;
+      }
+      try { localStorage.setItem('nkes_gas_url_override_v1', url); } catch (_) {}
+      setStatus('🔄 正在連線 Google 試算表同步全班最新進度…');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const resp = await fetch(`${url}${sep}action=read&classCode=${encodeURIComponent(cls)}`);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.error || '讀取失敗');
+        students = [];
+        upsertStudents(data.students || []);
+        setStatus(`✅ 雲端同步完成！「${cls} 班」共讀取 ${students.length} 位學生最新進度。`, 'ok');
+        renderAll();
+      } catch (err) {
+        setStatus('❌ 雲端同步失敗：' + err.message + '（請確認 GAS 已部署為「所有人」存取，或先改用離線批次匯入）。', 'err');
+      }
+    });
+
+    $('btnClearMyth').addEventListener('click', () => { activeMythFilter = null; renderAll(); });
+
+    $('btnCsv').addEventListener('click', () => {
+      if (!students.length) { setStatus('⚠️ 目前沒有班級資料可匯出，請先載入示範班或匯入學生資料。', 'err'); return; }
+      const cEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['班級代碼', '座號', '診斷得分(10)', '分流等級', '護照總星數', '.sb3健康度', '.sb3計算思維(18)', '待補救迷思代碼', ...UNITS.slice(0, 24).map(u => u.title)];
+      const rows = students.map(s => {
+        const totS = Object.values(s.stars || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+        return [
+          s.classCode, s.seatNo, s.diagScore ?? '', typeof s.tierIdx === 'number' ? TIER_NAMES[s.tierIdx] : '',
+          totS, s.sb3Health ?? '', s.sb3CtTotal ?? '', (s.wrongMyths || []).join(' ; '),
+          ...UNITS.slice(0, 24).map(u => (s.stars && s.stars[u.id]) || 0)
+        ].map(cEsc).join(',');
+      });
+      const csv = '\uFEFF' + [header.map(cEsc).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nkes_class_heatmap_${$('inClass').value.trim() || 'angel'}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+
+    $('btnLock').addEventListener('click', () => location.reload());
+  }
+
+  // ==================== 6. 密碼驗證事件與防暴力嘗試鎖定 ====================
+  let failCount = 0;
+  let lockUntil = 0;
+  const form = document.getElementById('lockForm');
+  const pwdInput = document.getElementById('pwdInput');
+  const btnUnlock = document.getElementById('btnUnlock');
+  const lockErr = document.getElementById('lockErr');
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const now = Date.now();
+    if (now < lockUntil) {
+      const sec = Math.ceil((lockUntil - now) / 1000);
+      lockErr.textContent = `⏳ 錯誤次數過多，請於 ${sec} 秒後再試。`;
+      lockErr.classList.add('show');
+      return;
+    }
+    const val = pwdInput.value;
+    if (!val) return;
+    btnUnlock.disabled = true;
+    btnUnlock.textContent = '⏳ 正在進行 PBKDF2 加密驗證…';
+    lockErr.classList.remove('show');
+    try {
+      const ok = await verifyTeacherPassword(val);
+      if (ok) {
+        pwdInput.value = '';
+        failCount = 0;
+        mountWarRoom();
+      } else {
+        failCount++;
+        if (failCount >= 5) {
+          lockUntil = Date.now() + 30000;
+          failCount = 0;
+          lockErr.textContent = '❌ 密碼連續錯誤 5 次，已暫時鎖定 30 秒。';
+        } else {
+          lockErr.textContent = `❌ 教師密碼不正確（第 ${failCount} / 5 次失敗）。`;
+        }
+        lockErr.classList.add('show');
+        pwdInput.value = '';
+        pwdInput.focus();
+      }
+    } finally {
+      btnUnlock.disabled = false;
+      btnUnlock.textContent = '🔓 驗證並開啟戰情室';
+    }
+  });
+})();
+</script>
+</body>
+</html>

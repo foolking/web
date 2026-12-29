@@ -444,10 +444,12 @@
         <span>🛂 我的南崁小天使學習護照總覽（38 單元全紀錄）</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="pp-btn" id="btnResyncAuto">🔄 重新偵測站內進度</button>
+          <button type="button" class="pp-btn primary" id="btnReportTeacher">☁️ 回報進度給老師</button>
           <button type="button" class="pp-btn gold" id="btnJumpCert">🏅 預覽證書圖卡</button>
         </div>
       </div>
       <div class="card-pad">
+        <div class="toast" id="reportToast" style="margin-bottom:10px;"></div>
         <div class="kpi-grid" id="passKpis"></div>
         <div style="font-weight:900;font-size:0.92rem;color:#1E3A8A;margin-bottom:8px;">📈 六大主題集章完成度</div>
         <div class="grp-bars" id="passGroupBars"></div>
@@ -1222,6 +1224,30 @@
     scanAutoProgress();
     renderPassport();
   });
+  document.getElementById('btnReportTeacher').addEventListener('click', async () => {
+    const toast = document.getElementById('reportToast');
+    if (!window.NKES_TELEMETRY) {
+      toast.textContent = '⚠️ 回報模組尚未載入，請使用下方備份碼或 JSON 匯出交給老師。';
+      toast.className = 'toast err';
+      return;
+    }
+    const mergedStars = { ...state.manualStars };
+    COURSE_CATALOG.forEach(u => { const info = getUnitStars(u.id); if (info.stars > 0) mergedStars[u.id] = info.stars; });
+    const qidToMyth = {};
+    DIAG_QUESTIONS.forEach(q => { qidToMyth[q.id] = q.code; });
+    const wrongMyths = state.diag && Array.isArray(state.diag.wrongIds) ? state.diag.wrongIds.map(id => qidToMyth[id] || id) : [];
+    const res = await window.NKES_TELEMETRY.report({
+      classCode: state.classCode || 'angel',
+      seatNo: state.seatNo || '',
+      eventType: 'passport_sync',
+      diagScore: state.diag ? state.diag.score : undefined,
+      tierIdx: state.diag ? state.diag.tierIdx : undefined,
+      wrongMyths,
+      stars: mergedStars
+    });
+    toast.textContent = res.message;
+    toast.className = 'toast ' + (res.sent ? 'ok' : 'err');
+  });
   document.getElementById('btnJumpCert').addEventListener('click', () => switchMode('cert'));
 
   // Portable Base64 UTF-8 Backup & Restore
@@ -1559,6 +1585,7 @@
   drawCertCanvas();
 })();
 </script>
+<script src="../assets/class-telemetry.js" defer></script>
 <script src="../assets/block-dict-drawer.js" defer></script>
 </body>
 </html>

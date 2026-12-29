@@ -301,6 +301,7 @@
         <div class="card-bar">
           <span id="singleTitle">📋 健檢報告</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <button type="button" class="cl-btn green" id="btnReportSb3">☁️ 回報健檢給老師</button>
             <button type="button" class="cl-btn" id="btnPrintSingle">🖨️ 列印／另存 PDF</button>
             <button type="button" class="cl-btn primary" id="btnJsonSingle">📥 下載 JSON 報告</button>
           </div>
@@ -1303,6 +1304,31 @@
   });
 
   document.getElementById('btnPrintSingle').addEventListener('click', () => window.print());
+  document.getElementById('btnReportSb3').addEventListener('click', async () => {
+    if (!currentSingleReport) return;
+    const errBox = document.getElementById('singleErr');
+    if (!window.NKES_TELEMETRY) return;
+    let savedClass = 'angel', savedSeat = '';
+    try {
+      const pp = JSON.parse(localStorage.getItem('nkes_passport_v1') || 'null');
+      if (pp) { savedClass = pp.classCode || 'angel'; savedSeat = pp.seatNo || ''; }
+    } catch (_) {}
+    const seatNo = savedSeat || (prompt('請輸入你的座號（僅填數字如 07，不收姓名）：', '') || '').trim();
+    if (!seatNo) return;
+    const res = await window.NKES_TELEMETRY.report({
+      classCode: savedClass,
+      seatNo,
+      eventType: 'sb3_clinic',
+      sb3Health: currentSingleReport.diag.health,
+      sb3CtTotal: currentSingleReport.ct.total,
+      sb3Smells: Array.from(new Set(currentSingleReport.diag.smells.map(s => s.code)))
+    });
+    errBox.textContent = res.message;
+    errBox.style.background = res.sent ? '#F0FDF4' : '#FEF3C7';
+    errBox.style.borderColor = res.sent ? '#86EFAC' : '#F59E0B';
+    errBox.style.color = res.sent ? '#14532D' : '#92400E';
+    errBox.classList.add('show');
+  });
   document.getElementById('btnJsonSingle').addEventListener('click', () => {
     if (!currentSingleReport) return;
     const blob = new Blob([JSON.stringify(currentSingleReport, null, 2)], { type: 'application/json' });
@@ -1535,6 +1561,7 @@
   });
 })();
 </script>
+<script src="../assets/class-telemetry.js" defer></script>
 <script src="../assets/block-dict-drawer.js" defer></script>
 </body>
 </html>
