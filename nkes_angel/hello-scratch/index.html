@@ -1175,6 +1175,83 @@
   .mq-act-btn.hint:hover { background: #fde68a; }
   .mq-act-btn.play { background: #2563eb; border-color: #1d4ed8; color: #fff; }
   .mq-act-btn.play:hover { background: #1d4ed8; }
+
+  /* 5-Unit Deep 3-Level Lesson & Single-Sprite SB3 Action Strip */
+  .hs-deep-bar {
+    background: linear-gradient(135deg, #FFF7D6 0%, #EAF3FF 100%);
+    border: 2px solid #93c5fd;
+    border-radius: 15px;
+    padding: 11px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+  }
+  .hs-deep-info {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #1e3a8a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .hs-deep-tag {
+    background: #FFD35E;
+    color: #3B2F2F;
+    border: 1.5px solid #d97706;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 0.74rem;
+    font-weight: 900;
+  }
+  .hs-deep-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .hs-deep-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff !important;
+    text-decoration: none !important;
+    font-size: 0.84rem;
+    font-weight: 900;
+    border: 2px solid #1e40af;
+    box-shadow: 0 3px 0 #1e3a8a;
+    transition: transform 0.14s ease, filter 0.14s ease;
+  }
+  .hs-deep-go:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+  }
+  .hs-deep-sb3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: #FFFDF7;
+    color: #1e293b !important;
+    text-decoration: none !important;
+    font-size: 0.82rem;
+    font-weight: 800;
+    border: 2px solid #cbd5e1;
+    transition: all 0.14s ease;
+  }
+  .hs-deep-sb3:hover {
+    border-color: #2563eb;
+    color: #1d4ed8 !important;
+    background: #eff6ff;
+  }
 </style>
 <!-- FROG-CHICKEN-THEME-START -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1238,6 +1315,14 @@
         <button class="btn" data-u1mode="2">🏎️ 2. WASD 車控</button>
         <button class="btn" data-u1mode="3">🖱️ 3. 滑鼠防抖實驗</button>
         <button class="btn" data-u1mode="4">🚨 4. 紅線偵測</button>
+      </div>
+    </div>
+
+    <div class="hs-deep-bar" data-hs-deep="u1">
+      <div class="hs-deep-info"><span class="hs-deep-tag">🎯 單元 1 深度自學</span><span>含預測題、拖曳組裝、除錯 3 關＋徽章證書＋老師重點公布欄</span></div>
+      <div class="hs-deep-acts">
+        <a class="hs-deep-go" href="./lessons/u1.html">🚀 進入本單元 3 關深度闖關 →</a>
+        <a class="hs-deep-sb3" href="./sb3/u1_move_touch.sb3" download="基本移動與觸碰偵測.sb3">📦 下載本單元獨立 .sb3</a>
       </div>
     </div>
 
@@ -1399,6 +1484,14 @@
       </div>
     </div>
 
+    <div class="hs-deep-bar" data-hs-deep="u2">
+      <div class="hs-deep-info"><span class="hs-deep-tag">🎯 單元 2 深度自學</span><span>含狀態開關 3 關挑戰＋徽章證書＋老師重點公布欄</span></div>
+      <div class="hs-deep-acts">
+        <a class="hs-deep-go" href="./lessons/u2.html">🚀 進入本單元 3 關深度闖關 →</a>
+        <a class="hs-deep-sb3" href="./sb3/u2_costume_switch.sb3" download="造型名稱當開關.sb3">📦 下載本單元獨立 .sb3</a>
+      </div>
+    </div>
+
     <div class="lab-grid">
       <div class="card">
         <div class="card-bar">
@@ -1505,6 +1598,14 @@
       </div>
     </div>
 
+    <div class="hs-deep-bar" data-hs-deep="u3">
+      <div class="hs-deep-info"><span class="hs-deep-tag">🎯 單元 3 深度自學</span><span>含變數驅動座標 3 關挑戰＋徽章證書＋老師重點公布欄</span></div>
+      <div class="hs-deep-acts">
+        <a class="hs-deep-go" href="./lessons/u3.html">🚀 進入本單元 3 關深度闖關 →</a>
+        <a class="hs-deep-sb3" href="./sb3/u3_var_costume_name.sb3" download="變數設為造型名稱.sb3">📦 下載本單元獨立 .sb3</a>
+      </div>
+    </div>
+
     <div class="lab-grid">
       <div class="card">
         <div class="card-bar">
@@ -1595,6 +1696,14 @@
       <div class="ctrl-row" style="margin:0;">
         <button class="btn red" id="u4RunBad">❌ 模擬原版 (浮點風險＋無清理)</button>
         <button class="btn green" id="u4RunGood">✅ 播放優化版 (旗標同步＋旋渦特效)</button>
+      </div>
+    </div>
+
+    <div class="hs-deep-bar" data-hs-deep="u4">
+      <div class="hs-deep-info"><span class="hs-deep-tag">🎯 單元 4 深度自學</span><span>含旗標與雙軌特效 3 關挑戰＋徽章證書＋老師重點公布欄</span></div>
+      <div class="hs-deep-acts">
+        <a class="hs-deep-go" href="./lessons/u4.html">🚀 進入本單元 3 關深度闖關 →</a>
+        <a class="hs-deep-sb3" href="./sb3/u4_vortex_suction.sb3" download="旋渦吸入.sb3">📦 下載本單元獨立 .sb3</a>
       </div>
     </div>
 
@@ -1711,6 +1820,14 @@
       <div class="ctrl-row" style="margin:0;">
         <button class="btn red" id="u5RunBad">❌ 重現原版 Bug（錯位雙鴨＋沉默死鎖）</button>
         <button class="btn green" id="u5RunGood">✅ 執行優化版（_id 隔離＋廣播並等待）</button>
+      </div>
+    </div>
+
+    <div class="hs-deep-bar" data-hs-deep="u5">
+      <div class="hs-deep-info"><span class="hs-deep-tag">🎯 單元 5 深度自學</span><span>含分身 _id 與廣播點名 3 關挑戰＋徽章證書＋老師重點公布欄</span></div>
+      <div class="hs-deep-acts">
+        <a class="hs-deep-go" href="./lessons/u5.html">🚀 進入本單元 3 關深度闖關 →</a>
+        <a class="hs-deep-sb3" href="./sb3/u5_broadcast_clones.sb3" download="廣播應用.sb3">📦 下載本單元獨立 .sb3</a>
       </div>
     </div>
 
