@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🩺 Scratch .sb3 作品健檢診所｜南崁小天使</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FDF7E1;
+    --grid: rgba(108, 166, 253, 0.20);
+    --card: #FFFDF7;
+    --ink: #3B2F2F;
+    --muted: #6B5E52;
+    --yellow: #FFD35E;
+    --yellow-d: #D9A441;
+    --blue: #6CA6FD;
+    --blue-d: #2563EB;
+    --green: #16A34A;
+    --amber: #D97706;
+    --red: #DC2626;
+    --border: #C5DDFC;
+    --shadow: 0 7px 0 rgba(108, 166, 253, 0.16), 0 12px 26px rgba(92, 68, 30, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .cl-header {
+    background: radial-gradient(circle at 50% 40%, rgba(255, 211, 94, 0.42) 0%, rgba(253, 247, 225, 0.94) 60%, rgba(234, 243, 255, 0.92) 100%);
+    border-bottom: 4px dashed var(--yellow-d);
+    padding: 18px 20px;
+  }
+  .cl-head-in {
+    max-width: 1260px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .cl-brand { display: flex; align-items: center; gap: 12px; }
+  .cl-brand img {
+    width: 54px; height: 54px; border-radius: 50%;
+    border: 3px solid var(--yellow-d); background: #fff; object-fit: cover;
+  }
+  .cl-brand h1 { margin: 0; font-size: clamp(1.25rem, 2.7vw, 1.8rem); font-weight: 900; letter-spacing: 0.02em; color: var(--ink); }
+  .cl-brand p { margin: 2px 0 0; font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+  .cl-nav-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cl-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 15px; border-radius: 999px;
+    border: 2px solid var(--blue); background: #FFFDF7; color: #1d4ed8;
+    font-size: 0.84rem; font-weight: 800; text-decoration: none; cursor: pointer; font-family: inherit;
+    box-shadow: 0 3px 0 rgba(108, 166, 253, 0.28); transition: all 0.14s ease;
+  }
+  .cl-btn:hover { background: var(--blue); color: #fff; transform: translateY(-1px); }
+  .cl-btn.gold { background: var(--yellow); border-color: #43351F; color: #3B2F2F; box-shadow: 0 3px 0 rgba(217, 164, 65, 0.55); }
+  .cl-btn.gold:hover { background: #fde047; color: #1e293b; }
+  .cl-btn.primary { background: var(--blue-d); border-color: #1d4ed8; color: #fff; }
+  .cl-btn.primary:hover { background: #1d4ed8; }
+  .cl-btn.green { background: #16a34a; border-color: #15803d; color: #fff; }
+  .cl-btn.green:hover { background: #15803d; }
+
+  /* Main Container */
+  main { max-width: 1260px; margin: 20px auto 52px; padding: 0 16px; }
+
+  /* Mode Switcher */
+  .mode-bar {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    background: var(--card); border: 2px solid var(--border); border-radius: 18px;
+    padding: 10px; box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .mode-tab {
+    flex: 1; min-width: 210px;
+    padding: 11px 16px; border-radius: 13px; border: 2px solid transparent;
+    background: transparent; color: #334155; font-size: 0.92rem; font-weight: 900;
+    cursor: pointer; font-family: inherit; transition: all 0.15s ease;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .mode-tab:hover { background: #eff6ff; color: #1d4ed8; }
+  .mode-tab.active {
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #fff; border-color: #1d4ed8;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  }
+  .mode-panel { display: none; }
+  .mode-panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Cards & Dropzones */
+  .card {
+    background: var(--card); border: 2px solid var(--border); border-radius: 20px;
+    box-shadow: var(--shadow); overflow: hidden; margin-bottom: 18px;
+  }
+  .card-bar {
+    background: #f8fafc; border-bottom: 1.5px solid #e2e8f0;
+    padding: 11px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    font-weight: 900; font-size: 0.94rem; color: #1e293b;
+  }
+  .card-pad { padding: 18px; }
+
+  .dropzone {
+    border: 3px dashed #60a5fa; background: linear-gradient(135deg, #eff6ff 0%, #fffbeb 100%);
+    border-radius: 18px; padding: 28px 20px; text-align: center; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: #2563eb; background: #dbeafe; transform: scale(1.005);
+  }
+  .dropzone .emo { font-size: 2.5rem; line-height: 1.1; margin-bottom: 6px; }
+  .dropzone h3 { margin: 0 0 6px; font-size: 1.08rem; font-weight: 900; color: #1e3a8a; }
+  .dropzone p { margin: 0; font-size: 0.85rem; color: #475569; font-weight: 600; }
+
+  .sample-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed #cbd5e1;
+  }
+  .sample-lbl { font-size: 0.82rem; font-weight: 900; color: #475569; }
+  .sample-btn {
+    border: 1.5px solid #93c5fd; background: #fff; color: #1d4ed8;
+    padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+    cursor: pointer; font-family: inherit; transition: all 0.14s;
+  }
+  .sample-btn:hover { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+
+  .err-box {
+    display: none; margin-top: 12px; padding: 12px 15px; border-radius: 12px;
+    background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b;
+    font-size: 0.86rem; font-weight: 800;
+  }
+  .err-box.show { display: block; }
+
+  /* Summary KPI Grid */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: #fff; border: 2px solid #e2e8f0; border-radius: 16px; padding: 13px 14px;
+    text-align: center;
+  }
+  .kpi .k-lbl { font-size: 0.78rem; font-weight: 800; color: #64748b; }
+  .kpi .k-val { font-size: 1.55rem; font-weight: 900; color: #1e3a8a; line-height: 1.25; margin-top: 3px; }
+  .kpi .k-sub { font-size: 0.74rem; font-weight: 700; color: #475569; margin-top: 2px; }
+  .kpi.good { border-color: #86efac; background: #f0fdf4; }
+  .kpi.good .k-val { color: #15803d; }
+  .kpi.warn { border-color: #fcd34d; background: #fffbeb; }
+  .kpi.warn .k-val { color: #b45309; }
+  .kpi.bad  { border-color: #fca5a5; background: #fef2f2; }
+  .kpi.bad  .k-val { color: #b91c1c; }
+
+  /* Two-Column Analysis Layout */
+  .report-grid {
+    display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 18px; align-items: start;
+  }
+  @media (max-width: 920px) { .report-grid { grid-template-columns: 1fr; } }
+
+  .radar-wrap { text-align: center; padding: 8px 4px; }
+  .radar-wrap svg { width: 100%; max-width: 390px; height: auto; display: block; margin: 0 auto; }
+
+  /* Dimension Bars */
+  .dim-list { display: flex; flex-direction: column; gap: 10px; }
+  .dim-item {
+    background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 13px; padding: 10px 13px;
+  }
+  .dim-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 900; font-size: 0.88rem; }
+  .dim-bar-bg { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+  .dim-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+  .dim-ev { font-size: 0.77rem; color: #475569; font-weight: 600; line-height: 1.45; }
+
+  /* Smell Filter & Cards */
+  .sev-filters { display: flex; flex-wrap: wrap; gap: 7px; }
+  .sev-chip {
+    border: 1.5px solid #cbd5e1; background: #fff; color: #334155;
+    padding: 4px 12px; border-radius: 999px; font-size: 0.79rem; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+  .sev-chip.active { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+
+  .smell-list { display: flex; flex-direction: column; gap: 11px; }
+  .smell-card {
+    border-radius: 14px; padding: 13px 15px; border: 1.5px solid #e2e8f0; background: #fff;
+  }
+  .smell-card.sev-high { border-color: #fca5a5; background: #fef2f2; }
+  .smell-card.sev-med  { border-color: #fcd34d; background: #fffbeb; }
+  .smell-card.sev-low  { border-color: #bfdbfe; background: #eff6ff; }
+  .smell-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .smell-title { font-weight: 900; font-size: 0.94rem; color: #0f172a; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .sev-badge { font-size: 0.72rem; font-weight: 900; padding: 2px 9px; border-radius: 999px; color: #fff; }
+  .sev-badge.high { background: #dc2626; }
+  .sev-badge.med  { background: #d97706; }
+  .sev-badge.low  { background: #2563eb; }
+  .sprite-tag {
+    font-size: 0.74rem; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08); color: #334155;
+  }
+  .smell-desc { font-size: 0.85rem; color: #334155; margin: 0 0 6px; }
+  .smell-fix { font-size: 0.84rem; color: #14532d; font-weight: 700; margin: 0; }
+  .smell-link {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+    padding: 5px 12px; border-radius: 999px; background: #FFD35E; color: #3B2F2F;
+    border: 1.5px solid #43351F; font-size: 0.79rem; font-weight: 900; text-decoration: none;
+  }
+  .smell-link:hover { background: #fde047; }
+
+  /* Sprite Table */
+  .tbl-wrap { overflow-x: auto; }
+  table.cl-tbl { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  table.cl-tbl th, table.cl-tbl td { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  table.cl-tbl th { background: #f8fafc; font-weight: 900; color: #1e3a8a; white-space: nowrap; }
+  table.cl-tbl tr:hover td { background: #f8fafc; }
+
+  /* Compare Mode */
+  .cmp-upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .cmp-upload-grid { grid-template-columns: 1fr; } }
+  .diff-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 880px) { .diff-cols { grid-template-columns: 1fr; } }
+  .diff-box { border-radius: 14px; padding: 13px 14px; border: 1.5px solid #cbd5e1; background: #fff; }
+  .diff-box.fixed { border-color: #86efac; background: #f0fdf4; }
+  .diff-box.remain { border-color: #fcd34d; background: #fffbeb; }
+  .diff-box.added { border-color: #fca5a5; background: #fef2f2; }
+  .diff-box h4 { margin: 0 0 8px; font-size: 0.9rem; font-weight: 900; }
+  .diff-box ul { margin: 0; padding-left: 18px; font-size: 0.82rem; line-height: 1.6; }
+
+  /* Batch Mode */
+  .top-smell-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.84rem; font-weight: 800; }
+  .top-smell-bar { flex: 1; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .top-smell-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #ef4444); border-radius: 999px; }
+
+  footer {
+    text-align: center; padding: 18px; color: var(--muted); font-size: 0.82rem;
+    border-top: 1.5px dashed #cbd5e1;
+  }
+
+  @media print {
+    .cl-header .cl-nav-btns, .mode-bar, .dropzone, .sample-row, .no-print { display: none !important; }
+    body { background: #fff !important; }
+    .card { box-shadow: none !important; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="cl-header">
+  <div class="cl-head-in">
+    <div class="cl-brand">
+      <img src="../assets/frog-chicken-mascot.png" alt="南崁小天使蛙雞主角" onerror="this.style.display='none'">
+      <div>
+        <h1>🩺 Scratch .sb3 作品健檢診所</h1>
+        <p>100% 本機離線解析・不上傳雲端・Dr. Scratch 六向度雷達圖 ＋ LitterBox 12 大壞習慣處方箋</p>
+      </div>
+    </div>
+    <div class="cl-nav-btns">
+      <a class="cl-btn" href="./index.html">📚 回課程總覽</a>
+      <a class="cl-btn gold" href="./teacher-board.html">📌 老師重點公布欄</a>
+      <a class="cl-btn" href="../index.html">🏠 回總站</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <nav class="mode-bar" aria-label="健檢診所功能切換">
+    <button type="button" class="mode-tab active" data-mode="single">🔍 單檔深度健檢</button>
+    <button type="button" class="mode-tab" data-mode="compare">🔄 前後版本除錯對比（v1 vs v2）</button>
+    <button type="button" class="mode-tab" data-mode="batch">👩‍🏫 老師全班批次批改（多檔 CSV）</button>
+  </nav>
+
+  <!-- ==================== MODE 1: SINGLE FILE ==================== -->
+  <section class="mode-panel active" id="panel-single">
+    <div class="card">
+      <div class="card-pad">
+        <div class="dropzone" id="singleDrop">
+          <div class="emo">📦</div>
+          <h3>將 Scratch 3.0 作品（.sb3）拖曳到這裡，或點擊選取檔案</h3>
+          <p>純瀏覽器本機極速分析（僅讀取 project.json，不上傳任何資料・完全保護學生作品隱私）</p>
+          <input type="file" id="singleFile" accept=".sb3,.zip" hidden>
+        </div>
+        <div class="sample-row">
+          <span class="sample-lbl">🧪 手邊沒檔案？一鍵載入站內真實 .sb3 試玩：</span>
+          <button type="button" class="sample-btn" data-sample="./hello_scratch/基本移動與觸碰偵測/original/基本移動與觸碰偵測_原始.sb3" data-sname="hello_scratch_原始合輯.sb3">hello_scratch 原始合輯</button>
+          <button type="button" class="sample-btn" data-sample="./hello_scratch/基本移動與觸碰偵測/基本移動與觸碰偵測.sb3" data-sname="基本移動與觸碰偵測.sb3">基本移動與觸碰偵測</button>
+          <button type="button" class="sample-btn" data-sample="./hello_scratch/廣播應用/學生版/廣播應用.sb3" data-sname="廣播應用.sb3">廣播應用</button>
+          <button type="button" class="sample-btn" data-sample="./Nested_loop/分身排隊/學生版/分身排隊.sb3" data-sname="分身排隊.sb3">分身排隊</button>
+        </div>
+        <div class="err-box" id="singleErr"></div>
+      </div>
+    </div>
+
+    <div id="singleResult" style="display:none;">
+      <div class="card">
+        <div class="card-bar">
+          <span id="singleTitle">📋 健檢報告</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <button type="button" class="cl-btn" id="btnPrintSingle">🖨️ 列印／另存 PDF</button>
+            <button type="button" class="cl-btn primary" id="btnJsonSingle">📥 下載 JSON 報告</button>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="kpi-grid" id="singleKpis"></div>
+          <div class="report-grid">
+            <div>
+              <div style="font-weight:900;font-size:0.95rem;color:#1e3a8a;margin-bottom:6px;text-align:center;">📊 六向度計算思維雷達圖（Dr. Scratch 規則）</div>
+              <div class="radar-wrap" id="singleRadar"></div>
+            </div>
+            <div>
+              <div style="font-weight:900;font-size:0.95rem;color:#1e3a8a;margin-bottom:8px;">🔎 各向度得分與真實積木證據（零黑箱透明計分）</div>
+              <div class="dim-list" id="singleDims"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-bar">
+          <span id="smellHeader">🩺 程式壞習慣與 Bug 診斷處方箋（LitterBox 12 項規則）</span>
+          <div class="sev-filters" id="sevFilters">
+            <button type="button" class="sev-chip active" data-sev="all">全部</button>
+            <button type="button" class="sev-chip" data-sev="high">🔴 嚴重地雷</button>
+            <button type="button" class="sev-chip" data-sev="med">🟠 建議優化</button>
+            <button type="button" class="sev-chip" data-sev="low">🔵 品質提醒</button>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="smell-list" id="singleSmells"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-bar">
+          <span>🎭 各角色體檢明細（舞台與全部角色）</span>
+          <span id="assetSummary" style="font-size:0.8rem;color:#475569;"></span>
+        </div>
+        <div class="card-pad tbl-wrap">
+          <table class="cl-tbl">
+            <thead>
+              <tr>
+                <th>角色名稱</th>
+                <th>腳本堆數</th>
+                <th>有效積木</th>
+                <th>孤立積木</th>
+                <th>自訂積木</th>
+                <th>造型 / 音效</th>
+                <th>診斷狀態</th>
+              </tr>
+            </thead>
+            <tbody id="singleSpritesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODE 2: COMPARE V1 VS V2 ==================== -->
+  <section class="mode-panel" id="panel-compare">
+    <div class="card">
+      <div class="card-bar">
+        <span>🔄 前後版本除錯對比（驗證 Bug 是否真的修掉！）</span>
+        <button type="button" class="sample-btn" id="btnCompareDemo">🧪 一鍵試玩：原版合輯 vs 優化單課對比</button>
+      </div>
+      <div class="card-pad">
+        <div class="cmp-upload-grid">
+          <div class="dropzone" id="cmpDropA">
+            <div class="emo">📄</div>
+            <h3 id="cmpLabelA">放入「修改前（v1 舊版）」.sb3</h3>
+            <p>點擊或拖曳舊版作品到此</p>
+            <input type="file" id="cmpFileA" accept=".sb3,.zip" hidden>
+          </div>
+          <div class="dropzone" id="cmpDropB">
+            <div class="emo">✨</div>
+            <h3 id="cmpLabelB">放入「修改後（v2 新版）」.sb3</h3>
+            <p>點擊或拖曳修改後作品到此</p>
+            <input type="file" id="cmpFileB" accept=".sb3,.zip" hidden>
+          </div>
+        </div>
+        <div class="err-box" id="cmpErr"></div>
+      </div>
+    </div>
+
+    <div id="cmpResult" style="display:none;">
+      <div class="card">
+        <div class="card-bar">
+          <span id="cmpSummaryTitle">📈 版本進步總覽</span>
+        </div>
+        <div class="card-pad">
+          <div class="kpi-grid" id="cmpKpis"></div>
+          <div class="report-grid" style="margin-bottom:18px;">
+            <div>
+              <div style="font-weight:900;font-size:0.93rem;color:#1e3a8a;text-align:center;margin-bottom:6px;">
+                雙層雷達圖對比（<span style="color:#64748b;">灰虛線＝v1 舊版</span> ∥ <span style="color:#2563eb;">藍實線＝v2 新版</span>）
+              </div>
+              <div class="radar-wrap" id="cmpRadar"></div>
+            </div>
+            <div class="diff-cols" id="cmpDiffCols"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODE 3: TEACHER BATCH GRADING ==================== -->
+  <section class="mode-panel" id="panel-batch">
+    <div class="card">
+      <div class="card-bar">
+        <span>👩‍🏫 老師全班批次批改（一次拖入全班 20～30 份 .sb3）</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="sample-btn" id="btnBatchDemo">🧪 試玩：批次分析站內 4 份範例</button>
+          <button type="button" class="cl-btn green" id="btnExportCsv" style="display:none;">📥 匯出全班診斷 CSV（Excel 專用）</button>
+        </div>
+      </div>
+      <div class="card-pad">
+        <div class="dropzone" id="batchDrop">
+          <div class="emo">🗂️</div>
+          <h3>一次全選拖曳全班同學的 .sb3 檔案到這裡（支援多檔）</h3>
+          <p>2 秒產出全班分數總表、Top 5 全班共同壞習慣統計與 Excel CSV 報表（純本機運算，零上傳）</p>
+          <input type="file" id="batchFiles" accept=".sb3,.zip" multiple hidden>
+        </div>
+        <div class="err-box" id="batchErr"></div>
+      </div>
+    </div>
+
+    <div id="batchResult" style="display:none;">
+      <div class="card">
+        <div class="card-bar">
+          <span id="batchStatHead">📊 全班共同壞習慣分布（下節課補救教學重點）</span>
+        </div>
+        <div class="card-pad">
+          <div class="kpi-grid" id="batchKpis"></div>
+          <div id="batchTopSmells"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-bar">
+          <span>📋 全班作品健檢總表（點擊任一列「查看詳情」可展開單檔診斷）</span>
+        </div>
+        <div class="card-pad tbl-wrap">
+          <table class="cl-tbl">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>作品檔名</th>
+                <th>計算思維總分</th>
+                <th>健康星等</th>
+                <th>角色 / 積木</th>
+                <th>🔴 嚴重</th>
+                <th>🟠 建議</th>
+                <th>主要問題標籤</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="batchTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  南崁小天使（nkes_angel）Scratch .sb3 作品健檢診所・100% 純前端離線運算・零雲端上傳・適用課堂自檢與全班批改
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  // ==================== 1. ZERO-DEPENDENCY PURE JS .SB3 (ZIP) EXTRACTOR ====================
+  async function inflateRaw(compressedBytes) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('您的瀏覽器版本過舊，不支援原生 DecompressionStream 解壓功能，請更新至新版 Chrome / Edge / Safari / Firefox。');
+    }
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    writer.write(compressedBytes).catch(() => {});
+    writer.close().catch(() => {});
+    const ab = await new Response(ds.readable).arrayBuffer();
+    return new Uint8Array(ab);
+  }
+
+  async function extractSb3(arrayBuffer, fileName = 'project.sb3') {
+    const bytes = new Uint8Array(arrayBuffer);
+    const dv = new DataView(arrayBuffer);
+    if (bytes.length < 22) throw new Error('檔案過小，不是有效的 .sb3（ZIP）檔案。');
+
+    // Find End of Central Directory (EOCD) signature 0x06054b50 from end
+    const minOff = Math.max(0, bytes.length - 65557);
+    let eocdOff = -1;
+    for (let i = bytes.length - 22; i >= minOff; i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocdOff = i; break; }
+    }
+    if (eocdOff === -1) throw new Error(`「${fileName}」不是有效的 Scratch 3.0 (.sb3) 壓縮格式。`);
+
+    const totalEntries = dv.getUint16(eocdOff + 10, true);
+    const cdOffset = dv.getUint32(eocdOff + 16, true);
+
+    const td = new TextDecoder('utf-8');
+    let ptr = cdOffset;
+    let pjEntry = null;
+    const assets = [];
+
+    for (let idx = 0; idx < totalEntries; idx++) {
+      if (ptr + 46 > bytes.length || dv.getUint32(ptr, true) !== 0x02014b50) break;
+      const method = dv.getUint16(ptr + 10, true);
+      const compSize = dv.getUint32(ptr + 20, true);
+      const uncompSize = dv.getUint32(ptr + 24, true);
+      const nameLen = dv.getUint16(ptr + 28, true);
+      const extraLen = dv.getUint16(ptr + 30, true);
+      const commentLen = dv.getUint16(ptr + 32, true);
+      const localHdrOff = dv.getUint32(ptr + 42, true);
+      const entryName = td.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+      ptr += 46 + nameLen + extraLen + commentLen;
+
+      if (entryName === 'project.json' || entryName.endsWith('/project.json')) {
+        pjEntry = { entryName, method, compSize, uncompSize, localHdrOff };
+      } else if (!entryName.endsWith('/')) {
+        assets.push({ name: entryName, size: uncompSize });
+      }
+    }
+
+    if (!pjEntry) throw new Error(`在「${fileName}」內找不到 project.json，請確認是否為正確的 Scratch 專案檔。`);
+
+    // Read Local File Header to locate exact compressed payload start
+    const lh = pjEntry.localHdrOff;
+    if (dv.getUint32(lh, true) !== 0x04034b50) throw new Error('ZIP Local File Header 損毀，無法解析。');
+    const lhNameLen = dv.getUint16(lh + 26, true);
+    const lhExtraLen = dv.getUint16(lh + 28, true);
+    const dataStart = lh + 30 + lhNameLen + lhExtraLen;
+    const compPayload = bytes.subarray(dataStart, dataStart + pjEntry.compSize);
+
+    let jsonBytes;
+    if (pjEntry.method === 0) {
+      jsonBytes = compPayload;
+    } else if (pjEntry.method === 8) {
+      jsonBytes = await inflateRaw(compPayload);
+    } else {
+      throw new Error(`不支援的 ZIP 壓縮方法 (${pjEntry.method})。`);
+    }
+
+    const jsonText = td.decode(jsonBytes);
+    let project;
+    try {
+      project = JSON.parse(jsonText);
+    } catch (_) {
+      throw new Error('project.json 格式損毀，無法解析 JSON。');
+    }
+
+    if (!Array.isArray(project.targets)) {
+      if (project.objName) {
+        throw new Error('此檔案為舊版 Scratch 2.0 (.sb2) 格式！請先用 Scratch 3.0 開啟並重新儲存為 .sb3 後再健檢。');
+      }
+      throw new Error('project.json 缺少 targets 結構，不是標準 Scratch 3.0 專案。');
+    }
+
+    return {
+      fileName,
+      fileSize: bytes.length,
+      assets,
+      project
+    };
+  }
+
+  // ==================== 2. SCRATCH 3.0 GRAPH HELPERS ====================
+  const HAT_OPCODES = new Set([
+    'event_whenflagclicked', 'event_whenkeypressed', 'event_whenthisspriteclicked',
+    'event_whenstageclicked', 'event_whenbackdropswitchesto', 'event_whengreaterthan',
+    'event_whenbroadcastreceived', 'control_start_as_clone', 'procedures_definition'
+  ]);
+
+  function getSubstackId(blk, inputName) {
+    const inp = blk && blk.inputs && blk.inputs[inputName];
+    if (!Array.isArray(inp)) return null;
+    return typeof inp[1] === 'string' ? inp[1] : null;
+  }
+
+  function collectChainIds(blocks, startId, visited = new Set()) {
+    let cur = startId;
+    while (cur && !visited.has(cur)) {
+      const b = blocks[cur];
+      if (!b || typeof b !== 'object') break;
+      visited.add(cur);
+      const s1 = getSubstackId(b, 'SUBSTACK');
+      const s2 = getSubstackId(b, 'SUBSTACK2');
+      if (s1) collectChainIds(blocks, s1, visited);
+      if (s2) collectChainIds(blocks, s2, visited);
+      cur = b.next;
+    }
+    return visited;
+  }
+
+  function collectLinearLen(blocks, startId) {
+    let count = 0;
+    const seen = new Set();
+    let cur = startId;
+    while (cur && !seen.has(cur)) {
+      const b = blocks[cur];
+      if (!b || typeof b !== 'object') break;
+      seen.add(cur);
+      count++;
+      const s1 = getSubstackId(b, 'SUBSTACK');
+      const s2 = getSubstackId(b, 'SUBSTACK2');
+      if (s1) count += collectLinearLen(blocks, s1);
+      if (s2) count += collectLinearLen(blocks, s2);
+      cur = b.next;
+    }
+    return count;
+  }
+
+  function getBroadcastName(blk, blocks) {
+    if (!blk) return '';
+    if (blk.fields && blk.fields.BROADCAST_OPTION && blk.fields.BROADCAST_OPTION[0]) {
+      return String(blk.fields.BROADCAST_OPTION[0]);
+    }
+    const inp = blk.inputs && blk.inputs.BROADCAST_INPUT;
+    if (Array.isArray(inp)) {
+      if (Array.isArray(inp[1]) && inp[1][1]) return String(inp[1][1]);
+      if (typeof inp[1] === 'string' && blocks[inp[1]]) {
+        const sub = blocks[inp[1]];
+        if (sub.fields && sub.fields.BROADCAST_OPTION) return String(sub.fields.BROADCAST_OPTION[0]);
+      }
+    }
+    return '';
+  }
+
+  // ==================== 3. DR. SCRATCH 6-DIMENSION CT SCORER ====================
+  function scoreCT(project) {
+    const targets = project.targets || [];
+    const allOps = new Set();
+    const ev = {
+      flow: new Set(), data: new Set(), abstraction: new Set(),
+      interactivity: new Set(), sync: new Set(), parallel: new Set(), logic: new Set()
+    };
+
+    let validScriptStacks = 0;
+    let customProcCount = 0;
+    let hasCloneCreate = false, hasCloneStart = false;
+    let hasDoubleFlag = false, hasMultiKey = false, hasMultiBroadcast = false;
+    let hasListOp = false, hasVarOp = false, hasStateAttrOp = false;
+    let totalFlagHats = 0, totalKeyHats = 0, totalClickHats = 0, totalBcastHats = 0;
+
+    targets.forEach(t => {
+      const blks = t.blocks || {};
+      let flagHats = 0, keyHats = 0, clickHats = 0, bcastHats = 0;
+
+      Object.values(blks).forEach(b => {
+        if (!b || typeof b !== 'object' || b.shadow) return;
+        const op = b.opcode || '';
+        allOps.add(op);
+
+        if (b.topLevel && HAT_OPCODES.has(op) && b.next) {
+          validScriptStacks++;
+          if (op === 'event_whenflagclicked') flagHats++;
+          if (op === 'event_whenkeypressed') keyHats++;
+          if (op === 'event_whenthisspriteclicked' || op === 'event_whenstageclicked') clickHats++;
+          if (op === 'event_whenbroadcastreceived') bcastHats++;
+          if (op === 'procedures_definition') { customProcCount++; ev.abstraction.add(`自訂函式 (${t.name})`); }
+          if (op === 'control_start_as_clone') { hasCloneStart = true; ev.abstraction.add(`當分身產生 (${t.name})`); }
+        }
+
+        if (op === 'control_create_clone_of') { hasCloneCreate = true; ev.abstraction.add(`建立分身 (${t.name})`); }
+        if (op.startsWith('data_') && /list/i.test(op)) { hasListOp = true; ev.data.add(`清單積木 ${op}`); }
+        if (op === 'data_setvariableto' || op === 'data_changevariableby') { hasVarOp = true; ev.data.add(`變數讀寫 (${t.name})`); }
+        if (op.startsWith('motion_') || op.startsWith('looks_')) { hasStateAttrOp = true; }
+
+        if (op === 'control_repeat' || op === 'control_forever') ev.flow.add(op === 'control_forever' ? '重複無限次' : '重複 N 次');
+        if (op === 'control_repeat_until') ev.flow.add('重複直到');
+
+        if (op === 'control_wait') ev.sync.add('等待秒數');
+        if (op === 'event_broadcast' || op === 'event_whenbroadcastreceived') ev.sync.add('廣播與接收');
+        if (op === 'event_broadcastandwait' || op === 'control_wait_until' || op === 'event_whenbackdropswitchesto') {
+          ev.sync.add(op === 'event_broadcastandwait' ? '廣播並等待' : (op === 'control_wait_until' ? '等待直到' : '背景切換事件'));
+        }
+
+        if (op === 'event_whenflagclicked') ev.interactivity.add('當綠旗被點擊');
+        if (op === 'event_whenkeypressed' || op === 'event_whenthisspriteclicked' || op === 'sensing_keypressed' || op === 'sensing_mousedown') {
+          ev.interactivity.add('鍵盤／滑鼠互動');
+        }
+        if (op === 'sensing_askandwait' || op === 'sensing_touchingobject' || op === 'sensing_touchingcolor' || op === 'sensing_distanceto' || op === 'sensing_loudness') {
+          ev.interactivity.add('偵測／碰撞／問答感測');
+        }
+
+        if (op === 'control_if') ev.logic.add('如果…那麼');
+        if (op === 'control_if_else') ev.logic.add('如果…否則');
+        if (op === 'operator_and' || op === 'operator_or' || op === 'operator_not') ev.logic.add('且／或／不成立邏輯運算');
+      });
+
+      totalFlagHats += flagHats;
+      totalKeyHats += keyHats;
+      totalClickHats += clickHats;
+      totalBcastHats += bcastHats;
+      if (flagHats >= 2) { hasDoubleFlag = true; ev.parallel.add(`雙綠旗平行 (${t.name})`); }
+      if (keyHats >= 2 || (keyHats >= 1 && clickHats >= 1)) { hasMultiKey = true; ev.parallel.add(`多按鍵/點擊事件 (${t.name})`); }
+      if (bcastHats >= 2 || (hasCloneStart && flagHats >= 1)) { hasMultiBroadcast = true; ev.parallel.add(`多廣播/分身雙軌 (${t.name})`); }
+    });
+
+    if (!hasDoubleFlag && totalFlagHats >= 2) { hasDoubleFlag = true; ev.parallel.add(`跨角色多綠旗平行 (${totalFlagHats} 軌)`); }
+    if (!hasMultiKey && (totalKeyHats >= 2 || (totalKeyHats >= 1 && totalClickHats >= 1))) { hasMultiKey = true; ev.parallel.add('跨角色鍵盤／點擊平行'); }
+    if (!hasMultiBroadcast && (totalBcastHats >= 2 || (hasCloneStart && totalFlagHats >= 1))) { hasMultiBroadcast = true; ev.parallel.add('跨角色廣播／分身平行'); }
+
+    const sFlow = allOps.has('control_repeat_until') ? 3
+      : ((allOps.has('control_repeat') || allOps.has('control_forever')) ? 2 : (validScriptStacks > 0 ? 1 : 0));
+
+    const sData = hasListOp ? 3 : (hasVarOp ? 2 : (hasStateAttrOp ? 1 : 0));
+
+    const sAbs = (hasCloneCreate && hasCloneStart) ? 3
+      : (customProcCount > 0 ? 2 : (validScriptStacks >= 2 ? 1 : 0));
+
+    const sInter = (allOps.has('sensing_askandwait') || allOps.has('sensing_touchingobject') || allOps.has('sensing_touchingcolor') || allOps.has('sensing_distanceto')) ? 3
+      : ((allOps.has('event_whenkeypressed') || allOps.has('event_whenthisspriteclicked') || allOps.has('sensing_keypressed') || allOps.has('sensing_mousedown')) ? 2
+      : (allOps.has('event_whenflagclicked') ? 1 : 0));
+
+    const sSync = (allOps.has('event_broadcastandwait') || allOps.has('control_wait_until') || allOps.has('event_whenbackdropswitchesto')) ? 3
+      : ((allOps.has('event_broadcast') && allOps.has('event_whenbroadcastreceived')) ? 2
+      : (allOps.has('control_wait') ? 1 : 0));
+
+    const sPar = hasMultiBroadcast ? 3 : (hasMultiKey ? 2 : (hasDoubleFlag ? 1 : 0));
+
+    const sLogic = (allOps.has('operator_and') || allOps.has('operator_or') || allOps.has('operator_not')) ? 3
+      : (allOps.has('control_if_else') ? 2 : (allOps.has('control_if') ? 1 : 0));
+
+    const dims = [
+      { key: 'flow',          label: '流程控制', score: sFlow,  color: '#F59E0B', evidence: Array.from(ev.flow).slice(0, 4) },
+      { key: 'data',          label: '資料表示', score: sData,  color: '#EA580C', evidence: Array.from(ev.data).slice(0, 4) },
+      { key: 'abstraction',   label: '抽象模組', score: sAbs,   color: '#7C3AED', evidence: Array.from(ev.abstraction).slice(0, 4) },
+      { key: 'interactivity', label: '互動偵測', score: sInter, color: '#0284C7', evidence: Array.from(ev.interactivity).slice(0, 4) },
+      { key: 'sync',          label: '同步機制', score: sSync,  color: '#16A34A', evidence: Array.from(ev.sync).slice(0, 4) },
+      { key: 'parallel',      label: '平行處理', score: sPar,   color: '#DB2777', evidence: Array.from(ev.parallel).slice(0, 4) }
+    ];
+
+    const total = dims.reduce((sum, d) => sum + d.score, 0);
+    const level = total >= 14 ? '🏆 精通（Master）' : (total >= 9 ? '🌟 發展中（Developing）' : '🌱 基礎啟蒙（Basic）');
+
+    return { dims, total, max: 18, level, logicScore: sLogic, logicEvidence: Array.from(ev.logic) };
+  }
+
+  // ==================== 4. LITTERBOX 12 LOCALIZED SMELL & BUG DETECTOR ====================
+  const REVIEW_LINKS = {
+    DEAD_CODE:          { label: '前往《基本移動與觸碰偵測》複習事件連接', href: './hello_scratch/基本移動與觸碰偵測/學生版/基本移動與觸碰偵測.html' },
+    MISSING_INIT:       { label: '前往《基本移動與觸碰偵測》複習啟動初始化', href: './hello_scratch/基本移動與觸碰偵測/學生版/基本移動與觸碰偵測.html' },
+    CLONE_NO_DELETE:    { label: '前往《灑花》／《分身排隊》複習分身回收', href: './Nested_loop/分身排隊/學生版/分身排隊.html' },
+    CLONE_STORM:        { label: '前往《灑花》複習粒子發射節流控制', href: './灑花/灑花.html' },
+    ORPHAN_BROADCAST:   { label: '前往《廣播應用》複習廣播收發與點名', href: './hello_scratch/廣播應用/學生版/廣播應用.html' },
+    FLOAT_EQUAL_UNTIL:  { label: '前往《旋渦吸入》複習旗標取代浮點座標相等', href: './hello_scratch/旋渦吸入/學生版/旋渦吸入.html' },
+    UNUSED_VAR:         { label: '前往《變數設為造型名稱》複習變數精簡設計', href: './hello_scratch/變數設為造型名稱/學生版/變數設為造型名稱.html' },
+    FOREVER_IN_CLICK:   { label: '前往《造型名稱當開關》複習單一職責狀態機', href: './hello_scratch/造型名稱當開關/學生版/造型名稱當開關.html' }
+  };
+
+  function detectSmells(project) {
+    const targets = project.targets || [];
+    const smells = [];
+    const sentBcasts = new Map();
+    const recvBcasts = new Map();
+    const usedVarIds = new Set();
+    const usedListIds = new Set();
+    const declaredVars = []; // { id, name, owner }
+    const declaredLists = [];
+
+    let hasAnyCloneCreate = false;
+    let hasAnyCloneDelete = false;
+    const cloneCreators = [];
+    const spriteRows = [];
+
+    // First pass: collect global broadcast & variable/list usage
+    targets.forEach(t => {
+      Object.entries(t.variables || {}).forEach(([vid, arr]) => {
+        declaredVars.push({ id: vid, name: arr[0], owner: t.name });
+      });
+      Object.entries(t.lists || {}).forEach(([lid, arr]) => {
+        declaredLists.push({ id: lid, name: arr[0], owner: t.name });
+      });
+      const blks = t.blocks || {};
+      Object.values(blks).forEach(b => {
+        if (!b || typeof b !== 'object') return;
+        const op = b.opcode || '';
+        // Track variable/list references in fields & inputs
+        if (b.fields) {
+          if (b.fields.VARIABLE && b.fields.VARIABLE[1]) usedVarIds.add(b.fields.VARIABLE[1]);
+          if (b.fields.LIST && b.fields.LIST[1]) usedListIds.add(b.fields.LIST[1]);
+        }
+        if (b.inputs) {
+          Object.values(b.inputs).forEach(inp => {
+            if (!Array.isArray(inp)) return;
+            for (let k = 1; k < inp.length; k++) {
+              const v = inp[k];
+              if (Array.isArray(v) && (v[0] === 12 || v[0] === 13) && v[2]) {
+                if (v[0] === 12) usedVarIds.add(v[2]);
+                if (v[0] === 13) usedListIds.add(v[2]);
+              }
+            }
+          });
+        }
+        if (op === 'event_broadcast' || op === 'event_broadcastandwait') {
+          const bn = getBroadcastName(b, blks);
+          if (bn) { if (!sentBcasts.has(bn)) sentBcasts.set(bn, []); sentBcasts.get(bn).push(t.name); }
+        }
+        if (op === 'event_whenbroadcastreceived') {
+          const bn = getBroadcastName(b, blks);
+          if (bn) { if (!recvBcasts.has(bn)) recvBcasts.set(bn, []); recvBcasts.get(bn).push(t.name); }
+        }
+        if (op === 'control_create_clone_of') { hasAnyCloneCreate = true; cloneCreators.push(t.name); }
+        if (op === 'control_delete_this_clone') hasAnyCloneDelete = true;
+      });
+    });
+
+    // Second pass: per-target structural checks
+    let totalValidBlocks = 0;
+    let totalDeadStacks = 0;
+
+    targets.forEach(t => {
+      const blks = t.blocks || {};
+      const allBlkEntries = Object.entries(blks).filter(([, b]) => b && typeof b === 'object' && !b.shadow);
+      const reachable = new Set();
+      let scriptStacks = 0;
+      let deadStacks = 0;
+      let customProcs = 0;
+      const spriteSmells = [];
+
+      // Collect all reachable blocks from valid hats
+      allBlkEntries.forEach(([bid, b]) => {
+        if (b.topLevel && HAT_OPCODES.has(b.opcode)) {
+          scriptStacks++;
+          if (b.opcode === 'procedures_definition') customProcs++;
+          if (!b.next) {
+            const sm = {
+              code: 'EMPTY_HAT', sev: 'med', sprite: t.name,
+              title: '空事件帽子未接積木',
+              desc: `角色「${t.name}」放了事件起點（${b.opcode}），但下方完全沒連接任何積木。`,
+              fix: '請接上要執行的程式積木，或把用不到的空帽子拖回積木區刪除。'
+            };
+            smells.push(sm); spriteSmells.push(sm);
+          } else {
+            collectChainIds(blks, bid, reachable);
+          }
+        } else if (b.topLevel) {
+          // Ignore lone reporter/boolean drops? Only flag command-like blocks or stacks with next
+          const isReporter = b.opcode && (b.opcode.startsWith('operator_') || b.opcode.endsWith('_menu') || b.opcode === 'data_variable' || b.opcode === 'data_listcontents');
+          if (!isReporter || b.next) {
+            deadStacks++;
+            totalDeadStacks++;
+            const sm = {
+              code: 'DEAD_CODE', sev: 'high', sprite: t.name,
+              title: '斷開的孤立積木堆（不會執行）',
+              desc: `角色「${t.name}」有積木堆沒有接在「當綠旗被點擊 / 當收到訊息 / 當分身產生」帽子下方（起點：${b.opcode}）。`,
+              fix: '把積木堆接回正確的事件帽子，或清理掉多餘的測試殘留積木。',
+              review: REVIEW_LINKS.DEAD_CODE
+            };
+            smells.push(sm); spriteSmells.push(sm);
+          }
+        }
+      });
+
+      totalValidBlocks += reachable.size;
+
+      // Default sprite name check (non-Stage)
+      if (!t.isStage && /^(Sprite\d+|角色\d+)$/i.test(t.name.trim())) {
+        const sm = {
+          code: 'DEFAULT_SPRITE_NAME', sev: 'low', sprite: t.name,
+          title: '角色仍使用預設命名',
+          desc: `角色名稱「${t.name}」未依用途重新命名，專案變大後容易找不到對應角色。`,
+          fix: '建議改成有意義的中文或英文功能名（例如：主角貓咪、紅線偵測牆、計分板）。'
+        };
+        smells.push(sm); spriteSmells.push(sm);
+      }
+
+      // Check initialization vs state changes on non-Stage sprites
+      if (!t.isStage && reachable.size > 0) {
+        const usedOps = new Set(Array.from(reachable).map(id => blks[id]?.opcode || ''));
+        const missing = [];
+        const moves = usedOps.has('motion_movesteps') || usedOps.has('motion_changexby') || usedOps.has('motion_changeyby') || usedOps.has('motion_glidesecstoxy');
+        const hasPosInit = usedOps.has('motion_gotoxy') || usedOps.has('motion_setx') || usedOps.has('motion_sety');
+        if (moves && !hasPosInit) missing.push('定位到起點 (x, y)');
+
+        const hides = usedOps.has('looks_hide');
+        if (hides && !usedOps.has('looks_show')) missing.push('顯示 (show)');
+
+        const resizes = usedOps.has('looks_changesizeby');
+        if (resizes && !usedOps.has('looks_setsizeto')) missing.push('尺寸設為 100%');
+
+        const effects = usedOps.has('looks_changeeffectby') || usedOps.has('looks_seteffectto');
+        if (effects && !usedOps.has('looks_cleargraphiceffects')) missing.push('清除所有圖像效果');
+
+        const pens = usedOps.has('pen_penDown');
+        if (pens && !usedOps.has('pen_clear') && !usedOps.has('pen_penUp')) missing.push('停筆 / 筆跡全部清除');
+
+        if (missing.length > 0) {
+          const sm = {
+            code: 'MISSING_INIT', sev: 'med', sprite: t.name,
+            title: '缺少啟動狀態初始化',
+            desc: `角色「${t.name}」會改變位置／外觀或下筆，但腳本中缺少對應重置：${missing.join('、')}。重玩時容易殘留上一局狀態！`,
+            fix: `在啟動帽子（當綠旗被點擊／單元啟動訊息）最前方補上：${missing.join('、')}。`,
+            review: REVIEW_LINKS.MISSING_INIT
+          };
+          smells.push(sm); spriteSmells.push(sm);
+        }
+      }
+
+      // Inspect reachable blocks for specific LitterBox smells
+      let flaggedEmptyCtrl = false;
+      let flaggedCloneStorm = false;
+      let flaggedFloatUntil = false;
+      let flaggedForeverClick = false;
+      let flaggedLongScript = false;
+
+      reachable.forEach(bid => {
+        const b = blks[bid];
+        if (!b) return;
+        const op = b.opcode || '';
+
+        // Empty control block
+        if (!flaggedEmptyCtrl && (op === 'control_if' || op === 'control_repeat' || op === 'control_forever' || op === 'control_repeat_until')) {
+          if (!getSubstackId(b, 'SUBSTACK')) {
+            flaggedEmptyCtrl = true;
+            const sm = {
+              code: 'EMPTY_CONTROL', sev: 'low', sprite: t.name,
+              title: '空白的控制積木（迴圈／如果內部無動作）',
+              desc: `角色「${t.name}」有 ${op} 積木但裡面完全沒有放入任何動作積木。`,
+              fix: '補入條件成立時要執行的動作，或將空白控制塊刪除以保持程式整潔。'
+            };
+            smells.push(sm); spriteSmells.push(sm);
+          }
+        }
+
+        // Clone storm: control_forever containing control_create_clone_of without control_wait
+        if (!flaggedCloneStorm && op === 'control_forever') {
+          const sub = getSubstackId(b, 'SUBSTACK');
+          if (sub) {
+            const subIds = collectChainIds(blks, sub, new Set());
+            const subOps = Array.from(subIds).map(id => blks[id]?.opcode || '');
+            if (subOps.includes('control_create_clone_of') && !subOps.includes('control_wait')) {
+              flaggedCloneStorm = true;
+              const sm = {
+                code: 'CLONE_STORM', sev: 'high', sprite: t.name,
+                title: '無節流分身風暴（恐 3 秒撞爆 300 上限）',
+                desc: `角色「${t.name}」在「重複無限次」內直接建立分身，卻沒有加上「等待 0.05~0.1 秒」節流！`,
+                fix: '在建立分身後加入「等待 0.08 秒」，並確保分身結束時執行「刪除此分身」。',
+                review: REVIEW_LINKS.CLONE_STORM
+              };
+              smells.push(sm); spriteSmells.push(sm);
+            }
+          }
+        }
+
+        // Float equality in repeat_until
+        if (!flaggedFloatUntil && op === 'control_repeat_until') {
+          const condId = getSubstackId(b, 'CONDITION');
+          if (condId && blks[condId] && blks[condId].opcode === 'operator_equals') {
+            const eq = blks[condId];
+            const op1 = getSubstackId(eq, 'OPERAND1');
+            const op2 = getSubstackId(eq, 'OPERAND2');
+            const o1 = op1 && blks[op1]?.opcode;
+            const o2 = op2 && blks[op2]?.opcode;
+            if ([o1, o2].some(x => x === 'motion_xposition' || x === 'motion_yposition' || x === 'sensing_timer')) {
+              flaggedFloatUntil = true;
+              const sm = {
+                code: 'FLOAT_EQUAL_UNTIL', sev: 'med', sprite: t.name,
+                title: '浮點數精準相等陷阱（重複直到座標／計時器 = 某值）',
+                desc: `角色「${t.name}」用「重複直到 (x/y座標或計時器 = 固定值)」，滑行或計時過程皆為小數，極易跳過永遠停不下來！`,
+                fix: '改用「狀態旗標變數（如 吸入中 = 0）」或改用「> / <」區間判斷。',
+                review: REVIEW_LINKS.FLOAT_EQUAL_UNTIL
+              };
+              smells.push(sm); spriteSmells.push(sm);
+            }
+          }
+        }
+
+        // Forever inside sprite clicked
+        if (!flaggedForeverClick && op === 'event_whenthisspriteclicked' && b.next) {
+          const chainIds = collectChainIds(blks, b.next, new Set());
+          if (Array.from(chainIds).some(id => blks[id]?.opcode === 'control_forever')) {
+            flaggedForeverClick = true;
+            const sm = {
+              code: 'FOREVER_IN_CLICK', sev: 'med', sprite: t.name,
+              title: '點擊事件內直接包「重複無限次」（易連點重入）',
+              desc: `角色「${t.name}」在「當角色被點擊」裡塞了重複無限次，學生快速連點容易重啟腳本造成行為異常。`,
+              fix: '採單一職責狀態機：點擊事件只負責切換開關／造型名稱，主迴圈獨立放在啟動腳本中監聽狀態！',
+              review: REVIEW_LINKS.FOREVER_IN_CLICK
+            };
+            smells.push(sm); spriteSmells.push(sm);
+          }
+        }
+
+        // Long script (> 35 blocks in single top-level chain without custom procedures)
+        if (!flaggedLongScript && b.topLevel && HAT_OPCODES.has(op) && b.next) {
+          const len = collectLinearLen(blks, bid);
+          if (len > 35 && customProcs === 0) {
+            flaggedLongScript = true;
+            const sm = {
+              code: 'LONG_SCRIPT', sev: 'med', sprite: t.name,
+              title: `超長單一腳本（連續 ${len} 顆積木未模組化）`,
+              desc: `角色「${t.name}」有一條長達 ${len} 顆積木的腳本，全部擠在一起不利閱讀與除錯。`,
+              fix: '將重複或獨立功能抽成「函式積木（自訂積木）」，讓主流程一眼看懂！'
+            };
+            smells.push(sm); spriteSmells.push(sm);
+          }
+        }
+      });
+
+      spriteRows.push({
+        name: t.isStage ? '🎬 舞台 (Stage)' : t.name,
+        scripts: scriptStacks,
+        validBlocks: reachable.size,
+        deadStacks,
+        customProcs,
+        costumes: (t.costumes || []).length,
+        sounds: (t.sounds || []).length,
+        highCnt: spriteSmells.filter(x => x.sev === 'high').length,
+        medCnt: spriteSmells.filter(x => x.sev === 'med').length
+      });
+    });
+
+    // Global rule: clone created without delete_this_clone
+    if (hasAnyCloneCreate && !hasAnyCloneDelete) {
+      smells.push({
+        code: 'CLONE_NO_DELETE', sev: 'high', sprite: Array.from(new Set(cloneCreators)).join('、'),
+        title: '建立分身卻完全沒有「刪除此分身」',
+        desc: '專案有建立分身，但全專案找不到任何「刪除此分身」積木！只用「隱藏」會讓幽靈分身塞滿 300 上限導致遊戲停擺。',
+        fix: '在分身任務結束（碰邊緣、淡出完或切換場景）時，務必放上「刪除此分身」！',
+        review: REVIEW_LINKS.CLONE_NO_DELETE
+      });
+    }
+
+    // Global rule: orphan broadcasts
+    sentBcasts.forEach((owners, bname) => {
+      if (!recvBcasts.has(bname)) {
+        smells.push({
+          code: 'ORPHAN_BROADCAST', sev: 'med', sprite: Array.from(new Set(owners)).join('、'),
+          title: `廣播訊息「${bname}」沒有任何角色接收`,
+          desc: `送出了廣播「${bname}」，但整個專案裡沒有任何「當收到訊息 ${bname}」帽子接收它。`,
+          fix: '確認廣播名稱是否選錯，或補上對應的接收事件腳本。',
+          review: REVIEW_LINKS.ORPHAN_BROADCAST
+        });
+      }
+    });
+    recvBcasts.forEach((owners, bname) => {
+      if (!sentBcasts.has(bname)) {
+        smells.push({
+          code: 'ORPHAN_BROADCAST', sev: 'med', sprite: Array.from(new Set(owners)).join('、'),
+          title: `接收訊息「${bname}」但全專案無人廣播`,
+          desc: `角色寫了「當收到訊息 ${bname}」，但沒有任何角色發送過這個廣播，該腳本永遠不會被觸發！`,
+          fix: '確認主控角色是否有廣播該訊息，或清理舊版殘留的廣播接收腳本。',
+          review: REVIEW_LINKS.ORPHAN_BROADCAST
+        });
+      }
+    });
+
+    // Global rule: unused variables / lists (skip default 'my variable' only if zero other issues? No, report cleanly as low quality tip)
+    declaredVars.forEach(v => {
+      if (!usedVarIds.has(v.id)) {
+        smells.push({
+          code: 'UNUSED_VAR', sev: 'low', sprite: v.owner,
+          title: `閒置未使用的變數「${v.name}」`,
+          desc: `變數「${v.name}」已宣告但全專案沒有任何積木讀取或設定它，容易造成畫面變數框雜亂。`,
+          fix: '若已用不到請至變數區右鍵刪除，保持資料區清爽乾淨。',
+          review: REVIEW_LINKS.UNUSED_VAR
+        });
+      }
+    });
+    declaredLists.forEach(l => {
+      if (!usedListIds.has(l.id)) {
+        smells.push({
+          code: 'UNUSED_VAR', sev: 'low', sprite: l.owner,
+          title: `閒置未使用的清單「${l.name}」`,
+          desc: `清單「${l.name}」已建立但全專案沒有任何積木讀寫它。`,
+          fix: '請確認是否漏接清單操作積木，或移除多餘的空清單。',
+          review: REVIEW_LINKS.UNUSED_VAR
+        });
+      }
+    });
+
+    // Health score (0~100) & 3-star rubric
+    const highCnt = smells.filter(s => s.sev === 'high').length;
+    const medCnt  = smells.filter(s => s.sev === 'med').length;
+    const lowCnt  = smells.filter(s => s.sev === 'low').length;
+    const health = Math.max(20, Math.min(100, 100 - highCnt * 18 - medCnt * 8 - lowCnt * 3));
+    const stars = (highCnt === 0 && health >= 85) ? '⭐⭐⭐' : (highCnt <= 1 && health >= 65 ? '⭐⭐' : '⭐');
+
+    return {
+      smells, highCnt, medCnt, lowCnt, health, stars,
+      totalValidBlocks, totalDeadStacks, spriteRows,
+      varCount: declaredVars.length, listCount: declaredLists.length
+    };
+  }
+
+  async function analyzeSb3Buffer(arrayBuffer, fileName) {
+    const ext = await extractSb3(arrayBuffer, fileName);
+    const ct = scoreCT(ext.project);
+    const diag = detectSmells(ext.project);
+    const totalAssetKB = Math.round(ext.assets.reduce((s, a) => s + a.size, 0) / 1024);
+    const bigAssets = ext.assets.filter(a => a.size > 2 * 1024 * 1024);
+    return {
+      fileName: ext.fileName,
+      fileSizeKB: Math.round(ext.fileSize / 1024),
+      assetCount: ext.assets.length,
+      totalAssetKB,
+      bigAssets,
+      spriteCount: (ext.project.targets || []).length - 1,
+      ct,
+      diag
+    };
+  }
+
+  // ==================== 5. PURE SVG 6-DIMENSION RADAR CHART ====================
+  function renderRadarSvg(dimsA, dimsB = null) {
+    const cx = 215, cy = 172, R = 102;
+    const n = dimsA.length;
+    const pt = (idx, ratio) => {
+      const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / n;
+      return [cx + Math.cos(ang) * R * ratio, cy + Math.sin(ang) * R * ratio];
+    };
+
+    let svg = `<svg viewBox="0 0 430 346" xmlns="http://www.w3.org/2000/svg">`;
+    // Concentric grids (1, 2, 3)
+    [1/3, 2/3, 1].forEach((r, gi) => {
+      const pts = dimsA.map((_, i) => pt(i, r).map(v => v.toFixed(1)).join(',')).join(' ');
+      svg += `<polygon points="${pts}" fill="${gi === 2 ? '#f8fafc' : 'none'}" stroke="#cbd5e1" stroke-width="${gi === 2 ? 1.8 : 1.1}" stroke-dasharray="${gi < 2 ? '4 3' : ''}"/>`;
+    });
+    // Axes & labels
+    dimsA.forEach((d, i) => {
+      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+      const cosA = Math.cos(ang);
+      const sinA = Math.sin(ang);
+      const [x2, y2] = pt(i, 1);
+      const anchor = cosA > 0.25 ? 'start' : (cosA < -0.25 ? 'end' : 'middle');
+      const lx = cx + cosA * (R + (anchor === 'middle' ? 0 : 14));
+      const ly = cy + sinA * (R + (anchor === 'middle' ? 26 : 16));
+      svg += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+      const scoreTxt = dimsB ? `${d.score}→${dimsB[i].score}` : `${d.score}/3`;
+      svg += `<text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}" font-size="13" font-weight="900" fill="#1e293b">${esc(d.label)}</text>
+              <text x="${lx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="#2563eb">${scoreTxt}</text>`;
+    });
+
+    if (dimsB) {
+      // Layer 1: v1 (gray dashed)
+      const ptsA = dimsA.map((d, i) => pt(i, Math.max(0.08, d.score / 3)).map(v => v.toFixed(1)).join(',')).join(' ');
+      svg += `<polygon points="${ptsA}" fill="rgba(148,163,184,0.22)" stroke="#64748b" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+      // Layer 2: v2 (blue solid)
+      const ptsB = dimsB.map((d, i) => pt(i, Math.max(0.08, d.score / 3)).map(v => v.toFixed(1)).join(',')).join(' ');
+      svg += `<polygon points="${ptsB}" fill="rgba(37,99,235,0.25)" stroke="#2563eb" stroke-width="2.8"/>`;
+      dimsB.forEach((d, i) => {
+        const [px, py] = pt(i, Math.max(0.08, d.score / 3));
+        svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>`;
+      });
+    } else {
+      const ptsA = dimsA.map((d, i) => pt(i, Math.max(0.08, d.score / 3)).map(v => v.toFixed(1)).join(',')).join(' ');
+      svg += `<polygon points="${ptsA}" fill="rgba(59,130,246,0.24)" stroke="#2563eb" stroke-width="2.8"/>`;
+      dimsA.forEach((d, i) => {
+        const [px, py] = pt(i, Math.max(0.08, d.score / 3));
+        svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${d.color}" stroke="#fff" stroke-width="1.8"/>`;
+      });
+    }
+    svg += `</svg>`;
+    return svg;
+  }
+
+  // ==================== 6. UI MODE SWITCHING & SINGLE MODE RENDERING ====================
+  document.querySelectorAll('.mode-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.mode;
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.mode-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + m));
+    });
+  });
+
+  let currentSingleReport = null;
+  let activeSevFilter = 'all';
+
+  function renderSingleReport(rep) {
+    currentSingleReport = rep;
+    document.getElementById('singleErr').classList.remove('show');
+    document.getElementById('singleResult').style.display = 'block';
+    document.getElementById('singleTitle').textContent = `📋 健檢報告：${rep.fileName}（${rep.fileSizeKB} KB）`;
+
+    const hCls = rep.diag.health >= 85 ? 'good' : (rep.diag.health >= 65 ? 'warn' : 'bad');
+    document.getElementById('singleKpis').innerHTML = `
+      <div class="kpi ${hCls}"><div class="k-lbl">作品健康星等</div><div class="k-val">${rep.diag.stars}</div><div class="k-sub">健康度 ${rep.diag.health} / 100</div></div>
+      <div class="kpi"><div class="k-lbl">計算思維總分</div><div class="k-val">${rep.ct.total} / 18</div><div class="k-sub">${rep.ct.level}</div></div>
+      <div class="kpi ${rep.diag.highCnt > 0 ? 'bad' : 'good'}"><div class="k-lbl">🔴 嚴重地雷</div><div class="k-val">${rep.diag.highCnt}</div><div class="k-sub">🟠 建議 ${rep.diag.medCnt} · 🔵 提醒 ${rep.diag.lowCnt}</div></div>
+      <div class="kpi"><div class="k-lbl">角色 / 有效積木</div><div class="k-val">${rep.spriteCount} / ${rep.diag.totalValidBlocks}</div><div class="k-sub">變數 ${rep.diag.varCount} · 清單 ${rep.diag.listCount}</div></div>
+      <div class="kpi"><div class="k-lbl">邏輯判斷向度</div><div class="k-val">${rep.ct.logicScore} / 3</div><div class="k-sub">${rep.ct.logicEvidence.join('、') || '基本順序'}</div></div>
+    `;
+
+    document.getElementById('singleRadar').innerHTML = renderRadarSvg(rep.ct.dims);
+
+    document.getElementById('singleDims').innerHTML = rep.ct.dims.map(d => {
+      const pct = Math.round((d.score / 3) * 100);
+      const evTxt = d.evidence.length > 0 ? `偵測證據：${d.evidence.join('、')}` : '尚未偵測到本向度進階積木';
+      return `
+        <div class="dim-item">
+          <div class="dim-top">
+            <span>${d.label}</span>
+            <span style="color:${d.color}">${d.score} / 3 分</span>
+          </div>
+          <div class="dim-bar-bg"><div class="dim-bar-fill" style="width:${pct}%;background:${d.color};"></div></div>
+          <div class="dim-ev">${esc(evTxt)}</div>
+        </div>
+      `;
+    }).join('');
+
+    renderSmellList();
+
+    document.getElementById('assetSummary').textContent = `素材 ${rep.assetCount} 檔（未壓縮約 ${rep.totalAssetKB} KB）${rep.bigAssets.length ? ' ⚠️ 含 >2MB 超大素材' : ''}`;
+    document.getElementById('singleSpritesBody').innerHTML = rep.diag.spriteRows.map(r => `
+      <tr>
+        <td><strong>${esc(r.name)}</strong></td>
+        <td>${r.scripts}</td>
+        <td>${r.validBlocks}</td>
+        <td style="color:${r.deadStacks > 0 ? '#dc2626' : '#16a34a'};font-weight:800;">${r.deadStacks}</td>
+        <td>${r.customProcs}</td>
+        <td>${r.costumes} / ${r.sounds}</td>
+        <td>${r.highCnt > 0 ? `🔴 ${r.highCnt} 嚴重` : (r.medCnt > 0 ? `🟠 ${r.medCnt} 建議` : '✅ 健康')}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderSmellList() {
+    if (!currentSingleReport) return;
+    const all = currentSingleReport.diag.smells;
+    const list = activeSevFilter === 'all' ? all : all.filter(s => s.sev === activeSevFilter);
+    document.getElementById('smellHeader').textContent = `🩺 程式壞習慣與 Bug 診斷處方箋（共檢出 ${all.length} 項）`;
+    const host = document.getElementById('singleSmells');
+    if (all.length === 0) {
+      host.innerHTML = `<div style="padding:24px;text-align:center;background:#f0fdf4;border:2px solid #86efac;border-radius:14px;color:#14532d;font-weight:900;">🎉 太厲害了！12 項常見 Scratch 壞習慣零檢出，這是一份非常乾淨健康的作品！</div>`;
+      return;
+    }
+    if (list.length === 0) {
+      host.innerHTML = `<div style="padding:18px;text-align:center;color:#64748b;font-weight:800;">此嚴重等級目前沒有檢出項目 ✅</div>`;
+      return;
+    }
+    const sevLabel = { high: '🔴 嚴重地雷', med: '🟠 建議優化', low: '🔵 品質提醒' };
+    host.innerHTML = list.map(s => `
+      <div class="smell-card sev-${s.sev}">
+        <div class="smell-head">
+          <div class="smell-title">
+            <span class="sev-badge ${s.sev}">${sevLabel[s.sev]}</span>
+            <span>${esc(s.title)}</span>
+          </div>
+          <span class="sprite-tag">🎭 ${esc(s.sprite)}</span>
+        </div>
+        <p class="smell-desc">${esc(s.desc)}</p>
+        <p class="smell-fix">💊 修復建議：${esc(s.fix)}</p>
+        ${s.review ? `<a class="smell-link" href="${s.review.href}" target="_blank" rel="noopener">👉 ${esc(s.review.label)} ↗</a>` : ''}
+      </div>
+    `).join('');
+  }
+
+  document.querySelectorAll('#sevFilters .sev-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeSevFilter = btn.dataset.sev;
+      document.querySelectorAll('#sevFilters .sev-chip').forEach(b => b.classList.toggle('active', b === btn));
+      renderSmellList();
+    });
+  });
+
+  function bindDrop(zoneEl, inputEl, onFiles) {
+    zoneEl.addEventListener('click', () => inputEl.click());
+    inputEl.addEventListener('change', () => { if (inputEl.files.length) onFiles(inputEl.files); inputEl.value = ''; });
+    zoneEl.addEventListener('dragover', e => { e.preventDefault(); zoneEl.classList.add('dragover'); });
+    zoneEl.addEventListener('dragleave', () => zoneEl.classList.remove('dragover'));
+    zoneEl.addEventListener('drop', e => {
+      e.preventDefault(); zoneEl.classList.remove('dragover');
+      if (e.dataTransfer.files.length) onFiles(e.dataTransfer.files);
+    });
+  }
+
+  bindDrop(document.getElementById('singleDrop'), document.getElementById('singleFile'), async files => {
+    const f = files[0];
+    try {
+      const rep = await analyzeSb3Buffer(await f.arrayBuffer(), f.name);
+      renderSingleReport(rep);
+    } catch (err) {
+      const e = document.getElementById('singleErr');
+      e.textContent = '❌ 解析失敗：' + err.message;
+      e.classList.add('show');
+    }
+  });
+
+  document.querySelectorAll('[data-sample]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const url = btn.dataset.sample;
+      const name = btn.dataset.sname;
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`無法載入範例檔 (HTTP ${resp.status})`);
+        const rep = await analyzeSb3Buffer(await resp.arrayBuffer(), name);
+        renderSingleReport(rep);
+      } catch (err) {
+        const e = document.getElementById('singleErr');
+        e.textContent = '❌ 範例載入失敗（若以本機 file:// 直接開啟，瀏覽器會限制 fetch 讀取範例，請直接拖曳 .sb3 檔或於線上網址體驗）：' + err.message;
+        e.classList.add('show');
+      }
+    });
+  });
+
+  document.getElementById('btnPrintSingle').addEventListener('click', () => window.print());
+  document.getElementById('btnJsonSingle').addEventListener('click', () => {
+    if (!currentSingleReport) return;
+    const blob = new Blob([JSON.stringify(currentSingleReport, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = currentSingleReport.fileName.replace(/\.sb3$/i, '') + '_clinic_report.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
+  // ==================== 7. MODE 2: COMPARE V1 VS V2 ====================
+  let cmpRepA = null, cmpRepB = null;
+
+  function smellSig(s) { return `${s.code}::${s.title}`; }
+
+  function renderCompareIfReady() {
+    if (!cmpRepA || !cmpRepB) return;
+    document.getElementById('cmpErr').classList.remove('show');
+    document.getElementById('cmpResult').style.display = 'block';
+    document.getElementById('cmpSummaryTitle').textContent = `📈 版本對比：${cmpRepA.fileName}（v1）→ ${cmpRepB.fileName}（v2）`;
+
+    const dCt = cmpRepB.ct.total - cmpRepA.ct.total;
+    const dHealth = cmpRepB.diag.health - cmpRepA.diag.health;
+    const dHigh = cmpRepB.diag.highCnt - cmpRepA.diag.highCnt;
+    const fmtDelta = (n, goodWhenPos = true) => {
+      const sign = n > 0 ? '+' + n : String(n);
+      return sign;
+    };
+
+    document.getElementById('cmpKpis').innerHTML = `
+      <div class="kpi ${dHealth >= 0 ? 'good' : 'bad'}"><div class="k-lbl">健康度變化</div><div class="k-val">${cmpRepA.diag.health} → ${cmpRepB.diag.health}</div><div class="k-sub">變化 ${fmtDelta(dHealth)} 分</div></div>
+      <div class="kpi ${dCt >= 0 ? 'good' : 'warn'}"><div class="k-lbl">計算思維總分</div><div class="k-val">${cmpRepA.ct.total} → ${cmpRepB.ct.total}</div><div class="k-sub">變化 ${fmtDelta(dCt)} 分（滿分 18）</div></div>
+      <div class="kpi ${dHigh <= 0 ? 'good' : 'bad'}"><div class="k-lbl">🔴 嚴重地雷變化</div><div class="k-val">${cmpRepA.diag.highCnt} → ${cmpRepB.diag.highCnt}</div><div class="k-sub">變化 ${fmtDelta(dHigh)} 項</div></div>
+      <div class="kpi"><div class="k-lbl">有效積木數</div><div class="k-val">${cmpRepA.diag.totalValidBlocks} → ${cmpRepB.diag.totalValidBlocks}</div><div class="k-sub">角色 ${cmpRepA.spriteCount} → ${cmpRepB.spriteCount}</div></div>
+    `;
+
+    document.getElementById('cmpRadar').innerHTML = renderRadarSvg(cmpRepA.ct.dims, cmpRepB.ct.dims);
+
+    const setA = new Map(); cmpRepA.diag.smells.forEach(s => setA.set(smellSig(s), s));
+    const setB = new Map(); cmpRepB.diag.smells.forEach(s => setB.set(smellSig(s), s));
+
+    const fixed = [], remain = [], added = [];
+    setA.forEach((s, k) => { if (!setB.has(k)) fixed.push(s); else remain.push(s); });
+    setB.forEach((s, k) => { if (!setA.has(k)) added.push(s); });
+
+    const liHtml = arr => arr.length ? `<ul>${arr.map(x => `<li><strong>${esc(x.title)}</strong>（${esc(x.sprite)}）</li>`).join('')}</ul>` : '<p style="margin:0;font-size:0.82rem;color:#64748b;">無項目</p>';
+    document.getElementById('cmpDiffCols').innerHTML = `
+      <div class="diff-box fixed"><h4 style="color:#15803d;">✅ 已修復項目（${fixed.length}）</h4>${liHtml(fixed)}</div>
+      <div class="diff-box remain"><h4 style="color:#b45309;">⚠️ 仍殘留項目（${remain.length}）</h4>${liHtml(remain)}</div>
+      <div class="diff-box added"><h4 style="color:#b91c1c;">🆕 新出現提醒（${added.length}）</h4>${liHtml(added)}</div>
+    `;
+  }
+
+  bindDrop(document.getElementById('cmpDropA'), document.getElementById('cmpFileA'), async files => {
+    try {
+      cmpRepA = await analyzeSb3Buffer(await files[0].arrayBuffer(), files[0].name);
+      document.getElementById('cmpLabelA').textContent = `✅ v1 已載入：${files[0].name}`;
+      renderCompareIfReady();
+    } catch (err) {
+      const e = document.getElementById('cmpErr'); e.textContent = '❌ v1 解析失敗：' + err.message; e.classList.add('show');
+    }
+  });
+  bindDrop(document.getElementById('cmpDropB'), document.getElementById('cmpFileB'), async files => {
+    try {
+      cmpRepB = await analyzeSb3Buffer(await files[0].arrayBuffer(), files[0].name);
+      document.getElementById('cmpLabelB').textContent = `✅ v2 已載入：${files[0].name}`;
+      renderCompareIfReady();
+    } catch (err) {
+      const e = document.getElementById('cmpErr'); e.textContent = '❌ v2 解析失敗：' + err.message; e.classList.add('show');
+    }
+  });
+
+  document.getElementById('btnCompareDemo').addEventListener('click', async () => {
+    try {
+      const [r1, r2] = await Promise.all([
+        fetch('./hello_scratch/基本移動與觸碰偵測/original/基本移動與觸碰偵測_原始.sb3'),
+        fetch('./hello_scratch/基本移動與觸碰偵測/基本移動與觸碰偵測.sb3')
+      ]);
+      if (!r1.ok || !r2.ok) throw new Error('無法載入範例檔');
+      cmpRepA = await analyzeSb3Buffer(await r1.arrayBuffer(), 'hello_scratch_原始合輯.sb3');
+      cmpRepB = await analyzeSb3Buffer(await r2.arrayBuffer(), '基本移動與觸碰偵測_優化單課.sb3');
+      document.getElementById('cmpLabelA').textContent = '✅ v1：hello_scratch_原始合輯.sb3';
+      document.getElementById('cmpLabelB').textContent = '✅ v2：基本移動與觸碰偵測_優化單課.sb3';
+      renderCompareIfReady();
+    } catch (err) {
+      const e = document.getElementById('cmpErr'); e.textContent = '❌ 範例載入失敗：' + err.message; e.classList.add('show');
+    }
+  });
+
+  // ==================== 8. MODE 3: TEACHER BATCH GRADING + CSV ====================
+  let batchReports = [];
+
+  function renderBatch() {
+    if (batchReports.length === 0) return;
+    document.getElementById('batchResult').style.display = 'block';
+    document.getElementById('btnExportCsv').style.display = 'inline-flex';
+
+    const n = batchReports.length;
+    const avgCt = (batchReports.reduce((s, r) => s + r.ct.total, 0) / n).toFixed(1);
+    const avgHealth = Math.round(batchReports.reduce((s, r) => s + r.diag.health, 0) / n);
+    const zeroHigh = batchReports.filter(r => r.diag.highCnt === 0).length;
+
+    document.getElementById('batchKpis').innerHTML = `
+      <div class="kpi"><div class="k-lbl">已批改作品數</div><div class="k-val">${n} 份</div><div class="k-sub">全本機解析完成</div></div>
+      <div class="kpi"><div class="k-lbl">全班平均計算思維</div><div class="k-val">${avgCt} / 18</div><div class="k-sub">六向度總分均值</div></div>
+      <div class="kpi good"><div class="k-lbl">全班平均健康度</div><div class="k-val">${avgHealth} 分</div><div class="k-sub">零嚴重地雷：${zeroHigh} / ${n} 人</div></div>
+    `;
+
+    // Aggregate top smells across class
+    const freq = new Map();
+    batchReports.forEach(r => {
+      const uniqCodes = new Set();
+      r.diag.smells.forEach(s => {
+        const label = `${s.code}｜${s.title.split('（')[0]}`;
+        if (!uniqCodes.has(label)) {
+          uniqCodes.add(label);
+          freq.set(label, (freq.get(label) || 0) + 1);
+        }
+      });
+    });
+    const top5 = Array.from(freq.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const topHost = document.getElementById('batchTopSmells');
+    if (top5.length === 0) {
+      topHost.innerHTML = `<div style="font-weight:900;color:#15803d;">🎉 太強了！全班皆無檢出任何常見壞習慣！</div>`;
+    } else {
+      topHost.innerHTML = `<div style="font-weight:900;font-size:0.88rem;color:#1e3a8a;margin-bottom:8px;">🔥 全班高頻壞習慣排行（有幾份作品出現該問題）：</div>` +
+        top5.map(([lbl, cnt]) => {
+          const pct = Math.round((cnt / n) * 100);
+          return `
+            <div class="top-smell-row">
+              <span style="min-width:210px;">${esc(lbl)}</span>
+              <div class="top-smell-bar"><div class="top-smell-fill" style="width:${pct}%"></div></div>
+              <span style="min-width:85px;text-align:right;color:#b91c1c;">${cnt}/${n} 份 (${pct}%)</span>
+            </div>
+          `;
+        }).join('');
+    }
+
+    const tbody = document.getElementById('batchTableBody');
+    tbody.innerHTML = batchReports.map((r, i) => {
+      const tags = Array.from(new Set(r.diag.smells.map(s => s.code))).slice(0, 3).join(', ') || '✅ 零問題';
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${esc(r.fileName)}</strong></td>
+          <td><strong>${r.ct.total} / 18</strong></td>
+          <td>${r.diag.stars} (${r.diag.health})</td>
+          <td>${r.spriteCount} / ${r.diag.totalValidBlocks}</td>
+          <td style="color:${r.diag.highCnt > 0 ? '#dc2626' : '#16a34a'};font-weight:900;">${r.diag.highCnt}</td>
+          <td style="color:#d97706;font-weight:800;">${r.diag.medCnt}</td>
+          <td style="font-size:0.77rem;">${esc(tags)}</td>
+          <td><button type="button" class="sample-btn" data-view-batch="${i}">查看詳情</button></td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('[data-view-batch]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rep = batchReports[Number(btn.dataset.viewBatch)];
+        if (!rep) return;
+        document.querySelector('.mode-tab[data-mode="single"]').click();
+        renderSingleReport(rep);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  bindDrop(document.getElementById('batchDrop'), document.getElementById('batchFiles'), async files => {
+    document.getElementById('batchErr').classList.remove('show');
+    batchReports = [];
+    const errs = [];
+    for (const f of Array.from(files)) {
+      try {
+        batchReports.push(await analyzeSb3Buffer(await f.arrayBuffer(), f.name));
+      } catch (e) {
+        errs.push(`${f.name}: ${e.message}`);
+      }
+    }
+    if (errs.length) {
+      const eb = document.getElementById('batchErr');
+      eb.textContent = '⚠️ 部分檔案略過：' + errs.join('；');
+      eb.classList.add('show');
+    }
+    renderBatch();
+  });
+
+  document.getElementById('btnBatchDemo').addEventListener('click', async () => {
+    document.getElementById('batchErr').classList.remove('show');
+    const samples = [
+      ['hello_scratch_原始合輯.sb3', './hello_scratch/基本移動與觸碰偵測/original/基本移動與觸碰偵測_原始.sb3'],
+      ['基本移動與觸碰偵測.sb3', './hello_scratch/基本移動與觸碰偵測/基本移動與觸碰偵測.sb3'],
+      ['廣播應用.sb3', './hello_scratch/廣播應用/學生版/廣播應用.sb3'],
+      ['分身排隊.sb3', './Nested_loop/分身排隊/學生版/分身排隊.sb3']
+    ];
+    batchReports = [];
+    try {
+      for (const [name, url] of samples) {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        batchReports.push(await analyzeSb3Buffer(await resp.arrayBuffer(), name));
+      }
+      renderBatch();
+    } catch (err) {
+      const eb = document.getElementById('batchErr');
+      eb.textContent = '❌ 範例批次載入失敗：' + err.message;
+      eb.classList.add('show');
+    }
+  });
+
+  document.getElementById('btnExportCsv').addEventListener('click', () => {
+    if (!batchReports.length) return;
+    const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const header = ['檔名', '計算思維總分(18)', '等級', '流程控制', '資料表示', '抽象模組', '互動偵測', '同步機制', '平行處理', '邏輯判斷', '健康度(100)', '星等', '角色數', '有效積木數', '嚴重地雷數', '建議優化數', '品質提醒數', '檢出問題清單'];
+    const rows = batchReports.map(r => [
+      r.fileName, r.ct.total, r.ct.level,
+      ...r.ct.dims.map(d => d.score), r.ct.logicScore,
+      r.diag.health, r.diag.stars, r.spriteCount, r.diag.totalValidBlocks,
+      r.diag.highCnt, r.diag.medCnt, r.diag.lowCnt,
+      r.diag.smells.map(s => `[${s.sprite}]${s.title}`).join(' ; ')
+    ].map(csvEsc).join(','));
+    const csv = '\uFEFF' + [header.map(csvEsc).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `sb3_batch_report_${stamp}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+})();
+</script>
+</body>
+</html>
