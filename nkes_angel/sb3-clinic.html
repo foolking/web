@@ -1239,7 +1239,11 @@
       return;
     }
     const sevLabel = { high: '🔴 嚴重地雷', med: '🟠 建議優化', low: '🔵 品質提醒' };
-    host.innerHTML = list.map(s => `
+    const remApi = window.NKES_REMEDIATION;
+    host.innerHTML = list.map(s => {
+      const mCode = remApi ? remApi.resolveMyth(s.code) : null;
+      const mDone = mCode && remApi.isMastered(mCode);
+      return `
       <div class="smell-card sev-${s.sev}">
         <div class="smell-head">
           <div class="smell-title">
@@ -1250,9 +1254,20 @@
         </div>
         <p class="smell-desc">${esc(s.desc)}</p>
         <p class="smell-fix">💊 修復建議：${esc(s.fix)}</p>
-        ${s.review ? `<a class="smell-link" href="${s.review.href}" target="_blank" rel="noopener">👉 ${esc(s.review.label)} ↗</a>` : ''}
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;">
+          ${mCode ? `<button type="button" class="sample-btn" style="background:${mDone ? '#DCFCE7' : '#FEF3C7'};border-color:${mDone ? '#16A34A' : '#D97706'};color:${mDone ? '#14532D' : '#92400E'};" data-sb3-rem="${esc(mCode)}">${mDone ? '🏆 已掌握原理（再練）' : '🎯 做 30 秒補救小題'}</button>` : ''}
+          ${s.review ? `<a class="smell-link" style="margin-top:0;" href="${s.review.href}" target="_blank" rel="noopener">👉 ${esc(s.review.label)} ↗</a>` : ''}
+        </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
+    host.querySelectorAll('[data-sb3-rem]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (window.NKES_REMEDIATION) {
+          window.NKES_REMEDIATION.open(btn.dataset.sb3Rem, { onMastered: () => renderSmellList() });
+        }
+      });
+    });
   }
 
   document.querySelectorAll('#sevFilters .sev-chip').forEach(btn => {
@@ -1562,6 +1577,7 @@
 })();
 </script>
 <script src="../assets/class-telemetry.js" defer></script>
+<script src="../assets/myth-remediation.js" defer></script>
 <script src="../assets/block-dict-drawer.js" defer></script>
 </body>
 </html>

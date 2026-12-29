@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 Scratch 迷思補救重測訓練營｜南崁小天使 nkes_angel</title>
+<style>
+  :root {
+    --bg-cream: #FDF7E1;
+    --bg-grid: rgba(217, 179, 108, 0.22);
+    --ink: #1E293B;
+    --ink-sub: #475569;
+    --line-dark: #334155;
+    --blue: #2563EB;
+    --green: #16A34A;
+    --red: #DC2626;
+    --shadow: 0 8px 24px rgba(30, 41, 59, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    color: var(--ink);
+    background-color: var(--bg-cream);
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 26px 26px;
+    line-height: 1.6;
+  }
+  .rm-header {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    border-bottom: 3px dashed #D97706;
+    padding: 16px 20px;
+  }
+  .rm-head-in {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .rm-brand { display: flex; align-items: center; gap: 14px; }
+  .rm-brand img {
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 3px solid #D97706; background: #fff; object-fit: cover;
+  }
+  .rm-brand h1 { margin: 0; font-size: 1.52rem; font-weight: 900; color: #1E293B; }
+  .rm-brand p { margin: 2px 0 0; font-size: 0.86rem; color: #78350F; font-weight: 700; }
+  .rm-nav { display: flex; flex-wrap: wrap; gap: 7px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px; border: 2px solid var(--line-dark);
+    background: #fff; color: var(--ink); font-weight: 800; font-size: 0.84rem;
+    text-decoration: none; cursor: pointer; font-family: inherit;
+    box-shadow: 0 2px 0 var(--line-dark); transition: transform .12s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.blue { background: var(--blue); color: #fff; border-color: #1E3A8A; box-shadow: 0 2px 0 #1E3A8A; }
+  .btn.green { background: var(--green); color: #fff; border-color: #14532D; box-shadow: 0 2px 0 #14532D; }
+  .btn.gold { background: #FCD34D; color: #1E293B; }
+  .btn.red { background: #DC2626; color: #fff; border-color: #7F1D1D; box-shadow: 0 2px 0 #7F1D1D; }
+
+  main { max-width: 1200px; margin: 20px auto 48px; padding: 0 16px; }
+  .card {
+    background: #fff; border: 2px solid var(--line-dark); border-radius: 18px;
+    box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden;
+  }
+  .card-bar {
+    background: #F8FAFC; border-bottom: 2px solid #E2E8F0; padding: 13px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; font-weight: 900; font-size: 1rem; color: var(--ink);
+  }
+  .card-pad { padding: 18px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .kpi { background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 14px; padding: 13px; text-align: center; }
+  .kpi .kl { font-size: 0.8rem; color: var(--ink-sub); font-weight: 800; }
+  .kpi .kv { font-size: 1.55rem; font-weight: 900; margin: 4px 0 2px; }
+  .kpi .ks { font-size: 0.78rem; color: var(--ink-sub); font-weight: 700; }
+  .kpi.good { background: #F0FDF4; border-color: #4ADE80; } .kpi.good .kv { color: #15803D; }
+  .kpi.bad { background: #FEF2F2; border-color: #F87171; } .kpi.bad .kv { color: #DC2626; }
+  .kpi.blue { background: #EFF6FF; border-color: #60A5FA; } .kpi.blue .kv { color: #1D4ED8; }
+
+  .toast { display: none; padding: 9px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 800; margin-bottom: 12px; }
+  .toast.ok { display: block; background: #DCFCE7; border: 1.5px solid #4ADE80; color: #14532D; }
+  .toast.err { display: block; background: #FEF3C7; border: 1.5px solid #F59E0B; color: #92400E; }
+
+  .myth-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+  .m-card {
+    background: #fff; border: 2px solid #CBD5E1; border-radius: 16px; padding: 15px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    transition: transform .12s ease;
+  }
+  .m-card:hover { transform: translateY(-2px); border-color: var(--blue); }
+  .m-card.pending { border-color: #EF4444; background: #FEF2F2; box-shadow: 0 0 0 2px rgba(239,68,68,0.18); }
+  .m-card.mastered { border-color: #16A34A; background: #F0FDF4; }
+
+  .m-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .m-code { font-size: 0.74rem; font-weight: 900; padding: 2px 9px; border-radius: 999px; background: #E2E8F0; color: #1E293B; }
+  .m-status { font-size: 0.74rem; font-weight: 900; padding: 2px 9px; border-radius: 999px; }
+  .m-status.pending { background: #DC2626; color: #fff; }
+  .m-status.mastered { background: #16A34A; color: #fff; }
+  .m-status.free { background: #DBEAFE; color: #1E40AF; }
+  .m-title { margin: 4px 0 2px; font-size: 1.02rem; font-weight: 900; color: var(--ink); }
+  .m-motto { margin: 0; font-size: 0.84rem; color: #475569; font-weight: 700; }
+  .m-acts { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px dashed #CBD5E1; }
+
+  footer {
+    text-align: center; padding: 20px 16px; color: #64748B; font-size: 0.82rem; font-weight: 700;
+    border-top: 2px dashed #D97706; background: rgba(255, 251, 235, 0.7);
+  }
+</style>
+</head>
+<body>
+
+<header class="rm-header">
+  <div class="rm-head-in">
+    <div class="rm-brand">
+      <img src="../assets/frog-chicken-mascot.png" alt="南崁小天使蛙雞主角" onerror="this.style.display='none'">
+      <div>
+        <h1>🎯 Scratch 迷思補救重測訓練營</h1>
+        <p>答錯不重刷原題・30 秒三步驟微補救（破迷思 → 微型小練習 → 變形重測）・通關即刻消滅紅燈！</p>
+      </div>
+    </div>
+    <nav class="rm-nav" aria-label="快速導覽">
+      <a class="btn" href="./index.html">📚 課程總覽</a>
+      <a class="btn" href="./placement-passport.html">🧭 診斷與護照</a>
+      <a class="btn" href="./sb3-clinic.html">🩺 .sb3 健檢</a>
+      <a class="btn" href="./block-dictionary.html">📖 積木字典</a>
+      <a class="btn gold" href="./class-heatmap.html">🔥 老師戰情室</a>
+      <a class="btn" href="../index.html">🏠 總站</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-bar">
+      <span>📋 我的個人迷思補救總覽</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn red" id="btnAutoQueue" style="display:none;">🚀 一鍵連續補救所有待修復迷思</button>
+        <button type="button" class="btn blue" id="btnReportRem">☁️ 回報最新修復成果給老師</button>
+      </div>
+    </div>
+    <div class="card-pad">
+      <div class="toast" id="remToast"></div>
+      <div class="kpi-grid" id="remKpis"></div>
+    </div>
+  </div>
+
+  <div class="card" id="pendingCard" style="display:none;">
+    <div class="card-bar" style="background:#FEF2F2;border-bottom-color:#FECACA;">
+      <span style="color:#991B1B;">🚨 個人專屬待補救處方（自動讀取自你的 5 分鐘入門診斷錯題）</span>
+    </div>
+    <div class="card-pad">
+      <div class="myth-grid" id="pendingGrid"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-bar">
+      <span>🗺️ 10 大經典 Scratch 迷思 30 秒修煉地圖（自由點選闖關）</span>
+    </div>
+    <div class="card-pad">
+      <div class="myth-grid" id="allMythGrid"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  南崁小天使（nkes_angel）迷思診斷 → 30 秒微型補救重測引擎・100% 純前端離線運算・修復進度自動同步學習護照
+</footer>
+
+<script src="../assets/class-telemetry.js" defer></script>
+<script src="../assets/myth-remediation.js" defer></script>
+<script src="../assets/block-dict-drawer.js" defer></script>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  'use strict';
+
+  const QID_TO_MYTH = {
+    q1: 'M-STEP-JITTER', q2: 'M-STATE-TOGGLE', q3: 'M-VAR-OVERWRITE', q4: 'M-FLOAT-EQ',
+    q5: 'M-BCAST-NOWAIT', q6: 'M-CLONE-NO-ID', q7: 'M-NESTED-ADD', q8: 'M-PHASE-SYNC',
+    q9: 'M-LERP-CONST', q10: 'M-CLONE-LEAK'
+  };
+
+  function getPassport() {
+    try { return JSON.parse(localStorage.getItem('nkes_passport_v1') || 'null'); } catch (_) { return null; }
+  }
+
+  function getDiagWrongMyths() {
+    const pp = getPassport();
+    if (!pp || !pp.diag || !Array.isArray(pp.diag.wrongIds)) return [];
+    return Array.from(new Set(pp.diag.wrongIds.map(id => QID_TO_MYTH[id] || id).filter(Boolean)));
+  }
+
+  function renderCardHtml(item, status) {
+    const stTxt = status === 'mastered' ? '🏆 已修復精熟' : (status === 'pending' ? '🚨 待補救' : '📘 自由練功');
+    const btnTxt = status === 'mastered' ? '🔄 再練一次' : '🎯 開始 30 秒補救';
+    const btnCls = status === 'pending' ? 'red' : (status === 'mastered' ? 'green' : 'blue');
+    return `
+      <article class="m-card ${status}" data-mcode="${item.code}">
+        <div>
+          <div class="m-top">
+            <span class="m-code">${item.code}</span>
+            <span class="m-status ${status}">${stTxt}</span>
+          </div>
+          <h3 class="m-title">${item.title}</h3>
+          <p class="m-motto">💡 口訣：${item.short}</p>
+        </div>
+        <div class="m-acts">
+          <a style="font-size:0.8rem;font-weight:800;color:#1D4ED8;text-decoration:none;" href="./${item.lesson.rel}" target="_blank" rel="noopener">📚 ${item.lesson.label} ↗</a>
+          <button type="button" class="btn ${btnCls}" style="padding:6px 12px;font-size:0.8rem;" data-start-rem="${item.code}">${btnTxt}</button>
+        </div>
+      </article>
+    `;
+  }
+
+  function bindStartButtons(container) {
+    container.querySelectorAll('[data-start-rem]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.NKES_REMEDIATION.open(btn.dataset.startRem, { onMastered: renderAll });
+      });
+    });
+  }
+
+  function renderAll() {
+    if (!window.NKES_REMEDIATION) return;
+    const bank = window.NKES_REMEDIATION.BANK;
+    const masteredSet = new Set(window.NKES_REMEDIATION.getMastered());
+    const diagWrong = getDiagWrongMyths();
+    const pendingCodes = diagWrong.filter(c => !masteredSet.has(c));
+
+    document.getElementById('remKpis').innerHTML = `
+      <div class="kpi good"><div class="kl">已精熟修復迷思</div><div class="kv">🏆 ${masteredSet.size} / ${bank.length}</div><div class="ks">完成 3 步驟遷移驗證</div></div>
+      <div class="kpi ${pendingCodes.length > 0 ? 'bad' : 'good'}"><div class="kl">診斷待補救紅燈</div><div class="kv">${pendingCodes.length} 項</div><div class="ks">${pendingCodes.length ? '點擊卡片 30 秒消滅紅燈' : (diagWrong.length ? '🎉 診斷錯題已全部修復！' : '尚未施測或全對無錯題')}</div></div>
+      <div class="kpi blue"><div class="kl">10 大迷思覆蓋率</div><div class="kv">${Math.round((masteredSet.size / bank.length) * 100)}%</div><div class="ks">修復紀錄自動同步護照</div></div>
+    `;
+
+    const qBtn = document.getElementById('btnAutoQueue');
+    qBtn.style.display = pendingCodes.length > 0 ? 'inline-flex' : 'none';
+
+    const pCard = document.getElementById('pendingCard');
+    const pGrid = document.getElementById('pendingGrid');
+    if (pendingCodes.length > 0) {
+      pCard.style.display = 'block';
+      const pItems = pendingCodes.map(c => bank.find(x => x.code === c)).filter(Boolean);
+      pGrid.innerHTML = pItems.map(it => renderCardHtml(it, 'pending')).join('');
+      bindStartButtons(pGrid);
+    } else {
+      pCard.style.display = 'none';
+    }
+
+    const allGrid = document.getElementById('allMythGrid');
+    allGrid.innerHTML = bank.map(it => {
+      const status = masteredSet.has(it.code) ? 'mastered' : (pendingCodes.includes(it.code) ? 'pending' : 'free');
+      return renderCardHtml(it, status);
+    }).join('');
+    bindStartButtons(allGrid);
+  }
+
+  // 一鍵連續補救待修復清單
+  document.getElementById('btnAutoQueue').addEventListener('click', () => {
+    const runNext = () => {
+      const masteredSet = new Set(window.NKES_REMEDIATION.getMastered());
+      const nextCode = getDiagWrongMyths().find(c => !masteredSet.has(c));
+      if (!nextCode) { renderAll(); return; }
+      const remain = getDiagWrongMyths().filter(c => !masteredSet.has(c)).length;
+      window.NKES_REMEDIATION.open(nextCode, {
+        nextLabel: remain > 1 ? `➡️ 繼續下一題待補救（剩 ${remain - 1} 題）` : '🎉 全部紅燈清零完成！',
+        onMastered: renderAll,
+        onCloseAfterPass: runNext
+      });
+    };
+    runNext();
+  });
+
+  // 回報最新修復成果給老師（扣除已修復迷思碼）
+  document.getElementById('btnReportRem').addEventListener('click', async () => {
+    const toast = document.getElementById('remToast');
+    if (!window.NKES_TELEMETRY) return;
+    const pp = getPassport() || {};
+    const masteredSet = new Set(window.NKES_REMEDIATION.getMastered());
+    const remainingWrong = getDiagWrongMyths().filter(c => !masteredSet.has(c));
+    const seatNo = pp.seatNo || (prompt('請輸入你的座號（僅填數字如 07，不收姓名）：', '') || '').trim();
+    if (!seatNo) return;
+    const res = await window.NKES_TELEMETRY.report({
+      classCode: pp.classCode || 'angel',
+      seatNo,
+      eventType: 'remediation_sync',
+      diagScore: pp.diag ? pp.diag.score : undefined,
+      tierIdx: pp.diag ? pp.diag.tierIdx : undefined,
+      wrongMyths: remainingWrong
+    });
+    toast.textContent = res.message;
+    toast.className = 'toast ' + (res.sent ? 'ok' : 'err');
+  });
+
+  renderAll();
+  window.addEventListener('nkes:myth-mastered', renderAll);
+
+  // 支援網址參數 ?myth=M-CLONE-NO-ID 自動彈出對應補救卡
+  const urlMyth = new URLSearchParams(location.search).get('myth');
+  if (urlMyth && window.NKES_REMEDIATION) {
+    setTimeout(() => window.NKES_REMEDIATION.open(urlMyth, { onMastered: renderAll }), 120);
+  }
+});
+</script>
+</body>
+</html>

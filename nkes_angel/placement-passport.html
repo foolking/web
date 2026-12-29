@@ -1045,11 +1045,14 @@
     wrap.style.display = 'block';
     document.getElementById('diagResultHeading').textContent = `🧭 個人診斷分流報告：${tier.emoji} ${tier.name}`;
 
-    const wrongCnt = d.wrongIds.length;
+    const remApi = window.NKES_REMEDIATION;
+    const isCodeMastered = code => !!(remApi && remApi.isMastered(code));
+    const pendingWrongCnt = DIAG_QUESTIONS.filter((q, i) => d.answers[i] !== q.ans && !isCodeMastered(q.code)).length;
+    const fixedWrongCnt = d.wrongIds.length - pendingWrongCnt;
     document.getElementById('diagKpis').innerHTML = `
       <div class="kpi gold"><div class="k-lbl">分流落點稱號</div><div class="k-val">${tier.emoji} ${esc(tier.name)}</div><div class="k-sub">${esc(d.at)} 完成診斷</div></div>
       <div class="kpi ${d.score >= 7 ? 'good' : 'blue'}"><div class="k-lbl">概念診斷得分</div><div class="k-val">${d.score} / 10 題</div><div class="k-sub">正確率 ${d.score * 10}%（無時間壓力）</div></div>
-      <div class="kpi ${wrongCnt === 0 ? 'good' : 'purple'}"><div class="k-lbl">待補救迷思數</div><div class="k-val">${wrongCnt} 項</div><div class="k-sub">${wrongCnt === 0 ? '概念零盲點，直攻進階！' : '已自動配對下方補救單元'}</div></div>
+      <div class="kpi ${pendingWrongCnt === 0 ? 'good' : 'purple'}"><div class="k-lbl">待補救迷思數</div><div class="k-val">${pendingWrongCnt} 項</div><div class="k-sub">${pendingWrongCnt === 0 ? (fixedWrongCnt ? `🏆 已完成補救 ${fixedWrongCnt} 項！` : '概念零盲點，直攻進階！') : `已補救 ${fixedWrongCnt} 項・點下方 30 秒消滅紅燈`}</div></div>
     `;
 
     document.getElementById('diagRadar').innerHTML = renderAxisRadarSvg(d.axisScores);
@@ -1070,23 +1073,35 @@
     `).join('');
 
     const letters = ['A', 'B', 'C', 'D'];
-    document.getElementById('diagReviewList').innerHTML = DIAG_QUESTIONS.map((q, i) => {
+    const revHost = document.getElementById('diagReviewList');
+    revHost.innerHTML = DIAG_QUESTIONS.map((q, i) => {
       const userAns = d.answers[i];
       const ok = userAns === q.ans;
+      const fixed = !ok && isCodeMastered(q.code);
       const recU = UNIT_BY_ID[q.recId];
       return `
-        <div class="rev-item ${ok ? '' : 'wrong'}">
+        <div class="rev-item ${ok || fixed ? '' : 'wrong'}">
           <div class="rev-head">
-            <span>${ok ? '✅' : '❌'} Q${i + 1}・${esc(q.concept)}（${esc(q.code)}）</span>
-            <span style="color:${ok ? '#15803D' : '#B91C1C'};">
-              你的選擇：${letters[userAns] ?? '-'} ${ok ? '正確' : `｜正解：${letters[q.ans]}`}
+            <span>${ok ? '✅' : (fixed ? '🏆' : '❌')} Q${i + 1}・${esc(q.concept)}（${esc(q.code)}）</span>
+            <span style="color:${ok || fixed ? '#15803D' : '#B91C1C'};">
+              你的選擇：${letters[userAns] ?? '-'} ${ok ? '正確' : (fixed ? '｜🏆 已補救精熟！' : `｜正解：${letters[q.ans]}`)}
             </span>
           </div>
           <p class="rev-body">💡 <strong>概念解析：</strong>${esc(q.explain)}</p>
-          ${recU ? `<p class="rev-body" style="margin-top:4px;"><a href="${recU.href}" target="_blank" rel="noopener" style="color:#1D4ED8;font-weight:900;">👉 前往對應練習單元：《${esc(recU.title)}》 ↗</a></p>` : ''}
+          <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            ${!ok ? `<button type="button" class="pp-btn ${fixed ? 'green' : 'primary'}" style="padding:5px 12px;font-size:0.8rem;" data-rem-code="${esc(q.code)}">${fixed ? '🏆 已補救精熟（再練一次）' : '🎯 30 秒微型補救重測'}</button>` : ''}
+            ${recU ? `<a href="${recU.href}" target="_blank" rel="noopener" style="color:#1D4ED8;font-weight:900;font-size:0.84rem;">👉 前往對應練習單元：《${esc(recU.title)}》 ↗</a>` : ''}
+          </div>
         </div>
       `;
     }).join('');
+    revHost.querySelectorAll('[data-rem-code]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (window.NKES_REMEDIATION) {
+          window.NKES_REMEDIATION.open(btn.dataset.remCode, { onMastered: () => renderDiagResult() });
+        }
+      });
+    });
   }
 
   document.getElementById('btnRetakeDiag').addEventListener('click', () => {
@@ -1235,7 +1250,10 @@
     COURSE_CATALOG.forEach(u => { const info = getUnitStars(u.id); if (info.stars > 0) mergedStars[u.id] = info.stars; });
     const qidToMyth = {};
     DIAG_QUESTIONS.forEach(q => { qidToMyth[q.id] = q.code; });
-    const wrongMyths = state.diag && Array.isArray(state.diag.wrongIds) ? state.diag.wrongIds.map(id => qidToMyth[id] || id) : [];
+    const masteredSet = new Set(window.NKES_REMEDIATION ? window.NKES_REMEDIATION.getMastered() : []);
+    const wrongMyths = state.diag && Array.isArray(state.diag.wrongIds)
+      ? state.diag.wrongIds.map(id => qidToMyth[id] || id).filter(code => !masteredSet.has(code))
+      : [];
     const res = await window.NKES_TELEMETRY.report({
       classCode: state.classCode || 'angel',
       seatNo: state.seatNo || '',
@@ -1577,6 +1595,7 @@
   scanAutoProgress();
   renderQuizQuestion();
   renderDiagResult();
+  window.addEventListener('load', () => { if (state.diag) renderDiagResult(); });
   renderPassport();
   const mascotEl = document.getElementById('mascotImg');
   if (mascotEl && !mascotEl.complete) {
@@ -1586,6 +1605,7 @@
 })();
 </script>
 <script src="../assets/class-telemetry.js" defer></script>
+<script src="../assets/myth-remediation.js" defer></script>
 <script src="../assets/block-dict-drawer.js" defer></script>
 </body>
 </html>

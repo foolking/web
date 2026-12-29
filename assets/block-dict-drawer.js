@@ -216,6 +216,21 @@
     { label: '🔘 點擊按鈕開關沒反應，好像閃一下又關掉', cardId: 'two-if-vs-ifelse', text: '按鈕開關點擊後無法正常切換狀態' }
   ];
 
+  const CARD_MYTH_MAP = {
+    'set-vs-change': 'M-VAR-OVERWRITE',
+    'bcast-vs-wait': 'M-BCAST-NOWAIT',
+    'hide-vs-delete': 'M-CLONE-LEAK',
+    'move-vs-glide': 'M-STEP-JITTER',
+    'global-vs-local': 'M-CLONE-NO-ID',
+    'bounce-vs-rotstyle': 'M-STEP-JITTER',
+    'two-if-vs-ifelse': 'M-STATE-TOGGLE',
+    'storm-vs-throttle': 'M-CLONE-LEAK',
+    'float-eq-vs-flag': 'M-FLOAT-EQ',
+    'jitter-vs-threshold': 'M-STEP-JITTER',
+    'nested-add-vs-mul': 'M-NESTED-ADD',
+    'linear-vs-lerp': 'M-LERP-CONST'
+  };
+
   // 依網址判斷本頁最常考的對照卡 ID
   function getContextPriorityIds() {
     const p = decodeURIComponent(location.pathname);
@@ -809,7 +824,10 @@
             <div class="sim-box"></div>
             <div class="d-foot">
               <span>📌 ${esc(c.tip)}</span>
-              <a class="d-link" href="${lessonHref}" target="_blank" rel="noopener">👉 練《${esc(c.lesson.label)}》↗</a>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                ${CARD_MYTH_MAP[c.id] ? `<a class="d-link" style="background:#FEF3C7;border-color:#F59E0B;color:#92400E;" href="${ANGEL_BASE}myth-remediation.html?myth=${CARD_MYTH_MAP[c.id]}" target="_blank" rel="noopener">🎯 30秒重測 ↗</a>` : ''}
+                <a class="d-link" href="${lessonHref}" target="_blank" rel="noopener">👉 練《${esc(c.lesson.label)}》↗</a>
+              </div>
             </div>
           </div>
         `;
