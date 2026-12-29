@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light"><link rel="icon" href="data:,">
+<title>飄揚地毯 三關 v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:#FDF7E1;color:#33302a;background-image:radial-gradient(#f3e3ae 2.2px,transparent 2.3px);background-size:26px 26px}
+button,input,textarea{font:inherit}.wrap{max-width:980px;margin:0 auto;padding:14px 14px 40px}
+.banner{width:100vw;margin-left:calc(50% - 50vw);background:linear-gradient(120deg,#FFD35E,#ffb84d 55%,#6CA6FD);border-bottom:4px solid #33302a;padding:22px 0 18px}
+.banner-in{max-width:980px;margin:0 auto;padding:0 14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mascot{width:92px;height:92px;flex:0 0 auto}h1{font-size:clamp(28px,6vw,44px);margin:0;font-weight:900}
+h1 .ver{background:#fff;border:3px solid #33302a;border-radius:999px;padding:2px 14px;font-size:.48em;vertical-align:middle;box-shadow:3px 3px 0 #33302a}
+.sub{margin:6px 0 0;font-weight:800}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.badge{background:#fff;border:3px solid #33302a;border-radius:999px;padding:6px 14px;font-weight:900;box-shadow:3px 3px 0 #33302a}
+.badge.concept{background:#cfe2ff}.badge.earned{background:#FFD35E}.badge.locked{opacity:.45;box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 18px;border:3px solid #33302a;border-radius:16px;background:#6CA6FD;color:#fff;font-weight:900;text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 #33302a}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #33302a}.btn.yellow{background:#FFD35E;color:#33302a}.btn.orange{background:#ff9f43}.btn.white{background:#fff;color:#33302a}.btn:disabled{opacity:.45;cursor:default}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px;position:sticky;top:0;z-index:30;background:#FDF7E1;padding:8px 0}
+.tab{min-height:44px;padding:8px 16px;border:3px solid #33302a;border-radius:999px;background:#fff;font-weight:900;cursor:pointer}.tab.on{background:#FFD35E;box-shadow:3px 3px 0 #33302a}
+.card{background:#fffdf4;border:3px solid #33302a;border-radius:24px;padding:18px;box-shadow:5px 5px 0 rgba(51,48,42,.85);margin-bottom:18px}
+.card h2{margin:0 0 8px;font-size:24px;font-weight:900}.card h3{margin:18px 0 8px;font-size:18px;font-weight:900}
+.hint{color:#6b5d2f;font-weight:700;line-height:1.7}section.page{display:none}section.page.on{display:block}
+canvas.stage{width:100%;height:auto;display:block;background:#17171c;border:3px solid #33302a;border-radius:20px;touch-action:manipulation}
+.gauges{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gauge{background:#fff;border:3px solid #33302a;border-radius:14px;padding:6px 12px;font-weight:900;min-width:104px}
+.gauge small{display:block;color:#6b5d2f;font-size:12px}.gauge b{font-size:20px}
+.q{background:#fff;border:3px solid #33302a;border-radius:18px;padding:14px;margin:12px 0}.q p{margin:0 0 10px;font-weight:900;line-height:1.6}
+.opts{display:flex;gap:8px;flex-wrap:wrap}.opt{min-height:44px;padding:8px 14px;border:3px solid #33302a;border-radius:999px;background:#fff;font-weight:800;cursor:pointer}
+.opt.sel{background:#6CA6FD;color:#fff}.opt.right{background:#7ed491}.opt.wrong{background:#ff9a9a}.opt:disabled{cursor:default;opacity:.85}
+.fb{font-weight:800;line-height:1.7;margin-top:10px;min-height:1.4em}
+.flowwrap{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:12px}
+@media(max-width:640px){.flowwrap{gap:34px}}
+.fcol h3{margin-top:0}.node,.blk{position:relative;border:3px solid #33302a;border-radius:14px;padding:10px 12px 10px 40px;margin:10px 0;font-weight:800;line-height:1.5;background:#fff;cursor:pointer;transition:opacity .2s}
+.node{background:#fff7d6}.num{position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:50%;background:#33302a;color:#FFD35E;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
+.node.hot,.blk.hot{outline:4px solid #ff9f43;box-shadow:4px 4px 0 #33302a}.dim{opacity:.35}
+.blk{color:#fff}.blk.event{background:#e8b93c;color:#33302a}.blk.control{background:#ff9f43}.blk.motion{background:#6CA6FD}.blk.looks{background:#a06cd5}.blk.custom{background:#f15bb5}
+#arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:5}
+.pool,.assembly{display:flex;flex-direction:column;gap:8px;min-height:60px;border:3px dashed #b8a86a;border-radius:18px;padding:12px;background:#fff}
+.assembly{border-style:solid;border-color:#33302a;background:#fff7d6}
+.piece{border:3px solid #33302a;border-radius:14px;padding:10px 14px;font-weight:900;color:#fff;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.piece.control{background:#ff9f43}.piece.motion{background:#6CA6FD}.piece.looks{background:#a06cd5}.piece.custom{background:#f15bb5}.piece.dragging{opacity:.55}
+.piece .slot{float:right;background:rgba(255,255,255,.85);color:#33302a;border-radius:999px;padding:0 10px}
+input[type=range]{width:min(420px,100%);height:44px}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0;font-weight:700}table.cmp th,table.cmp td{border:3px solid #33302a;padding:8px 10px;text-align:left;line-height:1.5}
+table.cmp th.bad{background:#ffd2d2}table.cmp th.good{background:#c9f0d2}td.diff{background:#fff3a6}
+iframe.board{width:100%;min-height:520px;border:3px solid #33302a;border-radius:20px;background:#fff}
+textarea,input[type=text]{width:100%;border:3px solid #33302a;border-radius:14px;padding:10px 12px;background:#fff;font-weight:700}
+.check{display:flex;gap:10px;align-items:flex-start;background:#fff;border:3px solid #33302a;border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:800;line-height:1.6}
+.check input{width:24px;height:24px;flex:0 0 auto;margin-top:2px}
+footer{margin-top:26px;border-top:4px solid #33302a;padding-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+footer .mascot{width:64px;height:64px}
+</style></head><body>
+<header class="banner"><div class="banner-in">
+<svg class="mascot" viewBox="0 0 100 100" aria-label="蛙雞吉祥物"><ellipse cx="50" cy="58" rx="34" ry="30" fill="#7ed491" stroke="#33302a" stroke-width="3"/><circle cx="36" cy="34" r="10" fill="#fff" stroke="#33302a" stroke-width="3"/><circle cx="64" cy="34" r="10" fill="#fff" stroke="#33302a" stroke-width="3"/><circle cx="36" cy="35" r="4" fill="#33302a"/><circle cx="64" cy="35" r="4" fill="#33302a"/><path d="M28 26 Q50 2 72 26 L66 34 Q50 20 34 34 Z" fill="#FFD35E" stroke="#33302a" stroke-width="3"/><circle cx="50" cy="12" r="6" fill="#ff6b6b" stroke="#33302a" stroke-width="3"/><path d="M72 8 l4 8 8-4-3 9H70l-3-9 8 4z" fill="#ffd700" stroke="#33302a" stroke-width="2.5" transform="rotate(18 76 14)"/><path d="M40 62 Q50 72 60 62" fill="none" stroke="#33302a" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="56" r="6" fill="#ffb3c1"/><circle cx="72" cy="56" r="6" fill="#ffb3c1"/></svg>
+<div><h1>飄揚地毯 <span class="ver">三關 v1.0</span></h1>
+<p class="sub">Nested_loop 單元 4：巢狀迴圈織地毯——外層管「列」、內層管「欄」，238 個分身一起飄揚！</p></div>
+</div></header>
+<div class="wrap">
+<div class="badges"><span class="badge concept">巢狀迴圈 14×17</span><span class="badge concept">分身排版</span><span class="badge concept">顏色效果＋旋轉</span>
+<span class="badge locked" id="badge1">🔒 第1關徽章</span><span class="badge locked" id="badge2">🔒 第2關徽章</span><span class="badge locked" id="badge3">🔒 第3關徽章</span></div>
+<nav class="tabs">
+<button class="tab on" data-page="home">🏠 首頁</button><button class="tab" data-page="l1">1️⃣ 看懂流程</button>
+<button class="tab" data-page="l2">2️⃣ 組裝積木</button><button class="tab" data-page="l3">3️⃣ 除錯挑戰</button>
+<button class="tab" data-page="extend">🚀 延伸任務</button><button class="tab" data-page="cert">🏆 證書</button>
+<button class="tab" data-page="teacher">👩‍🏫 老師重點</button></nav>
+
+<section class="page on" id="page-home"><div class="card">
+<h2>🧶 先看地毯怎麼飄</h2>
+<p class="hint">本體躲起來當「織布機」：從左下角 (-240,-180) 出發，內層迴圈重複 17 次、每格建立一個分身，再把顏色效果 +0.8、右轉 23 度、x +30；一列織完，x 設回 -240、y +30 換下一列，外層共 14 列。每個分身顯示後永遠左轉 4 度，整片地毯就飄起來了。按空白鍵（或按鈕）換花紋造型。</p>
+<canvas class="stage" id="home-canvas" width="960" height="720"></canvas>
+<div class="gauges"><div class="gauge"><small>分身總數</small><b id="g-home-count">0</b></div>
+<div class="gauge"><small>目前花紋</small><b id="g-home-pattern">Blur</b></div>
+<div class="gauge"><small>分身旋轉</small><b>左轉 4°/幀</b></div></div>
+<div class="row"><button class="btn yellow" id="home-reweave">🧶 重新織一遍</button>
+<button class="btn" id="home-pattern">✨ 空白鍵：換花紋</button>
+<a class="btn white" href="https://scratch.mit.edu/projects/1445808851/editor" target="_blank" rel="noopener">原專案 Nested_loop</a>
+<button class="btn orange" id="sb3-dl">⬇ 下載優化 sb3</button></div>
+<p class="hint">想一想：14 列 × 17 欄，一共幾個分身？為什麼織布的本體要先「隱藏」？帶著問題進第 1 關。</p>
+</div></section>
+
+<section class="page" id="page-l1"><div class="card">
+<h2>1️⃣ 看懂流程：先預測，再揭曉</h2>
+<p class="hint">先回答 3 題預測並「鎖定」，播放鍵才會打開。左右兩邊編號相同的是同一件事：點（或滑過）任一邊，雙向箭頭會連到另一邊。</p>
+<div id="l1-qs"></div>
+<div class="row"><button class="btn yellow" id="l1-lock">🔒 鎖定我的預測</button>
+<button class="btn" id="l1-play" disabled>▶ 播放織地毯</button></div>
+<p class="fb" id="l1-fb"></p>
+<canvas class="stage" id="l1-canvas" width="960" height="720"></canvas>
+<div class="gauges"><div class="gauge"><small>第幾列 / 共14</small><b id="g-row">-</b></div>
+<div class="gauge"><small>第幾欄 / 共17</small><b id="g-col">-</b></div>
+<div class="gauge"><small>已建立分身</small><b id="g-count">0</b></div>
+<div class="gauge"><small>本體 x, y</small><b id="g-xy">-240, -180</b></div>
+<div class="gauge"><small>顏色效果</small><b id="g-color">0</b></div>
+<div class="gauge"><small>本體方向</small><b id="g-dir">90°</b></div></div>
+<div class="flowwrap" id="flowwrap"><svg id="arrows"></svg>
+<div class="fcol"><h3>🗺️ 流程圖</h3><div id="flow-nodes"></div></div>
+<div class="fcol"><h3>🧩 積木</h3><div id="flow-blocks"></div></div></div>
+</div></section>
+
+<section class="page" id="page-l2"><div class="card">
+<h2>2️⃣ 組裝積木：把織布機排回來</h2>
+<p class="hint">把積木拖進組裝區排成正確順序（也可以點一下積木放進去；組裝區裡可拖曳調序，點兩下拿掉）。排好按「實跑驗證」，舞台會照你的順序織。</p>
+<h3>積木區</h3><div class="pool" id="pool"></div>
+<h3>組裝區（由上到下執行）</h3><div class="assembly" id="assembly"></div>
+<div class="row" style="margin-top:12px"><button class="btn yellow" id="l2-check">✔ 檢查順序</button>
+<button class="btn" id="l2-run" disabled>▶ 實跑驗證</button><button class="btn white" id="l2-reset">↺ 全部拿掉重排</button></div>
+<p class="fb" id="l2-fb"></p>
+<canvas class="stage" id="l2-canvas" width="960" height="720"></canvas>
+<h3>🎚️ 參數滑桿：每格右轉幾度？</h3>
+<p class="hint">原程式是右轉 23 度。先猜：改成 0 度，地毯會變怎樣？改成 45 度呢？拉滑桿看儀表，再按實跑。</p>
+<div class="row"><input type="range" id="turn-slider" min="0" max="45" step="1" value="23" aria-label="每格右轉角度">
+<b id="turn-val" style="font-size:22px">23°</b><button class="btn orange" id="slider-run">▶ 用這個角度織</button></div>
+<div class="gauges"><div class="gauge"><small>分身總數 14×17</small><b>238</b></div>
+<div class="gauge"><small>相鄰分身方向差</small><b id="g-turndiff">23°</b></div>
+<div class="gauge"><small>一列方向總變化 ×17</small><b id="g-turnrow">391°</b></div>
+<div class="gauge"><small>相鄰顏色效果差</small><b>+0.8</b></div>
+<div class="gauge"><small>全毯顏色總變化</small><b>+190.4</b></div></div>
+<div id="l2-qs"></div><p class="fb" id="l2-qfb"></p>
+</div></section>
+
+<section class="page" id="page-l3"><div class="card">
+<h2>3️⃣ 除錯挑戰：三片生病的地毯</h2>
+<p class="hint">每題先看「錯版 vs 對版」對照（差異標黃），播放 bug 看症狀，再選正確修法；選對後可播放修正版對照。</p>
+<div id="bugs"></div>
+</div></section>
+
+<section class="page" id="page-extend"><div class="card">
+<h2>🚀 延伸任務（選做，不擋證書）</h2>
+<p class="hint">打開下載的 sb3 試試看。動手前先寫下預測，改完再對照——猜錯沒關係，說得出為什麼就好。</p>
+<h3>✍️ 先猜再驗證</h3>
+<textarea id="extend-guess" rows="3" placeholder="例：我猜把右轉 23 度改成 10 度，地毯的花紋方向會變得比較整齊，因為……"></textarea>
+<label class="check"><input type="checkbox">把右轉 23 度改成 10 度、再改成 45 度，比較地毯的「飄」的感覺，記錄哪個最像波浪。</label>
+<label class="check"><input type="checkbox">把顏色效果 +0.8 改成 +5：預測顏色變化會變快還是變慢？織完驗證。</label>
+<label class="check"><input type="checkbox">把內層 17 改成 9、外層 14 改成 7：先算分身總數（9×7＝？），再看地毯只佔舞台哪一角，想想 x、y 要怎麼改才能鋪滿。</label>
+<label class="check"><input type="checkbox">按空白鍵依序換 6 種花紋（Blur、Bubbles、Rings、Particles、Sticks、Balls），選一種最喜歡的，說說它為什麼適合當地毯。</label>
+<label class="check"><input type="checkbox">挑戰題：分身永遠左轉 4 度，改成左轉 1 度或 8 度，飄揚速度差多少？如果改成右轉，會發生什麼事？</label>
+</div></section>
+
+<section class="page" id="page-cert"><div class="card">
+<h2>🏆 結業證書</h2><p class="hint" id="cert-hint">集滿三枚闖關徽章後，就能輸入暱稱領證書（不用寫真名喔）。</p>
+<div class="row"><input type="text" id="nick" placeholder="你的暱稱" maxlength="20" style="max-width:320px">
+<button class="btn yellow" id="cert-btn" disabled>⬇ 下載證書</button></div>
+<h3>👉 下一步</h3><p class="hint">這一單元完成了！回總覽挑下一個單元，繼續織你的程式地毯。</p>
+<a class="btn" href="../../../index.html">🧭 下一步：回總覽挑單元</a>
+</div></section>
+
+<section class="page" id="page-teacher"><div class="card">
+<h2>👩‍🏫 老師重點</h2>
+<p class="hint">老師登入後可貼截圖、寫重點並發布；學生只能看已發布的內容。此區需連網載入，其餘三關離線可用。</p>
+<div class="row" style="margin-bottom:12px"><a class="btn white" href="https://muse.ai/s/lao-shi-zhong-dian-gong-bu-lan-hb8wamtxd6xfxn/Pfp-xTWABwDmzuadBHnBYUG9sVbIB_AQ2oNLFrQRS3E?unit=23#unit=23" target="_blank" rel="noopener">↗ 新視窗開啟老師重點</a></div>
+<iframe class="board" id="board-frame" title="飄揚地毯老師重點公布欄" data-src="https://muse.ai/s/lao-shi-zhong-dian-gong-bu-lan-hb8wamtxd6xfxn/Pfp-xTWABwDmzuadBHnBYUG9sVbIB_AQ2oNLFrQRS3E?unit=23#unit=23" loading="lazy" referrerpolicy="same-origin"></iframe>
+</div></section>
+
+<footer>
+<svg class="mascot" viewBox="0 0 100 100" aria-label="蛙雞吉祥物"><ellipse cx="50" cy="58" rx="34" ry="30" fill="#7ed491" stroke="#33302a" stroke-width="3"/><circle cx="36" cy="34" r="10" fill="#fff" stroke="#33302a" stroke-width="3"/><circle cx="64" cy="34" r="10" fill="#fff" stroke="#33302a" stroke-width="3"/><circle cx="36" cy="35" r="4" fill="#33302a"/><circle cx="64" cy="35" r="4" fill="#33302a"/><path d="M28 26 Q50 2 72 26 L66 34 Q50 20 34 34 Z" fill="#FFD35E" stroke="#33302a" stroke-width="3"/><circle cx="50" cy="12" r="6" fill="#ff6b6b" stroke="#33302a" stroke-width="3"/><path d="M40 62 Q50 72 60 62" fill="none" stroke="#33302a" stroke-width="3" stroke-linecap="round"/></svg>
+<div class="row"><a class="btn yellow" href="../../../index.html">🧭 回總覽</a>
+<a class="btn" href="../../../index.html">👉 下一步：回總覽挑單元</a>
+<button class="btn white" id="sb3-dl2">⬇ 下載優化 sb3</button></div>
+</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PATTERNS=["Blur","Bubbles","Rings","Particles","Sticks","Balls"];
+let pattern=0,badges=[false,false,false];
+function earn(i){if(badges[i])return;badges[i]=true;const b=$("#badge"+(i+1));b.className="badge earned";b.textContent="🏅 第"+(i+1)+"關徽章";
+ if(badges.every(Boolean)){$("#cert-btn").disabled=false;$("#cert-hint").textContent="三枚徽章集滿了！輸入暱稱，下載你的結業證書。";}}
+$$(".tab").forEach(t=>t.onclick=()=>{$$(".tab").forEach(x=>x.classList.toggle("on",x===t));
+ $$(".page").forEach(p=>p.classList.toggle("on",p.id==="page-"+t.dataset.page));
+ if(t.dataset.page==="teacher"){const f=$("#board-frame");if(!f.src)f.src=f.dataset.src;}
+ if(t.dataset.page==="l1")setTimeout(()=>drawArrow(hotStep),60);});
+addEventListener("message",e=>{if(e.data&&e.data.type==="teacher-board-height"&&e.data.height)$("#board-frame").style.height=Math.max(420,e.data.height)+"px";});
+
+/* ---- 地毯模擬（依原程式數字） ---- */
+function weaveTiles(opt){opt=Object.assign({rows:14,cols:17,turn:23,colorStep:.8,resetX:true,cloneFirst:true,show:true},opt||{});
+ let x=-240,y=-180,color=0,dir=90,tiles=[];
+ for(let r=0;r<opt.rows;r++){for(let c=0;c<opt.cols;c++){
+   if(opt.cloneFirst)tiles.push({x,y,color,dir,show:opt.show});
+   color+=opt.colorStep;dir+=opt.turn;x+=30;
+   if(!opt.cloneFirst)tiles.push({x,y,color,dir,show:opt.show});}
+  if(opt.resetX)x=-240;y+=30;}
+ return tiles;}
+function drawTiles(cv,tiles,spinDeg){const ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+ ctx.fillStyle="#17171c";ctx.fillRect(0,0,W,H);
+ for(const t of tiles){if(t.show===false)continue;
+  const cx=(t.x+240)/480*W,cy=(180-t.y)/360*H,hue=(190+t.color*1.8)%360;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate((t.dir-90-spinDeg)*Math.PI/180);
+  ctx.fillStyle=`hsla(${hue},85%,60%,.75)`;ctx.strokeStyle=`hsla(${hue},85%,65%,.9)`;
+  const R=34;
+  if(pattern===0){const g=ctx.createRadialGradient(0,0,2,0,0,R);g.addColorStop(0,`hsla(${hue},90%,62%,.95)`);g.addColorStop(1,`hsla(${hue},90%,62%,0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();}
+  else if(pattern===1){[[-14,-8,15],[12,-12,11],[2,10,17],[-16,14,9],[18,12,8]].forEach(([a,b,r])=>{ctx.beginPath();ctx.arc(a,b,r,0,7);ctx.fill();});}
+  else if(pattern===2){ctx.lineWidth=9;ctx.beginPath();ctx.arc(0,0,22,0,7);ctx.stroke();ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.stroke();}
+  else if(pattern===3){for(let i=-2;i<=2;i++){ctx.beginPath();ctx.arc(i*15,(i%2)*8-4,7,0,7);ctx.fill();}}
+  else if(pattern===4){ctx.lineWidth=11;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-36,0);ctx.lineTo(36,0);ctx.stroke();}
+  else{ctx.beginPath();ctx.arc(0,0,24,0,7);ctx.fill();ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.arc(-8,-8,7,0,7);ctx.fill();}
+  ctx.restore();}}
+const spinners=[];
+function spin(cv,getTiles){const o={cv,getTiles,spin:0,last:performance.now()};spinners.push(o);return o;}
+(function loop(now){requestAnimationFrame(loop);for(const o of spinners){
+ if(!o.cv.offsetParent){o.last=now;continue;}
+ o.spin=(o.spin+(now-o.last)/1000*120)%360;o.last=now;drawTiles(o.cv,o.getTiles(),o.spin);}})(performance.now());
+
+let homeTiles=weaveTiles();
+spin($("#home-canvas"),()=>homeTiles);
+$("#g-home-count").textContent=homeTiles.length;
+$("#home-reweave").onclick=()=>{homeTiles=[];const all=weaveTiles();let i=0;
+ const iv=setInterval(()=>{homeTiles=all.slice(0,i+=17);$("#g-home-count").textContent=homeTiles.length;
+  if(i>=all.length)clearInterval(iv);},110);};
+function cyclePattern(){pattern=(pattern+1)%6;$("#g-home-pattern").textContent=PATTERNS[pattern];}
+$("#home-pattern").onclick=cyclePattern;
+addEventListener("keydown",e=>{if(e.code==="Space"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();cyclePattern();}});
+
+/* ---- 第1關 ---- */
+const STEPS=[
+["綠旗：本體隱藏、清除特效、大小100、面向90度，移到左下角 (-240,-180)","event","當綠旗被點擊 → 隱藏 → 清除圖形特效 → 大小設為 100 → 面向 90 度 → 移到 x:-240 y:-180"],
+["呼叫自訂積木「編織飄揚地毯」（不更新畫面，一口氣織完）","custom","定義 編織飄揚地毯（執行時不更新畫面）"],
+["外層迴圈：重複 14 次——負責「列」","control","重複 14 次"],
+["內層迴圈：重複 17 次——負責「欄」","control","　重複 17 次"],
+["在目前位置建立自己的分身（分身記住此刻的顏色與方向）","control","　　建立自己的分身"],
+["本體顏色效果 +0.8、右轉 23 度、x +30，準備下一格","looks","　　顏色效果增加 0.8 → 右轉 23 度 → x 改變 30"],
+["一列織完：x 設回 -240、y +30，換下一列","motion","　x 設為 -240 → y 改變 30"],
+["每個分身：顯示，永遠左轉 4 度；按空白鍵換下一個花紋造型","control","當分身產生 → 顯示 → 重複無限次：左轉 4 度／空白鍵：下一個造型"]];
+$("#flow-nodes").innerHTML=STEPS.map((s,i)=>`<div class="node" data-step="${i}"><span class="num">${i+1}</span>${s[0]}</div>`).join("");
+$("#flow-blocks").innerHTML=STEPS.map((s,i)=>`<div class="blk ${s[1]}" data-step="${i}"><span class="num">${i+1}</span>${s[2]}</div>`).join("");
+let hotStep=-1;
+function drawArrow(i){const svg=$("#arrows"),wrap=$("#flowwrap");svg.innerHTML="";
+ $$(".node,.blk").forEach(el=>{const on=+el.dataset.step===i;el.classList.toggle("hot",on);el.classList.toggle("dim",i>=0&&!on);});
+ if(i<0)return;const a=$(`.node[data-step="${i}"]`),b=$(`.blk[data-step="${i}"]`);if(!a||!b)return;
+ const wr=wrap.getBoundingClientRect(),ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
+ const x1=ar.right-wr.left,y1=ar.top-wr.top+ar.height/2,x2=br.left-wr.left,y2=br.top-wr.top+br.height/2,mx=(x1+x2)/2;
+ svg.setAttribute("viewBox",`0 0 ${wr.width} ${wr.height}`);
+ svg.innerHTML=`<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#ff9f43"/></marker>
+ <marker id="ah2" markerWidth="9" markerHeight="9" refX="2" refY="4.5" orient="auto"><path d="M9,0 L0,4.5 L9,9 Z" fill="#ff9f43"/></marker></defs>
+ <path d="M${x1+4},${y1} C${mx},${y1} ${mx},${y2} ${x2-4},${y2}" fill="none" stroke="#ff9f43" stroke-width="4" marker-start="url(#ah2)" marker-end="url(#ah)"/>`;}
+$$(".node,.blk").forEach(el=>{const i=+el.dataset.step;
+ el.addEventListener("mouseenter",()=>{hotStep=i;drawArrow(i);});
+ el.addEventListener("click",()=>{hotStep=i;drawArrow(i);});});
+addEventListener("resize",()=>drawArrow(hotStep));
+
+const L1Q=[
+["地毯一共會建立幾個分身？",["14 個","17 個","238 個（14×17）","31 個（14+17）"],2,"外層 14 列、每列內層 17 欄，總數是相乘：14×17＝238，不是相加。"],
+["第一列第一格的分身，顏色效果和方向是？",["顏色 0、面向 90 度","顏色 0.8、面向 113 度","顏色 190.4、面向 90 度"],0,"先建立分身、之後才 +0.8 和右轉 23 度，所以第一格拿到的是還沒改變的 0 和 90 度；第二格才是 0.8 和 113 度。"],
+["一列織完後，如果忘記把 x 設回 -240，會怎樣？",["沒差，地毯一樣整齊","下一列從右邊外面開始，越織越偏右","地毯會上下顛倒"],1,"x 只會一直 +30，沒有設回 -240，下一列就從舞台右邊外面開始織。"]];
+let l1Sel=[-1,-1,-1],l1Locked=false;
+$("#l1-qs").innerHTML=L1Q.map((q,qi)=>`<div class="q"><p>預測 ${qi+1}：${q[0]}</p><div class="opts">${
+ q[1].map((o,oi)=>`<button class="opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div><p class="fb" id="l1-fb${qi}"></p></div>`).join("");
+$$("#l1-qs .opt").forEach(b=>b.onclick=()=>{if(l1Locked)return;const qi=+b.dataset.q;l1Sel[qi]=+b.dataset.o;
+ $$(`#l1-qs .opt[data-q="${qi}"]`).forEach(x=>x.classList.toggle("sel",x===b));});
+$("#l1-lock").onclick=()=>{if(l1Sel.some(s=>s<0)){$("#l1-fb").textContent="⚠️ 3 題都要先選一個預測，才能鎖定喔。";return;}
+ l1Locked=true;$$("#l1-qs .opt").forEach(b=>b.disabled=true);$("#l1-lock").disabled=true;$("#l1-play").disabled=false;
+ $("#l1-fb").textContent="🔒 預測已鎖定！按「播放織地毯」揭曉，看看你猜中幾題。";};
+let l1Tiles=[];spin($("#l1-canvas"),()=>l1Tiles);
+$("#l1-play").onclick=()=>{if(!l1Locked)return;$("#l1-play").disabled=true;
+ const all=weaveTiles();let i=0;l1Tiles=[];
+ const stepFor=n=>n===0?0:n<17?4:6;
+ const iv=setInterval(()=>{i=Math.min(all.length,i+17);l1Tiles=all.slice(0,i);
+  const row=Math.ceil(i/17),t=all[i-1];
+  $("#g-row").textContent=row;$("#g-col").textContent=17;$("#g-count").textContent=i;
+  $("#g-xy").textContent="-240, "+(-180+row*30);$("#g-color").textContent=(i*.8).toFixed(1);
+  $("#g-dir").textContent=((90+i*23-90)%360+90)+"°";
+  hotStep=i>=all.length?7:stepFor(i);drawArrow(hotStep);
+  if(i>=all.length){clearInterval(iv);$("#l1-play").disabled=false;
+   let score=0;L1Q.forEach((q,qi)=>{const ok=l1Sel[qi]===q[2];if(ok)score++;
+    $$(`#l1-qs .opt[data-q="${qi}"]`).forEach(x=>{if(+x.dataset.o===q[2])x.classList.add("right");
+     else if(+x.dataset.o===l1Sel[qi])x.classList.add("wrong");});
+    $("#l1-fb"+qi).textContent=(ok?"🎉 猜中了！":"💡 揭曉：")+q[3];});
+   $("#l1-fb").textContent=`揭曉完成：你猜中 ${score}/3 題。238 個分身全部織好，正在一起左轉飄揚！`;earn(0);}},260);};
+
+/* ---- 第2關 ---- */
+const PIECES=[
+["control","重複 14 次（外層：列）"],["control","　重複 17 次（內層：欄）"],
+["control","　　建立自己的分身"],["looks","　　顏色效果增加 0.8"],
+["motion","　　右轉 23 度"],["motion","　　x 改變 30"],
+["motion","　x 設為 -240（回到最左邊）"],["motion","　y 改變 30（往上一列）"]];
+let poolOrder=[5,2,7,0,4,1,6,3],assembled=[];
+function renderPieces(){
+ $("#pool").innerHTML=poolOrder.filter(i=>!assembled.includes(i)).map(i=>
+  `<div class="piece ${PIECES[i][0]}" data-i="${i}" draggable="false">${PIECES[i][1]}</div>`).join("")||'<p class="hint">積木都放進組裝區了。</p>';
+ $("#assembly").innerHTML=assembled.map((v,pos)=>
+  `<div class="piece ${PIECES[v][0]}" data-i="${v}" data-pos="${pos}"><span class="slot">${pos+1}</span>${PIECES[v][1]}</div>`).join("")||'<p class="hint">把積木拖到這裡，或點一下積木放進來。</p>';
+ bindPieces();}
+function bindPieces(){$$(".piece").forEach(el=>{let sx,sy,moved=false;
+ el.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;moved=false;el.setPointerCapture(e.pointerId);el.classList.add("dragging");});
+ el.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)moved=true;
+  if(!moved)return;const over=document.elementFromPoint(e.clientX,e.clientY);
+  const target=over&&over.closest?over.closest("#assembly .piece"):null;
+  if(target&&target!==el&&el.dataset.pos!==undefined){const from=+el.dataset.pos,to=+target.dataset.pos;
+   assembled.splice(to,0,assembled.splice(from,1)[0]);renderPieces();}});
+ el.addEventListener("pointerup",e=>{el.classList.remove("dragging");const i=+el.dataset.i;
+  const rect=$("#assembly").getBoundingClientRect();
+  const inAsm=e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom;
+  if(el.dataset.pos===undefined){if(!moved||inAsm){assembled.push(i);renderPieces();}}
+  else if(!moved&&e.detail===2){assembled.splice(+el.dataset.pos,1);renderPieces();}});
+ el.addEventListener("dblclick",()=>{if(el.dataset.pos!==undefined){assembled.splice(+el.dataset.pos,1);renderPieces();}});});}
+renderPieces();
+$("#l2-reset").onclick=()=>{assembled=[];$("#l2-run").disabled=true;$("#l2-fb").textContent="";renderPieces();};
+let l2Tiles=weaveTiles();spin($("#l2-canvas"),()=>l2Tiles);
+$("#l2-check").onclick=()=>{if(assembled.length<8){$("#l2-fb").textContent=`⚠️ 還差 ${8-assembled.length} 塊積木沒放進來。`;return;}
+ const ok=assembled.every((v,i)=>v===i);
+ if(ok){$("#l2-fb").textContent="🎉 順序正確！外層 14 列包住內層 17 欄，先建立分身、再改變顏色/方向/x，一列完換列。按「實跑驗證」看它織。";$("#l2-run").disabled=false;}
+ else{const firstBad=assembled.findIndex((v,i)=>v!==i);
+  $("#l2-fb").textContent=`💡 第 ${firstBad+1} 塊不太對。想想看：誰包住誰？分身要在改變之前還是之後建立？換列的兩塊要放在內層裡面還是外面？`;$("#l2-run").disabled=true;}};
+$("#l2-run").onclick=()=>{l2Tiles=weaveTiles({turn:+$("#turn-slider").value});earn(1);
+ $("#l2-fb").textContent="🧶 實跑完成：238 個分身織成地毯，正在飄揚。第 2 關徽章到手！再回答下面 2 題評量。";};
+const slider=$("#turn-slider");
+slider.oninput=()=>{const v=+slider.value;$("#turn-val").textContent=v+"°";
+ $("#g-turndiff").textContent=v+"°";$("#g-turnrow").textContent=(v*17)+"°";};
+$("#slider-run").onclick=()=>{l2Tiles=weaveTiles({turn:+slider.value});
+ $("#l2-fb").textContent=+slider.value===0?"角度 0 度：每個分身方向都一樣，地毯整齊但不「飄」——波浪感來自相鄰分身的方向差！"
+  :`用 ${slider.value} 度織好了。相鄰分身差 ${slider.value} 度，比較看看和 23 度的波浪感差在哪。`;};
+const L2Q=[
+["為什麼「x 設為 -240」要放在內層迴圈外面、外層裡面？",["因為積木太長放不進去","一列織完才需要回到最左邊；放進內層會每格都跳回左邊，疊成一條直線","放在哪裡都一樣"],1,"換列的動作一列只做一次，所以在內層外面；但每列都要做，所以還在外層裡面。"],
+["把內層 17 改成 34（欄數加倍），分身總數變成？",["255 個","476 個（14×34）","238 個不變"],1,"總數＝列×欄＝14×34＝476。注意 Scratch 分身上限約 300 個，超過的就建立不出來了！"]];
+let l2Done=[false,false];
+$("#l2-qs").innerHTML=L2Q.map((q,qi)=>`<div class="q"><p>評量 ${qi+1}：${q[0]}</p><div class="opts">${
+ q[1].map((o,oi)=>`<button class="opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div><p class="fb" id="l2-fb${qi}"></p></div>`).join("");
+$$("#l2-qs .opt").forEach(b=>b.onclick=()=>{const qi=+b.dataset.q,q=L2Q[qi],ok=+b.dataset.o===q[2];
+ $$(`#l2-qs .opt[data-q="${qi}"]`).forEach(x=>x.classList.remove("sel","right","wrong"));
+ b.classList.add(ok?"right":"wrong");if(ok)l2Done[qi]=true;
+ $("#l2-fb"+qi).textContent=(ok?"🎉 答對！":"💡 再想想。")+q[3];});
+
+/* ---- 第3關 ---- */
+const BUGS=[
+{title:"Bug 1：地毯越織越偏右",sym:"症狀：第一列正常，第二列開始整列往右跑，最後織到舞台外面去了。",
+ rows:[["一列織完：y 改變 30","一列織完：x 設為 -240，y 改變 30"],["（沒有把 x 設回來）","x 先回到最左邊，才往上一列"]],
+ opts:["把 y 改變 30 改成 y 改變 -30","換列時先 x 設為 -240，再 y 改變 30","把內層 17 改成 10"],ans:1,
+ why:"x 在內層一直 +30，換列時必須先設回 -240，下一列才會從最左邊開始。",
+ bug:{resetX:false},fix:{}},
+{title:"Bug 2：第一欄是空的",sym:"症狀：地毯整片往右移了一格，最左邊空出一欄，右邊還多出一格到舞台外。",
+ rows:[["x 改變 30 → 建立自己的分身","建立自己的分身 → x 改變 30"],["先移動、再複製","先在目前位置複製、再移動準備下一格"]],
+ opts:["先建立分身，再顏色 +0.8、右轉、x +30","把 x 改變 30 改成 x 改變 0","把起始 x 改成 -270"],ans:0,
+ why:"分身要複製「現在的位置」，所以先建立分身，之後的改變是留給下一個分身的。順序顛倒，整片就錯位一格。",
+ bug:{cloneFirst:false},fix:{}},
+{title:"Bug 3：織了半天，舞台一片黑",sym:"症狀：程式跑完了，舞台上什麼都看不到，地毯不見了！",
+ rows:[["本體隱藏；分身產生後（什麼都沒做）","本體隱藏；分身產生後：顯示"],["分身繼承了本體的「隱藏」","每個分身自己顯示出來"]],
+ opts:["把本體改成顯示就好","在「當分身產生」裡加「顯示」","把顏色效果改大一點"],ans:1,
+ why:"本體為了不擋住地毯而隱藏，分身會繼承隱藏狀態，所以每個分身產生時要自己「顯示」。只顯示本體的話，只會看到一格。",
+ bug:{show:false},fix:{}}];
+let bugDone=[false,false,false],bugTiles=weaveTiles();
+$("#bugs").innerHTML=BUGS.map((b,bi)=>`<div class="q"><p>${b.title}</p><p class="hint">${b.sym}</p>
+ <h3>🔍 先看對照：錯版 vs 對版（差異處標黃）</h3>
+ <table class="cmp"><tr><th class="bad">✗ 錯版</th><th class="good">✓ 對版</th></tr>
+ ${b.rows.map(r=>`<tr><td class="diff">${r[0]}</td><td class="diff">${r[1]}</td></tr>`).join("")}</table>
+ <div class="row"><button class="btn orange" data-bugplay="${bi}">▶ 播放 bug</button>
+ <button class="btn" data-fixplay="${bi}" disabled>▶ 播放修正版</button></div>
+ <p style="margin-top:12px">正確修法是？</p><div class="opts">
+ ${b.opts.map((o,oi)=>`<button class="opt" data-bug="${bi}" data-o="${oi}">${o}</button>`).join("")}</div>
+ <p class="fb" id="bug-fb${bi}"></p></div>`).join("")+
+ `<canvas class="stage" id="bug-canvas" width="960" height="720"></canvas>`;
+spin($("#bug-canvas"),()=>bugTiles);
+$$("[data-bugplay]").forEach(b=>b.onclick=()=>{bugTiles=weaveTiles(BUGS[+b.dataset.bugplay].bug);});
+$$("[data-fixplay]").forEach(b=>b.onclick=()=>{bugTiles=weaveTiles(BUGS[+b.dataset.fixplay].fix);});
+$$("#bugs .opt").forEach(b=>b.onclick=()=>{const bi=+b.dataset.bug,bug=BUGS[bi],ok=+b.dataset.o===bug.ans;
+ $$(`#bugs .opt[data-bug="${bi}"]`).forEach(x=>x.classList.remove("right","wrong"));
+ b.classList.add(ok?"right":"wrong");
+ $("#bug-fb"+bi).textContent=ok?("✅ 修好了！"+bug.why+" 按「播放修正版」對照看看。"):"❌ 這樣改治不好症狀。再對照錯版與對版的差異想一想。";
+ if(ok){bugDone[bi]=true;document.querySelector(`[data-fixplay="${bi}"]`).disabled=false;
+  if(bugDone.every(Boolean))earn(2);}});
+
+/* ---- 證書 ---- */
+$("#cert-btn").onclick=()=>{const nick=($("#nick").value.trim()||"小小織布師");
+ const cv=document.createElement("canvas");cv.width=1200;cv.height=850;const x=cv.getContext("2d");
+ x.fillStyle="#FDF7E1";x.fillRect(0,0,1200,850);x.strokeStyle="#33302a";x.lineWidth=10;x.strokeRect(30,30,1140,790);
+ x.fillStyle="#FFD35E";x.fillRect(30,30,1140,130);x.fillStyle="#33302a";x.textAlign="center";
+ x.font="900 64px 'Noto Sans TC',sans-serif";x.fillText("🏆 結業證書",600,118);
+ x.font="700 40px 'Noto Sans TC',sans-serif";x.fillText(nick,600,300);
+ x.font="400 34px 'Noto Sans TC',sans-serif";
+ x.fillText("完成了「飄揚地毯」三關 v1.0",600,390);
+ x.fillText("巢狀迴圈 14×17・分身排版・顏色效果與旋轉",600,460);
+ x.fillText("238 個分身織成的地毯，正在你手裡飄揚！",600,530);
+ x.font="700 30px 'Noto Sans TC',sans-serif";x.fillText(new Date().toLocaleDateString("zh-TW"),600,660);
+ x.fillText("🐸 蛙雞老師",600,740);
+ const a=document.createElement("a");a.download="飄揚地毯_結業證書_"+nick+".png";a.href=cv.toDataURL("image/png");a.click();};
+
+/* ---- sb3 下載（內嵌） ---- */
+const SB3_B64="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";
+function dlSb3(){const bin=atob(SB3_B64),arr=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+ const a=document.createElement("a");a.download="飄揚地毯.sb3";
+ a.href=URL.createObjectURL(new Blob([arr],{type:"application/octet-stream"}));a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+$("#sb3-dl").onclick=dlSb3;$("#sb3-dl2").onclick=dlSb3;
+</script>
+<!-- wave1-v1 第一波模板級：干擾積木/三星rubric/Extend Design→Invent/迷思標籤 -->
+<style id="wave1-style">
+.w1-tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.w1-tags span{background:#FFF3C4;border:2px solid #E8A13A;border-radius:999px;padding:4px 12px;font-weight:800;color:#6B4E12;font-size:.92rem}
+.w1-card{background:#FDF7E1;border:2px solid #FFD35E;border-radius:16px;padding:14px 16px;margin:14px 0;color:#3A2E12}
+.w1-card h3{margin:0 0 8px}
+.w1-pair{border-top:2px dashed #E8D9A8;padding:10px 0}
+.w1-pair:first-of-type{border-top:none}
+.w1-opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.w1-opts button{background:#fff;border:2px solid #6CA6FD;border-radius:12px;padding:8px 14px;font-weight:800;cursor:pointer;text-align:left}
+.w1-opts button.w1-ok{background:#DFF5D8;border-color:#2E9E5B}
+.w1-opts button.w1-no{background:#FFE1E1;border-color:#E05252}
+.w1-hint{background:#FFD35E;border:2px solid #E8A13A;border-radius:999px;padding:4px 14px;font-weight:900;cursor:pointer}
+.w1-msg{font-weight:700;margin-top:6px}
+.w1-rubric label{display:block;margin:8px 0;font-weight:700;cursor:pointer}
+.w1-stars{font-size:1.4rem;letter-spacing:4px}
+.w1-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.w1-two>div{background:#fff;border:2px solid #E8D9A8;border-radius:12px;padding:10px 12px}
+@media(max-width:640px){.w1-two{grid-template-columns:1fr}}
+</style>
+<script id="wave1-script">
+(function(){
+var D={"tags": ["五～六年級", "難度 ★★★★", "約 30–40 分鐘", "迷思 M-CLONE-04 先複製後改變、M-CLONE-05 分身繼承隱藏要顯示"], "pairs": [["第一格顏色要是 0、面向 90 度，順序是哪一個？", "建立分身 → 顏色 +0.8 → 右轉 23 → x +30", "顏色 +0.8 → 右轉 23 → 建立分身 → x +30", "先複製、後改變，改變留給下一格；先改變再複製，第一格就變色轉向。", "提示：改變是給剛生的分身，還是下一個？"], ["分身生出來卻看不見，缺了哪一塊？", "分身顯示（本體隱藏、分身要顯示）", "本體顯示（讓大家都看見）", "分身繼承本體的隱藏狀態，自己要「顯示」；本體顯示會多出一格突兀花紋。", "提示：織布機和織好的布，誰該被看見？"]], "rubric": ["能說出 14×17＝238 與先複製後改變的順序理由", "改角度/顏色增量/欄列數就能織新地毯，並注意 300 分身上限"], "extend": ["換成你自己的地毯花紋與角度，先猜右轉 0 度會怎樣，再驗證。", "為教室門口設計一張歡迎地毯動畫：空白鍵能換花紋，給同學試按並記錄他最喜歡哪一種。"]};
+function panel(n){
+  var re=new RegExp("(^|[-_])(panel|view|tab|page|level|lv|l|p)[-_]?((lv|l)[-_]?)?"+n+"($|[-_])","i");
+  var c=[].slice.call(document.querySelectorAll("[id]")).filter(function(e){
+    return e.tagName!=="BUTTON"&&re.test(e.id)&&e.textContent.length>30;});
+  c.sort(function(a,b){return b.textContent.length-a.textContent.length;});
+  return c[0]||null;
+}
+function heading(re){
+  var hs=[].slice.call(document.querySelectorAll("h1,h2,h3"));
+  for(var i=0;i<hs.length;i++){if(re.test(hs[i].textContent))return hs[i];}
+  return null;
+}
+function init(){
+  if(document.querySelector(".w1-tags"))return;
+  /* 4 迷思標籤＋年級/難度/時間 */
+  var h1=document.querySelector("h1");
+  if(h1){
+    var t=document.createElement("div");t.className="w1-tags";
+    t.innerHTML=D.tags.map(function(x){return "<span>"+x+"</span>";}).join("");
+    h1.insertAdjacentElement("afterend",t);
+  }
+  /* 1 干擾積木（成對選項＋分層提示） */
+  var card=document.createElement("div");card.className="w1-card";
+  var html="<h3>🧲 第 2 關加碼：干擾積木挑戰</h3><p>下面每題有一塊<strong>看似合理但錯誤</strong>的干擾積木。先想清楚再選，選錯可以看提示再試。</p>";
+  D.pairs.forEach(function(p,i){
+    var opts=(i%2===0)?[[p[1],1],[p[2],0]]:[[p[2],0],[p[1],1]];
+    html+='<div class="w1-pair"><strong>'+(i+1)+'. '+p[0]+'</strong><div class="w1-opts">'
+      +opts.map(function(o){return '<button type="button" data-ok="'+o[1]+'">'+o[0]+'</button>';}).join("")
+      +'</div><button type="button" class="w1-hint">💡 提示</button><div class="w1-msg"></div></div>';
+  });
+  card.innerHTML=html;
+  card.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+    var pair=b.closest(".w1-pair");if(!pair)return;
+    var idx=[].slice.call(card.querySelectorAll(".w1-pair")).indexOf(pair);
+    var msg=pair.querySelector(".w1-msg");
+    if(b.classList.contains("w1-hint")){msg.textContent=D.pairs[idx][4];return;}
+    if(b.dataset.ok==="1"){b.classList.add("w1-ok");msg.textContent="✅ 答對了！"+D.pairs[idx][3];}
+    else{b.classList.add("w1-no");msg.textContent="❌ 這是干擾積木。再想一想，或按提示。";}
+  });
+  var p2=panel(2);
+  if(p2)p2.appendChild(card);
+  else{var he=heading(/延伸|換一組倍率/);if(he)he.insertAdjacentElement("beforebegin",card);else document.body.appendChild(card);}
+  /* 3 Extend Design→Invent */
+  var ext=document.createElement("div");ext.className="w1-card";
+  ext.innerHTML="<h3>🚀 Extend 兩段挑戰：Design → Invent</h3><div class='w1-two'>"
+    +"<div><strong>🎨 Design（換自己主題）</strong><p>"+D.extend[0]+"</p></div>"
+    +"<div><strong>💡 Invent（依 brief 創作）</strong><p>"+D.extend[1]+"</p></div></div>"
+    +"<p>原延伸任務保留在下方，先做 Design 再挑戰 Invent。</p>";
+  var hh=heading(/延伸任務|延伸挑戰|換一組倍率/);
+  if(hh)hh.insertAdjacentElement("afterend",ext);
+  /* 2 三星 rubric */
+  var rub=document.createElement("div");rub.className="w1-card w1-rubric";
+  rub.innerHTML="<h3>⭐ 三星證書 rubric（自己勾）</h3><div class='w1-stars'>☆☆☆</div>"
+    +"<label><input type='checkbox'> ⭐ 一星・完成：三關都完成（看懂流程＋組裝＋除錯）</label>"
+    +"<label><input type='checkbox'> ⭐⭐ 二星・用對概念："+D.rubric[0]+"</label>"
+    +"<label><input type='checkbox'> ⭐⭐⭐ 三星・精簡可重用："+D.rubric[1]+"</label>"
+    +"<div class='w1-msg'></div>";
+  rub.addEventListener("change",function(){
+    var n=rub.querySelectorAll("input:checked").length;
+    rub.querySelector(".w1-stars").textContent="★★★".slice(0,n)+"☆☆☆".slice(0,3-n);
+    rub.querySelector(".w1-msg").textContent=n===3?"🏆 三星達成！把勾選結果截圖給老師看。":("已達成 "+n+" 星，繼續加油。");
+  });
+  var hc=heading(/結業證書|大師|徽章集滿/);
+  if(hc)hc.insertAdjacentElement("beforebegin",rub);
+  else{var ht=heading(/老師重點/);if(ht)ht.insertAdjacentElement("beforebegin",rub);else document.body.appendChild(rub);}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+setTimeout(init,800);
+})();
+</script>
+
+</body></html>

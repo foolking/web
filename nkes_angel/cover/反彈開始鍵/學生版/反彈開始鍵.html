@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>反彈開始鍵 三關 v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#FDF7E1;--yellow:#FFD35E;--blue:#6CA6FD;--ink:#3a2e1a;--card:#fffdf4;--orange:#FF8C1A;--green:#59C059;--purple:#9966FF;--pink:#FF6680;--red:#e5484d}
+body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:radial-gradient(#f3df9e 2.2px,transparent 2.3px);background-size:26px 26px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,textarea{font:inherit}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 40px}
+header{display:flex;gap:14px;align-items:center;margin:6px 0 14px}
+.mascot{width:86px;height:86px;flex:0 0 auto}
+h1{font-size:clamp(26px,6vw,42px);margin:0;font-weight:900;letter-spacing:.02em}
+.sub{margin:4px 0 0;font-size:16px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.badge{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:3px 3px 0 var(--ink)}
+.badge.earned{background:var(--yellow)}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+nav.tabs button{border:3px solid var(--ink);background:#fff;border-radius:16px;padding:8px 16px;font-weight:900;box-shadow:3px 3px 0 var(--ink)}
+nav.tabs button.on{background:var(--blue);color:#fff}
+.panel{display:none;background:var(--card);border:3px solid var(--ink);border-radius:24px;padding:18px;box-shadow:6px 6px 0 rgba(58,46,26,.85)}
+.panel.on{display:block}
+h2{margin:0 0 8px;font-size:24px}
+p{line-height:1.65}
+.stage{position:relative;background:linear-gradient(180deg,#bfe0ff,#eaf6ff 70%,#d9f2c8);border:3px solid var(--ink);border-radius:20px;min-height:320px;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:manipulation}
+.stage .ground{position:absolute;left:0;right:0;bottom:0;height:44px;background:#9ed67e;border-top:3px solid var(--ink)}
+.startbtn{position:relative;z-index:2;border:4px solid var(--ink);border-radius:999px;background:linear-gradient(180deg,#ffe27a,var(--yellow));color:var(--ink);font-weight:900;font-size:30px;padding:26px 58px;box-shadow:0 8px 0 var(--ink);transform-origin:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.vars{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.var{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font-weight:700}
+.var b{color:#c75100}
+.btn{display:inline-flex;align-items:center;min-height:44px;border:3px solid var(--ink);background:var(--yellow);color:var(--ink);border-radius:16px;padding:8px 18px;font-weight:900;text-decoration:none;box-shadow:3px 3px 0 var(--ink)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.ghost{background:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.hint{background:#fff3c4;border:3px dashed var(--ink);border-radius:16px;padding:10px 14px}
+.q{border:3px solid var(--ink);border-radius:18px;background:#fff;padding:14px;margin:14px 0}
+.q h3{margin:0 0 10px;font-size:18px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;border:3px solid var(--ink);background:#fff;border-radius:14px;padding:10px 14px;font-weight:700}
+.opt.right{background:#c9f2c0}
+.opt.wrong{background:#ffd2d2}
+.feedback{font-weight:700;min-height:1.4em}
+/* level1 */
+.mapwrap{position:relative}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:12px 56px}
+.map h3{margin:0 0 8px;text-align:center}
+.node,.blk{position:relative;border:3px solid var(--ink);border-radius:16px;padding:12px 12px 12px 46px;margin:0 0 12px;background:#fff;font-weight:700;line-height:1.5;cursor:pointer;transition:opacity .2s,transform .2s}
+.node{background:#eaf2ff}
+.blk{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.blk.var-b{background:#FF8C1A}.blk.look-b{background:var(--purple)}.blk.ctrl-b{background:#FFAB19}.blk.op-b{background:var(--green)}
+.num{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:#fff;color:var(--ink);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900;text-shadow:none}
+.mapwrap.dim .node,.mapwrap.dim .blk{opacity:.35}
+.mapwrap.dim .node.sel,.mapwrap.dim .blk.sel{opacity:1;transform:scale(1.03);outline:4px solid var(--pink)}
+#arrowSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
+/* level2 */
+.pool,.answer{min-height:120px;border:3px dashed var(--ink);border-radius:18px;background:#fff;padding:12px;margin:10px 0}
+.answer{background:#fff8dc}
+.dragblk{border:3px solid var(--ink);border-radius:14px;color:#fff;font-weight:700;padding:12px 14px;margin:0 0 10px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.dragblk:active{cursor:grabbing}
+.dragblk.ghosting{opacity:.35}
+#dragGhost{position:fixed;z-index:50;pointer-events:none;opacity:.92;box-shadow:5px 5px 0 rgba(0,0,0,.35)}
+input[type=range]{width:min(320px,70vw);height:36px}
+textarea{width:100%;border:3px solid var(--ink);border-radius:14px;padding:10px;background:#fff;min-height:76px}
+input[type=text]{border:3px solid var(--ink);border-radius:14px;padding:10px 14px;background:#fff;min-height:48px}
+.check{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:3px solid var(--ink);background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}
+.check .box{width:28px;height:28px;flex:0 0 auto;border:3px solid var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff}
+.check.done{background:#c9f2c0}
+iframe.board{width:100%;min-height:560px;border:3px solid var(--ink);border-radius:20px;background:#fff}
+footer{text-align:center;margin-top:22px}
+footer .mascot{width:64px;height:64px}
+canvas#cert{max-width:100%;border:3px solid var(--ink);border-radius:18px;background:#fff;display:none;margin-top:12px}
+@media(max-width:640px){
+  .map{gap:10px 34px}
+  .node,.blk{padding:10px 8px 10px 40px;font-size:14px}
+  .startbtn{font-size:24px;padding:22px 42px}
+  .mascot{width:64px;height:64px}
+  .panel{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg class="mascot" viewBox="0 0 120 120" role="img" aria-label="蛙雞吉祥物：青蛙戴雞頭帽，側邊斜戴小皇冠">
+    <ellipse cx="60" cy="78" rx="42" ry="34" fill="#7ed957" stroke="#3a2e1a" stroke-width="4"/>
+    <circle cx="42" cy="52" r="13" fill="#fff" stroke="#3a2e1a" stroke-width="4"/><circle cx="78" cy="52" r="13" fill="#fff" stroke="#3a2e1a" stroke-width="4"/>
+    <circle cx="42" cy="54" r="5" fill="#3a2e1a"/><circle cx="78" cy="54" r="5" fill="#3a2e1a"/>
+    <path d="M42 84 Q60 98 78 84" fill="none" stroke="#3a2e1a" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="30" cy="76" r="7" fill="#ffb3c1"/><circle cx="90" cy="76" r="7" fill="#ffb3c1"/>
+    <path d="M28 44 Q60 6 92 44 Q60 30 28 44Z" fill="#fff" stroke="#3a2e1a" stroke-width="4"/>
+    <circle cx="46" cy="24" r="9" fill="#ff5a5a" stroke="#3a2e1a" stroke-width="3"/><circle cx="62" cy="17" r="10" fill="#ff5a5a" stroke="#3a2e1a" stroke-width="3"/><circle cx="77" cy="24" r="9" fill="#ff5a5a" stroke="#3a2e1a" stroke-width="3"/>
+    <path d="M52 40 L60 50 L68 40 L64 56 L56 56Z" fill="#FFD35E" stroke="#3a2e1a" stroke-width="3"/>
+    <g transform="rotate(18 96 30)"><path d="M84 38 L86 22 L94 32 L100 20 L104 32 L110 24 L110 40Z" fill="#FFD35E" stroke="#3a2e1a" stroke-width="3"/></g>
+  </svg>
+  <div>
+    <h1>反彈開始鍵</h1>
+    <p class="sub">三關 v1.0・碰到就放大、離開就縮回，還會彈兩下！</p>
+    <div class="badges" aria-label="概念徽章">
+      <span class="badge" id="badge1">🏅 碰撞反彈</span>
+      <span class="badge" id="badge2">🏅 速度反轉</span>
+      <span class="badge" id="badge3">🏅 門檻</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="關卡">
+  <button data-tab="home" class="on">首頁舞台</button>
+  <button data-tab="lv1">第 1 關 看懂流程</button>
+  <button data-tab="lv2">第 2 關 組裝積木</button>
+  <button data-tab="lv3">第 3 關 除錯挑戰</button>
+  <button data-tab="extend">延伸任務</button>
+  <button data-tab="teacher">老師重點</button>
+</nav>
+
+<!-- HOME -->
+<section class="panel on" id="panel-home">
+  <h2>先玩玩看：把滑鼠（或手指）放到開始鍵上</h2>
+  <p>開始鍵起始大小 <b>200</b>。碰到滑鼠時，目標尺寸變 <b>280</b>、推力 <b>10</b>，它會衝過頭再彈回來；離開時目標回到 <b>200</b>、推力 <b>-10</b>。點下去還會閃一下亮度（35，停 0.12 秒）。</p>
+  <div class="stage" id="homeStage">
+    <button class="startbtn" id="homeBtn" aria-label="開始鍵">▶ START</button>
+    <div class="ground"></div>
+  </div>
+  <div class="vars">
+    <span class="var">大小 <b id="vSize">200</b></span>
+    <span class="var">_反彈速度 <b id="vSpeed">0</b></span>
+    <span class="var">目標尺寸 <b id="vTarget">200</b></span>
+    <span class="var">推力 <b id="vPush">-10</b></span>
+    <span class="var">碰到滑鼠？ <b id="vTouch">否</b></span>
+  </div>
+  <p class="hint">👀 觀察：它不是慢慢變大，而是「衝過頭 → 彈回來 → 再彈一下，越來越小」。這就是碰撞反彈。</p>
+  <div class="row">
+    <a class="btn" href="data:application/octet-stream;base64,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" download="反彈開始鍵.sb3">⬇ 下載 反彈開始鍵.sb3</a>
+    <a class="btn ghost" href="https://scratch.mit.edu/projects/1306754630/editor" target="_blank" rel="noopener">開啟原專案 Cover</a>
+    <button class="btn blue" data-goto="lv1">開始第 1 關 →</button>
+  </div>
+</section>
+
+<!-- LV1 -->
+<section class="panel" id="panel-lv1">
+  <h2>第 1 關：看懂流程</h2>
+  <p>自訂積木「碰撞反彈至目標推力」每一格（約 1/30 秒）跑一次下面 6 步。點左邊流程或右邊積木，看雙向箭頭連到對應的那一塊；也可以按「播放」一步一步走。</p>
+  <div class="row">
+    <button class="btn blue" id="playBtn">▶ 播放一步一步</button>
+    <span class="var">現在步驟 <b id="stepNow">—</b></span>
+  </div>
+  <div class="mapwrap" id="mapWrap">
+    <svg id="arrowSvg" aria-hidden="true">
+      <defs>
+        <marker id="ah1" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#FF6680"/></marker>
+        <marker id="ah2" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10,0 L0,5 L10,10Z" fill="#FF6680"/></marker>
+      </defs>
+      <path id="arrowPath" fill="none" stroke="#FF6680" stroke-width="4" stroke-linecap="round" marker-start="url(#ah2)" marker-end="url(#ah1)" style="display:none"/>
+    </svg>
+    <div class="map">
+      <div><h3>流程圖</h3><div id="flowCol"></div></div>
+      <div><h3>Scratch 積木</h3><div id="blkCol"></div></div>
+    </div>
+  </div>
+  <p class="hint">呼叫端：一直重複「如果碰到滑鼠 → 碰撞反彈（目標 280，推力 10），否則 → 碰撞反彈（目標 200，推力 -10）」。</p>
+
+  <div class="q" data-q="1">
+    <h3>預測 1：越過目標時，速度要乘上 -0.75。為什麼要有「負號」？</h3>
+    <button class="opt" data-ok="0">讓速度變成 0，停下來</button>
+    <button class="opt" data-ok="1">讓速度方向反過來，往回彈；0.75 讓它比來時慢一點</button>
+    <button class="opt" data-ok="0">讓大小變成負的</button>
+    <p class="feedback"></p>
+  </div>
+  <div class="q" data-q="2">
+    <h3>預測 2：推力 +10 和推力 -10 分別在做什麼？</h3>
+    <button class="opt" data-ok="1">+10 把大小往大推（目標 280），-10 把大小往小拉（目標 200）</button>
+    <button class="opt" data-ok="0">+10 是放大聲音，-10 是縮小聲音</button>
+    <button class="opt" data-ok="0">兩個都讓它變大，只是速度不同</button>
+    <p class="feedback"></p>
+  </div>
+  <div class="q" data-q="3">
+    <h3>預測 3：如果拿掉「|速度| &lt; 3 就把速度設為 0」這個門檻，會怎樣？</h3>
+    <button class="opt" data-ok="0">完全沒差，一樣會停</button>
+    <button class="opt" data-ok="0">按鈕會消失</button>
+    <button class="opt" data-ok="1">小小的反彈停不下來，一直微微抖動、永遠安靜不下來</button>
+    <p class="feedback"></p>
+  </div>
+  <div class="row"><button class="btn blue" data-goto="lv2">去第 2 關 →</button></div>
+</section>
+
+<!-- LV2 -->
+<section class="panel" id="panel-lv2">
+  <h2>第 2 關：組裝積木</h2>
+  <p>把「碰撞反彈」自訂積木的 6 塊積木拖到下面的組裝區，排成正確順序。拖不動也可以點一下積木放進去、再點一下拿回來；在組裝區裡拖動可以調順序。</p>
+  <h3>積木區</h3>
+  <div class="pool" id="pool"></div>
+  <h3>組裝區（由上到下執行）</h3>
+  <div class="answer" id="answer"></div>
+  <div class="row">
+    <button class="btn blue" id="checkBtn">檢查順序並實跑</button>
+    <button class="btn ghost" id="resetBtn">重新洗牌</button>
+  </div>
+  <p class="feedback" id="lv2Msg"></p>
+  <div class="stage" id="lv2Stage" style="min-height:240px">
+    <button class="startbtn" id="lv2Btn" aria-label="開始鍵預覽">▶ START</button>
+    <div class="ground"></div>
+  </div>
+  <div class="row">
+    <label for="pushRange"><b>推力大小</b> <span id="pushVal">10</span></label>
+    <input type="range" id="pushRange" min="2" max="24" step="1" value="10">
+    <span>把滑鼠放到上面按鈕上，拉拉看推力變大會怎樣</span>
+  </div>
+  <div class="q" data-q="4">
+    <h3>評量 1：推力從 10 改成 20，按鈕碰到滑鼠時會……</h3>
+    <button class="opt" data-ok="1">衝得更快、衝過頭更多，彈得更明顯</button>
+    <button class="opt" data-ok="0">變得更慢、更穩</button>
+    <button class="opt" data-ok="0">目標尺寸自動變成 400</button>
+    <p class="feedback"></p>
+  </div>
+  <div class="q" data-q="5">
+    <h3>評量 2：為什麼「大小 += 速度」要排在「速度 = 速度×0.9 + 推力」後面？</h3>
+    <button class="opt" data-ok="0">隨便排都可以，順序不重要</button>
+    <button class="opt" data-ok="1">要先算出這一格的新速度，才能用新速度改變大小</button>
+    <button class="opt" data-ok="0">因為橘色積木一定要在紫色前面</button>
+    <p class="feedback"></p>
+  </div>
+  <div class="row"><button class="btn blue" data-goto="lv3">去第 3 關 →</button></div>
+</section>
+
+<!-- LV3 -->
+<section class="panel" id="panel-lv3">
+  <h2>第 3 關：除錯挑戰</h2>
+  <p>三個按鈕都壞掉了。先按「看壞掉的樣子」，再選出正確的修法。</p>
+
+  <div class="q" data-bug="1">
+    <h3>Bug 1：按鈕碰到滑鼠就一直變大，衝過 280 還不停，越長越大！</h3>
+    <p>程式裡越過目標時寫的是「速度 = 0.75 × 速度」。</p>
+    <div class="row"><button class="btn ghost demo" data-demo="noflip">看壞掉的樣子</button></div>
+    <button class="opt" data-ok="1">改成「速度 = -0.75 × 速度」，加負號讓速度反轉往回彈</button>
+    <button class="opt" data-ok="0">把目標改成 500，讓它長到 500 再停</button>
+    <button class="opt" data-ok="0">把推力改成 0</button>
+    <p class="feedback"></p>
+  </div>
+
+  <div class="q" data-bug="2">
+    <h3>Bug 2：按鈕彈來彈去永遠不停，力氣一點都沒變小。</h3>
+    <p>程式裡寫的是「速度 = 速度 × 1 + 推力」。</p>
+    <div class="row"><button class="btn ghost demo" data-demo="nodamp">看壞掉的樣子</button></div>
+    <button class="opt" data-ok="0">把門檻 3 改成 30</button>
+    <button class="opt" data-ok="1">改回「速度 = 速度 × 0.9 + 推力」，每格留 9 成，慢慢衰減</button>
+    <button class="opt" data-ok="0">把起始大小改成 100</button>
+    <p class="feedback"></p>
+  </div>
+
+  <div class="q" data-bug="3">
+    <h3>Bug 3：滑鼠碰上去，按鈕反而縮小；滑鼠離開，它才變大，完全相反！</h3>
+    <p>程式裡寫的是「碰到滑鼠 → 目標 280，推力 -10」。</p>
+    <div class="row"><button class="btn ghost demo" data-demo="wrongdir">看壞掉的樣子</button></div>
+    <button class="opt" data-ok="0">把目標改成 200，推力維持 -10</button>
+    <button class="opt" data-ok="0">把 -0.75 改成 0.75</button>
+    <button class="opt" data-ok="1">改成「目標 280，推力 +10」：目標比現在大，推力就要是正的，方向一致</button>
+    <p class="feedback"></p>
+  </div>
+
+  <div class="stage" style="min-height:240px">
+    <button class="startbtn" id="lv3Btn" aria-label="除錯示範按鈕">▶ START</button>
+    <div class="ground"></div>
+  </div>
+  <p class="feedback" id="lv3Msg">示範舞台：按上面的「看壞掉的樣子」在這裡播放。</p>
+
+  <h2 style="margin-top:22px">結業證書</h2>
+  <p id="certHint">集滿 3 枚徽章後，輸入暱稱（不要寫真名）產生證書。</p>
+  <div class="row">
+    <input type="text" id="nick" placeholder="你的暱稱" maxlength="16" aria-label="暱稱">
+    <button class="btn" id="certBtn">產生證書</button>
+    <a class="btn blue" id="certDl" href="#" download="反彈開始鍵證書.png" style="display:none">⬇ 下載證書</a>
+  </div>
+  <canvas id="cert" width="1000" height="700"></canvas>
+</section>
+
+<!-- EXTEND -->
+<section class="panel" id="panel-extend">
+  <h2>延伸任務（選做，不擋證書）</h2>
+  <p>先猜、再驗證：打開下載的 sb3，改一個數字，看看跟你猜的一不一樣。</p>
+  <label for="guess"><b>我的猜想</b>（例如：把 -0.75 改成 -0.3，按鈕會……）</label>
+  <textarea id="guess" placeholder="先寫下猜想，再動手改"></textarea>
+  <div id="checks">
+    <button class="check" type="button"><span class="box"></span>把 -0.75 改成 -0.3 或 -0.95，比較彈的次數</button>
+    <button class="check" type="button"><span class="box"></span>把目標 280 改成 340，滑鼠碰上去有什麼不同？</button>
+    <button class="check" type="button"><span class="box"></span>把門檻 3 改成 0.5，按鈕安靜下來要多久？</button>
+    <button class="check" type="button"><span class="box"></span>寫下「實際發生什麼」，跟猜想對照</button>
+  </div>
+  <label for="actual"><b>實際發生什麼</b></label>
+  <textarea id="actual" placeholder="改完之後真的看到的結果"></textarea>
+</section>
+
+<!-- TEACHER -->
+<section class="panel" id="panel-teacher">
+  <h2>老師重點</h2>
+  <iframe class="board" id="teacherFrame" title="老師重點公布欄" src="https://muse.ai/s/lao-shi-zhong-dian-gong-bu-lan-hb8wamtxd6xfxn/Pfp-xTWABwDmzuadBHnBYUG9sVbIB_AQ2oNLFrQRS3E?unit=17#unit=17" loading="lazy"></iframe>
+</section>
+
+<footer>
+  <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+    <ellipse cx="60" cy="78" rx="42" ry="34" fill="#7ed957" stroke="#3a2e1a" stroke-width="4"/>
+    <circle cx="42" cy="52" r="13" fill="#fff" stroke="#3a2e1a" stroke-width="4"/><circle cx="78" cy="52" r="13" fill="#fff" stroke="#3a2e1a" stroke-width="4"/>
+    <circle cx="42" cy="54" r="5" fill="#3a2e1a"/><circle cx="78" cy="54" r="5" fill="#3a2e1a"/>
+    <path d="M42 84 Q60 98 78 84" fill="none" stroke="#3a2e1a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M28 44 Q60 6 92 44 Q60 30 28 44Z" fill="#fff" stroke="#3a2e1a" stroke-width="4"/>
+    <circle cx="46" cy="24" r="9" fill="#ff5a5a" stroke="#3a2e1a" stroke-width="3"/><circle cx="62" cy="17" r="10" fill="#ff5a5a" stroke="#3a2e1a" stroke-width="3"/><circle cx="77" cy="24" r="9" fill="#ff5a5a" stroke="#3a2e1a" stroke-width="3"/>
+    <g transform="rotate(18 96 30)"><path d="M84 38 L86 22 L94 32 L100 20 L104 32 L110 24 L110 40Z" fill="#FFD35E" stroke="#3a2e1a" stroke-width="3"/></g>
+  </svg>
+</footer>
+</div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+/* ---------- tabs ---------- */
+function gotoTab(name){
+  $$("nav.tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===name)});
+  $$(".panel").forEach(function(p){p.classList.toggle("on",p.id==="panel-"+name)});
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(name==="lv1")setTimeout(drawArrow,60);
+}
+$$("nav.tabs button").forEach(function(b){b.addEventListener("click",function(){gotoTab(b.dataset.tab)})});
+$$("[data-goto]").forEach(function(b){b.addEventListener("click",function(){gotoTab(b.dataset.goto)})});
+
+/* ---------- physics: faithful to original sb3 ----------
+   碰撞反彈至目標推力(目標尺寸, 推力):
+     速度 = 速度*0.9 + 推力
+     大小 += 速度
+     如果 (大小>目標) = (推力>0): 大小=目標; 速度=-0.75*速度; 如果 |速度|<3: 速度=0
+   呼叫: 碰滑鼠 -> (280,10); 否則 -> (200,-10); 起始大小 200            */
+function makeSim(opts){
+  opts=opts||{};
+  return {size:200,speed:0,target:200,push:-10,touch:false,
+    damp:(opts.damp!==undefined?opts.damp:0.9),
+    flip:(opts.flip!==undefined?opts.flip:-0.75),
+    gate:(opts.gate!==undefined?opts.gate:3),
+    step:function(){
+      this.speed=this.speed*this.damp+this.push;
+      this.size+=this.speed;
+      if((this.size>this.target)===(this.push>0)){
+        this.size=this.target;
+        this.speed=this.flip*this.speed;
+        if(Math.abs(this.speed)<this.gate)this.speed=0;
+      }
+    }};
+}
+function bindStage(btn,sim,getParams,onTick){
+  var timer=setInterval(function(){
+    var p=getParams();sim.target=p.target;sim.push=p.push;sim.touch=p.touch;
+    sim.step();
+    var s=Math.max(40,Math.min(420,sim.size))/200;
+    btn.style.transform="scale("+s.toFixed(3)+")";
+    if(onTick)onTick(sim);
+  },33);
+  return timer;
+}
+function hoverState(el){
+  var st={on:false};
+  el.addEventListener("pointerenter",function(){st.on=true});
+  el.addEventListener("pointerleave",function(){st.on=false});
+  el.addEventListener("pointerdown",function(){st.on=true});
+  return st;
+}
+/* pop sound + brightness flash (click: 亮度35, 等0.12秒, 亮度0) */
+var audioCtx=null;
+function pop(){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type="sine";o.frequency.setValueAtTime(620,audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(980,audioCtx.currentTime+0.09);
+    g.gain.setValueAtTime(0.18,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.12);
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.13);
+  }catch(e){}
+}
+function flash(btn){
+  btn.style.filter="brightness(1.35)";
+  setTimeout(function(){btn.style.filter=""},120);
+}
+
+/* home stage */
+var homeSim=makeSim(),homeHover=hoverState($("#homeBtn"));
+bindStage($("#homeBtn"),homeSim,function(){
+  return homeHover.on?{target:280,push:10,touch:true}:{target:200,push:-10,touch:false};
+},function(sim){
+  $("#vSize").textContent=Math.round(sim.size);
+  $("#vSpeed").textContent=sim.speed.toFixed(1);
+  $("#vTarget").textContent=sim.target;
+  $("#vPush").textContent=sim.push;
+  $("#vTouch").textContent=sim.touch?"是":"否";
+});
+$("#homeBtn").addEventListener("click",function(){pop();flash($("#homeBtn"))});
+
+/* ---------- badges / questions ---------- */
+var earned={1:false,2:false,3:false};
+var solved={};
+function earn(n){
+  if(earned[n])return;earned[n]=true;
+  $("#badge"+n).classList.add("earned");
+  $("#badge"+n).textContent="★ "+$("#badge"+n).textContent.replace("🏅 ","");
+  if(earned[1]&&earned[2]&&earned[3])$("#certHint").textContent="三枚徽章集滿了！輸入暱稱（不要寫真名）產生證書。";
+}
+function checkLevel(){
+  if(solved[1]&&solved[2]&&solved[3])earn(1);
+  if(solved[4]&&solved[5]&&window.__assembled)earn(2);
+  if(solved["bug1"]&&solved["bug2"]&&solved["bug3"])earn(3);
+}
+$$(".q").forEach(function(q){
+  var key=q.dataset.q?(""+q.dataset.q):("bug"+q.dataset.bug);
+  q.querySelectorAll(".opt").forEach(function(opt){
+    opt.addEventListener("click",function(){
+      var ok=opt.dataset.ok==="1";
+      q.querySelectorAll(".opt").forEach(function(o){o.classList.remove("right","wrong")});
+      opt.classList.add(ok?"right":"wrong");
+      var fb=q.querySelector(".feedback");
+      if(ok){solved[key]=true;fb.textContent="✅ 答對了！"+explain(key);}
+      else{fb.textContent="🤔 再想想看，回到舞台觀察一次。";}
+      checkLevel();
+    });
+  });
+});
+function explain(key){
+  return {
+    "1":"負號把方向反過來，0.75 讓反彈比來時弱，所以越彈越小。",
+    "2":"推力方向要跟目標一致：想變大用正推力，想變小用負推力。",
+    "3":"門檻是「夠小就停」的煞車，拿掉就會一直微微抖。",
+    "4":"推力越大，每格加速越多，衝過頭也越多。",
+    "5":"先算速度、再用速度改大小，順序就是因果。",
+    "bug1":"沒有負號，速度方向不反轉，就一路衝過頭。",
+    "bug2":"×0.9 是衰減：每格留 9 成，彈跳才會慢慢變小。",
+    "bug3":"目標 280 比現在大，推力卻是負的，方向相反所以縮小。"
+  }[key]||"";
+}
+
+/* ---------- level 1 map ---------- */
+var steps=[
+  {flow:"先算新速度：舊速度留 9 成，再加推力",blk:"將 _反彈速度 設為 (_反彈速度 × 0.9) + 推力",cls:"var-b"},
+  {flow:"用新速度改變大小",blk:"大小增加 _反彈速度",cls:"look-b"},
+  {flow:"越過目標了嗎？（大小>目標）要和（推力>0）同真同假",blk:"如果 <(大小 > 目標尺寸) = (推力 > 0)> 那麼",cls:"ctrl-b"},
+  {flow:"把大小拉回目標，不讓它跑太遠",blk:"大小設為 目標尺寸",cls:"look-b"},
+  {flow:"速度反轉並變弱：乘上 -0.75",blk:"將 _反彈速度 設為 -0.75 × _反彈速度",cls:"var-b"},
+  {flow:"速度夠小（|速度|<3）就停下來",blk:"如果 <|_反彈速度| < 3> 那麼 將 _反彈速度 設為 0",cls:"op-b"}
+];
+var flowCol=$("#flowCol"),blkCol=$("#blkCol"),selected=-1;
+steps.forEach(function(s,i){
+  var n=document.createElement("div");n.className="node";n.dataset.i=i;
+  n.innerHTML='<span class="num">'+(i+1)+'</span>'+s.flow;
+  var b=document.createElement("div");b.className="blk "+s.cls;b.dataset.i=i;
+  b.innerHTML='<span class="num">'+(i+1)+'</span>'+s.blk;
+  [n,b].forEach(function(el){
+    el.addEventListener("click",function(){selectStep(i)});
+    el.addEventListener("mouseenter",function(){selectStep(i)});
+  });
+  flowCol.appendChild(n);blkCol.appendChild(b);
+});
+function selectStep(i){
+  selected=i;
+  $("#mapWrap").classList.add("dim");
+  $$("#flowCol .node, #blkCol .blk").forEach(function(el){
+    el.classList.toggle("sel",+el.dataset.i===i);
+  });
+  $("#stepNow").textContent=(i+1)+" / 6";
+  drawArrow();
+}
+function drawArrow(){
+  var path=$("#arrowPath");
+  if(selected<0||!$("#panel-lv1").classList.contains("on")){path.style.display="none";return}
+  var wrap=$("#mapWrap").getBoundingClientRect();
+  var a=flowCol.children[selected].getBoundingClientRect();
+  var b=blkCol.children[selected].getBoundingClientRect();
+  var x1=a.right-wrap.left,y1=a.top-wrap.top+a.height/2;
+  var x2=b.left-wrap.left,y2=b.top-wrap.top+b.height/2;
+  var mx=(x1+x2)/2;
+  path.setAttribute("d","M"+(x1+4)+","+y1+" C"+mx+","+y1+" "+mx+","+y2+" "+(x2-4)+","+y2);
+  path.style.display="";
+}
+window.addEventListener("resize",drawArrow);
+var playing=false;
+$("#playBtn").addEventListener("click",function(){
+  if(playing)return;playing=true;
+  var i=0;
+  (function next(){
+    if(i>=steps.length){playing=false;$("#stepNow").textContent="完成！再跑一格就重複這 6 步";return}
+    selectStep(i);i++;setTimeout(next,1100);
+  })();
+});
+
+/* ---------- level 2 assembly ---------- */
+var order=[0,1,2,3,4,5];
+var pool=$("#pool"),answer=$("#answer");
+function shuffled(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function buildPool(){
+  pool.innerHTML="";answer.innerHTML="";
+  var idx=shuffled(order);
+  if(idx.join()===order.join())idx.reverse();
+  idx.forEach(function(i){
+    var d=document.createElement("div");
+    d.className="dragblk "+steps[i].cls.replace("var-b","").trim();
+    d.style.background={ "var-b":"#FF8C1A","look-b":"#9966FF","ctrl-b":"#FFAB19","op-b":"#59C059"}[steps[i].cls];
+    d.dataset.i=i;d.textContent=steps[i].blk;
+    pool.appendChild(d);makeDraggable(d);
+  });
+}
+function makeDraggable(el){
+  el.addEventListener("pointerdown",function(ev){
+    ev.preventDefault();
+    var startX=ev.clientX,startY=ev.clientY,moved=false,ghost=null;
+    var rect=el.getBoundingClientRect();
+    function move(e){
+      if(!moved&&Math.hypot(e.clientX-startX,e.clientY-startY)>8){
+        moved=true;el.classList.add("ghosting");
+        ghost=el.cloneNode(true);ghost.id="dragGhost";
+        ghost.style.width=rect.width+"px";document.body.appendChild(ghost);
+      }
+      if(ghost){ghost.style.left=(e.clientX-rect.width/2)+"px";ghost.style.top=(e.clientY-24)+"px"}
+    }
+    function up(e){
+      document.removeEventListener("pointermove",move);
+      document.removeEventListener("pointerup",up);
+      el.classList.remove("ghosting");
+      if(ghost)ghost.remove();
+      if(!moved){ /* tap: toggle pool <-> answer */
+        (el.parentNode===pool?answer:pool).appendChild(el);
+        return;
+      }
+      var ar=answer.getBoundingClientRect(),pr=pool.getBoundingClientRect();
+      if(e.clientY>=ar.top-10&&e.clientY<=ar.bottom+30&&e.clientX>=ar.left-10&&e.clientX<=ar.right+10){
+        var siblings=Array.prototype.slice.call(answer.children).filter(function(c){return c!==el});
+        var before=null;
+        for(var k=0;k<siblings.length;k++){
+          var r=siblings[k].getBoundingClientRect();
+          if(e.clientY<r.top+r.height/2){before=siblings[k];break}
+        }
+        if(before)answer.insertBefore(el,before);else answer.appendChild(el);
+      }else if(e.clientY>=pr.top-10&&e.clientY<=pr.bottom+30){
+        pool.appendChild(el);
+      }
+    }
+    document.addEventListener("pointermove",move);
+    document.addEventListener("pointerup",up);
+  });
+}
+buildPool();
+$("#resetBtn").addEventListener("click",function(){buildPool();$("#lv2Msg").textContent=""});
+$("#checkBtn").addEventListener("click",function(){
+  var got=Array.prototype.slice.call(answer.children).map(function(c){return +c.dataset.i});
+  var msg=$("#lv2Msg");
+  if(got.length<6){msg.textContent="還差 "+(6-got.length)+" 塊積木沒放進組裝區。";return}
+  if(got.join()===order.join()){
+    window.__assembled=true;
+    msg.textContent="🎉 順序正確！把滑鼠放到下面按鈕上，看它用你組的程式反彈。再回答下面 2 題拿徽章。";
+    lv2Sim.size=200;lv2Sim.speed=0;
+  }else{
+    var firstWrong=0;while(got[firstWrong]===order[firstWrong])firstWrong++;
+    msg.textContent="🤔 第 "+(firstWrong+1)+" 塊放錯了。想想：這一格應該先做什麼？（提示回第 1 關看編號順序）";
+  }
+  checkLevel();
+});
+var lv2Sim=makeSim(),lv2Hover=hoverState($("#lv2Btn"));
+bindStage($("#lv2Btn"),lv2Sim,function(){
+  var p=+$("#pushRange").value;
+  return lv2Hover.on?{target:280,push:p,touch:true}:{target:200,push:-p,touch:false};
+});
+$("#pushRange").addEventListener("input",function(){$("#pushVal").textContent=this.value});
+$("#lv2Btn").addEventListener("click",function(){pop();flash($("#lv2Btn"))});
+
+/* ---------- level 3 demos ---------- */
+var lv3Sim=makeSim(),lv3Mode=null,lv3Until=0;
+$$(".demo").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    lv3Mode=btn.dataset.demo;lv3Until=Date.now()+5000;
+    lv3Sim=makeSim(
+      lv3Mode==="noflip"?{flip:0.75}:
+      lv3Mode==="nodamp"?{damp:1}:{}
+    );
+    /* rebind sim reference */
+    lv3BtnSimSwap();
+    $("#lv3Msg").textContent={
+      noflip:"Bug 1 示範中：速度沒反轉，按鈕衝過 280 一直長大……",
+      nodamp:"Bug 2 示範中：沒有 ×0.9 衰減，彈跳力氣不變小……",
+      wrongdir:"Bug 3 示範中：目標 280 但推力 -10，方向相反，按鈕反而縮小……"
+    }[lv3Mode];
+  });
+});
+/* lv3 interval uses a swappable sim */
+var lv3Timer=null;
+function lv3BtnSimSwap(){
+  if(lv3Timer)clearInterval(lv3Timer);
+  lv3Timer=setInterval(function(){
+    var p=(Date.now()>lv3Until)?{target:200,push:-10}:
+      (lv3Mode==="wrongdir"?{target:280,push:-10}:{target:280,push:10});
+    lv3Sim.target=p.target;lv3Sim.push=p.push;lv3Sim.step();
+    var s=Math.max(40,Math.min(420,lv3Sim.size))/200;
+    $("#lv3Btn").style.transform="scale("+s.toFixed(3)+")";
+  },33);
+}
+lv3BtnSimSwap();
+$("#lv3Btn").addEventListener("click",function(){pop();flash($("#lv3Btn"))});
+
+/* ---------- extend checks ---------- */
+$$("#checks .check").forEach(function(c){
+  c.addEventListener("click",function(){
+    c.classList.toggle("done");
+    c.querySelector(".box").textContent=c.classList.contains("done")?"✓":"";
+  });
+});
+
+/* ---------- certificate ---------- */
+$("#certBtn").addEventListener("click",function(){
+  var nick=$("#nick").value.trim()||"小小程式設計師";
+  var cv=$("#cert"),ctx=cv.getContext("2d");
+  cv.style.display="block";
+  ctx.fillStyle="#FDF7E1";ctx.fillRect(0,0,1000,700);
+  ctx.strokeStyle="#3a2e1a";ctx.lineWidth=10;ctx.strokeRect(24,24,952,652);
+  ctx.fillStyle="#FFD35E";ctx.beginPath();ctx.arc(500,150,74,0,7);ctx.fill();
+  ctx.lineWidth=6;ctx.stroke();
+  ctx.fillStyle="#3a2e1a";ctx.textAlign="center";
+  ctx.font="900 54px 'Noto Sans TC',sans-serif";
+  ctx.fillText("🏅 結業證書",500,168);
+  ctx.font="700 34px 'Noto Sans TC',sans-serif";
+  ctx.fillText(nick,500,300);
+  ctx.font="400 28px 'Noto Sans TC',sans-serif";
+  ctx.fillText("完成了「反彈開始鍵」三關挑戰",500,362);
+  ctx.fillText("碰撞反彈・速度反轉・門檻",500,414);
+  ctx.font="700 26px 'Noto Sans TC',sans-serif";
+  ctx.fillText("速度 = 速度 × 0.9 + 推力，越過目標就 × -0.75 彈回來！",500,486);
+  var d=new Date();
+  ctx.font="400 24px 'Noto Sans TC',sans-serif";
+  ctx.fillText(d.getFullYear()+" / "+(d.getMonth()+1)+" / "+d.getDate(),500,580);
+  /* frog mascot */
+  ctx.fillStyle="#7ed957";ctx.beginPath();ctx.ellipse(140,560,58,46,0,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(118,522,17,0,7);ctx.arc(162,522,17,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#3a2e1a";ctx.beginPath();ctx.arc(118,524,6,0,7);ctx.arc(162,524,6,0,7);ctx.fill();
+  ctx.fillStyle="#ff5a5a";ctx.beginPath();ctx.arc(122,492,13,0,7);ctx.arc(144,484,14,0,7);ctx.arc(164,492,13,0,7);ctx.fill();ctx.stroke();
+  var dl=$("#certDl");dl.href=cv.toDataURL("image/png");dl.style.display="inline-flex";
+});
+
+/* ---------- teacher board height ---------- */
+window.addEventListener("message",function(e){
+  if(e.data&&e.data.type==="teacher-board-height"&&typeof e.data.height==="number"){
+    $("#teacherFrame").style.height=Math.max(420,e.data.height)+"px";
+  }
+});
+</script>
+
+<!-- lab3-cover-v1 實驗室三改：預測鎖定/錯對對照/數值即時儀表 -->
+<style id="lab3-style">
+.lab3-bar{background:#FFF3C4;border:2px dashed #E8A13A;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:700;color:#6B4E12}
+.lab3-bar button{background:#FFD35E;border:2px solid #E8A13A;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer;margin-left:8px}
+.lab3-why{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lab3-why input{flex:1;min-width:200px;padding:8px 12px;border:2px solid #6CA6FD;border-radius:10px;font-size:1rem}
+.lab3-locked{outline:3px solid #E8A13A!important;outline-offset:2px}
+.lab3-compare{background:#FDF7E1;border:2px solid #FFD35E;border-radius:16px;padding:12px 14px;margin:12px 0}
+.lab3-compare h3{margin:0 0 8px}
+.lab3-compare table{width:100%;border-collapse:collapse}
+.lab3-compare th,.lab3-compare td{border:1px solid #E8D9A8;padding:8px;text-align:left;vertical-align:top;width:50%}
+.lab3-compare th.bad{background:#FFE1E1}.lab3-compare th.good{background:#DFF5D8}
+.lab3-compare mark{background:#FFD35E;padding:0 3px;border-radius:4px}
+.lab3-meter{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle}
+.lab3-meter .track{width:110px;height:14px;background:#EFE6CC;border:1px solid #D9C98A;border-radius:999px;overflow:hidden}
+.lab3-meter .fill{height:100%;background:linear-gradient(90deg,#6CA6FD,#FFD35E);width:0%}
+.lab3-meter .val{font-weight:900;min-width:3.2em}
+@media(max-width:640px){.lab3-compare th,.lab3-compare td{display:block;width:auto}}
+</style>
+<script id="lab3-script">
+(function(){
+var ROWS=[["越過目標時速度不反轉 → 一直衝過頭", "越過目標：大小設目標、速度 <mark>× -0.75</mark> 反方向彈回"], ["速度不衰減 → 彈來彈去停不下來", "速度 = 速度<mark>×0.9</mark> + 推力，越彈越小"], ["目標 280 卻給推力 -10 → 方向互相打架", "碰滑鼠目標 280 推力 <mark>+10</mark>；離開目標 200 推力 <mark>-10</mark>"]];
+function panel(n){
+  var re=new RegExp("(^|[-_])(panel|view|tab|page|level|lv|l|p)[-_]?((lv|l)[-_]?)?" + n + "($|[-_])","i");
+  var c=[].slice.call(document.querySelectorAll("[id]")).filter(function(e){
+    return e.tagName!=="BUTTON" && re.test(e.id) && e.textContent.length>30;});
+  c.sort(function(a,b){return b.textContent.length-a.textContent.length;});
+  return c[0]||null;
+}
+/* 3 數值即時儀表 */
+function meters(){
+  var p2=panel(2), list=p2?[].slice.call(p2.querySelectorAll('input[type="range"]')):[];
+  if(!list.length) list=[].slice.call(document.querySelectorAll('input[type="range"]'));
+  list.forEach(function(r){
+    if(r.dataset.lab3)return; r.dataset.lab3="1";
+    var m=document.createElement("span"); m.className="lab3-meter";
+    m.innerHTML='<span class="track"><span class="fill" style="display:block"></span></span><span class="val"></span>';
+    r.insertAdjacentElement("afterend",m);
+    var fill=m.querySelector(".fill"), val=m.querySelector(".val");
+    function upd(){var min=parseFloat(r.min||0),max=parseFloat(r.max||100),v=parseFloat(r.value);
+      var pct=max>min?Math.max(0,Math.min(100,(v-min)/(max-min)*100)):0;
+      fill.style.width=pct+"%"; val.textContent=r.value;}
+    r.addEventListener("input",upd); r.addEventListener("change",upd);
+    setInterval(upd,600); upd();
+  });
+}
+/* 2 錯誤/正確對照 */
+function compare(){
+  var p3=panel(3); if(!p3||p3.querySelector(".lab3-compare"))return;
+  var d=document.createElement("div"); d.className="lab3-compare";
+  var rows=ROWS.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>";}).join("");
+  d.innerHTML="<h3>🔍 先看對照：錯版 vs 對版（差異處已標黃）</h3><table><tr><th class='bad'>✗ 錯版</th><th class='good'>✓ 對版</th></tr>"+rows+"</table><p>看完對照，再往下做除錯題。</p>";
+  var h=p3.querySelector("h1,h2,h3");
+  if(h) h.insertAdjacentElement("afterend",d); else p3.insertBefore(d,p3.firstChild);
+}
+/* 1 預測鎖定 */
+var bypass=false;
+document.addEventListener("click",function(e){
+  if(bypass) return;
+  var b=e.target.closest?e.target.closest("button"):null; if(!b) return;
+  var p1=panel(1); if(!p1||!p1.contains(b)) return;
+  if(b.closest(".lab3-bar,.lab3-compare")) return;
+  var idc=(b.id+" "+b.className);
+  if(/play|flow|clear|step|goto|tab|reset|next|prev/i.test(idc)) return;
+  if(b.hasAttribute("data-step")||b.hasAttribute("data-goto")||b.hasAttribute("data-tab")||b.hasAttribute("data-view")||b.hasAttribute("data-page")||b.hasAttribute("data-panel")) return;
+  if(/播放|清除|下一步|上一步/.test(b.textContent)) return;
+  var quiz=b.closest('[id*="quiz" i],[class*="quiz" i],[id*="Quiz"],[class*="opt" i],[class*="choice" i]');
+  var isOpt=b.hasAttribute("data-ok")||quiz||/opt|choice|answer/i.test(b.className);
+  if(!isOpt) return;
+  if(/correct|wrong|right|bad|done|selected/i.test(b.className)&&b.disabled) return;
+  e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  var group=[].slice.call(b.parentElement.querySelectorAll("button")).filter(function(x){return !x.closest(".lab3-bar");});
+  if(group.length<2) group=[b];
+  group.forEach(function(x){x.disabled=true;});
+  b.classList.add("lab3-locked");
+  var bar=document.createElement("div"); bar.className="lab3-bar";
+  bar.innerHTML="🔒 已鎖定你的預測：「"+b.textContent.trim().slice(0,60)+"」想好了才揭曉。";
+  var reveal=document.createElement("button"); reveal.type="button"; reveal.textContent="揭曉答案 ▶";
+  bar.appendChild(reveal);
+  (b.parentElement||p1).insertAdjacentElement("afterend",bar);
+  reveal.addEventListener("click",function(){
+    reveal.remove(); bypass=true; b.disabled=false; b.click(); bypass=false;
+    group.forEach(function(x){x.disabled=true;});
+    setTimeout(function(){
+      var okAttr=b.getAttribute("data-ok");
+      var scope=(quiz||b.parentElement||p1).textContent;
+      var wrong=(okAttr==="0"||okAttr==="false")||/wrong|bad|incorrect/i.test(b.className)||(/不對|再想|答錯|❌|✗|✘/.test(scope)&&!/答對|正確/.test(scope));
+      if(okAttr==="1"||okAttr==="true") wrong=false;
+      if(wrong){
+        var w=document.createElement("div"); w.className="lab3-why";
+        w.innerHTML="<span>猜錯了沒關係，寫一句「為什麼」：</span>";
+        var inp=document.createElement("input"); inp.type="text"; inp.placeholder="我原本以為……，其實是因為……";
+        var save=document.createElement("button"); save.type="button"; save.textContent="記錄並重新預測";
+        w.appendChild(inp); w.appendChild(save); bar.appendChild(w); inp.focus();
+        save.addEventListener("click",function(){
+          if(!inp.value.trim()){inp.focus();inp.placeholder="先寫一句為什麼，再重新預測喔";return;}
+          bar.innerHTML="📝 已記錄你的為什麼：「"+inp.value.trim().slice(0,80)+"」現在可以重新預測。";
+          group.forEach(function(x){x.disabled=false;x.classList.remove("lab3-locked");});
+        });
+      }else{
+        bar.innerHTML="🎉 揭曉：你的預測鎖定完成。";
+      }
+    },400);
+  });
+},true);
+function init(){meters();compare();}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+setTimeout(init,800);
+})();
+</script>
+
+
+<!-- wave1-cover-v1 第一波：干擾積木/三星rubric/Extend Design→Invent/迷思標籤年級難度時間 -->
+<style id="wave1-style">
+.wave1-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px auto 4px;max-width:900px}
+.wave1-chip{background:#FFF3D6;border:2px solid #E8C87A;border-radius:999px;padding:4px 14px;font-weight:900;font-size:14px;color:#6B4E12}
+.wave1-chip.tag{background:#E7F0FF;border-color:#6CA6FD;color:#12365E;cursor:help}
+.wave1-distractor{outline:2px dashed rgba(67,48,27,.45);outline-offset:1px}
+.wave1-distractor.tried{opacity:.55}
+.wave1-fb{max-width:760px;margin:10px auto;background:#FDECEA;border:2.5px dashed #D92D20;border-radius:16px;padding:10px 16px;font-weight:700;line-height:1.65;color:#7A1F1A}
+.wave1-box{max-width:980px;margin:18px auto;background:#FFFDF4;border:3px solid #FFD35E;border-radius:24px;box-shadow:0 6px 0 rgba(214,178,94,.35);padding:18px;text-align:left}
+.wave1-box h2{margin:2px 0 6px}
+.wave1-stars{font-size:34px;letter-spacing:6px;color:#D9C98A}
+.wave1-stars .on{color:#FFB020}
+.wave1-rubric{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.wave1-rubric label{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:2.5px solid #EBD9A8;border-radius:14px;padding:10px 14px;font-weight:700;line-height:1.6;cursor:pointer}
+.wave1-rubric input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#2F9E44}
+.wave1-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:720px){.wave1-cols{grid-template-columns:1fr}}
+.wave1-card{background:#FFF8E6;border:2.5px solid #EBD9A8;border-radius:18px;padding:14px 16px;line-height:1.7}
+.wave1-card h3{margin:0 0 6px}
+.wave1-card textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:15.5px;border:2px solid #EBD9A8;border-radius:12px;padding:9px 12px;background:#fff;color:inherit}
+.wave1-note{color:#7A6248;font-size:14.5px;line-height:1.65}
+</style>
+<script id="wave1-script">
+(function(){
+var D={"slug": "fan-dan-kai-shi", "grade": "4–5 年級", "diff": "★★☆☆ 中等", "time": "約 20 分鐘", "tags": [["M-反彈-01", "越界要反轉速度"], ["M-方向-01", "推力正負看目標"]], "distr": [["大小 設為 280（碰到就直接變大）", "直接跳到 280 沒有衝過頭、也沒有彈回來，就不是反彈了。", "配對想一想：靠推力＋速度慢慢衝，越過目標再彈回。"], ["推力 設為 10（離開時也用 +10）", "離開時目標是 200，推力還往外推，方向互相打架。", "配對想一想：碰到目標 280 推力 +10；離開目標 200 推力 -10。"]], "star2": "能說出速度 ×-0.75 在越界那一刻做了什麼", "star3": "換起始／目標尺寸只改數字就能重用", "design": "換成你自己的開始鍵造型與尺寸，推力大小自己調出喜歡的彈感。", "invent": "為班級抽籤程式做一顆開始鍵：限制是連點兩次不能壞掉、離開要自己縮回。同儕回饋 2 分鐘：1 亮點、1 建議。"};
+var KEY="wave1-cover-"+D.slug;
+function store(k,v){try{if(v===undefined)return localStorage.getItem(KEY+"-"+k);localStorage.setItem(KEY+"-"+k,v);}catch(e){return null;}}
+/* 4 迷思標籤＋年級/難度/時間 */
+function meta(){
+  if(document.querySelector(".wave1-meta"))return;
+  var h=document.querySelector("h1"); if(!h)return;
+  var bar=document.createElement("div"); bar.className="wave1-meta"; bar.setAttribute("data-wave1","meta");
+  var chips=["🎒 "+D.grade,"🧩 難度 "+D.diff,"⏱ "+D.time];
+  chips.forEach(function(c){var s=document.createElement("span");s.className="wave1-chip";s.textContent=c;bar.appendChild(s);});
+  D.tags.forEach(function(t){var s=document.createElement("span");s.className="wave1-chip tag";s.textContent="🏷 "+t[0]+" "+t[1];s.title="迷思標籤 "+t[0]+"："+t[1];bar.appendChild(s);});
+  h.insertAdjacentElement("afterend",bar);
+}
+/* 1 干擾積木（第 2 關積木區；已有干擾的單元不重加） */
+function feedback(pool,msg){
+  var fb=pool.parentElement.querySelector(".wave1-fb");
+  if(!fb){fb=document.createElement("div");fb.className="wave1-fb";fb.setAttribute("role","status");pool.insertAdjacentElement("afterend",fb);}
+  fb.innerHTML=msg;
+}
+function distractors(){
+  if(!D.distr)return;
+  var pool=document.querySelector(".pool"); if(!pool)return;
+  if(pool.querySelector(".wave1-distractor"))return;
+  D.distr.forEach(function(d,i){
+    var b=document.createElement("button"); b.type="button";
+    b.className="blk "+(i?"op":"var")+" wave1-distractor";
+    b.textContent=d[0]; b.setAttribute("data-wave1","distractor");
+    b.title="想一想：這塊真的用得到嗎？";
+    function hit(ev){
+      if(ev)ev.preventDefault();
+      b.classList.add("tried");
+      feedback(pool,"🪤 這是<b>干擾積木</b>，放不進去喔。"+d[1]+"<br>"+d[2]);
+    }
+    b.addEventListener("click",hit);
+    b.addEventListener("pointerdown",function(ev){
+      var sx=ev.clientX,sy=ev.clientY,moved=false;
+      var ghost=b.cloneNode(true); ghost.style.cssText="position:fixed;z-index:60;pointer-events:none;opacity:.9;left:"+(sx-40)+"px;top:"+(sy-20)+"px";
+      function mv(e){if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>8){moved=true;if(!ghost.parentNode)document.body.appendChild(ghost);}ghost.style.left=(e.clientX-40)+"px";ghost.style.top=(e.clientY-20)+"px";}
+      function up(e){document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);if(ghost.parentNode)ghost.remove();if(moved)hit(e);}
+      document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);
+    });
+    pool.appendChild(b);
+  });
+}
+/* 2 三星 rubric ＋ 3 Extend Design→Invent */
+function panel(){
+  if(document.querySelector(".wave1-box"))return;
+  var box=document.createElement("section"); box.className="wave1-box"; box.setAttribute("data-wave1","rubric-design-invent");
+  var stars=["完成三關（或做到自己能解釋的那一關）",D.star2,D.star3];
+  box.innerHTML="<h2>⭐ 三星自我檢核</h2>"+
+   "<div class='wave1-stars' aria-label='目前星數'><span>★</span><span>★</span><span>★</span></div>"+
+   "<p class='wave1-note'>證書照常拿，不用等三星；三星是給自己看的檢核，和班級完成榜分開算。勾一項亮一星：</p>"+
+   "<div class='wave1-rubric'>"+stars.map(function(s,i){
+     return "<label><input type='checkbox' data-star='"+i+"'><span><b>第 "+(i+1)+" 星</b>："+s+"</span></label>";}).join("")+"</div>"+
+   "<h2 style='margin-top:20px'>🚀 延伸任務升級：Design → Invent</h2>"+
+   "<p class='wave1-note'>原來的延伸任務保留在上方，當作 Design 的起點；做完再進 Invent。</p>"+
+   "<div class='wave1-cols'>"+
+   "<div class='wave1-card'><h3>🎨 Design：換成我的主題</h3><p>"+D.design+"</p>"+
+   "<textarea rows='2' data-save='design' placeholder='我的主題是……我改了……'></textarea></div>"+
+   "<div class='wave1-card'><h3>💡 Invent：依 brief 創作</h3><p>"+D.invent+"</p>"+
+   "<textarea rows='2' data-save='invent' placeholder='我的作品給誰看……我遵守的限制是……'></textarea>"+
+   "<textarea rows='2' data-save='peer' placeholder='同儕回饋（2 分鐘）：亮點……建議……' style='margin-top:8px'></textarea></div>"+
+   "</div>";
+  var foot=document.querySelector("footer");
+  if(foot)foot.insertAdjacentElement("beforebegin",box); else document.body.appendChild(box);
+  var boxes=[].slice.call(box.querySelectorAll("[data-star]"));
+  var starEls=[].slice.call(box.querySelectorAll(".wave1-stars span"));
+  function paint(){boxes.forEach(function(b,i){starEls[i].classList.toggle("on",b.checked);});}
+  boxes.forEach(function(b,i){
+    b.checked=store("star"+i)==="1";
+    b.addEventListener("change",function(){store("star"+i,b.checked?"1":"0");paint();});
+  }); paint();
+  [].slice.call(box.querySelectorAll("[data-save]")).forEach(function(t){
+    t.value=store(t.getAttribute("data-save"))||"";
+    t.addEventListener("input",function(){store(t.getAttribute("data-save"),t.value);});
+  });
+}
+function init(){meta();distractors();panel();}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+setTimeout(init,800);
+setInterval(distractors,2000); /* 第2關重洗/重排後把干擾積木補回積木區 */
+})();
+</script>
+
+</body>
+</html>

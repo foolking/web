@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Scratch 阻尼震動三關 v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FDF7E1; --card:#FFFDF4; --ink:#43301B; --sub:#7A6248; --line:#EBD9A8;
+  --accent:#D96C00; --good:#2F9E44; --bad:#D92D20; --chip:#FFF0BF;
+  --stage:#FFFBEA; --grid:#F3E3B3; --axis:#D9BE7A;
+  --yellow:#FFD35E; --blue:#6CA6FD;
+  --shadow:0 6px 0 rgba(214,178,94,.35),0 14px 28px rgba(160,120,40,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle,rgba(232,200,122,.45) 2.2px,transparent 2.6px) 0 0/34px 34px,
+    radial-gradient(circle,rgba(140,233,154,.35) 2px,transparent 2.4px) 17px 17px/34px 34px,
+    var(--bg);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;min-height:42px;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 48px}
+header{text-align:center;padding:10px 0 4px}
+.hero{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.hero-text{flex:1 1 420px;min-width:min(420px,100%)}
+.mascot-wrap{flex:none;text-align:center}
+.mascot{width:clamp(104px,20vw,148px);height:auto;display:block;margin:0 auto;
+  filter:drop-shadow(0 6px 0 rgba(214,178,94,.4));animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+@media (prefers-reduced-motion:reduce){.mascot{animation:none}}
+.mascot-tag{display:inline-block;margin-top:2px;background:var(--yellow);color:#5C4300;font-weight:900;
+  font-size:14px;border:2.5px solid var(--ink);border-radius:999px;padding:2px 14px;transform:rotate(-3deg);
+  box-shadow:0 3px 0 rgba(67,48,27,.55)}
+header .unit{display:inline-block;background:var(--yellow);color:#5C4300;font-weight:900;
+  border:2.5px solid var(--ink);border-radius:999px;padding:3px 16px;font-size:14px;transform:rotate(-1deg);
+  box-shadow:0 3px 0 rgba(67,48,27,.55)}
+h1{margin:10px 0 6px;font-size:clamp(26px,6vw,40px);font-weight:900;letter-spacing:.02em;
+  text-decoration:underline wavy #FFB020 4px;text-underline-offset:8px}
+.lede{color:var(--sub);margin:0 auto;max-width:680px;line-height:1.65}
+.lede b{color:var(--ink)}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.badge{display:flex;align-items:center;gap:7px;background:var(--card);border:2.5px dashed var(--line);
+  border-radius:999px;padding:6px 14px 6px 8px;font-weight:700;font-size:15px;opacity:.6}
+.badge .dot{width:26px;height:26px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:14px}
+.badge.earned{opacity:1;border:2.5px solid var(--ink);background:#FFF3D6;box-shadow:0 3px 0 rgba(67,48,27,.5)}
+.badge.earned .dot{background:var(--yellow)}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+nav.tabs button{border:2.5px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:999px;padding:8px 18px;font-size:16px;font-weight:900}
+nav.tabs button[aria-selected="true"]{background:var(--yellow);border-color:var(--ink);color:#5C4300;
+  box-shadow:0 4px 0 rgba(67,48,27,.55);transform:rotate(-.6deg)}
+section.panel{display:none}
+section.panel.active{display:block}
+.card{background:var(--card);border:3px solid var(--line);border-radius:28px 24px 30px 22px;
+  box-shadow:var(--shadow);padding:18px;margin:14px 0}
+h2{margin:2px 0 6px;font-size:24px;font-weight:900}
+h3{margin:18px 0 8px;font-size:18px}
+p{line-height:1.7}
+.hint{color:var(--sub)}
+.stage{position:relative;aspect-ratio:4/3;max-width:560px;margin:12px auto;border-radius:24px 20px 26px 18px;overflow:hidden;
+  border:3px solid var(--line);
+  background:
+    linear-gradient(90deg,transparent calc(50% - 1px),var(--axis) calc(50% - 1px),var(--axis) calc(50% + 1px),transparent calc(50% + 1px)),
+    linear-gradient(0deg,transparent calc(50% - 1px),var(--axis) calc(50% - 1px),var(--axis) calc(50% + 1px),transparent calc(50% + 1px)),
+    repeating-linear-gradient(0deg,var(--grid) 0 1px,transparent 1px 40px),
+    repeating-linear-gradient(90deg,var(--grid) 0 1px,transparent 1px 40px),
+    var(--stage)}
+.stage .gridlabel{position:absolute;right:8px;bottom:6px;font-size:12px;font-weight:700;color:var(--sub);z-index:1}
+.attr-bar{position:absolute;left:8px;top:8px;z-index:7;background:var(--yellow);color:#5C4300;
+  border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:900;font-size:13.5px;
+  box-shadow:0 3px 0 rgba(67,48,27,.45);max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.monitor{position:absolute;right:8px;top:8px;z-index:7;background:#FFF3D6;color:var(--ink);
+  border:2px dashed #E8C87A;border-radius:12px;padding:3px 10px;font-weight:900;font-size:13px;text-align:right;line-height:1.5}
+.monitor code{font-family:ui-monospace,monospace}
+.sprite{position:absolute;text-align:center;transform:translate(-50%,-50%);z-index:2;will-change:left,top;
+  background:none;border:none;padding:6px;min-width:44px;min-height:44px}
+.sprite .body{will-change:transform}
+.sprite svg{display:block;margin:0 auto;filter:drop-shadow(0 5px 6px rgba(120,85,20,.25))}
+.sprite .tag{display:inline-block;position:relative;z-index:3;margin-top:2px;background:var(--card);border:2px solid var(--line);
+  color:var(--ink);border-radius:999px;padding:0 10px;font-size:13px;font-weight:900;line-height:1.7;white-space:nowrap}
+.log{max-width:560px;margin:10px auto 0;background:#FFF3D6;border:2px dashed #E8C87A;border-radius:16px 14px 16px 12px;
+  padding:10px 14px;font-size:14.5px;line-height:1.75;min-height:52px}
+.log b{color:var(--accent)}
+.graph-wrap{max-width:560px;margin:12px auto 0}
+.graph-wrap .glabel{font-weight:900;font-size:14px;color:var(--sub);margin-bottom:4px}
+#graph{width:100%;height:120px;display:block;background:#FFF8E6;border:2.5px dashed var(--line);border-radius:16px}
+.row{display:block;text-align:center}
+.row>*{margin:5px;vertical-align:middle}
+.btn{border:2.5px solid var(--ink);border-radius:999px;padding:10px 20px;font-size:16px;font-weight:900;
+  background:var(--blue);color:#12365E;box-shadow:0 4px 0 rgba(67,48,27,.55)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(67,48,27,.55)}
+.btn.green{background:#8CE99A;color:#14532D} .btn.orange{background:var(--yellow);color:#5C4300}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 4px 0 rgba(214,178,94,.5)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+a.btn{text-decoration:none;display:inline-block;min-height:42px;max-width:100%}
+.blocks{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.blk{color:var(--ink);font-weight:700;font-size:16px;border-radius:12px 10px 12px 9px;padding:9px 14px;line-height:1.4;
+  border:2px solid rgba(67,48,27,.3);box-shadow:inset 0 -3px 0 rgba(67,48,27,.15);max-width:100%;text-align:left}
+.blk small{opacity:.8;font-weight:400}
+.blk.event{background:var(--yellow);color:#5C4300}.blk.looks{background:#C5B3F7;color:#341B6B}
+.blk.control{background:#FFC078;color:#6B3410}
+.blk.motion{background:var(--blue);color:#12365E}.blk.op{background:#8CE99A;color:#14532D}
+.blk.var{background:#FFAB19;color:#5C3400}.blk.custom{background:#FF8FA3;color:#6B1030}
+.blk .pill{background:#FFFDF4;color:var(--ink);border:1.5px solid rgba(67,48,27,.35);
+  border-radius:999px;padding:0 9px;font-family:ui-monospace,monospace;font-size:14.5px;white-space:nowrap}
+button.blk{cursor:pointer}
+.blk.linked{outline:3.5px solid var(--accent);outline-offset:2px}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;flex:none;
+  background:var(--ink);color:#FFF3D6;font-size:13px;font-weight:900;margin-right:6px;vertical-align:-6px}
+.flow-node{background:#FFF3D6;border:2.5px solid var(--line);border-radius:16px 14px 16px 12px;
+  padding:10px 14px;font-weight:900;font-size:15.5px;text-align:left;color:var(--ink);width:100%}
+.flow-node small{display:block;font-weight:400;color:var(--sub);font-size:13.5px;margin-top:2px;line-height:1.55}
+.flow-node.linked{border-color:var(--accent);background:#FFE8C2;box-shadow:0 4px 0 rgba(217,108,0,.4)}
+.pair{display:grid;grid-template-columns:1fr 44px 1fr;gap:6px;align-items:center;margin:10px 0}
+.pair .blocks{gap:5px}
+.pair-arrow{text-align:center;font-size:26px;font-weight:900;color:var(--accent);line-height:1}
+.pair-arrow small{display:block;font-size:11px;color:var(--sub);font-weight:700;margin-top:2px}
+@media (max-width:720px){.pair{grid-template-columns:1fr}.pair-arrow{transform:rotate(90deg);padding:2px 0}}
+.q{background:#FFF8E6;border:2.5px dashed var(--line);border-radius:20px 18px 20px 16px;padding:14px 16px;margin:14px 0}
+.q .qtitle{font-weight:900;font-size:16.5px;margin:0 0 8px;line-height:1.6}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{text-align:left;background:var(--card);border:2.5px solid var(--line);border-radius:14px;
+  padding:10px 14px;font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.55}
+.opts button.right{border-color:var(--good);background:#E6F7EA}
+.opts button.wrong{border-color:var(--bad);background:#FDECEA}
+.feedback{margin-top:10px;font-weight:700;line-height:1.65;display:none}
+.feedback.show{display:block}
+.feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+.slot{min-height:52px;border:3px dashed var(--line);border-radius:16px 14px 16px 12px;
+  display:flex;align-items:center;gap:8px;padding:6px 10px;background:#FFF8E6;margin:6px 0;flex-wrap:wrap}
+.slot .slot-num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--chip);
+  display:grid;place-items:center;font-weight:900;font-size:14px}
+.slot.filled{border-style:solid;border-color:var(--good);background:#E6F7EA}
+.slot.over{border-color:var(--accent);background:#FFE8C2}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pool .blk{touch-action:none;user-select:none;-webkit-user-select:none}
+.pool .blk.used{opacity:.35}
+.drag-ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;transform:rotate(-2deg)}
+input[type=range]{width:min(420px,80vw);height:36px;accent-color:var(--accent)}
+.slider-row{text-align:center;font-weight:900;font-size:16px}
+.slider-row output{font-family:ui-monospace,monospace;color:var(--accent);font-size:19px}
+.bug-scene{background:#FFF3D6;border:2.5px dashed #E8C87A;border-radius:16px 14px 16px 12px;
+  padding:12px 16px;line-height:1.75;margin:10px 0}
+.cert{background:linear-gradient(160deg,#FFFDF4,#FFF3D6);border:4px double var(--accent);
+  border-radius:24px;padding:22px;text-align:center;margin:14px 0}
+.cert h3{font-size:26px;margin:4px 0}
+.cert input{font-family:inherit;font-size:17px;font-weight:700;text-align:center;
+  border:2.5px solid var(--line);border-radius:12px;padding:10px 14px;max-width:100%;background:#fff;color:var(--ink)}
+.guess{width:100%;font-family:inherit;font-size:16px;border:2.5px solid var(--line);border-radius:14px;
+  padding:10px 14px;background:#fff;color:var(--ink)}
+.checklist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.checklist button{text-align:left;background:var(--card);border:2.5px solid var(--line);border-radius:14px;
+  padding:10px 14px;font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.55}
+.checklist button[aria-pressed="true"]{border-color:var(--good);background:#E6F7EA}
+.board-frame{width:100%;height:640px;border:3px solid var(--line);border-radius:20px;background:#fff}
+@media (max-width:560px){.board-frame{height:560px}
+  .attr-bar{white-space:normal;font-size:12px;line-height:1.35;max-width:58%}}
+footer{text-align:center;margin-top:26px}
+footer .row>*{margin:5px}
+code{font-family:ui-monospace,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="hero">
+    <div class="mascot-wrap">
+      <svg class="mascot" viewBox="0 0 160 160" role="img" aria-label="戴皇冠的蛙雞吉祥物">
+        <path d="M52 34 L62 14 L76 30 L84 10 L94 30 L108 14 L112 36 Q82 46 52 34Z" fill="#FFD35E" stroke="#43301B" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="62" cy="15" r="5" fill="#FF8FA3" stroke="#43301B" stroke-width="2.5"/>
+        <circle cx="84" cy="11" r="5" fill="#6CA6FD" stroke="#43301B" stroke-width="2.5"/>
+        <circle cx="107" cy="15" r="5" fill="#8CE99A" stroke="#43301B" stroke-width="2.5"/>
+        <ellipse cx="82" cy="98" rx="52" ry="48" fill="#8CE99A" stroke="#43301B" stroke-width="3.5"/>
+        <ellipse cx="82" cy="116" rx="30" ry="26" fill="#FFF3D6"/>
+        <circle cx="58" cy="66" r="15" fill="#fff" stroke="#43301B" stroke-width="3"/>
+        <circle cx="106" cy="66" r="15" fill="#fff" stroke="#43301B" stroke-width="3"/>
+        <circle cx="58" cy="68" r="6.5" fill="#43301B"/>
+        <circle cx="106" cy="68" r="6.5" fill="#43301B"/>
+        <circle cx="60.5" cy="65.5" r="2.2" fill="#fff"/>
+        <circle cx="108.5" cy="65.5" r="2.2" fill="#fff"/>
+        <path d="M70 88 Q82 80 94 88 Q82 100 70 88Z" fill="#FFAB19" stroke="#43301B" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="42" cy="94" r="8" fill="#FFC9C9" opacity=".85"/>
+        <circle cx="122" cy="94" r="8" fill="#FFC9C9" opacity=".85"/>
+        <path d="M34 104 Q18 96 16 82" fill="none" stroke="#43301B" stroke-width="4" stroke-linecap="round"/>
+        <path d="M130 104 Q146 96 148 82" fill="none" stroke="#43301B" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <span class="mascot-tag">蛙雞老師</span>
+    </div>
+    <div class="hero-text">
+      <span class="unit">Cover 專案 · 阻尼震動</span>
+      <h1>阻尼震動三關 v1.0</h1>
+      <p class="lede">角色歪著 <b>45°</b>、放大到 <b>200</b> 出場，呼叫自訂積木
+      <b>阻尼震動（0, 0, 90, 100, 0.8, 45）</b>：它會衝過頭、晃回來，
+      一次比一次小，最後穩穩停在 <b>90°、大小 100</b>。這就是「阻尼」——
+      <b>震動慢慢被吃掉</b>。</p>
+    </div>
+  </div>
+  <div class="badges" aria-label="徽章進度">
+    <span class="badge" id="badge1"><span class="dot">1</span>看懂流程</span>
+    <span class="badge" id="badge2"><span class="dot">2</span>組裝公式</span>
+    <span class="badge" id="badge3"><span class="dot">3</span>除錯高手</span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="關卡">
+  <button role="tab" data-tab="l1" aria-selected="true">第一關 看懂流程</button>
+  <button role="tab" data-tab="l2" aria-selected="false">第二關 組裝公式</button>
+  <button role="tab" data-tab="l3" aria-selected="false">第三關 除錯挑戰</button>
+  <button role="tab" data-tab="board" aria-selected="false">老師重點</button>
+</nav>
+
+<div class="card">
+  <h2>舞台：衝過頭，再慢慢停下來</h2>
+  <p class="hint">按<b>啟動震動</b>（或空白鍵）：方向 45°、大小 200，呼叫阻尼震動（0, 0, 90, 100, 0.8, 45）。
+  也可以<b>直接點角色</b>——原程式點下去大小變 180、方向回到 45°，再震一次。
+  盯著監看器的「震動速度」和下面的方向圖，看它怎麼變小。</p>
+  <div class="stage" id="stage">
+    <div class="attr-bar" id="attr-bar">阻尼震動（x=0, y=0, 角度=90, 尺寸=100, 強度=0.8, 次數=45）</div>
+    <div class="monitor" id="monitor"></div>
+    <button class="sprite" id="sp" aria-label="點我再震一次"><span class="body" id="sp-body"></span><span class="tag">點我再震一次</span></button>
+    <div class="gridlabel">Scratch 舞台座標</div>
+  </div>
+  <div class="row">
+    <button class="btn orange" id="btn-start">▶ 啟動震動（45° / 大小 200）</button>
+    <button class="btn ghost" id="btn-reset-stage">回到起點</button>
+  </div>
+  <div class="graph-wrap">
+    <div class="glabel">方向變化圖（虛線 = 目標 90°，看曲線怎麼越晃越小）</div>
+    <canvas id="graph" width="1120" height="240" aria-label="方向隨次數變化的折線圖"></canvas>
+  </div>
+  <div class="log" id="stage-log">先猜：方向從 45° 朝 90° 轉，會<b>剛好停在 90°</b>，還是<b>衝過頭再晃回來</b>？按啟動驗證你的猜想。</div>
+</div>
+
+<section class="panel active" id="panel-l1">
+<div class="card">
+  <h2>第一關：看懂流程</h2>
+  <p class="hint">左邊是流程圖、右邊是積木，兩邊有<b>相同編號</b>。點任何一步，另一邊對應的積木會亮起來——
+  <b>雙向對照</b>，找找看每一步藏在哪塊積木裡。</p>
+  <div id="pairs">
+    <div class="pair">
+      <button class="flow-node" data-link="a"><span class="num">1</span>啟動：先歪好、放大，再呼叫自訂積木<small>方向 45°、大小 200，然後把 6 個參數一次交給「阻尼震動」：去哪（0,0）、朝哪（90）、多大（100）、多會停（0.8）、震幾次（45）。</small></button>
+      <div class="pair-arrow">⇄<small>雙向對照</small></div>
+      <div class="blocks">
+        <button class="blk motion" data-link="a"><span class="num">1</span>面向 <span class="pill">45</span> 度，大小設為 <span class="pill">200</span></button>
+        <button class="blk custom" data-link="a"><span class="num">1</span>阻尼震動 x <span class="pill">0</span> y <span class="pill">0</span> 角度 <span class="pill">90</span> 尺寸 <span class="pill">100</span> 強度 <span class="pill">0.8</span> 次數 <span class="pill">45</span></button>
+      </div>
+    </div>
+    <div class="pair">
+      <button class="flow-node" data-link="b"><span class="num">2</span>定義開始：站到定點，速度歸零<small>先移到參數給的（x, y），再把「震動速度」設為 0——每次震動都從乾淨的狀態開始，不帶上一次的餘速。</small></button>
+      <div class="pair-arrow">⇄<small>雙向對照</small></div>
+      <div class="blocks">
+        <button class="blk custom" data-link="b"><span class="num">2</span>定義 阻尼震動（x, y, 角度, 尺寸, 強度, 次數）</button>
+        <button class="blk motion" data-link="b"><span class="num">2</span>移到 x: <span class="pill">x</span> y: <span class="pill">y</span></button>
+        <button class="blk var" data-link="b"><span class="num">2</span>震動速度 設為 <span class="pill">0</span></button>
+      </div>
+    </div>
+    <div class="pair">
+      <button class="flow-node" data-link="c"><span class="num">3</span>重複 45 次：大小每次補上差距的 1/4<small>大小 200 → 175 → 156 → 142……每次只走完剩下差距的四分之一，越接近 100 走得越慢，看起來就像「彈」著縮小。</small></button>
+      <div class="pair-arrow">⇄<small>雙向對照</small></div>
+      <div class="blocks">
+        <button class="blk control" data-link="c"><span class="num">3</span>重複 <span class="pill">次數</span> 次</button>
+        <button class="blk looks" data-link="c"><span class="num">3</span>大小改變 <span class="pill">(尺寸 − 大小) ÷ 4</span></button>
+      </div>
+    </div>
+    <div class="pair">
+      <button class="flow-node" data-link="d"><span class="num">4</span>算新速度：拉回來的力 ＋ 留下的舊速度<small>（角度 − 方向）÷ 5 是「離目標多遠」的拉力；舊速度 × 強度（0.8）是「還剩多少衝勁」。兩股力量相加，就是這一瞬間的速度。</small></button>
+      <div class="pair-arrow">⇄<small>雙向對照</small></div>
+      <div class="blocks">
+        <button class="blk var" data-link="d"><span class="num">4</span>震動速度 設為 <span class="pill">(角度 − 方向) ÷ 5 ＋ 震動速度 × 強度</span></button>
+      </div>
+    </div>
+    <div class="pair">
+      <button class="flow-node" data-link="e"><span class="num">5</span>用速度移動＋轉向：斜斜地抖<small>位置移到（x＋速度×2, y＋速度×2），沿斜線來回抖；同時右轉「速度」度。速度為正往右轉、為負往左轉，震盪就這樣來回。</small></button>
+      <div class="pair-arrow">⇄<small>雙向對照</small></div>
+      <div class="blocks">
+        <button class="blk motion" data-link="e"><span class="num">5</span>移到 x: <span class="pill">x ＋ 震動速度 × 2</span> y: <span class="pill">y ＋ 震動速度 × 2</span></button>
+        <button class="blk motion" data-link="e"><span class="num">5</span>右轉 <span class="pill">震動速度</span> 度</button>
+      </div>
+    </div>
+    <div class="pair">
+      <button class="flow-node" data-link="f"><span class="num">6</span>收尾定位；點角色再震一次<small>45 次跑完，移到（x, y）、面向角度、大小設為尺寸，乾淨收尾。點角色時大小先設 180、方向 45°，用同樣參數再呼叫一次。</small></button>
+      <div class="pair-arrow">⇄<small>雙向對照</small></div>
+      <div class="blocks">
+        <button class="blk motion" data-link="f"><span class="num">6</span>移到（x, y），面向 <span class="pill">角度</span>，大小設為 <span class="pill">尺寸</span></button>
+        <button class="blk event" data-link="f"><span class="num">6</span>當角色被點擊：面向 45、大小 180，再呼叫阻尼震動</button>
+      </div>
+    </div>
+  </div>
+
+  <h3>先預測，再驗證（3 題）</h3>
+  <div class="q" data-q="l1q1">
+    <p class="qtitle">預測 1：方向從 45° 開始、目標 90°，強度 0.8。它會怎麼停下來？</p>
+    <div class="opts">
+      <button data-ok="0">慢慢轉到 90° 就剛好停住，一點都不超過</button>
+      <button data-ok="1">先衝過頭到約 112°，再晃回來，來回幾次、一次比一次小，最後停在 90°</button>
+      <button data-ok="0">一直轉圈，永遠停不下來</button>
+    </div>
+    <p class="feedback" data-good="答對了！舊速度留了 0.8，衝勁太強就衝過 90° 到約 112°；拉力把它拉回來又衝過頭，但每次都被強度吃掉一部分，震盪越來越小。看上面的方向圖驗證！" data-bad="想想速度公式：舊速度還留著 0.8 倍，到了 90° 時速度不是 0，會發生什麼事？按啟動震動看看。"></p>
+  </div>
+  <div class="q" data-q="l1q2">
+    <p class="qtitle">預測 2：如果把強度從 0.8 改成 0.2，震動會變怎樣？</p>
+    <div class="opts">
+      <button data-ok="0">震得更久、晃得更大，因為數字變小了</button>
+      <button data-ok="0">完全一樣，強度只是裝飾用的參數</button>
+      <button data-ok="1">幾乎不震：舊速度只留 0.2，衝勁很快被吃掉，方向慢慢靠向 90°、不衝過頭</button>
+    </div>
+    <p class="feedback" data-good="答對了！強度是「舊速度留多少」。0.2 留得很少，角色像在蜂蜜裡轉動，緩緩靠到 90° 就停，幾乎不來回。第二關的滑桿可以親手試！" data-bad="強度乘的是舊速度：0.8 是留八成、0.2 是留兩成。留得越少，衝勁消失得越快還是越慢？"></p>
+  </div>
+  <div class="q" data-q="l1q3">
+    <p class="qtitle">預測 3：參數「次數 45」是做什麼用的？</p>
+    <div class="opts">
+      <button data-ok="0">讓角色震滿 45 秒才停</button>
+      <button data-ok="1">重複迴圈跑 45 次：給震盪足夠的時間慢慢變小，跑完再收尾定位</button>
+      <button data-ok="0">把方向分成 45 份，每次轉 1 份</button>
+    </div>
+    <p class="feedback" data-good="答對了！45 是迴圈次數（約 1.5 秒）。次數要夠多，震盪才有時間衰減到看不見；太少的話還在晃就被收尾硬拉正，會「跳」一下——第三關就會遇到。" data-bad="45 餵給的是「重複＿次」積木。每一圈算一次速度、轉一次向，45 圈就是給震盪 45 次變小的機會。"></p>
+  </div>
+  <p class="hint" id="l1-status">答對 3 題預測，就能拿到第一枚徽章。</p>
+</div>
+</section>
+
+<section class="panel" id="panel-l2">
+<div class="card">
+  <h2>第二關：組裝公式</h2>
+  <p class="hint">把下面的積木<b>拖到</b>正確的格子裡（也可以先點積木、再點格子）。
+  這是自訂積木「阻尼震動」的身體：先歸零、進迴圈、補大小、算速度、用速度動、最後收尾。
+  積木區裡有 2 塊是<b>干擾積木</b>，用不到的別硬塞。</p>
+
+  <h3>積木區</h3>
+  <div class="pool" id="pool">
+    <button class="blk var" data-piece="speed">震動速度 設為 <span class="pill">(角度 − 方向) ÷ 5 ＋ 震動速度 × 強度</span></button>
+    <button class="blk looks" data-piece="setsize">大小設為 <span class="pill">尺寸</span> <small>（迴圈裡直接跳到目標）</small></button>
+    <button class="blk control" data-piece="loop">重複 <span class="pill">次數</span> 次</button>
+    <button class="blk motion" data-piece="move">移到（x＋速度×2, y＋速度×2），右轉 <span class="pill">速度</span> 度</button>
+    <button class="blk var" data-piece="zero">震動速度 設為 <span class="pill">0</span></button>
+    <button class="blk looks" data-piece="grow">大小改變 <span class="pill">(尺寸 − 大小) ÷ 4</span></button>
+    <button class="blk var" data-piece="speed10">震動速度 設為 <span class="pill">10</span> <small>（先給它一點衝勁？）</small></button>
+    <button class="blk motion" data-piece="finish">移到（x, y），面向 <span class="pill">角度</span>，大小設為 <span class="pill">尺寸</span></button>
+  </div>
+
+  <h3>組裝區</h3>
+  <div id="slots">
+    <div class="slot" data-slot="zero"><span class="slot-num">1</span><span class="hint">定義開始：先把舊速度清乾淨</span></div>
+    <div class="slot" data-slot="loop"><span class="slot-num">2</span><span class="hint">震盪要在迴圈裡一圈一圈變小</span></div>
+    <div class="slot" data-slot="grow"><span class="slot-num">3</span><span class="hint">迴圈裡：大小朝目標補 1/4</span></div>
+    <div class="slot" data-slot="speed"><span class="slot-num">4</span><span class="hint">迴圈裡：拉力 ＋ 留下的舊速度</span></div>
+    <div class="slot" data-slot="move"><span class="slot-num">5</span><span class="hint">迴圈裡：用剛算好的速度移動和轉向</span></div>
+    <div class="slot" data-slot="finish"><span class="slot-num">6</span><span class="hint">迴圈結束後：乾淨收尾定位</span></div>
+  </div>
+  <p class="hint" id="l2-status">還差 6 塊積木。記得：先歸零才進迴圈；先算速度，才能用速度動。</p>
+  <div class="row"><button class="btn ghost" id="btn-reset-l2">重新組裝</button></div>
+
+  <h3>強度實驗室</h3>
+  <p>「強度」決定舊速度留多少：<b>0.8 是原程式</b>，衝過頭再晃回來；<b>越接近 0</b> 越像在蜂蜜裡，慢慢靠過去不震；
+  <b>越接近 1</b> 衝勁留得越多，晃得越久越大。先猜再拉，然後按按鈕用這個強度震一次（其他參數不變）：</p>
+  <div class="slider-row">
+    <label for="damp">強度 <output id="damp-out">0.80</output></label><br>
+    <input type="range" id="damp" min="0" max="1" step="0.05" value="0.8">
+  </div>
+  <div class="row"><button class="btn orange" id="btn-damp">用這個強度震一次</button></div>
+  <p class="hint" id="damp-hint">試試 0.20（幾乎不震）、0.95（晃很久），最後挑戰 1.00——會發生什麼事？第三關有答案。</p>
+
+  <h3>評量（2 題）</h3>
+  <div class="q" data-q="l2q1">
+    <p class="qtitle">評量 1：速度公式裡「（角度 − 方向）÷ 5」和「速度 × 強度」各負責什麼？</p>
+    <div class="opts">
+      <button data-ok="1">前者是把角色拉回目標的力（離越遠拉越強），後者是保留下來的衝勁（讓它衝過頭）</button>
+      <button data-ok="0">前者管大小，後者管位置，跟方向沒關係</button>
+      <button data-ok="0">兩個都是裝飾，拿掉任何一個效果都一樣</button>
+    </div>
+    <p class="feedback" data-good="答對了！拉力負責「回來」、衝勁負責「衝過頭」，兩股力量打架就是震盪；強度慢慢吃掉衝勁，震盪就衰減了。這正是彈簧＋阻尼的模型。" data-bad="拆開看：角度−方向 是「還差幾度」，差越多推得越用力；速度×強度 是「上一瞬間的衝勁留多少」。哪個讓它衝過頭？"></p>
+  </div>
+  <div class="q" data-q="l2q2">
+    <p class="qtitle">評量 2：大小為什麼用「改變（尺寸−大小）÷4」，不直接「大小設為尺寸」？</p>
+    <div class="opts">
+      <button data-ok="0">因為 Scratch 沒有「大小設為」的積木</button>
+      <button data-ok="0">因為除以 4 比較省電</button>
+      <button data-ok="1">每次只補差距的 1/4，大小會先快後慢地接近目標，看起來像彈性縮放；直接設定會瞬間跳過去，沒有動畫感</button>
+    </div>
+    <p class="feedback" data-good="答對了！200→175→156→142……差距越小步伐越小，這種「先快後慢」就是平滑動畫的祕訣。收尾時才用大小設為尺寸做最後定位。" data-bad="想想畫面：大小 200 瞬間變 100，和 200→175→156→…→100，哪個看起來像「彈」著縮小？"></p>
+  </div>
+</div>
+</section>
+
+<section class="panel" id="panel-l3">
+<div class="card">
+  <h2>第三關：除錯挑戰</h2>
+  <p class="hint">三個同學各寫壞了一個地方。先按「看症狀」在舞台上重現，再選出真正的病因。</p>
+
+  <h3>Bug 1：越震越大，停不下來</h3>
+  <div class="bug-scene">小明心想：「強度越大應該越有力吧！」把強度改成 <b>1</b>，結果角色<b>來回晃得越來越大</b>，45 次跑完還在高速擺動，被收尾硬拉正時跳了一大下。</div>
+  <div class="row"><button class="btn ghost" data-demo="bug1">看症狀：強度 = 1</button></div>
+  <div class="q" data-q="l3q1">
+    <p class="qtitle">病因是什麼？</p>
+    <div class="opts">
+      <button data-ok="1">強度 = 1 代表舊速度 100% 保留，衝勁一點都不被吃掉，震盪不但不衰減還越滾越大</button>
+      <button data-ok="0">次數 45 太多，改成 10 就會自己停</button>
+      <button data-ok="0">方向 45° 太斜，應該從 90° 開始</button>
+    </div>
+    <p class="feedback" data-good="答對了！阻尼的關鍵就是強度小於 1：每圈吃掉一點衝勁。強度 = 1 等於沒有阻尼，拉力還一直加能量進來，越震越大。改回 0.8 就正常了。" data-bad="看方向圖：曲線越晃越開。速度公式裡哪個數字負責「吃掉」衝勁？它被改成了多少？"></p>
+  </div>
+
+  <h3>Bug 2：第二次震，一開始就歪掉</h3>
+  <div class="bug-scene">小華把定義裡的「<b>震動速度設為 0</b>」刪掉了，覺得反正會重新算。第一次震看起來正常，可是<b>震到一半點角色再震一次時，一開始就被一股力量推歪</b>，跟從頭震的樣子完全不一樣。</div>
+  <div class="row"><button class="btn ghost" data-demo="bug2">看症狀：不歸零，連震兩次</button></div>
+  <div class="q" data-q="l3q2">
+    <p class="qtitle">病因是什麼？</p>
+    <div class="opts">
+      <button data-ok="0">點擊角色的積木壞了，點第二次本來就會歪</button>
+      <button data-ok="1">上一次震完的殘餘速度還留在變數裡，第二次一開始就被舊速度推著走；歸零就是為了每次從同樣狀態開始</button>
+      <button data-ok="0">大小 180 太大，角色站不穩</button>
+    </div>
+    <p class="feedback" data-good="答對了！變數會「記住」上一次的值。少了歸零，第二次震動帶著舊衝勁進場，結果每次都不一樣。初始化是讓程式可預測的關鍵。" data-bad="第一次正常、第二次歪掉，代表有什麼東西從第一次「留」到了第二次。是哪個變數沒被清掉？"></p>
+  </div>
+
+  <h3>Bug 3：還在晃就被硬拉正</h3>
+  <div class="bug-scene">小美覺得 45 次太久，把次數改成 <b>5</b>。結果角色才剛衝過頭到 107°、大小還 124，就<b>瞬間被拉回 90°、大小 100</b>，像被瞬移一樣跳了一下。</div>
+  <div class="row"><button class="btn ghost" data-demo="bug3">看症狀：次數 = 5</button></div>
+  <div class="q" data-q="l3q3">
+    <p class="qtitle">病因是什麼？</p>
+    <div class="opts">
+      <button data-ok="0">收尾的積木寫錯了，應該把收尾刪掉</button>
+      <button data-ok="0">強度 0.8 太小，震不完</button>
+      <button data-ok="1">次數太少，震盪還沒衰減、大小還沒接近目標，迴圈就結束，收尾定位只能瞬間跳過去</button>
+    </div>
+    <p class="feedback" data-good="答對了！收尾定位本身沒錯，錯在迴圈沒給夠時間：5 次時方向還在 107°、大小 124，離目標很遠，硬拉正就變瞬移。次數要讓震盪先自己小到看不見。" data-bad="看症狀：跳的那一刻方向和大小離目標多遠？迴圈跑 5 次夠讓震盪變小嗎？"></p>
+  </div>
+  <p class="hint" id="l3-status">修好 3 個 bug，就能拿到第三枚徽章。</p>
+
+  <h3>延伸任務（選做，先猜再驗證）</h3>
+  <div class="bug-scene">
+    <p style="margin:4px 0"><b>挑戰 A（強度大比拚）：</b>先猜強度 0.50 和 0.95 各會晃幾下、衝過頭到幾度，寫在下面，再用第二關滑桿驗證。</p>
+    <p style="margin:4px 0"><b>挑戰 B（換目標角度）：</b>把呼叫改成阻尼震動（0, 0, 0, 100, 0.8, 45）或角度 180，角色最後朝哪？震盪路徑有什麼不同？</p>
+    <p style="margin:4px 0"><b>挑戰 C（誇張登場）：</b>點擊時大小改 300、次數改 90，設計一個「彈跳登場」的封面動畫，想想強度要配多少才不會晃太久。</p>
+  </div>
+  <label for="guess" style="font-weight:900">我的猜想（先寫下來，再去驗證）</label>
+  <textarea class="guess" id="guess" rows="3" placeholder="例如：我猜強度 0.95 會衝過頭到 120° 以上，晃超過 5 下才停……"></textarea>
+  <div class="checklist" id="extend-check">
+    <button aria-pressed="false">☐ 挑戰 A：猜了 0.50 和 0.95，並用滑桿驗證</button>
+    <button aria-pressed="false">☐ 挑戰 B：換目標角度 0 或 180，觀察震盪路徑</button>
+    <button aria-pressed="false">☐ 挑戰 C：設計誇張登場，記下用的參數</button>
+  </div>
+
+  <div class="cert" id="cert">
+    <p style="margin:0;font-weight:900;color:var(--accent)">三關完成證書</p>
+    <h3>阻尼震動大師</h3>
+    <p id="cert-status">集滿三枚徽章後，在這裡寫下你的名字，下載證書。</p>
+    <div class="row">
+      <input id="cert-name" type="text" placeholder="你的名字或座號" maxlength="20" aria-label="證書上的名字">
+    </div>
+    <div class="row">
+      <button class="btn green" id="btn-cert" disabled>下載證書 PNG</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="panel" id="panel-board">
+<div class="card">
+  <h2>老師重點公布欄</h2>
+  <p class="hint">這是<b>阻尼震動</b>的老師重點區：老師公布的截圖和重點會直接呈現在下面，學生只能觀看。</p>
+  <iframe class="board-frame" id="board-frame" title="阻尼震動老師重點公布欄"
+    data-src="https://muse.ai/s/lao-shi-zhong-dian-gong-bu-lan-hb8wamtxd6xfxn/Pfp-xTWABwDmzuadBHnBYUG9sVbIB_AQ2oNLFrQRS3E?unit=16#unit=16"
+    loading="lazy" referrerpolicy="same-origin"></iframe>
+  <div class="row">
+    <a class="btn orange" href="https://muse.ai/s/lao-shi-zhong-dian-gong-bu-lan-hb8wamtxd6xfxn/Pfp-xTWABwDmzuadBHnBYUG9sVbIB_AQ2oNLFrQRS3E?unit=16#unit=16" target="_blank" rel="noopener">在新視窗開啟公布欄</a>
+  </div>
+</div>
+</section>
+
+<footer>
+  <div class="row">
+    <a class="btn" href="data:application/octet-stream;base64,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" download>下載 阻尼震動.sb3</a>
+    <a class="btn ghost" href="https://scratch.mit.edu/projects/1306754630/editor" target="_blank" rel="noopener">開啟 Scratch 原專案</a>
+  </div>
+</footer>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+/* ---------- 舞台：阻尼震動模擬（數字依原程式） ---------- */
+var stage=$("#stage"),monitor=$("#monitor"),attrBar=$("#attr-bar"),log=$("#stage-log");
+var sp=$("#sp"),spBody=$("#sp-body");
+spBody.innerHTML='<svg width="88" height="88" viewBox="0 0 100 100" aria-hidden="true">'
+ +'<path d="M30 22 L36 8 L46 18 L52 6 L58 18 L68 8 L70 24 Q50 30 30 22Z" fill="#FFD35E" stroke="#43301B" stroke-width="3" stroke-linejoin="round"/>'
+ +'<circle cx="50" cy="58" r="34" fill="#8CE99A" stroke="#43301B" stroke-width="3.5"/>'
+ +'<ellipse cx="50" cy="70" rx="18" ry="15" fill="#FFF3D6"/>'
+ +'<circle cx="38" cy="48" r="4.5" fill="#43301B"/><circle cx="58" cy="48" r="4.5" fill="#43301B"/>'
+ +'<path d="M78 52 L96 60 L78 68 Q84 60 78 52Z" fill="#FFAB19" stroke="#43301B" stroke-width="3" stroke-linejoin="round"/>'
+ +'<circle cx="28" cy="62" r="6" fill="#FFC9C9" opacity=".85"/></svg>';
+
+var S={dir:45,size:200,speed:0,x:0,y:0,step:0,total:45,running:false};
+var history=[45];
+var timer=null,runSeq=0;
+
+function render(){
+  var W=stage.clientWidth,H=stage.clientHeight;
+  sp.style.left=((S.x+240)/480*W)+"px";
+  sp.style.top=((180-S.y)/360*H)+"px";
+  var scale=Math.max(.35,Math.min(2.2,S.size/100));
+  spBody.style.transform="rotate("+(S.dir-90)+"deg) scale("+scale+")";
+  spBody.style.display="block";
+  monitor.innerHTML="方向 <code>"+S.dir.toFixed(1)+"°</code><br>大小 <code>"+Math.round(S.size)+"</code>"
+    +"<br>震動速度 <code>"+S.speed.toFixed(2)+"</code><br>第 <code>"+S.step+" / "+S.total+"</code> 次";
+  drawGraph();
+}
+function drawGraph(){
+  var cv=$("#graph"),g=cv.getContext("2d"),W=cv.width,H=cv.height;
+  g.clearRect(0,0,W,H);
+  var lo=Math.min.apply(null,history.concat([40])),hi=Math.max.apply(null,history.concat([100]));
+  var pad=(hi-lo)*.15+4;lo-=pad;hi+=pad;
+  function X(i){return 70+i/Math.max(1,S.total)*(W-110)}
+  function Y(v){return H-34-(v-lo)/(hi-lo)*(H-64)}
+  g.strokeStyle="#D96C00";g.lineWidth=3;g.setLineDash([10,8]);
+  g.beginPath();g.moveTo(70,Y(90));g.lineTo(W-40,Y(90));g.stroke();g.setLineDash([]);
+  g.fillStyle="#7A6248";g.font="700 26px 'Noto Sans TC',sans-serif";g.textAlign="left";
+  g.fillText("90°",8,Y(90)+9);
+  g.fillText(Math.round(hi)+"°",8,34);
+  g.fillText(Math.round(lo)+"°",8,H-12);
+  if(history.length>1){
+    g.strokeStyle="#2F9E44";g.lineWidth=5;g.lineJoin="round";g.beginPath();
+    history.forEach(function(v,i){if(i===0)g.moveTo(X(i),Y(v));else g.lineTo(X(i),Y(v))});
+    g.stroke();
+    var last=history[history.length-1];
+    g.fillStyle="#D96C00";g.beginPath();
+    g.arc(X(history.length-1),Y(last),9,0,Math.PI*2);g.fill();
+  }
+}
+
+/* 原程式：大小補1/4；速度=(角度-方向)/5+速度×強度；移到(x+速度×2,y+速度×2)；右轉速度度 */
+function run(opts){
+  opts=opts||{};
+  var k=(opts.k!==undefined?opts.k:0.8);
+  var n=(opts.n!==undefined?opts.n:45);
+  var td=90,ts=100;
+  var seq=++runSeq;
+  if(timer)clearInterval(timer);
+  S.dir=(opts.startDir!==undefined?opts.startDir:45);
+  S.size=(opts.startSize!==undefined?opts.startSize:200);
+  if(!opts.keepSpeed)S.speed=0;
+  S.x=0;S.y=0;S.step=0;S.total=n;S.running=true;
+  history=[S.dir];
+  attrBar.textContent=opts.label||("阻尼震動（x=0, y=0, 角度=90, 尺寸=100, 強度="+k+", 次數="+n+"）");
+  if(opts.startMsg)log.innerHTML=opts.startMsg;
+  render();
+  var maxDir=S.dir;
+  timer=setInterval(function(){
+    if(seq!==runSeq)return;
+    if(opts.interruptAt&&S.step===opts.interruptAt&&!opts._interrupted){
+      opts._interrupted=true;
+      log.innerHTML="震到一半點下去再震一次——<b>速度沒有歸零</b>，舊速度 <b>"+S.speed.toFixed(2)+"</b> 直接帶進新震動，看它一開始就被推歪！";
+      S.dir=45;S.size=180;S.step=0;history=[S.dir];
+      render();return;
+    }
+    S.size+=(ts-S.size)/4;
+    S.speed=(td-S.dir)/5+S.speed*k;
+    S.x=S.speed*2;S.y=S.speed*2;
+    S.dir+=S.speed;
+    S.step++;
+    if(S.dir>maxDir)maxDir=S.dir;
+    history.push(S.dir);
+    render();
+    if(S.step>=n){
+      clearInterval(timer);timer=null;S.running=false;
+      var beforeDir=S.dir,beforeSize=S.size;
+      S.x=0;S.y=0;S.dir=td;S.size=ts;
+      render();
+      if(opts.doneMsg)log.innerHTML=opts.doneMsg;
+      else log.innerHTML="震完了！方向衝到最高 <b>"+maxDir.toFixed(0)+"°</b>（衝過 90° 了），"
+        +"收尾前方向 "+beforeDir.toFixed(1)+"°、大小 "+Math.round(beforeSize)
+        +"，已經很接近目標，收尾定位幾乎看不出跳動。這就是阻尼：<b>震盪被強度一點一點吃掉</b>。";
+      if(opts.onDone)opts.onDone();
+    }
+  },40);
+}
+function resetStage(){
+  runSeq++;if(timer)clearInterval(timer);timer=null;
+  S={dir:45,size:200,speed:0,x:0,y:0,step:0,total:45,running:false};
+  history=[45];
+  attrBar.textContent="阻尼震動（x=0, y=0, 角度=90, 尺寸=100, 強度=0.8, 次數=45）";
+  log.innerHTML="回到起點：方向 45°、大小 200。先猜它會衝過頭到幾度，再按啟動驗證。";
+  render();
+}
+$("#btn-start").addEventListener("click",function(){run({})});
+$("#btn-reset-stage").addEventListener("click",resetStage);
+document.addEventListener("keydown",function(e){
+  if(e.code==="Space"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+    e.preventDefault();run({});
+  }
+});
+/* 點角色：原程式播 pop、面向45、大小180、再呼叫一次 */
+var audioCtx=null;
+function pop(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var o=audioCtx.createOscillator(),gn=audioCtx.createGain();
+    o.type="sine";o.frequency.setValueAtTime(520,audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(880,audioCtx.currentTime+.09);
+    gn.gain.setValueAtTime(.18,audioCtx.currentTime);
+    gn.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.14);
+    o.connect(gn);gn.connect(audioCtx.destination);
+    o.start();o.stop(audioCtx.currentTime+.15);
+  }catch(err){}
+}
+sp.addEventListener("click",function(){
+  pop();
+  run({startSize:180,startMsg:"點到了！大小先設 <b>180</b>、方向回到 <b>45°</b>，用同樣參數（0, 0, 90, 100, 0.8, 45）再震一次。"});
+});
+window.addEventListener("resize",render);
+render();
+
+/* ---------- 分頁 ---------- */
+var boardLoaded=false;
+$$("nav.tabs button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    $$("nav.tabs button").forEach(function(b){b.setAttribute("aria-selected","false")});
+    btn.setAttribute("aria-selected","true");
+    $$("section.panel").forEach(function(p){p.classList.remove("active")});
+    $("#panel-"+btn.dataset.tab).classList.add("active");
+    if(btn.dataset.tab==="board"&&!boardLoaded){
+      var f=$("#board-frame");f.src=f.dataset.src;boardLoaded=true;
+    }
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+window.addEventListener("message",function(e){
+  if(e.data&&e.data.type==="teacher-board-height"&&typeof e.data.height==="number"){
+    var f=$("#board-frame");
+    if(f)f.style.height=Math.max(420,Math.min(1600,e.data.height))+"px";
+  }
+});
+
+/* ---------- 第一關：流程圖 ⇄ 積木雙向對照 ---------- */
+function linkHighlight(key){
+  $$("[data-link]").forEach(function(el){
+    el.classList.toggle("linked",el.dataset.link===key);
+  });
+}
+$$("[data-link]").forEach(function(el){
+  el.addEventListener("click",function(){linkHighlight(el.dataset.link)});
+  el.addEventListener("mouseenter",function(){linkHighlight(el.dataset.link)});
+});
+
+/* ---------- 徽章與評量 ---------- */
+var solved={},assembled=false;
+function earnBadge(n){
+  var b=$("#badge"+n);
+  if(!b.classList.contains("earned")){
+    b.classList.add("earned");
+    b.querySelector(".dot").textContent="★";
+  }
+  checkCert();
+}
+function countSolved(prefix){
+  return Object.keys(solved).filter(function(k){return k.indexOf(prefix)===0}).length;
+}
+$$(".q").forEach(function(q){
+  var fb=q.querySelector(".feedback");
+  $$(".opts button",q).forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(solved[q.dataset.q])return;
+      if(btn.dataset.ok==="1"){
+        btn.classList.add("right");
+        fb.textContent=fb.dataset.good;fb.className="feedback show good";
+        solved[q.dataset.q]=true;
+        if(countSolved("l1")===3){earnBadge(1);$("#l1-status").textContent="三題全對，第一枚徽章到手！往第二關組裝公式吧。";}
+        if(countSolved("l2")===2&&assembled)earnBadge(2);
+        if(countSolved("l3")===3){earnBadge(3);$("#l3-status").textContent="三個 bug 全修好，第三枚徽章到手！";}
+      }else{
+        btn.classList.add("wrong");
+        fb.textContent=fb.dataset.bad;fb.className="feedback show bad";
+      }
+    });
+  });
+});
+
+/* ---------- 第二關：拖曳組裝（拖曳 + 點選兩種方式） ---------- */
+var placed=0,selected=null;
+var pool=$("#pool"),slots=$$("#slots .slot");
+function pieceClass(p){
+  return {zero:"var",loop:"control",grow:"looks",speed:"var",move:"motion",finish:"motion",
+    setsize:"looks",speed10:"var"}[p];
+}
+function pieceLabel(p){
+  return {zero:"震動速度 設為 0",loop:"重複 次數 次",grow:"大小改變 (尺寸 − 大小) ÷ 4",
+    speed:"震動速度 設為 (角度 − 方向) ÷ 5 ＋ 震動速度 × 強度",
+    move:"移到（x＋速度×2, y＋速度×2），右轉 速度 度",
+    finish:"移到（x, y），面向 角度，大小設為 尺寸",
+    setsize:"大小設為 尺寸",speed10:"震動速度 設為 10"}[p];
+}
+function tryPlace(piece,slot){
+  if(slot.dataset.slot===piece&&!slot.classList.contains("filled")){
+    slot.classList.add("filled");
+    var chip=document.createElement("span");
+    chip.className="blk "+pieceClass(piece);
+    chip.textContent=pieceLabel(piece);
+    slot.appendChild(chip);
+    var src=pool.querySelector('[data-piece="'+piece+'"]');
+    if(src){src.classList.add("used");src.disabled=true;}
+    placed++;
+    $("#l2-status").textContent=placed<6?("放對了！還差 "+(6-placed)+" 塊。")
+      :"組裝完成！順序是：速度歸零 → 重複次數 → 大小補 1/4 → 算速度 → 用速度移動轉向 → 收尾定位。干擾積木果然用不到。";
+    if(placed===6){assembled=true;if(countSolved("l2")===2)earnBadge(2);}
+    return true;
+  }
+  $("#l2-status").textContent="這塊積木不屬於這一格，再想想：先歸零才進迴圈；大小補 1/4 不是直接設好；先算速度才能用速度動。";
+  return false;
+}
+$$("#pool .blk").forEach(function(el){
+  el.addEventListener("click",function(){
+    if(el.disabled)return;
+    if(selected===el){el.classList.remove("linked");selected=null;return;}
+    $$("#pool .blk").forEach(function(b){b.classList.remove("linked")});
+    selected=el;el.classList.add("linked");
+    $("#l2-status").textContent="已選「"+pieceLabel(el.dataset.piece)+"」，再點要放的格子。";
+  });
+  el.addEventListener("pointerdown",function(e){
+    if(el.disabled)return;
+    var startX=e.clientX,startY=e.clientY,dragging=false,ghost=null;
+    function move(ev){
+      if(!dragging&&Math.hypot(ev.clientX-startX,ev.clientY-startY)>8){
+        dragging=true;
+        ghost=el.cloneNode(true);
+        ghost.className+=" drag-ghost";
+        ghost.style.width=el.offsetWidth+"px";
+        document.body.appendChild(ghost);
+      }
+      if(dragging){
+        ghost.style.left=(ev.clientX-el.offsetWidth/2)+"px";
+        ghost.style.top=(ev.clientY-24)+"px";
+        slots.forEach(function(s){
+          var r=s.getBoundingClientRect();
+          s.classList.toggle("over",ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom);
+        });
+      }
+    }
+    function up(ev){
+      document.removeEventListener("pointermove",move);
+      document.removeEventListener("pointerup",up);
+      if(!dragging)return;
+      ghost.remove();
+      slots.forEach(function(s){
+        var r=s.getBoundingClientRect();
+        s.classList.remove("over");
+        if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom)
+          tryPlace(el.dataset.piece,s);
+      });
+      el.blur();
+    }
+    document.addEventListener("pointermove",move);
+    document.addEventListener("pointerup",up);
+  });
+});
+slots.forEach(function(slot){
+  slot.addEventListener("click",function(){
+    if(selected&&tryPlace(selected.dataset.piece,slot)){
+      selected.classList.remove("linked");selected=null;
+    }
+  });
+});
+$("#btn-reset-l2").addEventListener("click",function(){
+  placed=0;assembled=false;selected=null;
+  slots.forEach(function(s){
+    s.classList.remove("filled");
+    $$(".blk",s).forEach(function(c){c.remove()});
+  });
+  $$("#pool .blk").forEach(function(b){b.classList.remove("used","linked");b.disabled=false});
+  $("#l2-status").textContent="重新開始：還差 6 塊積木。";
+});
+
+/* ---------- 強度滑桿 ---------- */
+var dampInput=$("#damp"),dampOut=$("#damp-out");
+dampInput.addEventListener("input",function(){
+  var v=Number(dampInput.value);
+  dampOut.textContent=v.toFixed(2);
+  $("#damp-hint").textContent=
+    v>=1?"強度 1.00：舊速度 100% 保留——先猜會怎樣，再按按鈕驗證（第三關 Bug 1 就是它）。":
+    v>=0.9?"強度 "+v.toFixed(2)+"：衝勁留得很多，會晃很久、衝很過頭。":
+    v<=0.3?"強度 "+v.toFixed(2)+"：衝勁很快被吃掉，幾乎不震，慢慢靠向 90°。":
+    "強度 "+v.toFixed(2)+"：衝過頭再晃回來，震盪慢慢變小。原程式是 0.80。";
+});
+$("#btn-damp").addEventListener("click",function(){
+  var v=Number(dampInput.value);
+  window.scrollTo({top:0,behavior:"smooth"});
+  run({k:v,startMsg:"強度改成 <b>"+v.toFixed(2)+"</b>，其他參數不變。看方向圖：曲線衝多高、晃幾下？"});
+});
+
+/* ---------- 第三關：bug 示範 ---------- */
+$$("[data-demo]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    window.scrollTo({top:0,behavior:"smooth"});
+    if(btn.dataset.demo==="bug1"){
+      run({k:1,label:"Bug 1 示範：強度 = 1（其他參數照原程式）",
+        startMsg:"強度 = <b>1</b>：舊速度一點都不被吃掉。看方向圖的曲線——越晃越開！",
+        doneMsg:"看到了嗎？45 次跑完方向還在高速擺動，收尾被硬拉回 90°。強度 = 1 等於<b>沒有阻尼</b>，震盪不衰減反而越滾越大。"});
+    }else if(btn.dataset.demo==="bug2"){
+      run({keepSpeed:false,interruptAt:8,label:"Bug 2 示範：震到一半再點，速度不歸零",
+        startMsg:"先正常震動，震到一半點下去再震一次，而且<b>不把速度歸零</b>……",
+        doneMsg:"第二次震動帶著舊速度進場，一開始就被推歪，跟第一次完全不一樣。定義裡的「<b>震動速度設為 0</b>」就是為了讓每次都從同樣狀態開始。"});
+    }else{
+      run({n:5,label:"Bug 3 示範：次數 = 5（其他參數照原程式）",
+        startMsg:"次數只有 <b>5</b>：才剛衝過頭，迴圈就要結束了……",
+        doneMsg:"5 次就結束：方向還在約 107°、大小還 124，收尾只能<b>瞬間拉回</b> 90°／大小 100，像瞬移一樣跳了一下。次數要夠，震盪才有時間自己變小。"});
+    }
+  });
+});
+
+/* ---------- 延伸任務勾選 ---------- */
+$$("#extend-check button").forEach(function(b){
+  b.addEventListener("click",function(){
+    var on=b.getAttribute("aria-pressed")==="true";
+    b.setAttribute("aria-pressed",on?"false":"true");
+    b.textContent=(on?"☐ ":"☑ ")+b.textContent.slice(2);
+  });
+});
+
+/* ---------- 證書 ---------- */
+function checkCert(){
+  var all=[1,2,3].every(function(n){return $("#badge"+n).classList.contains("earned")});
+  $("#btn-cert").disabled=!all;
+  if(all)$("#cert-status").textContent="三枚徽章集滿！寫下你的名字，下載屬於你的證書。";
+}
+$("#btn-cert").addEventListener("click",function(){
+  var name=$("#cert-name").value.trim()||"阻尼震動大師";
+  var cv=document.createElement("canvas");cv.width=1200;cv.height=850;
+  var g=cv.getContext("2d");
+  g.fillStyle="#FDF7E1";g.fillRect(0,0,1200,850);
+  g.strokeStyle="#D96C00";g.lineWidth=10;g.strokeRect(36,36,1128,778);
+  g.lineWidth=3;g.strokeRect(62,62,1076,726);
+  /* 方向衰減曲線裝飾 */
+  g.strokeStyle="#2F9E44";g.lineWidth=6;g.lineJoin="round";g.beginPath();
+  var dir=45,spd=0;
+  for(var i=0;i<=45;i++){
+    var x=180+i/45*840,y=210-(dir-90)*1.6;
+    if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+    spd=(90-dir)/5+spd*0.8;dir+=spd;
+  }
+  g.stroke();
+  g.textAlign="center";g.fillStyle="#43301B";
+  g.font="900 44px 'Noto Sans TC',sans-serif";
+  g.fillText("Scratch 阻尼震動三關 v1.0",600,330);
+  g.font="900 84px 'Noto Sans TC',sans-serif";g.fillStyle="#D96C00";
+  g.fillText("完成證書",600,440);
+  g.fillStyle="#43301B";g.font="700 40px 'Noto Sans TC',sans-serif";
+  g.fillText("恭喜",600,530);
+  g.font="900 72px 'Noto Sans TC',sans-serif";
+  g.fillText(name,600,620);
+  g.font="700 34px 'Noto Sans TC',sans-serif";g.fillStyle="#7A6248";
+  g.fillText("看懂流程 · 組裝公式 · 修好三個 bug",600,690);
+  g.fillText("速度 =（角度 − 方向）÷ 5 ＋ 速度 × 強度，震盪慢慢被吃掉",600,740);
+  var d=new Date();
+  g.font="700 30px 'Noto Sans TC',sans-serif";
+  g.fillText(d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日",600,795);
+  var a=document.createElement("a");
+  a.download="阻尼震動證書.png";
+  a.href=cv.toDataURL("image/png");
+  a.click();
+});
+checkCert();
+})();
+</script>
+
+<!-- lab3-cover-v1 實驗室三改：預測鎖定/錯對對照/數值即時儀表 -->
+<style id="lab3-style">
+.lab3-bar{background:#FFF3C4;border:2px dashed #E8A13A;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:700;color:#6B4E12}
+.lab3-bar button{background:#FFD35E;border:2px solid #E8A13A;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer;margin-left:8px}
+.lab3-why{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lab3-why input{flex:1;min-width:200px;padding:8px 12px;border:2px solid #6CA6FD;border-radius:10px;font-size:1rem}
+.lab3-locked{outline:3px solid #E8A13A!important;outline-offset:2px}
+.lab3-compare{background:#FDF7E1;border:2px solid #FFD35E;border-radius:16px;padding:12px 14px;margin:12px 0}
+.lab3-compare h3{margin:0 0 8px}
+.lab3-compare table{width:100%;border-collapse:collapse}
+.lab3-compare th,.lab3-compare td{border:1px solid #E8D9A8;padding:8px;text-align:left;vertical-align:top;width:50%}
+.lab3-compare th.bad{background:#FFE1E1}.lab3-compare th.good{background:#DFF5D8}
+.lab3-compare mark{background:#FFD35E;padding:0 3px;border-radius:4px}
+.lab3-meter{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle}
+.lab3-meter .track{width:110px;height:14px;background:#EFE6CC;border:1px solid #D9C98A;border-radius:999px;overflow:hidden}
+.lab3-meter .fill{height:100%;background:linear-gradient(90deg,#6CA6FD,#FFD35E);width:0%}
+.lab3-meter .val{font-weight:900;min-width:3.2em}
+@media(max-width:640px){.lab3-compare th,.lab3-compare td{display:block;width:auto}}
+</style>
+<script id="lab3-script">
+(function(){
+var ROWS=[["強度 = 1 → 速度不衰減、震不停", "強度 <mark>0.8</mark>，每格速度打折、越震越小"], ["再震一次前沒把速度歸零 → 舊速度疊進來", "啟動/點擊時先把<mark>速度設為 0</mark>"], ["次數太少 → 還沒停穩就結束", "重複 <mark>45</mark> 次，等它震到停穩"]];
+function panel(n){
+  var re=new RegExp("(^|[-_])(panel|view|tab|page|level|lv|l|p)[-_]?((lv|l)[-_]?)?" + n + "($|[-_])","i");
+  var c=[].slice.call(document.querySelectorAll("[id]")).filter(function(e){
+    return e.tagName!=="BUTTON" && re.test(e.id) && e.textContent.length>30;});
+  c.sort(function(a,b){return b.textContent.length-a.textContent.length;});
+  return c[0]||null;
+}
+/* 3 數值即時儀表 */
+function meters(){
+  var p2=panel(2), list=p2?[].slice.call(p2.querySelectorAll('input[type="range"]')):[];
+  if(!list.length) list=[].slice.call(document.querySelectorAll('input[type="range"]'));
+  list.forEach(function(r){
+    if(r.dataset.lab3)return; r.dataset.lab3="1";
+    var m=document.createElement("span"); m.className="lab3-meter";
+    m.innerHTML='<span class="track"><span class="fill" style="display:block"></span></span><span class="val"></span>';
+    r.insertAdjacentElement("afterend",m);
+    var fill=m.querySelector(".fill"), val=m.querySelector(".val");
+    function upd(){var min=parseFloat(r.min||0),max=parseFloat(r.max||100),v=parseFloat(r.value);
+      var pct=max>min?Math.max(0,Math.min(100,(v-min)/(max-min)*100)):0;
+      fill.style.width=pct+"%"; val.textContent=r.value;}
+    r.addEventListener("input",upd); r.addEventListener("change",upd);
+    setInterval(upd,600); upd();
+  });
+}
+/* 2 錯誤/正確對照 */
+function compare(){
+  var p3=panel(3); if(!p3||p3.querySelector(".lab3-compare"))return;
+  var d=document.createElement("div"); d.className="lab3-compare";
+  var rows=ROWS.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>";}).join("");
+  d.innerHTML="<h3>🔍 先看對照：錯版 vs 對版（差異處已標黃）</h3><table><tr><th class='bad'>✗ 錯版</th><th class='good'>✓ 對版</th></tr>"+rows+"</table><p>看完對照，再往下做除錯題。</p>";
+  var h=p3.querySelector("h1,h2,h3");
+  if(h) h.insertAdjacentElement("afterend",d); else p3.insertBefore(d,p3.firstChild);
+}
+/* 1 預測鎖定 */
+var bypass=false;
+document.addEventListener("click",function(e){
+  if(bypass) return;
+  var b=e.target.closest?e.target.closest("button"):null; if(!b) return;
+  var p1=panel(1); if(!p1||!p1.contains(b)) return;
+  if(b.closest(".lab3-bar,.lab3-compare")) return;
+  var idc=(b.id+" "+b.className);
+  if(/play|flow|clear|step|goto|tab|reset|next|prev/i.test(idc)) return;
+  if(b.hasAttribute("data-step")||b.hasAttribute("data-goto")||b.hasAttribute("data-tab")||b.hasAttribute("data-view")||b.hasAttribute("data-page")||b.hasAttribute("data-panel")) return;
+  if(/播放|清除|下一步|上一步/.test(b.textContent)) return;
+  var quiz=b.closest('[id*="quiz" i],[class*="quiz" i],[id*="Quiz"],[class*="opt" i],[class*="choice" i]');
+  var isOpt=b.hasAttribute("data-ok")||quiz||/opt|choice|answer/i.test(b.className);
+  if(!isOpt) return;
+  if(/correct|wrong|right|bad|done|selected/i.test(b.className)&&b.disabled) return;
+  e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  var group=[].slice.call(b.parentElement.querySelectorAll("button")).filter(function(x){return !x.closest(".lab3-bar");});
+  if(group.length<2) group=[b];
+  group.forEach(function(x){x.disabled=true;});
+  b.classList.add("lab3-locked");
+  var bar=document.createElement("div"); bar.className="lab3-bar";
+  bar.innerHTML="🔒 已鎖定你的預測：「"+b.textContent.trim().slice(0,60)+"」想好了才揭曉。";
+  var reveal=document.createElement("button"); reveal.type="button"; reveal.textContent="揭曉答案 ▶";
+  bar.appendChild(reveal);
+  (b.parentElement||p1).insertAdjacentElement("afterend",bar);
+  reveal.addEventListener("click",function(){
+    reveal.remove(); bypass=true; b.disabled=false; b.click(); bypass=false;
+    group.forEach(function(x){x.disabled=true;});
+    setTimeout(function(){
+      var okAttr=b.getAttribute("data-ok");
+      var scope=(quiz||b.parentElement||p1).textContent;
+      var wrong=(okAttr==="0"||okAttr==="false")||/wrong|bad|incorrect/i.test(b.className)||(/不對|再想|答錯|❌|✗|✘/.test(scope)&&!/答對|正確/.test(scope));
+      if(okAttr==="1"||okAttr==="true") wrong=false;
+      if(wrong){
+        var w=document.createElement("div"); w.className="lab3-why";
+        w.innerHTML="<span>猜錯了沒關係，寫一句「為什麼」：</span>";
+        var inp=document.createElement("input"); inp.type="text"; inp.placeholder="我原本以為……，其實是因為……";
+        var save=document.createElement("button"); save.type="button"; save.textContent="記錄並重新預測";
+        w.appendChild(inp); w.appendChild(save); bar.appendChild(w); inp.focus();
+        save.addEventListener("click",function(){
+          if(!inp.value.trim()){inp.focus();inp.placeholder="先寫一句為什麼，再重新預測喔";return;}
+          bar.innerHTML="📝 已記錄你的為什麼：「"+inp.value.trim().slice(0,80)+"」現在可以重新預測。";
+          group.forEach(function(x){x.disabled=false;x.classList.remove("lab3-locked");});
+        });
+      }else{
+        bar.innerHTML="🎉 揭曉：你的預測鎖定完成。";
+      }
+    },400);
+  });
+},true);
+function init(){meters();compare();}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+setTimeout(init,800);
+})();
+</script>
+
+
+<!-- wave1-cover-v1 第一波：干擾積木/三星rubric/Extend Design→Invent/迷思標籤年級難度時間 -->
+<style id="wave1-style">
+.wave1-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px auto 4px;max-width:900px}
+.wave1-chip{background:#FFF3D6;border:2px solid #E8C87A;border-radius:999px;padding:4px 14px;font-weight:900;font-size:14px;color:#6B4E12}
+.wave1-chip.tag{background:#E7F0FF;border-color:#6CA6FD;color:#12365E;cursor:help}
+.wave1-distractor{outline:2px dashed rgba(67,48,27,.45);outline-offset:1px}
+.wave1-distractor.tried{opacity:.55}
+.wave1-fb{max-width:760px;margin:10px auto;background:#FDECEA;border:2.5px dashed #D92D20;border-radius:16px;padding:10px 16px;font-weight:700;line-height:1.65;color:#7A1F1A}
+.wave1-box{max-width:980px;margin:18px auto;background:#FFFDF4;border:3px solid #FFD35E;border-radius:24px;box-shadow:0 6px 0 rgba(214,178,94,.35);padding:18px;text-align:left}
+.wave1-box h2{margin:2px 0 6px}
+.wave1-stars{font-size:34px;letter-spacing:6px;color:#D9C98A}
+.wave1-stars .on{color:#FFB020}
+.wave1-rubric{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.wave1-rubric label{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:2.5px solid #EBD9A8;border-radius:14px;padding:10px 14px;font-weight:700;line-height:1.6;cursor:pointer}
+.wave1-rubric input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#2F9E44}
+.wave1-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:720px){.wave1-cols{grid-template-columns:1fr}}
+.wave1-card{background:#FFF8E6;border:2.5px solid #EBD9A8;border-radius:18px;padding:14px 16px;line-height:1.7}
+.wave1-card h3{margin:0 0 6px}
+.wave1-card textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:15.5px;border:2px solid #EBD9A8;border-radius:12px;padding:9px 12px;background:#fff;color:inherit}
+.wave1-note{color:#7A6248;font-size:14.5px;line-height:1.65}
+</style>
+<script id="wave1-script">
+(function(){
+var D={"slug": "zu-ni-zhen-dong", "grade": "6 年級", "diff": "★★★★ 高", "time": "約 30 分鐘", "tags": [["M-阻尼-01", "強度<1 才會停"], ["M-速度-02", "再震前先歸零"]], "distr": null, "star2": "能解釋強度 0.8 為什麼讓震動越晃越小", "star3": "自訂積木換參數就能用在任何角色上", "design": "把阻尼震動用在你自己的角色出場（標題、獎盃、吉祥物），參數自己調。", "invent": "做一個「頒獎出場」動畫：限制震動要在 3 秒內停穩、最後角度要正。同儕回饋 2 分鐘：1 亮點、1 建議。"};
+var KEY="wave1-cover-"+D.slug;
+function store(k,v){try{if(v===undefined)return localStorage.getItem(KEY+"-"+k);localStorage.setItem(KEY+"-"+k,v);}catch(e){return null;}}
+/* 4 迷思標籤＋年級/難度/時間 */
+function meta(){
+  if(document.querySelector(".wave1-meta"))return;
+  var h=document.querySelector("h1"); if(!h)return;
+  var bar=document.createElement("div"); bar.className="wave1-meta"; bar.setAttribute("data-wave1","meta");
+  var chips=["🎒 "+D.grade,"🧩 難度 "+D.diff,"⏱ "+D.time];
+  chips.forEach(function(c){var s=document.createElement("span");s.className="wave1-chip";s.textContent=c;bar.appendChild(s);});
+  D.tags.forEach(function(t){var s=document.createElement("span");s.className="wave1-chip tag";s.textContent="🏷 "+t[0]+" "+t[1];s.title="迷思標籤 "+t[0]+"："+t[1];bar.appendChild(s);});
+  h.insertAdjacentElement("afterend",bar);
+}
+/* 1 干擾積木（第 2 關積木區；已有干擾的單元不重加） */
+function feedback(pool,msg){
+  var fb=pool.parentElement.querySelector(".wave1-fb");
+  if(!fb){fb=document.createElement("div");fb.className="wave1-fb";fb.setAttribute("role","status");pool.insertAdjacentElement("afterend",fb);}
+  fb.innerHTML=msg;
+}
+function distractors(){
+  if(!D.distr)return;
+  var pool=document.querySelector(".pool"); if(!pool)return;
+  if(pool.querySelector(".wave1-distractor"))return;
+  D.distr.forEach(function(d,i){
+    var b=document.createElement("button"); b.type="button";
+    b.className="blk "+(i?"op":"var")+" wave1-distractor";
+    b.textContent=d[0]; b.setAttribute("data-wave1","distractor");
+    b.title="想一想：這塊真的用得到嗎？";
+    function hit(ev){
+      if(ev)ev.preventDefault();
+      b.classList.add("tried");
+      feedback(pool,"🪤 這是<b>干擾積木</b>，放不進去喔。"+d[1]+"<br>"+d[2]);
+    }
+    b.addEventListener("click",hit);
+    b.addEventListener("pointerdown",function(ev){
+      var sx=ev.clientX,sy=ev.clientY,moved=false;
+      var ghost=b.cloneNode(true); ghost.style.cssText="position:fixed;z-index:60;pointer-events:none;opacity:.9;left:"+(sx-40)+"px;top:"+(sy-20)+"px";
+      function mv(e){if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>8){moved=true;if(!ghost.parentNode)document.body.appendChild(ghost);}ghost.style.left=(e.clientX-40)+"px";ghost.style.top=(e.clientY-20)+"px";}
+      function up(e){document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);if(ghost.parentNode)ghost.remove();if(moved)hit(e);}
+      document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);
+    });
+    pool.appendChild(b);
+  });
+}
+/* 2 三星 rubric ＋ 3 Extend Design→Invent */
+function panel(){
+  if(document.querySelector(".wave1-box"))return;
+  var box=document.createElement("section"); box.className="wave1-box"; box.setAttribute("data-wave1","rubric-design-invent");
+  var stars=["完成三關（或做到自己能解釋的那一關）",D.star2,D.star3];
+  box.innerHTML="<h2>⭐ 三星自我檢核</h2>"+
+   "<div class='wave1-stars' aria-label='目前星數'><span>★</span><span>★</span><span>★</span></div>"+
+   "<p class='wave1-note'>證書照常拿，不用等三星；三星是給自己看的檢核，和班級完成榜分開算。勾一項亮一星：</p>"+
+   "<div class='wave1-rubric'>"+stars.map(function(s,i){
+     return "<label><input type='checkbox' data-star='"+i+"'><span><b>第 "+(i+1)+" 星</b>："+s+"</span></label>";}).join("")+"</div>"+
+   "<h2 style='margin-top:20px'>🚀 延伸任務升級：Design → Invent</h2>"+
+   "<p class='wave1-note'>原來的延伸任務保留在上方，當作 Design 的起點；做完再進 Invent。</p>"+
+   "<div class='wave1-cols'>"+
+   "<div class='wave1-card'><h3>🎨 Design：換成我的主題</h3><p>"+D.design+"</p>"+
+   "<textarea rows='2' data-save='design' placeholder='我的主題是……我改了……'></textarea></div>"+
+   "<div class='wave1-card'><h3>💡 Invent：依 brief 創作</h3><p>"+D.invent+"</p>"+
+   "<textarea rows='2' data-save='invent' placeholder='我的作品給誰看……我遵守的限制是……'></textarea>"+
+   "<textarea rows='2' data-save='peer' placeholder='同儕回饋（2 分鐘）：亮點……建議……' style='margin-top:8px'></textarea></div>"+
+   "</div>";
+  var foot=document.querySelector("footer");
+  if(foot)foot.insertAdjacentElement("beforebegin",box); else document.body.appendChild(box);
+  var boxes=[].slice.call(box.querySelectorAll("[data-star]"));
+  var starEls=[].slice.call(box.querySelectorAll(".wave1-stars span"));
+  function paint(){boxes.forEach(function(b,i){starEls[i].classList.toggle("on",b.checked);});}
+  boxes.forEach(function(b,i){
+    b.checked=store("star"+i)==="1";
+    b.addEventListener("change",function(){store("star"+i,b.checked?"1":"0");paint();});
+  }); paint();
+  [].slice.call(box.querySelectorAll("[data-save]")).forEach(function(t){
+    t.value=store(t.getAttribute("data-save"))||"";
+    t.addEventListener("input",function(){store(t.getAttribute("data-save"),t.value);});
+  });
+}
+function init(){meta();distractors();panel();}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+setTimeout(init,800);
+setInterval(distractors,2000); /* 第2關重洗/重排後把干擾積木補回積木區 */
+})();
+</script>
+
+</body>
+</html>

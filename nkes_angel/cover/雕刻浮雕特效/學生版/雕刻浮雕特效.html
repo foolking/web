@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Scratch 雕刻浮雕特效三關 v1.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:#FDF7E1;background-image:radial-gradient(#f3df9a 2px,transparent 2.5px);background-size:26px 26px;color:#33302a;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wrap{max-width:980px;margin:auto;padding:16px}
+h1{font-size:clamp(26px,5vw,42px);margin:6px 0}h2{margin:4px 0 10px}
+.card{background:#fffdf4;border:3px solid #33302a;border-radius:22px;padding:18px;margin:16px 0;box-shadow:5px 6px 0 #FFD35E}
+.btn,button{font:inherit;font-weight:800;border:3px solid #33302a;border-radius:999px;background:#FFD35E;padding:10px 18px;cursor:pointer;min-height:44px;text-decoration:none;color:#33302a;display:inline-block}
+.btn.blue{background:#6CA6FD;color:#fff}.btn.white{background:#fff}.btn:active{transform:translateY(2px)}
+.badges{display:flex;gap:8px;flex-wrap:wrap}.badge{background:#fff;border:2.5px solid #33302a;border-radius:999px;padding:6px 14px;font-weight:900}
+.badge.on{background:#8be08b}
+canvas.stage{width:100%;max-width:640px;aspect-ratio:4/3;display:block;margin:auto;background:#e9e2cf;border:3px solid #33302a;border-radius:18px;touch-action:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:#FDF7E1;padding:10px 0;z-index:5}
+.tabs button[aria-selected=true]{background:#6CA6FD;color:#fff}
+section[hidden]{display:none}
+.state{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0;font-weight:800}
+.state span{background:#fff;border:2px solid #33302a;border-radius:12px;padding:5px 12px}
+input[type=range]{width:min(420px,80%);height:36px;vertical-align:middle}
+label.ctl{display:block;font-weight:800;margin:8px 0}
+.q{background:#fff;border:2.5px dashed #c9a227;border-radius:16px;padding:14px;margin:12px 0}
+.q .opts{display:flex;gap:8px;flex-wrap:wrap}.q .opts button{background:#fff}
+.q button.right{background:#8be08b}.q button.wrong{background:#ffb3a7}
+.feedback{font-weight:800;min-height:1.4em}
+/* flow vs blocks */
+.duo{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:56px}
+@media(max-width:640px){.duo{gap:34px}}
+.node,.blk{border:3px solid #33302a;border-radius:14px;padding:10px 10px 10px 38px;margin:10px 0;position:relative;font-weight:800;cursor:pointer;background:#fff;min-height:48px}
+.num{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:#33302a;color:#FFD35E;display:grid;place-items:center;font-size:14px}
+.node.hl,.blk.hl{outline:4px solid #ff8a3d;transform:scale(1.02)}
+.duo.dim .node:not(.hl),.duo.dim .blk:not(.hl){opacity:.35}
+.blk.ev{background:#FFD35E}.blk.ctl{background:#ffab19}.blk.mov{background:#6CA6FD;color:#fff}.blk.look{background:#9966ff;color:#fff}.blk.var{background:#ff8c1a;color:#fff}.blk.op{background:#59c059;color:#fff}
+#arrows{position:absolute;inset:0;pointer-events:none;overflow:visible}
+/* drag */
+.pool,.slotzone{display:flex;flex-direction:column;gap:8px;min-height:60px}
+.slotzone{border:3px dashed #6CA6FD;border-radius:16px;padding:12px;background:#eef5ff}
+.chip{border:3px solid #33302a;border-radius:12px;padding:12px;font-weight:900;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip.drag{opacity:.85;position:relative;z-index:9;box-shadow:0 8px 18px #0003}
+.chip.ev{background:#FFD35E}.chip.var{background:#ff8c1a;color:#fff}.chip.ctl{background:#ffab19}.chip.mov{background:#6CA6FD;color:#fff}.chip.look{background:#9966ff;color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+iframe.board{width:100%;min-height:520px;border:3px solid #33302a;border-radius:16px;background:#fff}
+.mascot{width:92px;float:right}
+.check{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #33302a;border-radius:12px;padding:12px;margin:8px 0;font-weight:800;cursor:pointer}
+.check input{width:24px;height:24px}
+textarea,input[type=text]{font:inherit;width:100%;border:2.5px solid #33302a;border-radius:12px;padding:10px;background:#fff}
+footer{text-align:center;padding:20px;font-weight:800}
+</style></head><body><div class="wrap">
+<header>
+<svg class="mascot" viewBox="0 0 120 120" aria-label="蛙雞吉祥物"><circle cx="60" cy="70" r="38" fill="#7ed37e" stroke="#33302a" stroke-width="4"/><circle cx="42" cy="42" r="13" fill="#fff" stroke="#33302a" stroke-width="4"/><circle cx="78" cy="42" r="13" fill="#fff" stroke="#33302a" stroke-width="4"/><circle cx="42" cy="44" r="5" fill="#33302a"/><circle cx="78" cy="44" r="5" fill="#33302a"/><path d="M42 82 Q60 96 78 82" fill="none" stroke="#33302a" stroke-width="4" stroke-linecap="round"/><ellipse cx="60" cy="22" rx="26" ry="16" fill="#fff" stroke="#33302a" stroke-width="4"/><circle cx="42" cy="10" r="8" fill="#ff5b4d" stroke="#33302a" stroke-width="3"/><circle cx="60" cy="6" r="9" fill="#ff5b4d" stroke="#33302a" stroke-width="3"/><circle cx="78" cy="10" r="8" fill="#ff5b4d" stroke="#33302a" stroke-width="3"/><path d="M88 18 l4-12 6 8 7-9 2 14z" fill="#FFD35E" stroke="#33302a" stroke-width="3" transform="rotate(18 96 16)"/></svg>
+<h1>雕刻浮雕特效 三關 v1.0</h1>
+<p>一個本尊慢慢旋轉，兩個分身一亮一暗、往相反方向錯開一點點——平面的圖案就「浮」起來了！先玩玩看，再猜、再組、再除錯。</p>
+<div class="badges"><span class="badge" id="bd1">🏅 分身角色</span><span class="badge" id="bd2">🏅 光源方向</span><span class="badge" id="bd3">🏅 亮度</span></div>
+<p><a class="btn blue" href="data:application/octet-stream;base64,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" download>下載 雕刻浮雕特效.sb3</a>
+<a class="btn white" href="https://scratch.mit.edu/projects/1306754630/editor" target="_blank" rel="noopener">原專案（Cover）</a></p>
+</header>
+
+<nav class="tabs" role="tablist">
+<button role="tab" data-tab="home" aria-selected="true">首頁舞台</button>
+<button role="tab" data-tab="l1" aria-selected="false">第1關 看懂流程</button>
+<button role="tab" data-tab="l2" aria-selected="false">第2關 組裝積木</button>
+<button role="tab" data-tab="l3" aria-selected="false">第3關 除錯挑戰</button>
+<button role="tab" data-tab="ext" aria-selected="false">延伸任務</button>
+<button role="tab" data-tab="cert" aria-selected="false">證書</button>
+<button role="tab" data-tab="board" aria-selected="false">老師重點</button>
+</nav>
+
+<section id="tab-home" class="card">
+<h2>🎮 先玩：浮雕舞台</h2>
+<canvas class="stage" id="cvHome" width="640" height="480" aria-label="浮雕舞台"></canvas>
+<div class="state"><span>本尊角度 <b id="stAng">90</b>°</span><span>雕刻深度 <b id="stDep">3</b></span><span>光源方向 <b id="stDir">45</b>°</span><span>高光 20／陰影 -20</span></div>
+<label class="ctl">雕刻深度（1–12）<input type="range" id="rgDep" min="1" max="12" step="1" value="3"> <b id="vDep">3</b></label>
+<label class="ctl">光源方向（0–360°）<input type="range" id="rgDir" min="0" max="360" step="5" value="45"> <b id="vDir">45°</b></label>
+<p><button id="btnPause">⏸ 暫停旋轉</button> <button class="white" id="btnReset">回到原設定（深度3・光源45°）</button></p>
+<p>盯著邊緣看：一邊是亮亮的高光、另一邊是暗暗的陰影。拉拉看兩個滑桿，浮雕會怎麼變？</p>
+</section>
+
+<section id="tab-l1" class="card" hidden>
+<h2>第1關 看懂流程：誰負責什麼？</h2>
+<p>左邊是流程、右邊是積木，<b>相同編號互相對應</b>。點（或滑鼠停在）任一邊，雙向箭頭會連到另一邊。按播放，箭頭會跟著步驟走。</p>
+<p><button id="btnPlay">▶ 播放流程</button></p>
+<div class="duo" id="duo">
+<svg id="arrows"></svg>
+<div id="flowCol">
+<div class="node" data-i="1"><span class="num">1</span>啟動：移到 (0,0)、面向 90°、大小 100、顯示</div>
+<div class="node" data-i="2"><span class="num">2</span>把 _分身角色設為 1，建立自己的分身</div>
+<div class="node" data-i="3"><span class="num">3</span>把 _分身角色設為 -1，再建立一個分身</div>
+<div class="node" data-i="4"><span class="num">4</span>本尊角色設回 0、移到最前面</div>
+<div class="node" data-i="5"><span class="num">5</span>本尊永遠右轉 0.5°，把方向存進「本尊角度」</div>
+<div class="node" data-i="6"><span class="num">6</span>分身永遠面向「本尊角度」，跟著本尊轉</div>
+<div class="node" data-i="7"><span class="num">7</span>分身用 sin／cos 算偏移：角色 × 深度 × sin／cos(光源)</div>
+<div class="node" data-i="8"><span class="num">8</span>角色=1 亮度設高光 20；否則設陰影 -20</div>
+</div>
+<div id="blkCol">
+<div class="blk ev" data-i="1"><span class="num">1</span>當廣播「單元03_啟動」→ 移到 x:0 y:0、面向 90、大小 100、顯示</div>
+<div class="blk var" data-i="2"><span class="num">2</span>將 [_分身角色] 設為 (1)；建立 [自己] 的分身</div>
+<div class="blk var" data-i="3"><span class="num">3</span>將 [_分身角色] 設為 (-1)；建立 [自己] 的分身</div>
+<div class="blk look" data-i="4"><span class="num">4</span>將 [_分身角色] 設為 (0)；移到最前面</div>
+<div class="blk ctl" data-i="5"><span class="num">5</span>重複無限次：右轉 0.5 度；將 [本尊角度] 設為 (方向)</div>
+<div class="blk mov" data-i="6"><span class="num">6</span>當分身產生→移到最後面；重複無限次：面向 (本尊角度)</div>
+<div class="blk op" data-i="7"><span class="num">7</span>移到 x:(_分身角色 × 深度 × sin(光源)) y:(_分身角色 × 深度 × cos(光源))</div>
+<div class="blk look" data-i="8"><span class="num">8</span>如果 _分身角色 = 1：亮度設為 (高光 20)；否則亮度設為 (陰影 -20)</div>
+</div></div>
+<div id="quiz1"></div>
+</section>
+
+<section id="tab-l2" class="card" hidden>
+<h2>第2關 組裝積木：把啟動腳本排好</h2>
+<p>把積木<b>拖</b>到右邊的組裝區排順序（也可以點積木一下自動放過去、點組裝區裡的積木拿回來）。組對了舞台就會跑給你看！</p>
+<div class="grid2">
+<div><h3>積木區</h3><div class="pool" id="pool"></div></div>
+<div><h3>組裝區（由上到下執行）</h3><div class="slotzone" id="zone"></div></div>
+</div>
+<p><button id="btnCheck">檢查組裝</button> <button class="white" id="btnClear">清空重來</button></p>
+<p class="feedback" id="fb2"></p>
+<canvas class="stage" id="cvL2" width="640" height="480" aria-label="組裝驗證舞台"></canvas>
+<label class="ctl">參數滑桿：雕刻深度（1–12）<input type="range" id="rgDep2" min="1" max="12" step="1" value="3"> <b id="vDep2">3</b></label>
+<p>深度拉大，亮邊和暗邊離本尊越遠，浮雕看起來越「厚」。拉到 12 再拉回 1 比較看看。</p>
+<div id="quiz2"></div>
+</section>
+
+<section id="tab-l3" class="card" hidden>
+<h2>第3關 除錯挑戰：抓出 3 個 bug</h2>
+<p>每一題先看舞台出什麼事，再選出修法。選對了舞台會恢復正常。</p>
+<canvas class="stage" id="cvL3" width="640" height="480" aria-label="除錯舞台"></canvas>
+<div id="bugs"></div>
+</section>
+
+<section id="tab-ext" class="card" hidden>
+<h2>⭐ 延伸任務（選做，不擋證書）</h2>
+<p>先猜，再動手驗證。猜錯沒關係，把「實際發生什麼」寫下來才是重點。</p>
+<label><b>先猜：</b>光源方向從 45° 改成 225°（轉半圈），高光會跑到哪一邊？深度改成 12 會不會太誇張？</label>
+<textarea id="guess" rows="3" placeholder="我猜……因為……"></textarea>
+<label class="check"><input type="checkbox">到首頁把光源拉到 225°，檢查高光是不是換邊了</label>
+<label class="check"><input type="checkbox">把深度拉到 12，再拉回 3，比較浮雕厚度</label>
+<label class="check"><input type="checkbox">在 Scratch 裡把右轉 0.5 度改成 2 度，觀察旋轉速度</label>
+<label class="check"><input type="checkbox">挑戰：高光 20 改成 60、陰影 -20 改成 -60，浮雕變強還是變怪？</label>
+<label><b>驗證結果：</b></label>
+<textarea rows="3" placeholder="實際上……和我猜的差在哪裡？"></textarea>
+</section>
+
+<section id="tab-cert" class="card" hidden>
+<h2>🏆 結業證書</h2>
+<p id="certHint">完成三關（預測 3 題、組裝＋評量 2 題、除錯 3 題）就能領證書。</p>
+<label>暱稱（不要填真名）<input type="text" id="nick" maxlength="16" placeholder="例如：浮雕小達人"></label>
+<p><button id="btnCert">產生證書</button></p>
+<canvas id="cvCert" width="900" height="620" style="width:100%;max-width:640px;border:3px solid #33302a;border-radius:16px;background:#fff" aria-label="證書預覽"></canvas>
+<p><a class="btn blue" id="dlCert" download="雕刻浮雕特效證書.png" style="display:none">下載證書 PNG</a></p>
+</section>
+
+<section id="tab-board" class="card" hidden>
+<h2>老師重點公布欄</h2>
+<p>這是<b>雕刻浮雕特效</b>的老師重點區：老師公布的截圖和重點會直接呈現在下面，學生只能觀看。</p>
+<iframe class="board" id="boardFrame" title="雕刻浮雕特效老師重點公布欄" data-src="https://muse.ai/s/lao-shi-zhong-dian-gong-bu-lan-hb8wamtxd6xfxn/Pfp-xTWABwDmzuadBHnBYUG9sVbIB_AQ2oNLFrQRS3E?unit=12#unit=12"></iframe>
+<p><a class="btn" href="https://muse.ai/s/lao-shi-zhong-dian-gong-bu-lan-hb8wamtxd6xfxn/Pfp-xTWABwDmzuadBHnBYUG9sVbIB_AQ2oNLFrQRS3E?unit=12#unit=12" target="_blank" rel="noopener">在新視窗開啟公布欄</a></p>
+</section>
+<footer>🐸 蛙雞陪你把平面變浮雕 🐔</footer>
+</div>
+<script>
+var $=function(id){return document.getElementById(id)};
+var state={ang:90,dep:3,dir:45,pause:false,mode:'ok',done:{l1:0,l2:false,q2:0,l3:0}};
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){
+ document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected','false')});
+ b.setAttribute('aria-selected','true');
+ ['home','l1','l2','l3','ext','cert','board'].forEach(function(t){$('tab-'+t).hidden=t!==b.dataset.tab});
+ if(b.dataset.tab==='board'&&!$('boardFrame').src)$('boardFrame').src=$('boardFrame').dataset.src;
+ if(b.dataset.tab==='l1')drawArrow(cur);
+ window.scrollTo({top:0,behavior:'smooth'});
+}});
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='teacher-board-height'&&e.data.height)$('boardFrame').style.height=Math.max(420,e.data.height)+'px'});
+/* drawing: rotating star with highlight/shadow clones */
+function star(ctx,cx,cy,r,rot,fill){ctx.beginPath();for(var i=0;i<10;i++){var rr=i%2?r*0.48:r,a=rot+i*Math.PI/5-Math.PI/2;var x=cx+rr*Math.cos(a),y=cy+rr*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='rgba(60,55,40,.55)';ctx.stroke()}
+function draw(cv,mode){
+ var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+ ctx.fillStyle='#e9e2cf';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#ddd2b4';for(var i=0;i<8;i++)ctx.fillRect(0,i*64,W,2);
+ var rot=(state.ang-90)*Math.PI/180, dep=state.dep*2.2, rad=state.dir*Math.PI/180;
+ var dx=Math.sin(rad)*dep, dy=-Math.cos(rad)*dep; /* scratch y up */
+ var hi='#fff6d8',sh='#8d8271',main='#cbbfa3';
+ if(mode==='bugSwap'){var t=hi;hi=sh;sh=t}
+ if(mode==='bugSame'){ /* both clones role=1: only highlight side, doubled */
+   star(ctx,W/2+dx,H/2+dy,150,rot,hi);star(ctx,W/2+dx,H/2+dy,150,rot,hi);
+ }else{
+   star(ctx,W/2-dx,H/2-dy,150,rot,sh);
+   star(ctx,W/2+dx,H/2+dy,150,rot,hi);
+ }
+ var mainRot=(mode==='bugNoSync')?0:rot;
+ star(ctx,W/2,H/2,150,mainRot,main);
+ ctx.fillStyle='#33302a';ctx.font='900 22px "Noto Sans TC",sans-serif';ctx.textAlign='center';
+ ctx.fillText('★',W/2,H/2+8);
+ /* light arrow */
+ var lx=W/2+Math.sin(rad)*205,ly=H/2-Math.cos(rad)*205;
+ ctx.font='30px sans-serif';ctx.fillText('☀️',lx,ly+10);
+}
+var l2ok=false;
+function loop(){
+ if(!state.pause)state.ang=(state.ang+0.5)%360;
+ $('stAng').textContent=Math.round(state.ang);
+ draw($('cvHome'),'ok');
+ draw($('cvL2'),l2ok?'ok':'bugSame');
+ draw($('cvL3'),state.mode);
+ requestAnimationFrame(loop);
+}
+loop();
+function syncSliders(){$('rgDep').value=state.dep;$('vDep').textContent=state.dep;$('stDep').textContent=state.dep;
+ $('rgDep2').value=state.dep;$('vDep2').textContent=state.dep;
+ $('rgDir').value=state.dir;$('vDir').textContent=state.dir+'°';$('stDir').textContent=state.dir}
+$('rgDep').oninput=function(){state.dep=+this.value;syncSliders()};
+$('rgDep2').oninput=function(){state.dep=+this.value;syncSliders()};
+$('rgDir').oninput=function(){state.dir=+this.value;syncSliders()};
+$('btnPause').onclick=function(){state.pause=!state.pause;this.textContent=state.pause?'▶ 繼續旋轉':'⏸ 暫停旋轉'};
+$('btnReset').onclick=function(){state.dep=3;state.dir=45;state.ang=90;syncSliders()};
+/* L1 arrows */
+var cur=1;
+function drawArrow(i){
+ cur=i;var duo=$('duo'),svg=$('arrows');
+ duo.classList.add('dim');
+ document.querySelectorAll('.node,.blk').forEach(function(el){el.classList.toggle('hl',+el.dataset.i===i)});
+ var n=document.querySelector('.node[data-i="'+i+'"]'),b=document.querySelector('.blk[data-i="'+i+'"]');
+ var dr=duo.getBoundingClientRect(),nr=n.getBoundingClientRect(),br=b.getBoundingClientRect();
+ svg.setAttribute('viewBox','0 0 '+dr.width+' '+dr.height);
+ var x1=nr.right-dr.left,y1=nr.top-dr.top+nr.height/2,x2=br.left-dr.left,y2=br.top-dr.top+br.height/2,mx=(x1+x2)/2;
+ svg.innerHTML='<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#ff8a3d"/></marker>'+
+ '<marker id="ah2" markerWidth="9" markerHeight="9" refX="2" refY="4.5" orient="auto"><path d="M9,0 L0,4.5 L9,9 z" fill="#ff8a3d"/></marker></defs>'+
+ '<path d="M'+x1+','+y1+' C'+mx+','+y1+' '+mx+','+y2+' '+x2+','+y2+'" fill="none" stroke="#ff8a3d" stroke-width="4" marker-start="url(#ah2)" marker-end="url(#ah)"/>';
+}
+document.querySelectorAll('.node,.blk').forEach(function(el){
+ el.addEventListener('mouseenter',function(){drawArrow(+el.dataset.i)});
+ el.addEventListener('click',function(){drawArrow(+el.dataset.i)});
+});
+window.addEventListener('resize',function(){if(!$('tab-l1').hidden)drawArrow(cur)});
+var playing=false;
+$('btnPlay').onclick=function(){if(playing)return;playing=true;var i=1;drawArrow(1);
+ var t=setInterval(function(){i++;if(i>8){clearInterval(t);playing=false;return}drawArrow(i)},1100)};
+/* quizzes */
+function quiz(el,qs,onDone){
+ qs.forEach(function(q,qi){
+  var d=document.createElement('div');d.className='q';
+  d.innerHTML='<p><b>預測 '+(qi+1)+'：</b>'+q.q+'</p>';
+  var opts=document.createElement('div');opts.className='opts';
+  var fb=document.createElement('p');fb.className='feedback';
+  q.opts.forEach(function(o,oi){
+   var btn=document.createElement('button');btn.textContent=o;
+   btn.onclick=function(){
+    if(oi===q.ans){btn.className='right';fb.textContent='✅ '+q.why;if(!d.dataset.done){d.dataset.done=1;onDone()}}
+    else{btn.className='wrong';fb.textContent='🤔 再想想：'+q.hint}
+   };opts.appendChild(btn)});
+  d.appendChild(opts);d.appendChild(fb);el.appendChild(d)});
+}
+function badgeCheck(){
+ if(state.done.l1>=3)$('bd1').classList.add('on');
+ if(state.done.l2&&state.done.q2>=2)$('bd2').classList.add('on');
+ if(state.done.l3>=3)$('bd3').classList.add('on');
+ var all=state.done.l1>=3&&state.done.l2&&state.done.q2>=2&&state.done.l3>=3;
+ $('certHint').textContent=all?'🎉 三關完成！輸入暱稱領證書吧。':'完成三關（預測 3 題、組裝＋評量 2 題、除錯 3 題）就能領證書。目前：預測 '+state.done.l1+'/3、組裝 '+(state.done.l2?'✅':'未完成')+'、評量 '+state.done.q2+'/2、除錯 '+state.done.l3+'/3';
+ return all;
+}
+quiz($('quiz1'),[
+ {q:'雕刻深度從 3 拉大到 12，浮雕會變怎樣？',opts:['亮邊暗邊離本尊更遠，浮雕更厚','圖案變大一倍','旋轉變快'],ans:0,why:'深度是偏移距離的倍數，越大錯開越多、浮雕越厚。',hint:'深度乘在 sin／cos 前面，它控制的是「錯開多少」。'},
+ {q:'光源方向轉 180°（45°→225°），高光會怎樣？',opts:['不變','換到另一邊','消失'],ans:1,why:'sin／cos 都變號，偏移方向反過來，高光和陰影換邊。',hint:'想想太陽跑到對面，亮面會在哪邊？'},
+ {q:'兩個分身的 _分身角色一個是 1、一個是 -1，作用是？',opts:['決定誰先出現','乘上偏移後往相反方向錯開，一個變高光一個變陰影','決定大小'],ans:1,why:'正負號讓偏移反向，再配合亮度 20／-20，就有一亮一暗兩邊。',hint:'把 -1 乘進 x、y 偏移，位置會跑去哪？'}
+],function(){state.done.l1++;badgeCheck()});
+quiz($('quiz2'),[
+ {q:'為什麼本尊要把方向存進「本尊角度」變數？',opts:['好看','讓分身讀到同一角度、跟著一起轉','讓舞台變亮'],ans:1,why:'分身讀不到本尊的方向，只能靠共用變數同步。',hint:'分身要跟著轉，它怎麼知道本尊轉到哪？'},
+ {q:'本尊為什麼要「移到最前面」、分身「移到最後面」？',opts:['本尊蓋住分身中間，只露出亮邊和暗邊','讓分身比較快','沒有作用'],ans:0,why:'分身只露出錯開的邊緣，浮雕感就是這樣來的。',hint:'如果分身在最前面，會蓋住什麼？'}
+],function(){state.done.q2++;badgeCheck()});
+/* L2 drag assembly */
+var pieces=[
+ {id:'a',cls:'ev',t:'當廣播「單元03_啟動」'},
+ {id:'b',cls:'mov',t:'移到 x:0 y:0、面向 90、大小 100、顯示'},
+ {id:'c',cls:'var',t:'將 [_分身角色] 設為 (1)'},
+ {id:'d',cls:'ctl',t:'建立 [自己] 的分身（高光）'},
+ {id:'e',cls:'var',t:'將 [_分身角色] 設為 (-1)'},
+ {id:'f',cls:'ctl',t:'建立 [自己] 的分身（陰影）'},
+ {id:'g',cls:'var',t:'將 [_分身角色] 設為 (0)，移到最前面'},
+ {id:'h',cls:'ctl',t:'重複無限次：右轉 0.5 度；將 [本尊角度] 設為 (方向)'}
+];
+var order=['a','b','c','d','e','f','g','h'];
+var shuffled=['e','a','h','c','g','b','f','d'];
+function makeChip(p){
+ var el=document.createElement('div');el.className='chip '+p.cls;el.textContent=p.t;el.dataset.id=p.id;
+ el.addEventListener('pointerdown',function(ev){startDrag(ev,el)});
+ return el;
+}
+shuffled.forEach(function(id){$('pool').appendChild(makeChip(pieces.filter(function(p){return p.id===id})[0]))});
+var dragEl=null,startX,startY,moved=false;
+function startDrag(ev,el){
+ dragEl=el;moved=false;startX=ev.clientX;startY=ev.clientY;
+ el.setPointerCapture(ev.pointerId);el.classList.add('drag');
+ el.onpointermove=function(e){
+  if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>8)moved=true;
+  el.style.transform='translate('+(e.clientX-startX)+'px,'+(e.clientY-startY)+'px)';
+ };
+ el.onpointerup=function(e){
+  el.onpointermove=null;el.onpointerup=null;el.classList.remove('drag');el.style.transform='';
+  var zone=$('zone'),zr=zone.getBoundingClientRect(),pool=$('pool'),pr=pool.getBoundingClientRect();
+  if(!moved){ /* click toggles */
+    (el.parentNode===zone?pool:zone).appendChild(el);
+  }else if(e.clientX>zr.left&&e.clientX<zr.right&&e.clientY>zr.top-40&&e.clientY<zr.bottom+40){
+    /* insert by y position */
+    var kids=[].slice.call(zone.children),placed=false;
+    for(var i=0;i<kids.length;i++){var r=kids[i].getBoundingClientRect();
+      if(kids[i]!==el&&e.clientY<r.top+r.height/2){zone.insertBefore(el,kids[i]);placed=true;break}}
+    if(!placed)zone.appendChild(el);
+  }else if(e.clientX>pr.left&&e.clientX<pr.right&&e.clientY>pr.top-40&&e.clientY<pr.bottom+40){
+    pool.appendChild(el);
+  }
+  dragEl=null;
+ };
+}
+$('btnClear').onclick=function(){[].slice.call($('zone').children).forEach(function(el){$('pool').appendChild(el)});l2ok=false;$('fb2').textContent=''};
+$('btnCheck').onclick=function(){
+ var ids=[].slice.call($('zone').children).map(function(el){return el.dataset.id});
+ if(ids.length<8){$('fb2').textContent='還差 '+(8-ids.length)+' 塊積木沒放進組裝區喔。';return}
+ var firstWrong=ids.findIndex(function(id,i){return id!==order[i]});
+ if(firstWrong===-1){l2ok=true;state.done.l2=true;$('fb2').textContent='🎉 組對了！本尊旋轉、兩個分身一亮一暗，浮雕出現了。';badgeCheck()}
+ else{l2ok=false;$('fb2').textContent='第 '+(firstWrong+1)+' 塊不太對，想想執行順序：先啟動初始化，再依序生出兩個分身，最後本尊才開始轉。'}
+};
+/* L3 bugs */
+var bugs=[
+ {mode:'bugSame',title:'Bug 1：浮雕只剩一邊亮邊，沒有陰影',
+  desc:'舞台上只有高光、找不到暗邊。檢查程式：兩個分身建立前，_分身角色都被設成了 1。',
+  opts:['第二個分身前把 _分身角色改設為 -1','把深度調大','把大小改成 200'],ans:0,
+  why:'角色 -1 讓偏移反向、亮度變陰影 -20，兩邊才齊全。'},
+ {mode:'bugNoSync',title:'Bug 2：分身在轉，本尊卻不動（圖案對不齊）',
+  desc:'亮邊暗邊繞著轉，本尊星星卻停著，浮雕散掉了。本尊的「右轉 0.5 度；將本尊角度設為方向」不見了。',
+  opts:['把光源改成 0','補回本尊永遠右轉 0.5 度並同步本尊角度','刪除分身'],ans:1,
+  why:'本尊要自己轉、又要把角度寫進變數，分身才跟得上。'},
+ {mode:'bugSwap',title:'Bug 3：亮邊暗邊反了，像凹下去的刻痕',
+  desc:'光從右上來，亮邊卻在左下，浮雕變成凹雕。檢查發現高光 20 和陰影 -20 設反了。',
+  opts:['角色=1 設高光 20、角色=-1 設陰影 -20（換回來）','把深度設為 0','面向改成 -90'],ans:0,
+  why:'亮度正負要配合偏移方向，浮雕才會凸出來。'}
+];
+bugs.forEach(function(bug,bi){
+ var d=document.createElement('div');d.className='q';
+ d.innerHTML='<p><b>'+bug.title+'</b></p><p>'+bug.desc+'</p>';
+ var show=document.createElement('button');show.textContent='👀 在舞台上看這個 bug';show.className='white';
+ show.onclick=function(){state.mode=bug.mode;$('cvL3').scrollIntoView({behavior:'smooth',block:'center'})};
+ d.appendChild(show);
+ var opts=document.createElement('div');opts.className='opts';opts.style.marginTop='10px';
+ var fb=document.createElement('p');fb.className='feedback';
+ bug.opts.forEach(function(o,oi){
+  var btn=document.createElement('button');btn.textContent=o;
+  btn.onclick=function(){
+   if(oi===bug.ans){btn.className='right';fb.textContent='✅ 修好了！'+bug.why;state.mode='ok';
+    if(!d.dataset.done){d.dataset.done=1;state.done.l3++;badgeCheck()}}
+   else{btn.className='wrong';fb.textContent='🤔 這樣修舞台還是怪怪的，再看一次 bug 的原因。';state.mode=bug.mode}
+  };opts.appendChild(btn)});
+ d.appendChild(opts);d.appendChild(fb);$('bugs').appendChild(d);
+});
+/* certificate */
+$('btnCert').onclick=function(){
+ var cv=$('cvCert'),ctx=cv.getContext('2d');
+ ctx.fillStyle='#FDF7E1';ctx.fillRect(0,0,900,620);
+ ctx.strokeStyle='#33302a';ctx.lineWidth=10;ctx.strokeRect(24,24,852,572);
+ ctx.strokeStyle='#FFD35E';ctx.lineWidth=6;ctx.strokeRect(48,48,804,524);
+ ctx.textAlign='center';ctx.fillStyle='#33302a';
+ ctx.font='900 54px "Noto Sans TC",sans-serif';ctx.fillText('🏆 結業證書',450,150);
+ ctx.font='900 40px "Noto Sans TC",sans-serif';
+ ctx.fillText($('nick').value.trim()||'浮雕小達人',450,250);
+ ctx.font='700 28px "Noto Sans TC",sans-serif';
+ ctx.fillText('完成 Scratch「雕刻浮雕特效」三關 v1.0',450,330);
+ ctx.font='700 24px "Noto Sans TC",sans-serif';
+ ctx.fillText('🏅 分身角色　🏅 光源方向　🏅 亮度',450,400);
+ ctx.fillText('本尊右轉 0.5°・深度 3・光源 45°・高光 20／陰影 -20',450,455);
+ ctx.font='40px sans-serif';ctx.fillText('🐸 蛙雞老師認證 🐔',450,540);
+ var a=$('dlCert');a.href=cv.toDataURL('image/png');a.style.display='inline-block';
+};
+badgeCheck();syncSliders();
+</script>
+<!-- lab3-cover-v1 實驗室三改：預測鎖定/錯對對照/數值即時儀表 -->
+<style id="lab3-style">
+.lab3-bar{background:#FFF3C4;border:2px dashed #E8A13A;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:700;color:#6B4E12}
+.lab3-bar button{background:#FFD35E;border:2px solid #E8A13A;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer;margin-left:8px}
+.lab3-why{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lab3-why input{flex:1;min-width:200px;padding:8px 12px;border:2px solid #6CA6FD;border-radius:10px;font-size:1rem}
+.lab3-locked{outline:3px solid #E8A13A!important;outline-offset:2px}
+.lab3-compare{background:#FDF7E1;border:2px solid #FFD35E;border-radius:16px;padding:12px 14px;margin:12px 0}
+.lab3-compare h3{margin:0 0 8px}
+.lab3-compare table{width:100%;border-collapse:collapse}
+.lab3-compare th,.lab3-compare td{border:1px solid #E8D9A8;padding:8px;text-align:left;vertical-align:top;width:50%}
+.lab3-compare th.bad{background:#FFE1E1}.lab3-compare th.good{background:#DFF5D8}
+.lab3-compare mark{background:#FFD35E;padding:0 3px;border-radius:4px}
+.lab3-meter{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle}
+.lab3-meter .track{width:110px;height:14px;background:#EFE6CC;border:1px solid #D9C98A;border-radius:999px;overflow:hidden}
+.lab3-meter .fill{height:100%;background:linear-gradient(90deg,#6CA6FD,#FFD35E);width:0%}
+.lab3-meter .val{font-weight:900;min-width:3.2em}
+@media(max-width:640px){.lab3-compare th,.lab3-compare td{display:block;width:auto}}
+</style>
+<script id="lab3-script">
+(function(){
+var ROWS=[["兩個分身 _分身角色都設 1 → 只剩一邊高光", "一個設 <mark>1</mark>、一個設 <mark>-1</mark>，高光與陰影各一邊"], ["分身方向固定不跟本尊 → 浮雕跟本體脫節", "分身永遠面向「<mark>本尊角度</mark>」，跟著本尊轉"], ["高光亮度 -20、陰影 20（正負對調）", "高光 <mark>20</mark>、陰影 <mark>-20</mark>，亮暗才對邊"]];
+function panel(n){
+  var re=new RegExp("(^|[-_])(panel|view|tab|page|level|lv|l|p)[-_]?((lv|l)[-_]?)?" + n + "($|[-_])","i");
+  var c=[].slice.call(document.querySelectorAll("[id]")).filter(function(e){
+    return e.tagName!=="BUTTON" && re.test(e.id) && e.textContent.length>30;});
+  c.sort(function(a,b){return b.textContent.length-a.textContent.length;});
+  return c[0]||null;
+}
+/* 3 數值即時儀表 */
+function meters(){
+  var p2=panel(2), list=p2?[].slice.call(p2.querySelectorAll('input[type="range"]')):[];
+  if(!list.length) list=[].slice.call(document.querySelectorAll('input[type="range"]'));
+  list.forEach(function(r){
+    if(r.dataset.lab3)return; r.dataset.lab3="1";
+    var m=document.createElement("span"); m.className="lab3-meter";
+    m.innerHTML='<span class="track"><span class="fill" style="display:block"></span></span><span class="val"></span>';
+    r.insertAdjacentElement("afterend",m);
+    var fill=m.querySelector(".fill"), val=m.querySelector(".val");
+    function upd(){var min=parseFloat(r.min||0),max=parseFloat(r.max||100),v=parseFloat(r.value);
+      var pct=max>min?Math.max(0,Math.min(100,(v-min)/(max-min)*100)):0;
+      fill.style.width=pct+"%"; val.textContent=r.value;}
+    r.addEventListener("input",upd); r.addEventListener("change",upd);
+    setInterval(upd,600); upd();
+  });
+}
+/* 2 錯誤/正確對照 */
+function compare(){
+  var p3=panel(3); if(!p3||p3.querySelector(".lab3-compare"))return;
+  var d=document.createElement("div"); d.className="lab3-compare";
+  var rows=ROWS.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>";}).join("");
+  d.innerHTML="<h3>🔍 先看對照：錯版 vs 對版（差異處已標黃）</h3><table><tr><th class='bad'>✗ 錯版</th><th class='good'>✓ 對版</th></tr>"+rows+"</table><p>看完對照，再往下做除錯題。</p>";
+  var h=p3.querySelector("h1,h2,h3");
+  if(h) h.insertAdjacentElement("afterend",d); else p3.insertBefore(d,p3.firstChild);
+}
+/* 1 預測鎖定 */
+var bypass=false;
+document.addEventListener("click",function(e){
+  if(bypass) return;
+  var b=e.target.closest?e.target.closest("button"):null; if(!b) return;
+  var p1=panel(1); if(!p1||!p1.contains(b)) return;
+  if(b.closest(".lab3-bar,.lab3-compare")) return;
+  var idc=(b.id+" "+b.className);
+  if(/play|flow|clear|step|goto|tab|reset|next|prev/i.test(idc)) return;
+  if(b.hasAttribute("data-step")||b.hasAttribute("data-goto")||b.hasAttribute("data-tab")||b.hasAttribute("data-view")||b.hasAttribute("data-page")||b.hasAttribute("data-panel")) return;
+  if(/播放|清除|下一步|上一步/.test(b.textContent)) return;
+  var quiz=b.closest('[id*="quiz" i],[class*="quiz" i],[id*="Quiz"],[class*="opt" i],[class*="choice" i]');
+  var isOpt=b.hasAttribute("data-ok")||quiz||/opt|choice|answer/i.test(b.className);
+  if(!isOpt) return;
+  if(/correct|wrong|right|bad|done|selected/i.test(b.className)&&b.disabled) return;
+  e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  var group=[].slice.call(b.parentElement.querySelectorAll("button")).filter(function(x){return !x.closest(".lab3-bar");});
+  if(group.length<2) group=[b];
+  group.forEach(function(x){x.disabled=true;});
+  b.classList.add("lab3-locked");
+  var bar=document.createElement("div"); bar.className="lab3-bar";
+  bar.innerHTML="🔒 已鎖定你的預測：「"+b.textContent.trim().slice(0,60)+"」想好了才揭曉。";
+  var reveal=document.createElement("button"); reveal.type="button"; reveal.textContent="揭曉答案 ▶";
+  bar.appendChild(reveal);
+  (b.parentElement||p1).insertAdjacentElement("afterend",bar);
+  reveal.addEventListener("click",function(){
+    reveal.remove(); bypass=true; b.disabled=false; b.click(); bypass=false;
+    group.forEach(function(x){x.disabled=true;});
+    setTimeout(function(){
+      var okAttr=b.getAttribute("data-ok");
+      var scope=(quiz||b.parentElement||p1).textContent;
+      var wrong=(okAttr==="0"||okAttr==="false")||/wrong|bad|incorrect/i.test(b.className)||(/不對|再想|答錯|❌|✗|✘/.test(scope)&&!/答對|正確/.test(scope));
+      if(okAttr==="1"||okAttr==="true") wrong=false;
+      if(wrong){
+        var w=document.createElement("div"); w.className="lab3-why";
+        w.innerHTML="<span>猜錯了沒關係，寫一句「為什麼」：</span>";
+        var inp=document.createElement("input"); inp.type="text"; inp.placeholder="我原本以為……，其實是因為……";
+        var save=document.createElement("button"); save.type="button"; save.textContent="記錄並重新預測";
+        w.appendChild(inp); w.appendChild(save); bar.appendChild(w); inp.focus();
+        save.addEventListener("click",function(){
+          if(!inp.value.trim()){inp.focus();inp.placeholder="先寫一句為什麼，再重新預測喔";return;}
+          bar.innerHTML="📝 已記錄你的為什麼：「"+inp.value.trim().slice(0,80)+"」現在可以重新預測。";
+          group.forEach(function(x){x.disabled=false;x.classList.remove("lab3-locked");});
+        });
+      }else{
+        bar.innerHTML="🎉 揭曉：你的預測鎖定完成。";
+      }
+    },400);
+  });
+},true);
+function init(){meters();compare();}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+setTimeout(init,800);
+})();
+</script>
+
+
+<!-- wave1-cover-v1 第一波：干擾積木/三星rubric/Extend Design→Invent/迷思標籤年級難度時間 -->
+<style id="wave1-style">
+.wave1-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px auto 4px;max-width:900px}
+.wave1-chip{background:#FFF3D6;border:2px solid #E8C87A;border-radius:999px;padding:4px 14px;font-weight:900;font-size:14px;color:#6B4E12}
+.wave1-chip.tag{background:#E7F0FF;border-color:#6CA6FD;color:#12365E;cursor:help}
+.wave1-distractor{outline:2px dashed rgba(67,48,27,.45);outline-offset:1px}
+.wave1-distractor.tried{opacity:.55}
+.wave1-fb{max-width:760px;margin:10px auto;background:#FDECEA;border:2.5px dashed #D92D20;border-radius:16px;padding:10px 16px;font-weight:700;line-height:1.65;color:#7A1F1A}
+.wave1-box{max-width:980px;margin:18px auto;background:#FFFDF4;border:3px solid #FFD35E;border-radius:24px;box-shadow:0 6px 0 rgba(214,178,94,.35);padding:18px;text-align:left}
+.wave1-box h2{margin:2px 0 6px}
+.wave1-stars{font-size:34px;letter-spacing:6px;color:#D9C98A}
+.wave1-stars .on{color:#FFB020}
+.wave1-rubric{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.wave1-rubric label{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:2.5px solid #EBD9A8;border-radius:14px;padding:10px 14px;font-weight:700;line-height:1.6;cursor:pointer}
+.wave1-rubric input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#2F9E44}
+.wave1-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:720px){.wave1-cols{grid-template-columns:1fr}}
+.wave1-card{background:#FFF8E6;border:2.5px solid #EBD9A8;border-radius:18px;padding:14px 16px;line-height:1.7}
+.wave1-card h3{margin:0 0 6px}
+.wave1-card textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:15.5px;border:2px solid #EBD9A8;border-radius:12px;padding:9px 12px;background:#fff;color:inherit}
+.wave1-note{color:#7A6248;font-size:14.5px;line-height:1.65}
+</style>
+<script id="wave1-script">
+(function(){
+var D={"slug": "diao-ke-fu-diao", "grade": "4–6 年級", "diff": "★★☆☆ 中等", "time": "約 20–25 分鐘", "tags": [["M-分身-01", "分身身分要分流"], ["M-特效-01", "設為≠改變（特效）"]], "distr": [["亮度特效 改變 20（每一幀都加）", "「改變」會一直累加，亮到全白就回不來了。", "配對想一想：特效要用「設為」20／-20，固定住亮暗邊。"], ["兩個分身的 _分身角色 都設為 1", "身分相同就只剩一邊高光，浮雕立不起來。", "配對想一想：一個設 1、一個設 -1，高光與陰影各一邊。"]], "star2": "能說出亮／暗分身為什麼要往相反方向錯開", "star3": "換圖案或深度時只改深度數字就能重用", "design": "換成你自己的圖案或字（名字、校徽、動物），做出浮雕效果，深度自己調。", "invent": "做一枚給班級的「浮雕徽章」：限制只能用亮、暗兩色效果，遠看也要認得出圖案。同儕回饋 2 分鐘：1 亮點、1 建議。"};
+var KEY="wave1-cover-"+D.slug;
+function store(k,v){try{if(v===undefined)return localStorage.getItem(KEY+"-"+k);localStorage.setItem(KEY+"-"+k,v);}catch(e){return null;}}
+/* 4 迷思標籤＋年級/難度/時間 */
+function meta(){
+  if(document.querySelector(".wave1-meta"))return;
+  var h=document.querySelector("h1"); if(!h)return;
+  var bar=document.createElement("div"); bar.className="wave1-meta"; bar.setAttribute("data-wave1","meta");
+  var chips=["🎒 "+D.grade,"🧩 難度 "+D.diff,"⏱ "+D.time];
+  chips.forEach(function(c){var s=document.createElement("span");s.className="wave1-chip";s.textContent=c;bar.appendChild(s);});
+  D.tags.forEach(function(t){var s=document.createElement("span");s.className="wave1-chip tag";s.textContent="🏷 "+t[0]+" "+t[1];s.title="迷思標籤 "+t[0]+"："+t[1];bar.appendChild(s);});
+  h.insertAdjacentElement("afterend",bar);
+}
+/* 1 干擾積木（第 2 關積木區；已有干擾的單元不重加） */
+function feedback(pool,msg){
+  var fb=pool.parentElement.querySelector(".wave1-fb");
+  if(!fb){fb=document.createElement("div");fb.className="wave1-fb";fb.setAttribute("role","status");pool.insertAdjacentElement("afterend",fb);}
+  fb.innerHTML=msg;
+}
+function distractors(){
+  if(!D.distr)return;
+  var pool=document.querySelector(".pool"); if(!pool)return;
+  if(pool.querySelector(".wave1-distractor"))return;
+  D.distr.forEach(function(d,i){
+    var b=document.createElement("button"); b.type="button";
+    b.className="blk "+(i?"op":"var")+" wave1-distractor";
+    b.textContent=d[0]; b.setAttribute("data-wave1","distractor");
+    b.title="想一想：這塊真的用得到嗎？";
+    function hit(ev){
+      if(ev)ev.preventDefault();
+      b.classList.add("tried");
+      feedback(pool,"🪤 這是<b>干擾積木</b>，放不進去喔。"+d[1]+"<br>"+d[2]);
+    }
+    b.addEventListener("click",hit);
+    b.addEventListener("pointerdown",function(ev){
+      var sx=ev.clientX,sy=ev.clientY,moved=false;
+      var ghost=b.cloneNode(true); ghost.style.cssText="position:fixed;z-index:60;pointer-events:none;opacity:.9;left:"+(sx-40)+"px;top:"+(sy-20)+"px";
+      function mv(e){if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>8){moved=true;if(!ghost.parentNode)document.body.appendChild(ghost);}ghost.style.left=(e.clientX-40)+"px";ghost.style.top=(e.clientY-20)+"px";}
+      function up(e){document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);if(ghost.parentNode)ghost.remove();if(moved)hit(e);}
+      document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);
+    });
+    pool.appendChild(b);
+  });
+}
+/* 2 三星 rubric ＋ 3 Extend Design→Invent */
+function panel(){
+  if(document.querySelector(".wave1-box"))return;
+  var box=document.createElement("section"); box.className="wave1-box"; box.setAttribute("data-wave1","rubric-design-invent");
+  var stars=["完成三關（或做到自己能解釋的那一關）",D.star2,D.star3];
+  box.innerHTML="<h2>⭐ 三星自我檢核</h2>"+
+   "<div class='wave1-stars' aria-label='目前星數'><span>★</span><span>★</span><span>★</span></div>"+
+   "<p class='wave1-note'>證書照常拿，不用等三星；三星是給自己看的檢核，和班級完成榜分開算。勾一項亮一星：</p>"+
+   "<div class='wave1-rubric'>"+stars.map(function(s,i){
+     return "<label><input type='checkbox' data-star='"+i+"'><span><b>第 "+(i+1)+" 星</b>："+s+"</span></label>";}).join("")+"</div>"+
+   "<h2 style='margin-top:20px'>🚀 延伸任務升級：Design → Invent</h2>"+
+   "<p class='wave1-note'>原來的延伸任務保留在上方，當作 Design 的起點；做完再進 Invent。</p>"+
+   "<div class='wave1-cols'>"+
+   "<div class='wave1-card'><h3>🎨 Design：換成我的主題</h3><p>"+D.design+"</p>"+
+   "<textarea rows='2' data-save='design' placeholder='我的主題是……我改了……'></textarea></div>"+
+   "<div class='wave1-card'><h3>💡 Invent：依 brief 創作</h3><p>"+D.invent+"</p>"+
+   "<textarea rows='2' data-save='invent' placeholder='我的作品給誰看……我遵守的限制是……'></textarea>"+
+   "<textarea rows='2' data-save='peer' placeholder='同儕回饋（2 分鐘）：亮點……建議……' style='margin-top:8px'></textarea></div>"+
+   "</div>";
+  var foot=document.querySelector("footer");
+  if(foot)foot.insertAdjacentElement("beforebegin",box); else document.body.appendChild(box);
+  var boxes=[].slice.call(box.querySelectorAll("[data-star]"));
+  var starEls=[].slice.call(box.querySelectorAll(".wave1-stars span"));
+  function paint(){boxes.forEach(function(b,i){starEls[i].classList.toggle("on",b.checked);});}
+  boxes.forEach(function(b,i){
+    b.checked=store("star"+i)==="1";
+    b.addEventListener("change",function(){store("star"+i,b.checked?"1":"0");paint();});
+  }); paint();
+  [].slice.call(box.querySelectorAll("[data-save]")).forEach(function(t){
+    t.value=store(t.getAttribute("data-save"))||"";
+    t.addEventListener("input",function(){store(t.getAttribute("data-save"),t.value);});
+  });
+}
+function init(){meta();distractors();panel();}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+setTimeout(init,800);
+setInterval(distractors,2000); /* 第2關重洗/重排後把干擾積木補回積木區 */
+})();
+</script>
+
+</body></html>

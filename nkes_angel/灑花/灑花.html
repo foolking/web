@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Scratch 灑花三關 v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#eaf4ff; --bg2:#fff7e8; --card:#ffffff; --card2:#f4f9ff;
+  --ink:#1d2b45; --muted:#5a6b87; --line:#d7e4f5;
+  --blue:#4c97ff; --blue-d:#2f6fd6; --pink:#ff6680; --pink-d:#e14b6a;
+  --orange:#ffab19; --green:#59c059; --purple:#9966ff; --teal:#0e9f8a;
+  --shadow:0 10px 28px rgba(38,84,150,.14);
+  --radius:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101827; --bg2:#1a1c2e; --card:#1c2740; --card2:#16203a;
+    --ink:#eef4ff; --muted:#a9bcd8; --line:#33466b;
+    --shadow:0 10px 28px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Noto Sans TC",system-ui,sans-serif;
+  background:
+    radial-gradient(700px 380px at 12% -80px, rgba(255,171,25,.20), transparent 65%),
+    radial-gradient(760px 420px at 92% -60px, rgba(255,102,128,.18), transparent 65%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input{font:inherit}
+button{cursor:pointer;min-height:48px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 56px}
+
+/* ---------- top progress bar ---------- */
+.topbar{
+  position:sticky;top:10px;z-index:30;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:color-mix(in srgb,var(--card) 92%,transparent);
+  border:2px solid var(--line);border-radius:999px;
+  padding:8px 10px 8px 16px;box-shadow:var(--shadow);
+  backdrop-filter:blur(8px);
+}
+.topbar .brand{font-weight:900;font-size:15px;display:flex;align-items:center;gap:8px}
+.brand .dot{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--pink),var(--orange));display:grid;place-items:center;color:#fff;font-family:Fredoka;font-size:15px}
+.navbtns{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.navbtn{
+  border:2px solid var(--line);background:var(--card2);color:var(--ink);
+  border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;min-height:40px;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.navbtn[aria-current="page"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.navbtn .done-mark{color:var(--green);font-weight:900}
+.navbtn[aria-current="page"] .done-mark{color:#d8ffd8}
+
+.view{display:none}
+.view.active{display:block;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view.active{animation:none}html{scroll-behavior:auto}}
+
+/* ---------- home ---------- */
+.hero{
+  margin-top:22px;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);
+  border:2px solid var(--line);background:var(--card);
+  display:grid;grid-template-columns:1.05fr .95fr;
+}
+.hero-text{padding:30px 30px 26px}
+.kicker{display:inline-block;background:#fff1d6;color:#9a6200;border:2px solid #ffd98a;
+  font-weight:900;font-size:13px;border-radius:999px;padding:4px 12px}
+@media (prefers-color-scheme:dark){.kicker{background:#3a2f14;color:#ffd98a;border-color:#6b551f}}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.18;margin:14px 0 10px;font-weight:900}
+h1 .hl{color:var(--pink-d)}
+.lede{color:var(--muted);font-size:17px;line-height:1.75;margin:0 0 18px}
+.lede b{color:var(--ink)}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{
+  border:none;border-radius:999px;padding:12px 24px;font-weight:900;font-size:16px;
+  background:var(--pink);color:#fff;box-shadow:0 6px 0 var(--pink-d);
+  transition:transform .08s, box-shadow .08s;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:50px;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--pink-d)}
+.btn.blue{background:var(--blue);box-shadow:0 6px 0 var(--blue-d)}
+.btn.blue:active{box-shadow:0 2px 0 var(--blue-d)}
+.btn.ghost{background:var(--card2);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.green{background:var(--green);box-shadow:0 6px 0 #3d8f3d}
+.btn.green:active{box-shadow:0 2px 0 #3d8f3d}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.src-link{font-size:14px;color:var(--muted)}
+.src-link a{color:var(--blue-d);font-weight:700}
+@media (prefers-color-scheme:dark){.src-link a{color:#8fc0ff}}
+.hero-stage{position:relative;min-height:320px;background:linear-gradient(180deg,#bfe6ff,#e8f7ff 62%,#ffe9c9)}
+.hero-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage-tag{position:absolute;left:14px;top:12px;background:rgba(255,255,255,.9);color:#33507e;
+  font-size:13px;font-weight:900;border-radius:999px;padding:5px 12px;z-index:2}
+
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.badge-card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:flex-start}
+.badge-ico{flex:0 0 auto;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff}
+.badge-ico svg{width:32px;height:32px}
+.badge-card h3{margin:2px 0 4px;font-size:18px}
+.badge-card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.65}
+.badge-state{margin-top:8px;font-size:13px;font-weight:900;color:var(--muted)}
+.badge-state.earned{color:var(--teal)}
+
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.level-card{
+  text-align:left;background:var(--card);border:3px solid var(--line);border-radius:24px;
+  padding:22px;box-shadow:var(--shadow);color:var(--ink);position:relative;width:100%;
+}
+.level-card:hover{border-color:var(--blue)}
+.level-num{font-family:Fredoka;font-size:15px;font-weight:700;color:#fff;border-radius:999px;
+  padding:4px 14px;display:inline-block}
+.level-card h3{font-size:23px;margin:12px 0 6px}
+.level-card p{color:var(--muted);line-height:1.7;margin:0 0 14px;font-size:15px}
+.level-meta{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:14px}
+.level-meta .go{color:var(--blue-d)}
+@media (prefers-color-scheme:dark){.level-meta .go{color:#8fc0ff}}
+.level-meta .state{color:var(--muted)}
+.level-meta .state.done{color:var(--teal)}
+
+.note-card{margin-top:18px;background:var(--card);border:2px dashed var(--line);border-radius:var(--radius);
+  padding:18px 22px;color:var(--muted);line-height:1.75;font-size:15px}
+.note-card b{color:var(--ink)}
+
+/* ---------- level layout ---------- */
+.level-head{margin:26px 0 16px}
+.level-head h2{font-size:clamp(26px,4vw,36px);margin:10px 0 8px;font-weight:900}
+.level-head p{color:var(--muted);line-height:1.75;margin:0;max-width:760px;font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:20px}
+.panel h3{margin:0 0 6px;font-size:19px}
+.panel .sub{color:var(--muted);font-size:14.5px;line-height:1.65;margin:0 0 14px}
+.stage-box{position:relative;border-radius:18px;overflow:hidden;border:2px solid var(--line);
+  background:linear-gradient(180deg,#bfe6ff,#e8f7ff 62%,#ffe9c9);aspect-ratio:4/3}
+.stage-box canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.small-btn{border:2px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;
+  padding:8px 18px;font-weight:900;font-size:15px}
+.small-btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.small-btn.on{background:var(--orange);border-color:var(--orange);color:#4a2f00}
+.force-meter{margin-top:14px;background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:12px 16px}
+.force-meter .fm-head{display:flex;justify-content:space-between;font-weight:900;font-size:14px}
+.force-meter .fm-val{font-family:Fredoka;color:var(--pink-d);font-size:18px}
+.fm-bar{height:16px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+.fm-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--orange),var(--pink));transition:width .45s ease}
+.force-meter p{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.6}
+
+/* flowchart + blocks */
+.flow{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.flow-node{
+  border:2.5px solid var(--line);background:var(--card2);border-radius:16px;padding:10px 14px;
+  display:flex;gap:12px;align-items:center;transition:all .25s;
+}
+.flow-node .fn-ico{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-family:Fredoka;font-weight:700}
+.flow-node b{display:block;font-size:15.5px}
+.flow-node span{color:var(--muted);font-size:13.5px;line-height:1.5}
+.flow-node.active{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 12%,var(--card));transform:scale(1.02);box-shadow:0 8px 20px rgba(255,102,128,.25)}
+.flow-arrow{align-self:center;color:var(--muted);font-size:18px;line-height:1;padding:3px 0;font-weight:900}
+.flow-node.loopback{border-style:dashed}
+
+.blocks{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:6px}
+.block{
+  color:#fff;font-weight:700;font-size:15px;line-height:1.45;
+  padding:9px 16px 9px 14px;border-radius:10px 14px 14px 10px;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18), 0 2px 5px rgba(0,0,0,.12);
+  position:relative;max-width:100%;
+}
+.block::before{content:"";position:absolute;top:-5px;left:22px;width:26px;height:7px;border-radius:4px 4px 0 0;background:inherit;filter:brightness(1.06)}
+.block.indent{margin-left:26px}
+.block.indent2{margin-left:52px}
+.block .oval{display:inline-block;background:rgba(255,255,255,.92);color:#24507e;border-radius:999px;padding:1px 10px;margin:0 2px;font-weight:900}
+.block .oval.op{background:#59c059;color:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.block .oval.var{background:#ff8c1a;color:#fff}
+.cat-event{background:#ffbf00;color:#5c4300}
+.cat-control{background:#ffab19}
+.cat-motion{background:#4c97ff}
+.cat-looks{background:#9966ff}
+.cat-var{background:#ff8c1a}
+.cat-custom{background:#ff6680}
+.block-row{display:flex;align-items:center;gap:10px;width:100%}
+.block-row .step-dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:var(--line);transition:all .25s}
+.block-row.active .step-dot{background:var(--pink);transform:scale(1.5)}
+.block-row.active .block{outline:3px solid var(--pink);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.legend span{font-size:12.5px;font-weight:900;color:#fff;border-radius:999px;padding:4px 11px}
+.legend .cat-event{color:#5c4300}
+
+/* quiz */
+.quiz{margin-top:16px}
+.q-card{border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px;background:var(--card2)}
+.q-card .q-tag{font-size:12.5px;font-weight:900;color:var(--pink-d);letter-spacing:.06em}
+.q-card p.q-text{font-weight:900;font-size:16.5px;line-height:1.6;margin:6px 0 12px}
+.q-opts{display:flex;flex-direction:column;gap:8px}
+.q-opt{
+  text-align:left;border:2.5px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:14px;padding:12px 16px;font-weight:700;font-size:15.5px;line-height:1.55;min-height:52px;
+}
+.q-opt:hover{border-color:var(--blue)}
+.q-opt.correct{border-color:var(--green);background:color-mix(in srgb,var(--green) 16%,var(--card))}
+.q-opt.wrong{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 12%,var(--card))}
+.q-feedback{margin-top:10px;font-size:14.5px;line-height:1.7;border-radius:12px;padding:10px 14px;display:none}
+.q-feedback.show{display:block}
+.q-feedback.ok{background:color-mix(in srgb,var(--green) 15%,var(--card));color:var(--ink)}
+.q-feedback.hint{background:#fff4d6;color:#6b4e00}
+@media (prefers-color-scheme:dark){.q-feedback.hint{background:#3a2f14;color:#ffd98a}}
+
+.success-banner{
+  display:none;margin-top:16px;border-radius:20px;padding:20px 22px;
+  background:linear-gradient(135deg,#e7f9e7,#fff6da);border:3px solid var(--green);color:#1e4620;
+}
+@media (prefers-color-scheme:dark){.success-banner{background:linear-gradient(135deg,#17301d,#33300f);color:#dff5df}}
+.success-banner.show{display:block;animation:pop .4s ease}
+.success-banner h3{margin:0 0 6px;font-size:21px}
+.success-banner p{margin:0 0 14px;line-height:1.7}
+
+/* level 2 assembly */
+.pool{display:flex;flex-direction:column;gap:9px;align-items:flex-start;
+  border:3px dashed transparent;border-radius:18px;padding:12px;margin:-12px -12px 0;transition:border-color .2s,background .2s}
+.pool.drag-over{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.pool .block,.slot-area .block{cursor:grab;text-align:left;border:none;font-family:inherit;
+  touch-action:none;user-select:none;-webkit-user-select:none;padding-right:36px}
+.pool .block:active,.slot-area .block:active{cursor:grabbing}
+.pool .block:hover,.slot-area .block:hover{filter:brightness(1.07)}
+.pool .block::after,.slot-area .block::after{content:"";position:absolute;right:11px;top:50%;
+  transform:translateY(-50%);width:10px;height:18px;opacity:.55;
+  background-image:radial-gradient(circle,currentColor 1.8px,transparent 2.1px);background-size:5px 6px}
+.block.drag-source{opacity:.3}
+.drag-ghost{position:fixed;z-index:100;pointer-events:none;margin:0;
+  transform:rotate(-2deg) scale(1.03);box-shadow:0 18px 34px rgba(20,40,80,.35);cursor:grabbing}
+@media (prefers-reduced-motion:reduce){.drag-ghost{transform:none}}
+body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.drop-placeholder{width:100%;border:3px dashed var(--pink);border-radius:14px;
+  background:color-mix(in srgb,var(--pink) 10%,transparent);display:grid;place-items:center;
+  color:var(--pink-d);font-weight:900;font-size:14px}
+.slot-area.has-placeholder .empty-tip{display:none}
+.slot-area{
+  min-height:120px;border:3px dashed var(--line);border-radius:18px;padding:16px;
+  display:flex;flex-direction:column;gap:7px;align-items:flex-start;background:var(--card2);
+  transition:border-color .2s,background .2s;
+}
+.slot-area.drag-over{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 8%,var(--card2))}
+.slot-area .empty-tip{color:var(--muted);font-weight:700;line-height:1.7}
+.slot-row{display:flex;align-items:center;gap:10px;width:100%}
+.slot-num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;
+  display:grid;place-items:center;font-family:Fredoka;font-weight:700;font-size:14px}
+.feedback-line{margin-top:12px;font-size:15px;line-height:1.7;border-radius:14px;padding:12px 16px;display:none}
+.feedback-line.show{display:block}
+.feedback-line.ok{background:color-mix(in srgb,var(--green) 15%,var(--card))}
+.feedback-line.hint{background:#fff4d6;color:#6b4e00}
+@media (prefers-color-scheme:dark){.feedback-line.hint{background:#3a2f14;color:#ffd98a}}
+.param-box{margin-top:16px;background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:16px 18px}
+.param-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.param-head b{font-size:16px}
+.param-val{font-family:Fredoka;font-size:22px;color:var(--pink-d)}
+input[type=range]{width:100%;height:44px;accent-color:var(--pink);cursor:pointer}
+.param-marks{display:flex;justify-content:space-between;font-weight:900;color:var(--muted);font-size:13.5px}
+.param-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* level 3 bugs */
+.bug-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bug-tab{border:2.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+  padding:9px 18px;font-weight:900;font-size:15px}
+.bug-tab[aria-selected="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
+.bug-tab.solved{border-color:var(--green)}
+.bug-tab.solved::after{content:" ✓";color:var(--green)}
+.bug-tab[aria-selected="true"].solved::after{color:#d8ffd8}
+.bug-script{display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.bug-script .block{cursor:pointer;border:none;font-family:inherit;text-align:left}
+.bug-script .block.picked{outline:4px solid #e23b3b;outline-offset:2px}
+.bug-script .block.found{outline:4px solid var(--green);outline-offset:2px}
+.fix-opts{display:none;flex-direction:column;gap:8px;margin-top:14px}
+.fix-opts.show{display:flex}
+.fix-opts .fix-title{font-weight:900;font-size:15.5px}
+
+/* certificate */
+.cert-wrap{display:none;margin-top:16px}
+.cert-wrap.show{display:block;animation:pop .4s ease}
+.cert-form{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cert-form input{
+  flex:1;min-width:200px;min-height:52px;border:2.5px solid var(--line);border-radius:999px;
+  padding:10px 20px;font-size:16px;font-weight:700;background:var(--card);color:var(--ink);
+}
+.certificate{
+  border:6px double var(--orange);border-radius:24px;padding:34px 28px;text-align:center;
+  background:
+    radial-gradient(300px 160px at 8% 0%,rgba(255,102,128,.16),transparent 70%),
+    radial-gradient(300px 160px at 94% 100%,rgba(76,151,255,.16),transparent 70%),
+    var(--card);
+}
+.certificate .cert-kicker{font-weight:900;color:var(--pink-d);letter-spacing:.3em;font-size:13px}
+.certificate h3{font-size:clamp(26px,4vw,36px);margin:10px 0 4px}
+.cert-name{font-size:clamp(24px,4vw,34px);font-weight:900;color:var(--blue-d);margin:14px 0 4px;
+  border-bottom:3px dashed var(--line);display:inline-block;padding:0 26px 8px}
+@media (prefers-color-scheme:dark){.cert-name{color:#8fc0ff}}
+.certificate p{color:var(--muted);line-height:1.8;margin:10px auto;max-width:560px}
+.cert-badges{display:flex;justify-content:center;gap:14px;margin:18px 0 6px;flex-wrap:wrap}
+.cert-badge{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;font-size:14px}
+.cert-badge .badge-ico{width:62px;height:62px;border-radius:50%}
+.cert-date{color:var(--muted);font-size:14px;font-weight:700;margin-top:14px}
+.cert-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+
+footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px;line-height:1.8}
+footer a{color:var(--blue-d);font-weight:700}
+@media (prefers-color-scheme:dark){footer a{color:#8fc0ff}}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .hero-stage{min-height:260px;order:-1}
+  .badges,.levels{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .hero-text{padding:24px 22px}
+  .topbar{border-radius:22px}
+  .navbtns{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topbar" aria-label="關卡導覽">
+    <span class="brand"><span class="dot">S</span> Scratch 灑花闖關</span>
+    <div class="navbtns">
+      <button class="navbtn" data-nav="home" aria-current="page">首頁</button>
+      <button class="navbtn" data-nav="lv1">第 1 關 <span class="done-mark" data-done="1" hidden>✓</span></button>
+      <button class="navbtn" data-nav="lv2">第 2 關 <span class="done-mark" data-done="2" hidden>✓</span></button>
+      <button class="navbtn" data-nav="lv3">第 3 關 <span class="done-mark" data-done="3" hidden>✓</span></button>
+    </div>
+  </nav>
+
+  <!-- ================= HOME ================= -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div class="hero-text">
+        <span class="kicker">三關 v1.0 · 分身 × 變數 × 函式</span>
+        <h1>海星一搖，<span class="hl">花就灑出來</span>！<br>程式到底怎麼跑的？</h1>
+        <p class="lede">這個動畫來自 Scratch 專案<b>「灑花」</b>：粉紅海星在舞台下方搖擺，一朵朵彩色小花向上噴散、慢慢變慢、淡出消失。它沒有計分、不用操作——但裡面藏了三個超重要的概念。跟著三關走，你會<b>先預測、再看執行、最後自己修 bug</b>。</p>
+        <div class="hero-actions">
+          <button class="btn" data-goto="lv1">開始第 1 關 →</button>
+          <span class="src-link">原專案：<a href="https://scratch.mit.edu/projects/1081422086/editor" target="_blank" rel="noopener">scratch.mit.edu「灑花」</a>（作者 foolking105）</span>
+        </div>
+      </div>
+      <div class="hero-stage">
+        <span class="stage-tag">舞台預覽 · 真的在跑喔</span>
+        <canvas id="canvas-home" aria-label="灑花動畫預覽：海星上方噴出彩色小花"></canvas>
+      </div>
+    </div>
+
+    <div class="badges" aria-label="概念徽章">
+      <div class="badge-card">
+        <div class="badge-ico" style="background:var(--orange)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="12" height="12" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg>
+        </div>
+        <div>
+          <h3>分身</h3>
+          <p>像蓋章一樣複製出新的自己。每朵花都是一隻分身，有自己的位置、大小和生命。</p>
+          <div class="badge-state" data-badge="clone">尚未取得 · 完成第 2 關解鎖</div>
+        </div>
+      </div>
+      <div class="badge-card">
+        <div class="badge-ico" style="background:#ff8c1a">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 8v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M4 8l2-4h12l2 4"/><path d="M10 13h4"/></svg>
+        </div>
+        <div>
+          <h3>變數 force</h3>
+          <p>一個有名字的盒子，裝著「推力」。每走一步就乘以 0.8，值一直變，花就越飛越慢。</p>
+          <div class="badge-state" data-badge="var">尚未取得 · 完成第 1 關解鎖</div>
+        </div>
+      </div>
+      <div class="badge-card">
+        <div class="badge-ico" style="background:var(--pink)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M14 4c-3 0-4 2-4 5v2H7M10 11h5M10 11v5c0 3-1 4-4 4M14 20c3 0 4-2 4-5"/></svg>
+        </div>
+        <div>
+          <h3>函式（自訂積木）</h3>
+          <p>把一串動作打包成「灑花」招式，還能帶參數「數量」，呼叫一次就整包執行。</p>
+          <div class="badge-state" data-badge="func">尚未取得 · 完成第 3 關解鎖</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="levels">
+      <button class="level-card" data-goto="lv1">
+        <span class="level-num" style="background:var(--blue)">LEVEL 1</span>
+        <h3>看懂流程</h3>
+        <p>看動畫、對流程圖、對積木：程式跑到哪一步，哪一步就亮起來。先學會「預測」花會怎麼飛。</p>
+        <div class="level-meta"><span class="state" data-state="1">未完成</span><span class="go">進入 →</span></div>
+      </button>
+      <button class="level-card" data-goto="lv2">
+        <span class="level-num" style="background:var(--orange)">LEVEL 2</span>
+        <h3>組裝積木</h3>
+        <p>積木被打亂了！拖曳積木，把分身的腳本排回正確順序，再拉拉看「數量」參數，噴灑強度有什麼不同。</p>
+        <div class="level-meta"><span class="state" data-state="2">未完成</span><span class="go">進入 →</span></div>
+      </button>
+      <button class="level-card" data-goto="lv3">
+        <span class="level-num" style="background:var(--purple)">LEVEL 3</span>
+        <h3>除錯挑戰</h3>
+        <p>三段程式都壞掉了：花堆成山、飛不停、還有一朵都看不到。找出錯誤積木，選出正確修法。</p>
+        <div class="level-meta"><span class="state" data-state="3">未完成</span><span class="go">進入 →</span></div>
+      </button>
+    </div>
+
+    <div class="note-card">
+      <b>影片教學（預留位置）</b>：之後老師可以在每一關放上對應的 YouTube 教學段落，讓學生先看影片再闖關，或闖關卡住時回去複習。v1.0先不嵌入影片，專心把「預測 → 執行 → 除錯」的學習迴路跑通。
+    </div>
+  </section>
+
+  <!-- ================= LEVEL 1 ================= -->
+  <section class="view" id="view-lv1">
+    <div class="level-head">
+      <span class="level-num" style="background:var(--blue)">LEVEL 1</span>
+      <h2>看懂流程：花是怎麼灑出來的？</h2>
+      <p>左邊是舞台，右邊是流程圖和真正的 Scratch 積木。程式執行到哪一步，右邊就會亮起哪一步。先看一輪，想想看：為什麼花一開始衝很快，後來慢慢停下來？</p>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h3>舞台</h3>
+        <p class="sub">海星每 0.3 秒換一個造型；「花」本體躲起來，每 0.6 秒呼叫一次「灑花（數量 = 40）」。</p>
+        <div class="stage-box"><canvas id="canvas-lv1" aria-label="第 1 關灑花舞台動畫"></canvas></div>
+        <div class="stage-controls">
+          <button class="small-btn primary" id="lv1-play">暫停</button>
+          <button class="small-btn" id="lv1-next">下一步 →</button>
+          <button class="small-btn" id="lv1-burst">再灑一次花</button>
+        </div>
+        <div class="force-meter" aria-live="polite">
+          <div class="fm-head"><span>變數 force（推力）</span><span class="fm-val" id="force-val">—</span></div>
+          <div class="fm-bar"><div class="fm-fill" id="force-fill"></div></div>
+          <p id="force-note">分身出發時，force 先被設成一個隨機值；每移動一步，就執行 force = force × 0.8。</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>流程圖 ⇄ 積木對照</h3>
+        <p class="sub">亮起來的就是「現在正在跑」的那一步。注意看：有些步驟會重複很多次，有些只跑一次。</p>
+        <div class="flow" id="flow1"></div>
+        <div class="legend" aria-label="積木顏色圖例">
+          <span class="cat-event">事件</span><span class="cat-control">控制</span><span class="cat-motion">動作</span>
+          <span class="cat-looks">外觀</span><span class="cat-var">變數</span>
+          <span style="background:#59c059">運算</span><span class="cat-custom">自訂積木</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel quiz">
+      <h3>預測挑戰</h3>
+      <p class="sub">不要猜——先在腦中把程式跑一次，再選答案。答錯沒關係，會給你提示，可以重試。</p>
+      <div id="quiz1"></div>
+      <div class="success-banner" id="success1">
+        <h3>第 1 關完成！變數徽章到手</h3>
+        <p>你已經看懂了：force 是一個會被改掉的值，每步 × 0.8，所以花越飛越慢。下一關換你親手把分身的積木排好。</p>
+        <button class="btn blue" data-goto="lv2">前往第 2 關 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LEVEL 2 ================= -->
+  <section class="view" id="view-lv2">
+    <div class="level-head">
+      <span class="level-num" style="background:var(--orange)">LEVEL 2</span>
+      <h2>組裝積木：排好分身的一生</h2>
+      <p>一隻分身從出生到消失，要照順序做完這些事。把打亂的積木卡<b>拖曳</b>到腳本區，依你認為的順序排好——拖曳可以調整順序，拖回上方積木區可以拿掉（點一下也能放入／拿回）。排好後按「執行」，看花灑得對不對！</p>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h3>積木卡（拖曳到下方腳本區）</h3>
+        <p class="sub">抓住積木右邊的圓點拖曳，放開就會卡進腳本。想想看：分身還沒出生之前，後面的動作有人做嗎？消失之前，又該先做什麼？</p>
+        <div class="pool" id="pool2"></div>
+        <h3 style="margin-top:22px">你的腳本</h3>
+        <div class="slot-area" id="slots2"><span class="empty-tip">還沒有積木。把第一塊積木拖到這裡——從「分身出生」的那一塊開始想起……</span></div>
+        <div class="stage-controls">
+          <button class="small-btn primary" id="lv2-run">▶ 執行我的腳本</button>
+          <button class="small-btn" id="lv2-clear">全部拿回重排</button>
+        </div>
+        <div class="feedback-line" id="lv2-feedback" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h3>舞台</h3>
+          <p class="sub">執行後這裡會照你的順序灑花。順序錯了，花也會「怪怪的」喔。</p>
+          <div class="stage-box"><canvas id="canvas-lv2" aria-label="第 2 關舞台動畫"></canvas></div>
+          <div class="param-box">
+            <div class="param-head"><b>函式參數體驗：灑花（數量 = <span class="param-val" id="param-val">40</span>）</b></div>
+            <p class="sub" style="margin-top:6px">「數量」不是花的朵數，而是決定 force 大小的數字。拉動滑桿，比較 10、40、80 噴得有多遠。</p>
+            <input type="range" id="param-slider" min="10" max="80" step="5" value="40" aria-label="數量參數">
+            <div class="param-marks"><span>10 弱</span><span>40 原專案</span><span>80 強</span></div>
+            <div class="param-btns">
+              <button class="small-btn" data-param="10">數量 = 10</button>
+              <button class="small-btn" data-param="40">數量 = 40</button>
+              <button class="small-btn" data-param="80">數量 = 80</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel quiz">
+      <h3>想一想</h3>
+      <p class="sub">排對積木之後，再回答這兩題，確認你真的懂參數在做什麼。</p>
+      <div id="quiz2"></div>
+      <div class="success-banner" id="success2">
+        <h3>第 2 關完成！分身徽章到手</h3>
+        <p>出生 → 設定外觀 → 移動衰減 → 淡出 → 刪除，這就是一隻分身完整的一生。最後一關，來修三個壞掉的程式。</p>
+        <button class="btn" data-goto="lv3" style="background:var(--purple);box-shadow:0 6px 0 #6f43c9">前往第 3 關 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LEVEL 3 ================= -->
+  <section class="view" id="view-lv3">
+    <div class="level-head">
+      <span class="level-num" style="background:var(--purple)">LEVEL 3</span>
+      <h2>除錯挑戰：三段程式都壞了</h2>
+      <p>先按「看 bug 效果」觀察舞台怪在哪裡，再點出你認為出錯的那塊積木，選出正確修法。修好後舞台會立刻變回正常灑花。</p>
+    </div>
+
+    <div class="bug-tabs" role="tablist" aria-label="除錯題目">
+      <button class="bug-tab" data-bug="0" aria-selected="true">Bug 1 · 花堆成山</button>
+      <button class="bug-tab" data-bug="1" aria-selected="false">Bug 2 · 飛不停</button>
+      <button class="bug-tab" data-bug="2" aria-selected="false">Bug 3 · 看不到花</button>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h3 id="bug-title">Bug 1</h3>
+        <p class="sub" id="bug-desc"></p>
+        <div class="bug-script" id="bug-script"></div>
+        <div class="fix-opts" id="fix-opts">
+          <span class="fix-title">這塊積木該怎麼修？</span>
+          <div id="fix-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+        <div class="feedback-line" id="bug-feedback" aria-live="polite"></div>
+      </div>
+
+      <div class="panel">
+        <h3>舞台</h3>
+        <p class="sub" id="bug-stage-note">比較 bug 版和修正版，差別一眼就看得出來。</p>
+        <div class="stage-box"><canvas id="canvas-lv3" aria-label="第 3 關舞台動畫"></canvas></div>
+        <div class="stage-controls">
+          <button class="small-btn on" id="bug-show-bug">看 bug 效果</button>
+          <button class="small-btn" id="bug-show-fixed">看修正後效果</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel cert-wrap" id="cert-wrap">
+      <h3>三關全破！來領你的證書</h3>
+      <p class="sub">輸入暱稱就好，不用寫真實姓名。證書可以下載成圖片存起來。</p>
+      <div class="cert-form">
+        <input id="cert-name-input" type="text" maxlength="16" placeholder="輸入你的暱稱，例如：小花程式師" aria-label="暱稱">
+        <button class="btn green" id="cert-make">產生證書</button>
+      </div>
+      <div class="certificate" id="certificate">
+        <div class="cert-kicker">SCRATCH 灑花闖關</div>
+        <h3>結業證書</h3>
+        <div class="cert-name" id="cert-name">小小程式設計師</div>
+        <p>恭喜完成「灑花」三關挑戰：看懂了程式流程、親手組裝分身腳本、修好了三個 bug。你已經理解<b>分身、變數 force 與自訂積木（函式）</b>如何一起合作，讓花灑滿整個舞台！</p>
+        <div class="cert-badges">
+          <div class="cert-badge"><div class="badge-ico" style="background:#ff8c1a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 8v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M4 8l2-4h12l2 4"/><path d="M10 13h4"/></svg></div>變數</div>
+          <div class="cert-badge"><div class="badge-ico" style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="12" height="12" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg></div>分身</div>
+          <div class="cert-badge"><div class="badge-ico" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M14 4c-3 0-4 2-4 5v2H7M10 11h5M10 11v5c0 3-1 4-4 4M14 20c3 0 4-2 4-5"/></svg></div>函式</div>
+        </div>
+        <div class="cert-date" id="cert-date"></div>
+      </div>
+      <div class="cert-actions">
+        <button class="btn blue" id="cert-download">下載證書圖片</button>
+        <button class="btn ghost" data-goto="home">回首頁看徽章</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    教材來源：Scratch 專案「灑花」<a href="https://scratch.mit.edu/projects/1081422086/editor" target="_blank" rel="noopener">scratch.mit.edu/projects/1081422086</a>（作者 foolking105）<br>
+    三關 v1.0 · 進度只保留在這次開啟的頁面中
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ================= state (in-memory only) ================= */
+var state = {
+  view: "home",
+  completed: {1:false, 2:false, 3:false},
+  quizOk: {1:{}, 2:{}},
+  orderOk: false,
+  bugsSolved: [false,false,false]
+};
+function $(s, r){ return (r||document).querySelector(s); }
+function $all(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function rand(a,b){ return a + Math.random()*(b-a); }
+function randInt(a,b){ return Math.floor(rand(a,b+1)); }
+
+/* ================= particle stage engine =================
+   Reproduces the original logic:
+   - starfish at lower-left area, costume swaps every 0.3s
+   - "flower" body hidden; every 0.6s calls custom block 灑花(數量)
+   - custom block repeats rand 1-10: force = rand(qty/(1..2) .. qty*(0.8..1.2)), create clone
+   - clone: direction rand -15..15 (up), show, size 20-110%, colour/brightness/ghost effects
+   - repeat rand 10-30: turn rand -15..15, move force steps, force*=0.8, y += size/50
+   - repeat 10: ghost += 10 (fade out), then delete clone
+*/
+function makeStage(canvasId){
+  var canvas = document.getElementById(canvasId);
+  var ctx = canvas.getContext("2d");
+  var W=0,H=0,dpr=1;
+  var particles=[];
+  var mode = { bug:null, quantity:40, auto:true, interval:0.6 };
+  var spawnTimer = 0.2, time = 0, lastTs = null, running=false;
+
+  function resize(){
+    var r = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio||1, 2);
+    W = Math.max(280, r.width); H = Math.max(210, r.height);
+    canvas.width = W*dpr; canvas.height = H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener("resize", resize);
+
+  function starPos(){ return { x: W*0.42, y: H*0.82 }; }
+
+  function spawnBurst(quantity, bug){
+    var n = randInt(1,10);               /* 重複隨機 1-10 次 */
+    var s = starPos();
+    for(var i=0;i<n;i++){
+      var force = rand(quantity/rand(1.0,2.0), quantity*rand(0.8,1.2));
+      var ang = rand(-15,15) * Math.PI/180;          /* 面向隨機 -15..15 度（朝上） */
+      var sizePct = rand(20,110);                    /* 大小隨機 20-110% */
+      particles.push({
+        x:s.x+rand(-6,6), y:s.y-14,
+        vx: Math.sin(ang)*force*8.6,
+        vy: -Math.cos(ang)*force*8.6,
+        force: force,
+        size: 5 + sizePct/110*11,
+        sizePct: sizePct,
+        hue: rand(0,360),                       /* 顏色特效隨機 */
+        light: rand(52,72),                     /* 亮度特效 */
+        alpha: 1 - rand(0,30)/130,              /* 幻影特效 */
+        rot: rand(0,Math.PI), vr: rand(-2.4,2.4),
+        life: rand(1.0,2.3),                    /* 重複隨機 10-30 次 */
+        age: 0, fade: 0, bug: bug||null, stuck:false
+      });
+    }
+    if(particles.length>420) particles.splice(0, particles.length-420);
+  }
+
+  function drawStarfish(t){
+    var s = starPos();
+    var costume = Math.floor(t/0.3)%2;      /* 每 0.3 秒切換造型 */
+    var squash = costume ? 0.9 : 1.06;
+    var tilt = costume ? -0.10 : 0.10;
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(tilt);
+    ctx.scale(1, squash);
+    /* sand shadow */
+    ctx.fillStyle="rgba(190,140,60,.25)";
+    ctx.beginPath(); ctx.ellipse(0,34,52,10,0,0,Math.PI*2); ctx.fill();
+    /* five arms */
+    ctx.fillStyle="#ff8fab";
+    ctx.strokeStyle="#e56b8c"; ctx.lineWidth=3; ctx.lineJoin="round";
+    ctx.beginPath();
+    for(var i=0;i<10;i++){
+      var r = i%2===0 ? 46 : 21;
+      var a = -Math.PI/2 + i*Math.PI/5;
+      var px = Math.cos(a)*r, py = Math.sin(a)*r;
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    /* dots */
+    ctx.fillStyle="rgba(255,255,255,.75)";
+    [[0,-30],[-26,6],[26,6],[-14,24],[14,24]].forEach(function(p){
+      ctx.beginPath(); ctx.arc(p[0],p[1],3.4,0,Math.PI*2); ctx.fill();
+    });
+    /* face */
+    ctx.fillStyle="#5b2a3a";
+    ctx.beginPath(); ctx.arc(-9,-4,3.4,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(9,-4,3.4,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle="#5b2a3a"; ctx.lineWidth=2.6; ctx.lineCap="round";
+    ctx.beginPath(); ctx.arc(0,3,8,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+    ctx.fillStyle="rgba(255,120,150,.55)";
+    ctx.beginPath(); ctx.arc(-17,5,5,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(17,5,5,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawParticle(p){
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.rotate(p.rot);
+    var a = Math.max(0, Math.min(1, p.alpha * (1-p.fade)));
+    if(p.bug==="invisible"){
+      ctx.globalAlpha = 0.14;
+      ctx.strokeStyle="#7a8aa5"; ctx.lineWidth=1.6; ctx.setLineDash([4,4]);
+      ctx.strokeRect(-p.size/2,-p.size/2,p.size,p.size);
+    }else{
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "hsl("+p.hue+",85%,"+p.light+"%)";
+      var r = p.size*0.32;
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(-p.size/2,-p.size/2,p.size,p.size,r);
+      else ctx.rect(-p.size/2,-p.size/2,p.size,p.size);
+      ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.55)";
+      ctx.beginPath(); ctx.arc(0,0,p.size*0.16,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function frame(ts){
+    if(!running) return;
+    if(lastTs===null) lastTs=ts;
+    var dt = Math.min(0.05,(ts-lastTs)/1000); lastTs=ts; time+=dt;
+
+    if(mode.auto){
+      spawnTimer-=dt;
+      if(spawnTimer<=0){ spawnBurst(mode.quantity, mode.bug); spawnTimer=mode.interval; }
+    }
+    /* update */
+    for(var i=particles.length-1;i>=0;i--){
+      var p=particles[i];
+      if(p.stuck){ continue; }
+      p.age+=dt;
+      if(p.age>p.life){
+        if(p.bug==="pile"){
+          /* 忘記刪除分身：淡出完也不消失，停在原地堆積 */
+          if(p.fade<0.25) p.fade+=dt*1.4; else { p.stuck=true; }
+        }else{
+          p.fade+=dt/0.62;                 /* 重複 10 次淡出 */
+          if(p.fade>=1){ particles.splice(i,1); continue; }  /* 刪除此分身 */
+        }
+      }
+      var decay = p.bug==="noDecay" ? 1 : Math.pow(0.8, dt*6.5); /* force = force × 0.8 */
+      p.vx*=decay; p.vy*=decay;
+      p.x += p.vx*dt + rand(-14,14)*dt;     /* 旋轉隨機 -15..15 度的抖動感 */
+      p.y += p.vy*dt - (p.sizePct/50)*dt*9; /* y 改變 size ÷ 50 */
+      p.rot += p.vr*dt;
+      if(p.bug==="noDecay" && (p.y<-30||p.x<-30||p.x>W+30)){ particles.splice(i,1); }
+    }
+    /* draw */
+    ctx.clearRect(0,0,W,H);
+    /* soft ground */
+    ctx.fillStyle="rgba(255,214,150,.55)";
+    ctx.beginPath(); ctx.ellipse(W*0.5,H*1.02,W*0.62,H*0.16,0,0,Math.PI*2); ctx.fill();
+    drawStarfish(time);
+    particles.forEach(drawParticle);
+    requestAnimationFrame(frame);
+  }
+
+  return {
+    start:function(){ if(running) return; resize(); running=true; lastTs=null; requestAnimationFrame(frame); },
+    stop:function(){ running=false; },
+    burst:function(q,bug){ spawnBurst(q==null?mode.quantity:q, bug===undefined?mode.bug:bug); },
+    setMode:function(m){ for(var k in m) mode[k]=m[k]; },
+    clear:function(){ particles=[]; },
+    count:function(){ return particles.length; }
+  };
+}
+
+var stages = {
+  home: makeStage("canvas-home"),
+  lv1:  makeStage("canvas-lv1"),
+  lv2:  makeStage("canvas-lv2"),
+  lv3:  makeStage("canvas-lv3")
+};
+stages.lv2.setMode({auto:false});
+stages.lv3.setMode({auto:true, bug:"pile"});
+
+/* ================= navigation ================= */
+function showView(name){
+  state.view=name;
+  $all(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+name); });
+  $all("[data-nav]").forEach(function(b){
+    if(b.getAttribute("data-nav")===name) b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
+  Object.keys(stages).forEach(function(k){ stages[k].stop(); });
+  if(stages[name]) stages[name].start();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+$all("[data-nav]").forEach(function(b){ b.addEventListener("click",function(){ showView(b.getAttribute("data-nav")); }); });
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-goto]");
+  if(t) showView(t.getAttribute("data-goto"));
+});
+
+function refreshProgress(){
+  [1,2,3].forEach(function(n){
+    var done=state.completed[n];
+    $all('[data-done="'+n+'"]').forEach(function(el){ el.hidden=!done; });
+    $all('[data-state="'+n+'"]').forEach(function(el){
+      el.textContent = done ? "已完成 ✓" : "未完成";
+      el.classList.toggle("done",done);
+    });
+  });
+  var badgeMap={var:1, clone:2, func:3};
+  Object.keys(badgeMap).forEach(function(k){
+    var el=$('[data-badge="'+k+'"]');
+    if(state.completed[badgeMap[k]]){
+      el.textContent="已取得 ✓ 太棒了！";
+      el.classList.add("earned");
+    }
+  });
+}
+function completeLevel(n){
+  if(state.completed[n]) return;
+  state.completed[n]=true;
+  refreshProgress();
+  var banner=$("#success"+n);
+  if(banner) banner.classList.add("show");
+  if(n===3){
+    $("#cert-wrap").classList.add("show");
+    var d=new Date();
+    $("#cert-date").textContent = d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · Scratch「灑花」三關挑戰";
+  }
+}
+
+/* ================= LEVEL 1: flow + blocks ================= */
+var flowSteps=[
+  {title:"綠旗被點下", desc:"海星：重複切換兩個造型（每 0.3 秒）", color:"#ffbf00", dark:true,
+   blocks:[["cat-event","當綠旗被點下"],["cat-control indent","重複無限次"],["cat-looks indent2","下一個造型"],["cat-control indent2","等待 <span class='oval'>0.3</span> 秒"]]},
+  {title:"花移到海星的位置", desc:"「花」本體隱藏，站在海星身上準備灑花", color:"#4c97ff",
+   blocks:[["cat-event","當綠旗被點下"],["cat-looks indent","隱藏"],["cat-control indent","重複無限次"],["cat-motion indent2","移到 海星 的位置"]]},
+  {title:"呼叫自訂積木「灑花」", desc:"把數量 = 40 交給函式，然後等待 0.6 秒再來一次", color:"#ff6680",
+   blocks:[["cat-custom indent2","灑花（數量 <span class='oval'>40</span>）"],["cat-control indent2","等待 <span class='oval'>0.6</span> 秒"]]},
+  {title:"函式裡：設定 force，建立分身", desc:"重複隨機 1–10 次，每次先算出推力，再蓋章複製一隻分身", color:"#ff8c1a",
+   blocks:[["cat-custom","定義 灑花（數量）"],["cat-control indent","重複 <span class='oval op'>隨機取數 1 到 10</span> 次"],["cat-var indent2","force 設為 <span class='oval op'>隨機取數 數量÷(1~2) 到 數量×(0.8~1.2)</span>"],["cat-control indent2","建立 自己的 分身"]]},
+  {title:"分身出生：設定外觀", desc:"面向大致朝上、顯示出來，大小和顏色都隨機", color:"#9966ff",
+   blocks:[["cat-event","當分身產生"],["cat-motion indent","面向 <span class='oval op'>隨機取數 -15 到 15</span> 度"],["cat-looks indent","顯示"],["cat-looks indent","大小設為 <span class='oval op'>隨機 20~110</span> %，顏色/亮度/幻影特效隨機"]]},
+  {title:"分身飛行：force 一直衰減", desc:"重複隨機 10–30 次：移動 force 步，然後 force = force × 0.8", color:"#59c059",
+   blocks:[["cat-control indent","重複 <span class='oval op'>隨機取數 10 到 30</span> 次"],["cat-motion indent2","旋轉 <span class='oval op'>隨機 -15~15</span> 度，移動 <span class='oval var'>force</span> 步"],["cat-var indent2","force 設為 <span class='oval op'><span class='oval var'>force</span> × 0.8</span>"],["cat-motion indent2","y 改變 <span class='oval op'>大小 ÷ 50</span>"]]},
+  {title:"淡出，然後刪除分身", desc:"重複 10 次讓幻影增加，最後把這隻分身刪掉，不留垃圾", color:"#ffab19",
+   blocks:[["cat-control indent","重複 <span class='oval'>10</span> 次：幻影特效增加 <span class='oval'>10</span>（邊飛邊淡出）"],["cat-control indent","刪除此分身"]]}
+];
+var flowEl=$("#flow1");
+flowSteps.forEach(function(step,i){
+  var node=document.createElement("div");
+  node.className="flow-node"; node.setAttribute("data-step",i);
+  node.innerHTML='<div class="fn-ico" style="background:'+step.color+(step.dark?';color:#5c4300':'')+'">'+(i+1)+'</div>'+
+    '<div><b>'+step.title+'</b><span>'+step.desc+'</span></div>';
+  flowEl.appendChild(node);
+  var bl=document.createElement("div");
+  bl.className="blocks"; bl.setAttribute("data-blocks",i); bl.style.margin="8px 0 2px 46px";
+  step.blocks.forEach(function(b){
+    var row=document.createElement("div"); row.className="block-row";
+    row.innerHTML='<span class="step-dot"></span><div class="block '+b[0]+'">'+b[1]+'</div>';
+    bl.appendChild(row);
+  });
+  flowEl.appendChild(bl);
+  if(i<flowSteps.length-1){
+    var ar=document.createElement("div"); ar.className="flow-arrow"; ar.textContent="↓";
+    flowEl.appendChild(ar);
+  }
+});
+var loopNote=document.createElement("div");
+loopNote.className="flow-node loopback"; loopNote.style.marginTop="6px";
+loopNote.innerHTML='<div class="fn-ico" style="background:var(--muted)">↺</div><div><b>然後回到第 2 步</b><span>「重複無限次」讓灑花一直發生，所以動畫永遠不會停。</span></div>';
+flowEl.appendChild(loopNote);
+
+var lv1Step=-1, lv1Playing=true, lv1Timer=null;
+var forceDemo=[32,25.6,20.5,16.4,13.1];
+function setLv1Step(i){
+  lv1Step=((i%flowSteps.length)+flowSteps.length)%flowSteps.length;
+  $all(".flow-node[data-step]").forEach(function(n){
+    n.classList.toggle("active", +n.getAttribute("data-step")===lv1Step);
+  });
+  $all("[data-blocks]").forEach(function(bl){
+    var on=+bl.getAttribute("data-blocks")===lv1Step;
+    $all(".block-row",bl).forEach(function(r){ r.classList.toggle("active",on); });
+  });
+  var fv=$("#force-val"), ff=$("#force-fill"), fn=$("#force-note");
+  if(lv1Step===3){
+    fv.textContent="隨機決定！"; ff.style.width="80%";
+    fn.textContent="force 不是固定的：用運算積木算出隨機值，所以每朵花噴出的力道都不一樣。";
+  }else if(lv1Step===5){
+    var idx=0;
+    fv.textContent=forceDemo[0]; ff.style.width="80%";
+    fn.textContent="看 force 怎麼變：每移動一步就 × 0.8，推力越來越小，花就越飛越慢。";
+    clearInterval(lv1Timer);
+    lv1Timer=setInterval(function(){
+      idx++;
+      if(idx>=forceDemo.length){ clearInterval(lv1Timer); return; }
+      fv.textContent=forceDemo[idx];
+      ff.style.width=(forceDemo[idx]/40*100)+"%";
+    },420);
+  }else if(lv1Step===6){
+    fv.textContent="快沒力了"; ff.style.width="8%";
+    fn.textContent="force 衰減到很小之後，花邊淡出邊慢慢飄，最後被刪除。";
+  }else{
+    fv.textContent="—"; ff.style.width="0%";
+    fn.textContent="分身出發時，force 先被設成一個隨機值；每移動一步，就執行 force = force × 0.8。";
+  }
+  if(lv1Step===3) stages.lv1.burst(40,null);
+}
+var lv1Advance=setInterval(function(){
+  if(state.view==="lv1" && lv1Playing) setLv1Step(lv1Step+1);
+},2400);
+setLv1Step(0);
+$("#lv1-play").addEventListener("click",function(){
+  lv1Playing=!lv1Playing;
+  this.textContent=lv1Playing?"暫停":"繼續播放";
+  stages.lv1.setMode({auto:lv1Playing});
+});
+$("#lv1-next").addEventListener("click",function(){ setLv1Step(lv1Step+1); });
+$("#lv1-burst").addEventListener("click",function(){ stages.lv1.burst(40,null); setTimeout(function(){stages.lv1.burst(40,null);},250); });
+
+/* ================= quizzes ================= */
+var quizzes={
+  1:[
+    {tag:"預測題 1 · 變數", q:"force 每走一步就乘以 0.8（例如 32 → 25.6 → 20.5 …）。花會越飛越快，還是越飛越慢？",
+     opts:["越飛越快，因為一直乘下去","越飛越慢，因為乘以小於 1 的數，值會變小","速度不變，乘法不會改變大小"],
+     ans:1, ok:"答對了！× 0.8 就是「只剩下八成」，每一步推力都打八折，所以花衝出去之後慢慢停下來——這就是衰減。",
+     hint:"提示：想想 32 × 0.8 是多少？比 32 大還是小？乘以小於 1 的數，結果會變小喔。"},
+    {tag:"預測題 2 · 分身", q:"舞台上同時有好多朵花在飛。真正的「花」角色本體，其實是……？",
+     opts:["每一朵都是本體，本體有很多個","本體只有一個而且躲起來了，看到的都是它的分身","本體就是最大朵的那一朵"],
+     ans:1, ok:"沒錯！本體隱藏起來負責「蓋章」，每一朵看得見的花都是分身，各自有自己的 force 和大小。",
+     hint:"提示：回想流程第 2 步——「花」本體做了什麼？它有顯示出來嗎？"},
+    {tag:"預測題 3 · 運算", q:"如果把 force = force × 0.8 改成 force = force × 1.2，花會變成怎樣？",
+     opts:["越飛越快，衝出舞台","馬上停下來","變成往下掉"],
+     ans:0, ok:"對！× 1.2 每一步都變大，推力越來越強，花會加速衝出去。第 3 關你就會遇到類似的 bug。",
+     hint:"提示：× 1.2 是變大還是變小？推力一直變大，花會……？"}
+  ],
+  2:[
+    {tag:"想一想 1 · 參數", q:"把「灑花（數量 = 40）」改成「灑花（數量 = 80）」，最直接的改變是？",
+     opts:["花的朵數剛好變成 80 朵","force 的隨機範圍變大，花噴得更遠、更有力","海星會換造型換得更快"],
+     ans:1, ok:"答對了！數量是傳進函式的參數，用來算 force。數量越大，推力越大——朵數還是由「重複隨機 1–10 次」決定。",
+     hint:"提示：回到函式定義看——「數量」被用在哪一塊積木裡？它算出了什麼？"},
+    {tag:"想一想 2 · 函式", q:"為什麼要把灑花的動作打包成自訂積木，而不是每次要用就重拉一遍？",
+     opts:["因為積木顏色比較漂亮","定義一次、到處呼叫；想改效果只改定義一處，還能用參數調整強度","因為不用打包就不能建立分身"],
+     ans:1, ok:"就是這樣！函式＝自創招式：定義一次，呼叫很多次；參數讓同一招能打出不同強度。",
+     hint:"提示：想想如果灑花要改成噴更遠，散落各處的積木要改幾次？打包後只要改哪裡？"}
+  ]
+};
+function renderQuiz(level){
+  var box=$("#quiz"+level);
+  quizzes[level].forEach(function(item,qi){
+    var card=document.createElement("div"); card.className="q-card";
+    card.innerHTML='<span class="q-tag">'+item.tag+'</span><p class="q-text">'+item.q+'</p>';
+    var opts=document.createElement("div"); opts.className="q-opts";
+    var fb=document.createElement("div"); fb.className="q-feedback"; fb.setAttribute("aria-live","polite");
+    item.opts.forEach(function(text,oi){
+      var b=document.createElement("button"); b.className="q-opt"; b.textContent=text;
+      b.addEventListener("click",function(){
+        if(state.quizOk[level][qi]) return;
+        if(oi===item.ans){
+          b.classList.add("correct");
+          state.quizOk[level][qi]=true;
+          fb.textContent="✓ "+item.ok; fb.className="q-feedback show ok";
+          checkLevelDone(level);
+        }else{
+          b.classList.add("wrong");
+          fb.textContent=item.hint; fb.className="q-feedback show hint";
+          setTimeout(function(){ b.classList.remove("wrong"); },900);
+        }
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts); card.appendChild(fb);
+    box.appendChild(card);
+  });
+}
+function quizAllOk(level){ return quizzes[level].every(function(_,i){ return state.quizOk[level][i]; }); }
+function checkLevelDone(level){
+  if(level===1 && quizAllOk(1)) completeLevel(1);
+  if(level===2 && quizAllOk(2) && state.orderOk) completeLevel(2);
+}
+renderQuiz(1); renderQuiz(2);
+
+/* ================= LEVEL 2: assembly ================= */
+var scriptCards=[
+  {id:"born",   cls:"cat-event",   html:"當分身產生"},
+  {id:"face",   cls:"cat-motion",  html:"面向 <span class='oval op'>隨機取數 -15 到 15</span> 度（大致朝上）"},
+  {id:"show",   cls:"cat-looks",   html:"顯示"},
+  {id:"look",   cls:"cat-looks",   html:"大小設為 <span class='oval op'>隨機 20~110</span> %，顏色、亮度、幻影特效隨機"},
+  {id:"fly",    cls:"cat-control", html:"重複 <span class='oval op'>隨機 10~30</span> 次：移動 <span class='oval var'>force</span> 步，<span class='oval var'>force</span> = <span class='oval var'>force</span> × 0.8"},
+  {id:"fade",   cls:"cat-control", html:"重複 <span class='oval'>10</span> 次：幻影特效增加 <span class='oval'>10</span>（淡出）"},
+  {id:"delete", cls:"cat-control", html:"刪除此分身"}
+];
+var correctOrder=scriptCards.map(function(c){return c.id;});
+var shuffled=["fly","delete","show","born","fade","look","face"];
+var placed=[];
+var poolEl=$("#pool2"), slotsEl=$("#slots2");
+
+function cardById(id){ return scriptCards.filter(function(c){return c.id===id;})[0]; }
+function renderAssembly(){
+  poolEl.innerHTML="";
+  shuffled.filter(function(id){ return placed.indexOf(id)===-1; }).forEach(function(id){
+    var c=cardById(id);
+    var b=document.createElement("button");
+    b.className="block "+c.cls; b.innerHTML=c.html;
+    b.setAttribute("aria-label","拖曳或點選放入積木："+b.textContent);
+    b.addEventListener("click",function(){
+      if(Date.now()-lastDragEnd<400) return;
+      placed.push(id); renderAssembly();
+    });
+    attachDrag(b,id,"pool");
+    poolEl.appendChild(b);
+  });
+  if(poolEl.children.length===0){
+    poolEl.innerHTML='<span style="color:var(--muted);font-weight:700">積木都放進腳本了，按「執行」看看！</span>';
+  }
+  slotsEl.innerHTML="";
+  if(placed.length===0){
+    slotsEl.innerHTML='<span class="empty-tip">還沒有積木。把第一塊積木拖到這裡——從「分身出生」的那一塊開始想起……</span>';
+  }
+  placed.forEach(function(id,i){
+    var c=cardById(id);
+    var row=document.createElement("div"); row.className="slot-row";
+    var num=document.createElement("span"); num.className="slot-num"; num.textContent=i+1;
+    var b=document.createElement("button");
+    b.className="block "+c.cls; b.innerHTML=c.html;
+    b.title="拖曳調整順序，拖回上方積木區拿掉；點選拿回";
+    b.setAttribute("aria-label","第 "+(i+1)+" 塊積木："+b.textContent+"。拖曳調整順序，或點選拿回");
+    b.addEventListener("click",function(){
+      if(Date.now()-lastDragEnd<400) return;
+      placed.splice(i,1); renderAssembly();
+    });
+    attachDrag(b,id,"slot");
+    row.appendChild(num); row.appendChild(b);
+    slotsEl.appendChild(row);
+  });
+}
+
+/* ---- drag & drop (mouse + touch via Pointer Events; click still works) ---- */
+var lastDragEnd=0;
+function attachDrag(btn,id,source){
+  btn.addEventListener("pointerdown",function(e){
+    if(e.button!==undefined && e.button!==0) return;
+    var pointerId=e.pointerId;
+    var startX=e.clientX, startY=e.clientY, lastX=startX, lastY=startY;
+    var rect=btn.getBoundingClientRect();
+    var offX=startX-rect.left, offY=startY-rect.top;
+    var dragging=false, ghost=null, placeholder=null;
+    var dropIndex=null, overPool=false, rafId=null;
+    var slotRectDoc=null, poolRectDoc=null, rowCentersDoc=[];
+
+    function captureGeometry(){
+      var sx=window.scrollX, sy=window.scrollY;
+      var sr=slotsEl.getBoundingClientRect(), pr=poolEl.getBoundingClientRect();
+      slotRectDoc={left:sr.left+sx,right:sr.right+sx,top:sr.top+sy,bottom:sr.bottom+sy};
+      poolRectDoc={left:pr.left+sx,right:pr.right+sx,top:pr.top+sy,bottom:pr.bottom+sy};
+      rowCentersDoc=$all(".slot-row",slotsEl).map(function(r){
+        var b=r.getBoundingClientRect();
+        return b.top+sy+b.height/2;
+      });
+    }
+    function begin(){
+      dragging=true;
+      captureGeometry();
+      ghost=btn.cloneNode(true);
+      ghost.classList.add("drag-ghost");
+      ghost.style.width=rect.width+"px";
+      ghost.style.left=(lastX-offX)+"px";
+      ghost.style.top=(lastY-offY)+"px";
+      document.body.appendChild(ghost);
+      btn.classList.add("drag-source");
+      document.body.classList.add("dragging");
+      document.documentElement.style.scrollBehavior="auto";
+      if(btn.blur) btn.blur();
+      rafId=requestAnimationFrame(tick);
+    }
+    function updateDrop(){
+      var docX=lastX+window.scrollX, docY=lastY+window.scrollY;
+      overPool = source==="slot" &&
+        docX>=poolRectDoc.left-12 && docX<=poolRectDoc.right+12 &&
+        docY>=poolRectDoc.top-12 && docY<=poolRectDoc.bottom+12;
+      poolEl.classList.toggle("drag-over",overPool);
+      var inSlots = !overPool &&
+        docX>=slotRectDoc.left-36 && docX<=slotRectDoc.right+36 &&
+        docY>=slotRectDoc.top-36 && docY<=slotRectDoc.bottom+72;
+      slotsEl.classList.toggle("drag-over",inSlots);
+      if(inSlots){
+        dropIndex=rowCentersDoc.length;
+        for(var i=0;i<rowCentersDoc.length;i++){
+          if(docY<rowCentersDoc[i]){ dropIndex=i; break; }
+        }
+        if(!placeholder){
+          placeholder=document.createElement("div");
+          placeholder.className="drop-placeholder";
+          placeholder.style.height=Math.max(40,rect.height)+"px";
+          placeholder.textContent="放這裡";
+        }
+        var rows=$all(".slot-row",slotsEl);
+        var ref=rows[dropIndex]||null;
+        if(placeholder.parentNode!==slotsEl || placeholder.nextSibling!==ref){
+          slotsEl.insertBefore(placeholder,ref);
+        }
+        slotsEl.classList.add("has-placeholder");
+      }else{
+        dropIndex=null;
+        if(placeholder && placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+        slotsEl.classList.remove("has-placeholder");
+      }
+    }
+    function tick(){
+      if(!dragging) return;
+      if(lastY<92) window.scrollBy(0,-14);
+      else if(lastY>window.innerHeight-72) window.scrollBy(0,14);
+      updateDrop();
+      rafId=requestAnimationFrame(tick);
+    }
+    function onMove(ev){
+      if(ev.pointerId!==pointerId) return;
+      lastX=ev.clientX; lastY=ev.clientY;
+      if(!dragging){
+        if(Math.hypot(lastX-startX,lastY-startY)>9) begin();
+        else return;
+      }
+      ev.preventDefault();
+      ghost.style.left=(lastX-offX)+"px";
+      ghost.style.top=(lastY-offY)+"px";
+      updateDrop();
+    }
+    function cleanup(){
+      window.removeEventListener("pointermove",onMove);
+      window.removeEventListener("pointerup",onUp);
+      window.removeEventListener("pointercancel",onCancel);
+      if(rafId) cancelAnimationFrame(rafId);
+      if(ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      if(placeholder && placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+      btn.classList.remove("drag-source");
+      document.body.classList.remove("dragging");
+      document.documentElement.style.scrollBehavior="";
+      poolEl.classList.remove("drag-over");
+      slotsEl.classList.remove("drag-over","has-placeholder");
+    }
+    function onUp(ev){
+      if(ev.pointerId!==pointerId) return;
+      var wasDragging=dragging;
+      dragging=false;
+      cleanup();
+      if(!wasDragging) return; /* plain click: click handler does the work */
+      lastDragEnd=Date.now();   /* swallow the click that follows the drop */
+      if(overPool){
+        var at=placed.indexOf(id);
+        if(at!==-1) placed.splice(at,1);
+        renderAssembly();
+      }else if(dropIndex!==null){
+        if(source==="pool"){
+          placed.splice(dropIndex,0,id);
+        }else{
+          var from=placed.indexOf(id);
+          placed.splice(from,1);
+          placed.splice(dropIndex>from?dropIndex-1:dropIndex,0,id);
+        }
+        renderAssembly();
+      }
+    }
+    function onCancel(ev){
+      if(ev.pointerId!==pointerId) return;
+      dragging=false;
+      cleanup();
+    }
+    window.addEventListener("pointermove",onMove,{passive:false});
+    window.addEventListener("pointerup",onUp);
+    window.addEventListener("pointercancel",onCancel);
+  });
+}
+renderAssembly();
+$("#lv2-clear").addEventListener("click",function(){
+  placed=[]; renderAssembly();
+  var fb=$("#lv2-feedback"); fb.className="feedback-line"; fb.textContent="";
+});
+var orderHints=[
+  "第 1 塊想一想：分身還沒出生，後面的動作要由誰來做？腳本的開頭通常是「事件」積木。",
+  "第 2 塊想一想：分身剛出生，先決定它要朝哪個方向飛，還是先決定長相？",
+  "第 3 塊想一想：本體是隱藏的，分身如果不「顯示」，舞台上看得到花嗎？",
+  "第 4 塊想一想：出發之前，先把大小和特效設定好，還是飛到一半再改？",
+  "第 5 塊想一想：外觀設定完了，接下來才是真正移動、而且 force 要衰減的那一段。",
+  "第 6 塊想一想：飛完之後不要突然消失——先慢慢淡出，看起來才自然。",
+  "最後一塊想一想：分身的任務結束了，要怎麼清理，才不會越堆越多？"
+];
+$("#lv2-run").addEventListener("click",function(){
+  var fb=$("#lv2-feedback");
+  if(placed.length<scriptCards.length){
+    fb.textContent="還差 "+(scriptCards.length-placed.length)+" 塊積木沒放進去，全部放好再執行喔。";
+    fb.className="feedback-line show hint"; return;
+  }
+  var wrongAt=-1;
+  for(var i=0;i<correctOrder.length;i++){ if(placed[i]!==correctOrder[i]){ wrongAt=i; break; } }
+  if(wrongAt===-1){
+    state.orderOk=true;
+    fb.textContent="✓ 順序完全正確！看舞台——花噴散、減速、淡出、消失，一隻分身的一生完整跑完了。再回答下面的兩題，就能拿到分身徽章。";
+    fb.className="feedback-line show ok";
+    var q=+$("#param-slider").value;
+    stages.lv2.clear();
+    stages.lv2.burst(q,null);
+    setTimeout(function(){stages.lv2.burst(q,null);},300);
+    setTimeout(function(){stages.lv2.burst(q,null);},600);
+    checkLevelDone(2);
+  }else{
+    fb.textContent="順序還不太對，花灑得怪怪的。"+orderHints[wrongAt]+"（拖曳腳本裡的積木可以調整順序，拖回上方可以拿掉）";
+    fb.className="feedback-line show hint";
+    /* show a "weird" spray to hint something is off */
+    stages.lv2.burst(18,"invisible");
+  }
+});
+
+/* parameter slider */
+var paramSlider=$("#param-slider");
+function applyParam(v, burstIt){
+  paramSlider.value=v;
+  $("#param-val").textContent=v;
+  if(burstIt){
+    stages.lv2.burst(+v,null);
+    setTimeout(function(){ stages.lv2.burst(+v,null); },280);
+  }
+}
+paramSlider.addEventListener("input",function(){ $("#param-val").textContent=this.value; });
+paramSlider.addEventListener("change",function(){ applyParam(this.value,true); });
+$all("[data-param]").forEach(function(b){
+  b.addEventListener("click",function(){ applyParam(b.getAttribute("data-param"),true); });
+});
+
+/* ================= LEVEL 3: bugs ================= */
+var bugs=[
+  {title:"Bug 1 · 花堆成山",
+   desc:"執行之後，花淡出到一半就停在舞台上，越堆越多，整個畫面塞滿舊花。點出出錯的那塊積木。",
+   bugMode:"pile",
+   blocks:[
+     ["cat-event","當分身產生"],
+     ["cat-motion indent","面向 <span class='oval op'>隨機取數 -15 到 15</span> 度"],
+     ["cat-looks indent","顯示"],
+     ["cat-control indent","重複 <span class='oval op'>隨機 10~30</span> 次：移動 <span class='oval var'>force</span> 步，force × 0.8"],
+     ["cat-control indent","重複 <span class='oval'>10</span> 次：幻影特效增加 <span class='oval'>10</span>"],
+     ["cat-looks indent","隱藏"]
+   ],
+   badIndex:5,
+   fixes:["把「隱藏」換成「刪除此分身」","把幻影增加改成 100","在最後加上「移到海星的位置」"],
+   fixAns:0,
+   ok:"修好了！「隱藏」只是看不見，分身還活著、越堆越多；「刪除此分身」才是真的把分身清掉。",
+   hintBlock:"提示：花是「停在舞台上堆積」，想想最後一塊積木有沒有真的把分身清掉？",
+   hintFix:"提示：分身任務結束後，需要的是徹底消失、釋放掉，而不是只是躲起來。"},
+  {title:"Bug 2 · 飛不停",
+   desc:"花一噴出去就用同樣的速度直直飛出舞台，完全沒有慢慢停下來的感覺。點出出錯的那塊積木。",
+   bugMode:"noDecay",
+   blocks:[
+     ["cat-event","當分身產生"],
+     ["cat-motion indent","面向 <span class='oval op'>隨機取數 -15 到 15</span> 度"],
+     ["cat-looks indent","顯示"],
+     ["cat-control indent","重複 <span class='oval op'>隨機 10~30</span> 次：移動 <span class='oval var'>force</span> 步"],
+     ["cat-var indent","force 設為 <span class='oval op'><span class='oval var'>force</span> × 1</span>"],
+     ["cat-control indent","刪除此分身"]
+   ],
+   badIndex:4,
+   fixes:["把 × 1 改成 × 0.8，讓 force 每步衰減","把移動步數改成 1 步","把面向角度改成 90 度"],
+   fixAns:0,
+   ok:"修好了！× 1 等於沒變，force 永遠一樣大。× 0.8 每步打八折，花才會衝出去再慢慢停下。",
+   hintBlock:"提示：花不會減速，代表 force 沒有變小。哪一塊積木負責改變 force？它乘了多少？",
+   hintFix:"提示：想讓值越來越小，要乘以大於 1、等於 1、還是小於 1 的數？"},
+  {title:"Bug 3 · 看不到花",
+   desc:"海星照樣搖擺，程式也沒報錯，但舞台上一朵花都看不到。點出出錯的那塊積木。",
+   bugMode:"invisible",
+   blocks:[
+     ["cat-event","當分身產生"],
+     ["cat-motion indent","面向 <span class='oval op'>隨機取數 -15 到 15</span> 度"],
+     ["cat-looks indent","隱藏"],
+     ["cat-looks indent","大小設為 <span class='oval op'>隨機 20~110</span> %，特效隨機"],
+     ["cat-control indent","重複 <span class='oval op'>隨機 10~30</span> 次：移動 <span class='oval var'>force</span> 步，force × 0.8"],
+     ["cat-control indent","刪除此分身"]
+   ],
+   badIndex:2,
+   fixes:["把「隱藏」換成「顯示」","把大小改成 200%","把 force 改成 100"],
+   fixAns:0,
+   ok:"修好了！本體是隱藏的，分身出生時繼承了隱藏狀態，必須自己「顯示」才看得見。",
+   hintBlock:"提示：分身其實有在飛，只是看不見。哪一塊外觀積木讓它躲起來了？",
+   hintFix:"提示：本體躲起來是為了不擋畫面，但分身是主角——它需要做相反的動作。"}
+];
+var curBug=0, pickedBlock=-1, bugViewMode="bug";
+function bugStageMode(){
+  var b=bugs[curBug];
+  var solved=state.bugsSolved[curBug];
+  var showBug = bugViewMode==="bug" && !solved;
+  stages.lv3.clear();
+  stages.lv3.setMode({auto:true, bug: showBug ? b.bugMode : null, quantity:40, interval:0.6});
+  $("#bug-show-bug").classList.toggle("on", bugViewMode==="bug");
+  $("#bug-show-fixed").classList.toggle("on", bugViewMode==="fixed");
+  $("#bug-stage-note").textContent = solved
+    ? "這題修好了！舞台現在是正常灑花。可以切換回 bug 效果回味一下差別。"
+    : (bugViewMode==="bug" ? "這是 bug 版的效果，仔細看怪在哪裡。" : "這是修正後應該有的樣子——但你還沒找出錯誤積木喔。");
+  if(solved && bugViewMode==="bug"){
+    stages.lv3.setMode({bug:b.bugMode});
+  }
+}
+function renderBug(){
+  var b=bugs[curBug];
+  pickedBlock=-1;
+  $("#bug-title").textContent=b.title;
+  $("#bug-desc").textContent=b.desc;
+  var script=$("#bug-script"); script.innerHTML="";
+  b.blocks.forEach(function(bl,i){
+    var btn=document.createElement("button");
+    btn.className="block "+bl[0]; btn.innerHTML=bl[1];
+    if(state.bugsSolved[curBug] && i===b.badIndex) btn.classList.add("found");
+    btn.addEventListener("click",function(){ pickBugBlock(i,btn); });
+    script.appendChild(btn);
+  });
+  $("#fix-opts").classList.remove("show");
+  var fb=$("#bug-feedback"); fb.className="feedback-line"; fb.textContent="";
+  $all(".bug-tab").forEach(function(t,i){
+    t.setAttribute("aria-selected", i===curBug ? "true":"false");
+    t.classList.toggle("solved", state.bugsSolved[i]);
+  });
+  bugViewMode = state.bugsSolved[curBug] ? "fixed" : "bug";
+  bugStageMode();
+}
+function pickBugBlock(i,btn){
+  var b=bugs[curBug];
+  var fb=$("#bug-feedback");
+  if(state.bugsSolved[curBug]){
+    fb.textContent="這題已經修好了，換下一題吧！";
+    fb.className="feedback-line show ok"; return;
+  }
+  $all("#bug-script .block").forEach(function(x){ x.classList.remove("picked"); });
+  btn.classList.add("picked");
+  pickedBlock=i;
+  if(i!==b.badIndex){
+    fb.textContent=b.hintBlock;
+    fb.className="feedback-line show hint";
+    $("#fix-opts").classList.remove("show");
+    return;
+  }
+  fb.textContent="找到出錯的積木了！接著選出正確的修法：";
+  fb.className="feedback-line show ok";
+  var list=$("#fix-list"); list.innerHTML="";
+  b.fixes.forEach(function(text,fi){
+    var ob=document.createElement("button"); ob.className="q-opt"; ob.textContent=text;
+    ob.addEventListener("click",function(){
+      if(fi===b.fixAns){
+        ob.classList.add("correct");
+        state.bugsSolved[curBug]=true;
+        btn.classList.remove("picked"); btn.classList.add("found");
+        fb.textContent="✓ "+b.ok;
+        fb.className="feedback-line show ok";
+        bugViewMode="fixed"; bugStageMode();
+        $all(".bug-tab").forEach(function(t,i){ t.classList.toggle("solved",state.bugsSolved[i]); });
+        if(state.bugsSolved.every(Boolean)) completeLevel(3);
+      }else{
+        ob.classList.add("wrong");
+        fb.textContent=b.hintFix;
+        fb.className="feedback-line show hint";
+        setTimeout(function(){ ob.classList.remove("wrong"); },900);
+      }
+    });
+    list.appendChild(ob);
+  });
+  $("#fix-opts").classList.add("show");
+}
+$all(".bug-tab").forEach(function(t){
+  t.addEventListener("click",function(){ curBug=+t.getAttribute("data-bug"); renderBug(); });
+});
+$("#bug-show-bug").addEventListener("click",function(){ bugViewMode="bug"; bugStageMode(); });
+$("#bug-show-fixed").addEventListener("click",function(){ bugViewMode="fixed"; bugStageMode(); });
+renderBug();
+
+/* ================= certificate ================= */
+$("#cert-make").addEventListener("click",function(){
+  var name=$("#cert-name-input").value.trim();
+  $("#cert-name").textContent = name || "小小程式設計師";
+  $("#certificate").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("#cert-download").addEventListener("click",function(){
+  var name=$("#cert-name").textContent;
+  var c=document.createElement("canvas"); c.width=1200; c.height=850;
+  var x=c.getContext("2d");
+  x.fillStyle="#fffdf6"; x.fillRect(0,0,1200,850);
+  x.strokeStyle="#ffab19"; x.lineWidth=10; x.strokeRect(36,36,1128,778);
+  x.lineWidth=3; x.strokeRect(58,58,1084,734);
+  /* confetti squares */
+  for(var i=0;i<90;i++){
+    x.save();
+    x.translate(rand(80,1120),rand(80,770));
+    x.rotate(rand(0,Math.PI));
+    x.fillStyle="hsl("+rand(0,360)+",85%,65%)";
+    x.globalAlpha=0.5;
+    var s=rand(8,20); x.fillRect(-s/2,-s/2,s,s);
+    x.restore();
+  }
+  x.globalAlpha=1; x.textAlign="center";
+  x.fillStyle="#e14b6a"; x.font="900 30px 'Noto Sans TC',sans-serif";
+  x.fillText("S C R A T C H   灑 花 闖 關",600,160);
+  x.fillStyle="#1d2b45"; x.font="900 72px 'Noto Sans TC',sans-serif";
+  x.fillText("結業證書",600,258);
+  x.fillStyle="#2f6fd6"; x.font="900 60px 'Noto Sans TC',sans-serif";
+  x.fillText(name,600,378);
+  x.strokeStyle="#d7e4f5"; x.lineWidth=4; x.setLineDash([10,8]);
+  x.beginPath(); x.moveTo(360,412); x.lineTo(840,412); x.stroke(); x.setLineDash([]);
+  x.fillStyle="#5a6b87"; x.font="500 30px 'Noto Sans TC',sans-serif";
+  x.fillText("恭喜完成「灑花」三關挑戰",600,478);
+  x.fillText("理解了分身、變數 force 與自訂積木（函式）",600,528);
+  x.fillText("如何一起合作，讓花灑滿整個舞台！",600,578);
+  var badges=[["變數","#ff8c1a"],["分身","#ffab19"],["函式","#ff6680"]];
+  badges.forEach(function(bd,i){
+    var cx=440+i*160;
+    x.fillStyle=bd[1];
+    x.beginPath(); x.arc(cx,672,44,0,Math.PI*2); x.fill();
+    x.fillStyle="#fff"; x.font="900 30px 'Noto Sans TC',sans-serif";
+    x.fillText(bd[0],cx,684);
+  });
+  x.fillStyle="#5a6b87"; x.font="700 24px 'Noto Sans TC',sans-serif";
+  x.fillText($("#cert-date").textContent,600,772);
+  var a=document.createElement("a");
+  a.download="scratch-灑花-證書.png";
+  a.href=c.toDataURL("image/png");
+  a.click();
+});
+
+/* ================= init ================= */
+refreshProgress();
+showView("home");
+</script>
+<!-- next-unit-v1 -->
+<section data-next-unit="v1" aria-label="下一個單元建議" style="width:100%;max-width:none;box-sizing:border-box;margin:40px 0 0;padding:28px 20px 32px;background:#FFF3C4;border-top:3px dashed #FFD35E;border-bottom:3px dashed #FFD35E;text-align:center;font-family:'Noto Sans TC',sans-serif;color:#5B4A1F;"><h2 style="margin:0 0 10px;font-size:24px;line-height:1.4;">🐸🐔👑 練完這一單元，要去哪裡？</h2><p style="margin:0 auto 18px;max-width:720px;font-size:17px;line-height:1.7;">20 個單元走完一輪，回課程總覽挑一個最卡的單元重練一次。</p><a href="../index.html" style="display:inline-block;padding:12px 26px;background:#FFD35E;color:#5B4A1F;border:2px solid #333;border-radius:999px;box-shadow:3px 3px 0 #333;font-size:18px;font-weight:700;text-decoration:none;">回課程總覽挑一個單元重練 →</a></section>
+<nav data-footer-nav="course-map-v1" style="max-width:960px;margin:32px auto 24px;padding:16px 20px;background:#FDF7E1;border:2px solid #FFD35E;border-radius:16px;text-align:center;font-family:'Noto Sans TC',sans-serif;"><a href="../index.html" style="display:inline-block;margin:4px 8px;padding:10px 20px;background:#FFD35E;color:#5b4a1f;text-decoration:none;border-radius:999px;font-weight:700;">回課程總覽</a></nav>
+
+<!-- template-wave1-v1 干擾積木Parsons 三星證書rubric ExtendDesignInvent 迷思標籤 年級難度時間 -->
+<style>
+.tw1{width:100%;box-sizing:border-box;background:#FDF7E1;border:3px solid #FFD35E;border-radius:16px;padding:14px 16px;margin:14px 0;color:#3b2f1a;font-family:"Noto Sans TC",sans-serif;box-shadow:0 3px 0 #e8c85a;line-height:1.65}
+.tw1 h3{margin:0 0 8px;font-size:19px}.tw1 p{margin:6px 0}
+.tw1-tags{display:flex;flex-wrap:wrap;gap:8px}.tw1-tag{background:#fff;border:2px solid #6CA6FD;border-radius:999px;padding:4px 12px;font-weight:800}
+.tw1-tag.mis{border-color:#e08a00;background:#FFF3C4}
+.tw1-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.tw1-cols{grid-template-columns:1fr}}
+.tw1-zone{border:2.5px dashed #d9b84a;border-radius:12px;padding:10px;min-height:120px;background:#fffdf4}
+.tw1-blk{display:block;width:100%;box-sizing:border-box;text-align:left;margin:6px 0;padding:10px 12px;border:2.5px solid #6CA6FD;border-radius:12px;background:#EAF2FF;color:#23406B;font-weight:800;font-size:16px;cursor:grab;font-family:inherit}
+.tw1-blk.used{opacity:.35}.tw1-btn{background:#6CA6FD;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer;font-size:16px;margin:6px 6px 0 0}
+.tw1-btn.ghost{background:#fff;color:#23406B;border:2.5px solid #6CA6FD}
+.tw1-fb{font-weight:800;white-space:pre-line}.tw1 textarea,.tw1 input[type=text]{width:100%;box-sizing:border-box;border:2px dashed #e08a00;border-radius:10px;padding:10px;font-size:16px;margin:6px 0;background:#fffdf4;font-family:inherit}
+.tw1 label.chk{display:flex;gap:10px;align-items:flex-start;background:#fffdf4;border:2px dashed #d9b84a;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700;cursor:pointer}
+.tw1-stars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:640px){.tw1-stars{grid-template-columns:1fr}}
+.tw1-star{border:2.5px solid #d9b84a;border-radius:14px;padding:12px;background:#fffdf4;text-align:center}
+.tw1-star .s{font-size:34px;color:#ccc}.tw1-star.on{border-color:#e8a100;background:#FFF3C4}.tw1-star.on .s{color:#f5a623}
+</style>
+<script>
+(function(){
+ if(window.__templateWave1)return; window.__templateWave1=true;
+ var C={"name": "灑花", "grade": "建議六年級起", "diff": "難度 ●●● 高", "time": "約 20–25 分鐘", "miscon": ["迷思：定義自訂積木就會自己執行（定義≠執行，要呼叫）", "迷思：force × 0.8 是減 0.8（是乘法衰減，越乘越小）", "迷思：刪除此分身會停掉本體（只刪那一朵花）"], "parsons_title": "排好「一朵花的分身一生」", "correct": ["當分身產生", "面向 隨機取數 -15 到 15 度（大致朝上）", "顯示", "重複 隨機 10~30 次：移動 force 步，force = force × 0.8", "重複 10 次：幻影特效增加 10（淡出）", "刪除此分身"], "distractors": [["建立自己的分身（在分身裡再建）", "這是本體在函式裡做的事；分身出生後不用再建自己。"], ["force = force × 1.2（越飛越快）", "花要慢慢停下來，force 要乘小於 1 的 0.8 衰減。"], ["隱藏", "分身出生要「顯示」才看得到花；隱藏就一朵都看不到。"]], "hints": ["提示 1：分身的一生從「當分身產生」開始，到「刪除此分身」結束。", "提示 2：先設定方向和外觀（顯示），再開始飛。", "提示 3：順序是 產生 → 面向 → 顯示 → 飛行衰減 → 淡出 → 刪除。"], "concept": "分身＋變數 force 衰減＋函式參數", "reusable": "改數量或衰減率，同一支灑花函式能做新粒子效果", "design": "設計你的灑花：先選數量和衰減率（×0.8 換 ×0.5 或 ×0.95），預測花會飛多遠、多快停。", "invent": "真的改參數測試，和預測比一比；把「改參數不改程式」寫成你的可重用心得。"};
+ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild;}
+ var state={parsons:false,invent:false};
+ /* 4 標籤全橫幅 */
+ var tags=el('<section class="tw1" data-template-wave1="tags"><h3>🐸🐔👑 本單元標籤</h3><div class="tw1-tags">'
+  +'<span class="tw1-tag">'+esc(C.grade)+'</span><span class="tw1-tag">'+esc(C.diff)+'</span><span class="tw1-tag">⏱ '+esc(C.time)+'</span>'
+  +C.miscon.map(function(m){return '<span class="tw1-tag mis">'+esc(m)+'</span>';}).join('')+'</div></section>');
+ var h1=document.querySelector('h1');
+ if(h1&&h1.parentNode){h1.parentNode.insertBefore(tags,h1.nextSibling);}else{document.body.insertBefore(tags,document.body.firstChild);}
+ /* 1 干擾積木 Parsons */
+ var pool=C.correct.map(function(t,i){return {t:t,ok:true,i:i};})
+   .concat(C.distractors.map(function(d){return {t:d[0],ok:false,why:d[1]};}));
+ // deterministic shuffle (template-stable)
+ pool.sort(function(a,b){return (a.t.length*7+a.t.charCodeAt(0))-(b.t.length*7+b.t.charCodeAt(0));});
+ var placed=[];
+ var par=el('<section class="tw1" data-template-wave1="parsons"><h3>🧩 第 2 關加碼・干擾積木 Parsons</h3>'
+  +'<p><b>'+esc(C.parsons_title)+'</b>：積木區混了 <b>'+C.distractors.length+' 塊干擾積木</b>（看起來很像、其實概念錯）。拖曳（或點一下）把<b>正確的 '+C.correct.length+' 塊</b>依序放進腳本區，干擾的不要放。點腳本區的積木可以拿掉。</p>'
+  +'<div class="tw1-cols"><div><b>積木區（含干擾）</b><div class="tw1-zone" data-tw1="pool"></div></div>'
+  +'<div><b>你的腳本（依序）</b><div class="tw1-zone" data-tw1="script"></div></div></div>'
+  +'<button type="button" class="tw1-btn" data-tw1="check">檢查 Parsons</button>'
+  +'<button type="button" class="tw1-btn ghost" data-tw1="hint">分層提示（0/3）</button>'
+  +'<p class="tw1-fb" data-tw1="fb" aria-live="polite"></p></section>');
+ var l2=document.querySelector('#panel-l2,#view-lv2');
+ if(l2){l2.insertBefore(par,l2.firstChild);}else{document.body.appendChild(par);}
+ var poolEl=par.querySelector('[data-tw1="pool"]'),scrEl=par.querySelector('[data-tw1="script"]'),fb=par.querySelector('[data-tw1="fb"]');
+ function render(){
+  poolEl.innerHTML='';scrEl.innerHTML='';
+  pool.forEach(function(b,idx){
+   var btn=document.createElement('button');btn.type='button';btn.className='tw1-blk'+(placed.indexOf(idx)>=0?' used':'');
+   btn.textContent=b.t;btn.draggable=true;btn.disabled=placed.indexOf(idx)>=0;
+   btn.addEventListener('click',function(){if(placed.indexOf(idx)<0){placed.push(idx);render();}});
+   btn.addEventListener('dragstart',function(e){e.dataTransfer.setData('text/plain',String(idx));});
+   poolEl.appendChild(btn);});
+  if(!placed.length)scrEl.innerHTML='<p>（還沒放積木）</p>';
+  placed.forEach(function(idx,pos){
+   var btn=document.createElement('button');btn.type='button';btn.className='tw1-blk';
+   btn.textContent=(pos+1)+'. '+pool[idx].t;
+   btn.title='點一下拿掉';
+   btn.addEventListener('click',function(){placed.splice(pos,1);render();});
+   scrEl.appendChild(btn);});
+ }
+ scrEl.addEventListener('dragover',function(e){e.preventDefault();});
+ scrEl.addEventListener('drop',function(e){e.preventDefault();var idx=parseInt(e.dataTransfer.getData('text/plain'),10);
+  if(!isNaN(idx)&&placed.indexOf(idx)<0){placed.push(idx);render();}});
+ render();
+ var hintN=0;
+ par.querySelector('[data-tw1="hint"]').addEventListener('click',function(){
+  if(hintN<3){fb.textContent=C.hints[hintN];hintN++;this.textContent='分層提示（'+hintN+'/3）';}
+  else fb.textContent='提示用完了：回第 1 關對照流程圖，再試一次。';});
+ par.querySelector('[data-tw1="check"]').addEventListener('click',function(){
+  var bad=placed.map(function(i){return pool[i];}).filter(function(b){return !b.ok;});
+  if(bad.length){fb.textContent='⚠️ 放進了干擾積木：\n'+bad.map(function(b){return '「'+b.t+'」— '+b.why;}).join('\n')+'\n先把它拿掉再檢查。';return;}
+  var seq=placed.map(function(i){return pool[i].i;});
+  var good=seq.length===C.correct.length&&seq.every(function(v,i){return v===i;});
+  if(good){state.parsons=true;fb.textContent='🎉 Parsons 完成！沒有被干擾積木騙到，順序也正確——三星證書的第 2 星（用對概念）亮了。';updateStars();}
+  else fb.textContent='還不對：目前放了 '+placed.length+'/'+C.correct.length+' 塊正確積木。想想每塊的先後關係，或用分層提示。';});
+ /* 3 Extend Design→Invent 兩段 */
+ var ext=el('<section class="tw1" data-template-wave1="extend"><h3>🚀 Extend 兩段式：Design → Invent</h3>'
+  +'<p><b>第一段 Design（先設計、先預測）</b>：'+esc(C.design)+'</p>'
+  +'<textarea data-tw1="design" rows="2" placeholder="寫下你的設計和預測（至少 8 個字）…"></textarea>'
+  +'<p><b>第二段 Invent（真的做出來）</b>：'+esc(C.invent)+'</p>'
+  +'<label class="chk"><input type="checkbox" data-tw1="inv1" disabled> 我真的在 Scratch 裡做出來了（不是只想想）</label>'
+  +'<label class="chk"><input type="checkbox" data-tw1="inv2" disabled> 我測試過，結果和預測比對過（不一樣也沒關係，要知道為什麼）</label>'
+  +'<label class="chk"><input type="checkbox" data-tw1="inv3" disabled> 我能說出這套做法怎麼重用到別的作品</label>'
+  +'<input type="text" data-tw1="reuse" placeholder="一句話：我的可重用做法是…（至少 6 個字）" disabled>'
+  +'<p class="tw1-fb" data-tw1="extfb" aria-live="polite">先完成 Design，Invent 才會解鎖。</p></section>');
+ var extHost=document.querySelector('#extend-card,#extend-zone');
+ if(extHost){extHost.appendChild(ext);}
+ else{var cw=document.querySelector('#cert-wrap,#cert-card,#cert-zone');
+  if(cw&&cw.parentNode)cw.parentNode.insertBefore(ext,cw);else document.body.appendChild(ext);}
+ var designTa=ext.querySelector('[data-tw1="design"]'),reuseIn=ext.querySelector('[data-tw1="reuse"]'),
+     invs=[].slice.call(ext.querySelectorAll('input[type="checkbox"]')),extfb=ext.querySelector('[data-tw1="extfb"]');
+ function extCheck(){
+  var designed=designTa.value.trim().length>=8;
+  invs.forEach(function(c){c.disabled=!designed;});reuseIn.disabled=!designed;
+  state.invent=designed&&invs.every(function(c){return c.checked;})&&reuseIn.value.trim().length>=6;
+  extfb.textContent=state.invent?'🎉 Invent 完成！三星證書的第 3 星（精簡可重用）亮了。'
+   :(designed?'Design 完成，Invent 已解鎖：做出來、測試、寫一句可重用做法。':'先完成 Design（至少 8 個字），Invent 才會解鎖。');
+  updateStars();}
+ designTa.addEventListener('input',extCheck);reuseIn.addEventListener('input',extCheck);
+ invs.forEach(function(c){c.addEventListener('change',extCheck);});
+ /* 2 三星證書 rubric */
+ var rub=el('<section class="tw1" data-template-wave1="rubric"><h3>⭐⭐⭐ 三星證書 Rubric</h3>'
+  +'<p>證書不只看完成：三顆星各有證據。集滿三關徽章勾第 1 星；Parsons 沒被干擾騙到亮第 2 星；Extend Invent 完成亮第 3 星。</p>'
+  +'<div class="tw1-stars">'
+  +'<div class="tw1-star" data-star="1"><div class="s">★</div><b>第 1 星・完成</b><p>三關徽章集滿</p><label><input type="checkbox" data-tw1="star1"> 我集滿三枚徽章了</label></div>'
+  +'<div class="tw1-star" data-star="2"><div class="s">★</div><b>第 2 星・用對概念</b><p>'+esc(C.concept)+'</p><p data-tw1="star2s">完成上方 Parsons 後自動亮</p></div>'
+  +'<div class="tw1-star" data-star="3"><div class="s">★</div><b>第 3 星・精簡可重用</b><p>'+esc(C.reusable)+'</p><p data-tw1="star3s">完成 Extend Invent 後自動亮</p></div>'
+  +'</div><p class="tw1-fb" data-tw1="rubfb" aria-live="polite"></p></section>');
+ var certHost=document.querySelector('#cert-card,#cert-zone,#cert-wrap,#lv3-certwrap');
+ if(certHost&&certHost.parentNode){certHost.parentNode.insertBefore(rub,certHost);}
+ else{document.body.appendChild(rub);}
+ var star1=rub.querySelector('[data-tw1="star1"]');
+ star1.addEventListener('change',updateStars);
+ function updateStars(){
+  var on=[star1.checked,state.parsons,state.invent];
+  on.forEach(function(v,i){rub.querySelector('[data-star="'+(i+1)+'"]').classList.toggle('on',!!v);});
+  rub.querySelector('[data-tw1="star2s"]').textContent=state.parsons?'✅ Parsons 證據完成':'完成上方 Parsons 後自動亮';
+  rub.querySelector('[data-tw1="star3s"]').textContent=state.invent?'✅ Invent 證據完成':'完成 Extend Invent 後自動亮';
+  var n=on.filter(Boolean).length;
+  rub.querySelector('[data-tw1="rubfb"]').textContent=n===3?'🏆 三星全亮！帶著你的可重用做法去領證書吧。':'目前 '+n+'/3 星，繼續加油。';}
+ updateStars();
+})();
+</script>
+<!-- /template-wave1-v1 -->
+</body>
+</html>

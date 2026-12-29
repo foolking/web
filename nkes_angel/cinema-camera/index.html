@@ -867,9 +867,9 @@ function renderRefs() {
     { k:'原版 Scratch 專案', t:'《電影運鏡技能包》(#1450190991)', d:'作者：foolking105｜原始專案編輯頁連結', url:'https://scratch.mit.edu/projects/1450190991/editor/', ext:true },
     { k:'官方技術百科', t:'Scratch Wiki — Scrolling（捲動攝影機）', d:'世界座標與攝影機視窗轉換原理詳解', url:'https://en.scratch-wiki.info/wiki/Scrolling_(sprites)', ext:true },
     { k:'官方技術百科', t:'Scratch Wiki — Overriding Size Limit', d:'「突破限制點」空白小造型突破縮放與邊界圍欄技巧', url:'https://en.scratch-wiki.info/wiki/Overriding_the_Costume_Size_Limit', ext:true },
-    { k:'站內關聯教室', t:'遊戲封面・視差與選單 10 合 1 大全', d:'南崁小天使系列：10 大視差、彈簧按鈕與選單引擎', url:'../cover-ui-effects/index.html', ext:false },
+    { k:'站內關聯教室', t:'遊戲封面・視差與選單 10 合 1 大全', d:'南崁小天使系列：10 大視差、彈簧按鈕與選單引擎', url:'../cover/index.html', ext:false },
     { k:'站內關聯教室', t:'經典遊戲機制 11 合 1 互動教室', d:'南崁小天使系列：大迷宮、獨立血條、Hitbox 跳躍與 Pong', url:'../game-mechanics-11/index.html', ext:false },
-    { k:'站內關聯教室', t:'《sin》三角函數動態美學互動教室', d:'南崁小天使系列：熱氣球漂浮與 Live2D 呼吸律動數學', url:'../sin-wave/index.html', ext:false }
+    { k:'站內關聯教室', t:'《sin》三角函數動態美學互動教室', d:'南崁小天使系列：熱氣球漂浮與 Live2D 呼吸律動數學', url:'../sin/index.html', ext:false }
   ];
   document.getElementById('refsGrid').innerHTML = refs.map(r=>`<a class="ref-card" href="${r.url}" ${r.ext?'target="_blank" rel="noopener"':''}><span class="ref-k">${r.k}</span><span class="ref-t">${r.t}</span><span class="ref-d">${r.d}</span></a>`).join('');
 }

@@ -886,7 +886,7 @@ function renderRefs() {
     ...UNITS.map(u => ({ k:`原版專案 #${u.num} (按鍵 ${u.key})`, t:u.orig, d:`作者：${u.author}｜${u.title}`, url:u.url, ext:true })),
     { k:'官方技術百科', t:'Scratch Wiki — 3D Projection', d:'3D 透視除法與 Z-Order 圖層排序原理', url:'https://en.scratch-wiki.info/wiki/Three-Dimensional_Projects', ext:true },
     { k:'站內關聯教室', t:'《電影運鏡技能包》2D 攝影機引擎', d:'南崁小天使系列：6 大電影運鏡與世界取景小地圖', url:'../cinema-camera/index.html', ext:false },
-    { k:'站內關聯教室', t:'遊戲封面・視差與選單 10 合 1 大全', d:'南崁小天使系列：10 個視差與按鈕物理引擎', url:'../cover-ui-effects/index.html', ext:false },
+    { k:'站內關聯教室', t:'遊戲封面・視差與選單 10 合 1 大全', d:'南崁小天使系列：10 個視差與按鈕物理引擎', url:'../cover/index.html', ext:false },
     { k:'站內關聯教室', t:'經典遊戲機制 11 合 1 互動教室', d:'南崁小天使系列：射擊・迷宮・獨立血條・跳躍・Pong', url:'../game-mechanics-11/index.html', ext:false }
   ];
   document.getElementById('refsGrid').innerHTML = refs.map(r=>`<a class="ref-card" href="${r.url}" ${r.ext?'target="_blank" rel="noopener"':''}><span class="ref-k">${r.k}</span><span class="ref-t">${r.t}</span><span class="ref-d">${r.d}</span></a>`).join('');
