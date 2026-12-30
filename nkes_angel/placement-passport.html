@@ -458,7 +458,7 @@
 
     <div class="card">
       <div class="card-bar">
-        <span>⭐ 38 單元集章牆（點擊星星即可集章；cover 10 課與進階教室 13 課會自動同步）</span>
+        <span>⭐ 39 單元集章牆（點擊星星即可集章；cover 10 課、ani_research 5 課與進階教室 10 課會自動同步）</span>
       </div>
       <div class="card-pad">
         <div class="filter-row" id="passFilters"></div>
@@ -525,7 +525,8 @@
     cover:         { label: 'cover 視差物理', color: '#7C3AED' },
     Nested_loop:   { label: 'Nested_loop 巢狀迴圈', color: '#16A34A' },
     '其他':        { label: '灑花粒子特效',  color: '#DB2777' },
-    '進階教室':    { label: '進階互動教室 (15)', color: '#0284C7' }
+    'ani_research': { label: 'ani_research 動畫運鏡 (5)', color: '#0D9488' },
+    '進階教室':    { label: '進階互動教室 (10)', color: '#0284C7' }
   };
 
   const COURSE_CATALOG = [
@@ -559,21 +560,21 @@
     // 其他 (1)
     { id: 'oth-1', group: '其他', title: '灑花', href: './灑花/灑花.html', tags: ['分身粒子', '函式參數', '刪除此分身'], diff: 3, mins: 25, axis: 'engAdv' },
     // 進階教室 (14) - 13 auto-sync av3_mq_<slug>_v1
-    { id: 'adv-1', group: '進階教室', title: '角色動畫互動網頁生成器', href: './anim-studio.html', tags: ['造型動畫', '互動工具'], diff: 2, mins: 20, axis: 'engAdv' },
+    { id: 'adv-1', group: 'ani_research', title: '角色動畫互動網頁生成器', href: './ani_research/anim-studio.html', tags: ['造型動畫', '互動工具'], diff: 2, mins: 20, axis: 'engAdv', av3Slug: 'anim-studio' },
     { id: 'adv-2', group: '進階教室', title: '國小生 Scratch 泡泡排序法互動教室', href: './bubble-sort-scratch/index.html', tags: ['清單演算法', '泡泡排序'], diff: 3, mins: 30, axis: 'engAdv', av3Slug: 'bubble-sort-scratch' },
-    { id: 'adv-3', group: '進階教室', title: '攝影機運鏡引擎 6 合 1 遊戲互動教室', href: './camera-movement-6/index.html', tags: ['3D 排序', 'FOV 鏡頭'], diff: 3, mins: 30, axis: 'engAdv', av3Slug: 'camera-movement-6' },
-    { id: 'adv-4', group: '進階教室', title: '《電影運鏡技能包》2D 攝影機引擎優化', href: './cinema-camera/index.html', tags: ['2D 攝影機', '震動與推軌'], diff: 3, mins: 25, axis: 'engAdv', av3Slug: 'cinema-camera' },
+    { id: 'adv-3', group: 'ani_research', title: '攝影機運鏡引擎 6 合 1 實驗室', href: './ani_research/camera-movement-6/index.html', tags: ['3D 排序', 'FOV 鏡頭'], diff: 3, mins: 30, axis: 'engAdv', av3Slug: 'camera-movement-6' },
+    { id: 'adv-4', group: 'ani_research', title: '《電影運鏡技能包》2D 攝影機引擎', href: './ani_research/cinema-camera/index.html', tags: ['2D 攝影機', '震動與推軌'], diff: 3, mins: 25, axis: 'engAdv', av3Slug: 'cinema-camera' },
     { id: 'adv-5', group: '進階教室', title: '《clone》九大分身粒子特效優化', href: './clone-magic/index.html', tags: ['9 大分身特效', '分身回收'], diff: 3, mins: 30, axis: 'cloneLoop', av3Slug: 'clone-magic' },
     { id: 'adv-6', group: '進階教室', title: '經典遊戲機制 11 合 1 互動教室', href: './game-mechanics-11/index.html', tags: ['射擊', '迷宮', '血條', '跳躍'], diff: 3, mins: 35, axis: 'engAdv', av3Slug: 'game-mechanics-11' },
     { id: 'adv-7', group: '進階教室', title: '片頭片尾動態設計實驗室', href: './intro-outro-lab/index.html', tags: ['緩動動畫', '片頭設計'], diff: 2, mins: 25, axis: 'mathAnim', av3Slug: 'intro-outro-lab' },
-    { id: 'adv-8', group: '進階教室', title: 'Scratch 3.0 多幕動畫系統範本', href: './multi-scene-anim/index.html', tags: ['廣播排程', '多幕轉場'], diff: 2, mins: 25, axis: 'eventVar', av3Slug: 'multi-scene-anim' },
+    { id: 'adv-8', group: 'ani_research', title: 'Scratch 3.0 多幕動畫系統', href: './ani_research/multi-scene-anim/index.html', tags: ['廣播排程', '多幕轉場'], diff: 2, mins: 25, axis: 'eventVar', av3Slug: 'multi-scene-anim' },
     { id: 'adv-9', group: '進階教室', title: '粒子物理・煙火與火焰引擎 8 合 1', href: './particles-8in1/index.html', tags: ['重力向量', '粒子物理'], diff: 3, mins: 30, axis: 'engAdv', av3Slug: 'particles-8in1' },
     { id: 'adv-10', group: '進階教室', title: '100% 畫筆生成藝術 6 合 1', href: './pen-art-6/index.html', tags: ['畫筆演算法', '生成藝術'], diff: 3, mins: 30, axis: 'mathAnim', av3Slug: 'pen-art-6' },
     { id: 'adv-11', group: '進階教室', title: '平台動作物理三大引擎（三合一）', href: './platform-physics-3in1/index.html', tags: ['重力落地', '防穿牆'], diff: 3, mins: 35, axis: 'engAdv', av3Slug: 'platform-physics-3in1' },
     { id: 'adv-12', group: '進階教室', title: 'Scratch 10 大經典街機遊戲互動教室', href: './scratch-10-games/index.html', tags: ['街機十合輯', '完整架構'], diff: 3, mins: 40, axis: 'engAdv', av3Slug: 'scratch-10-games' },
     { id: 'adv-13', group: '進階教室', title: '畫筆蓋章 × 3D 層疊引擎', href: './stamp-3d-lab/index.html', tags: ['偽 3D 層疊', '畫筆蓋章'], diff: 3, mins: 25, axis: 'mathAnim', av3Slug: 'stamp-3d-lab' },
     { id: 'adv-14', group: '進階教室', title: '3×3 世界地圖 × 5 大電影過場引擎', href: './worldmap-transition/index.html', tags: ['世界地圖捲動', '電影過場'], diff: 3, mins: 30, axis: 'engAdv', av3Slug: 'worldmap-transition' },
-    { id: 'adv-15', group: '進階教室', title: '《低頭族的異次元斑馬線》虛擬攝影機運鏡', href: './crosswalk-camera/index.html', tags: ['世界座標', '阻尼震動', '緩動跟拍'], diff: 2, mins: 25, axis: 'mathAnim', av3Slug: 'crosswalk-camera' }
+    { id: 'adv-15', group: 'ani_research', title: '《低頭族的異次元斑馬線》虛擬攝影機運鏡', href: './ani_research/crosswalk-camera/index.html', tags: ['世界座標', '阻尼震動', '緩動跟拍'], diff: 2, mins: 25, axis: 'mathAnim', av3Slug: 'crosswalk-camera' }
   ];
 
   const UNIT_BY_ID = Object.fromEntries(COURSE_CATALOG.map(u => [u.id, u]));
@@ -1457,7 +1458,7 @@
     // 3 KPI summary cards
     const kpis = [
       { lbl: '總收集星等', val: `★ ${sum.totalStars} / ${sum.maxStars}`, sub: `全站完成率 ${Math.round((sum.totalStars / sum.maxStars) * 100)}%`, bg: '#FFFBEB', bd: '#F59E0B', c: '#B45309' },
-      { lbl: '已集章單元', val: `${sum.completedUnits} / ${sum.totalUnits} 課`, sub: '涵蓋 24 核心課 ＋ 14 進階教室', bg: '#F0FDF4', bd: '#16A34A', c: '#15803D' },
+      { lbl: '已集章單元', val: `${sum.completedUnits} / ${sum.totalUnits} 課`, sub: '涵蓋 24 核心課 ＋ 5 ani_research ＋ 10 進階教室', bg: '#F0FDF4', bd: '#16A34A', c: '#15803D' },
       { lbl: '5 分鐘概念診斷', val: state.diag ? `${state.diag.score} / 10 題` : '尚未施測', sub: state.diag ? `最近施測：${state.diag.at}` : '完成診斷自動點亮五軸雷達', bg: '#EFF6FF', bd: '#2563EB', c: '#1D4ED8' }
     ];
     kpis.forEach((k, i) => {

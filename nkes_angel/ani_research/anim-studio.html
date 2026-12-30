@@ -597,7 +597,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/nkes-classic-3level.css">
+<link rel="stylesheet" href="../../assets/nkes-classic-3level.css">
 <style id="as-classic-skin">
   /* 角色動畫互動生成器：對齊「基本移動與觸碰偵測」暖奶油手繪風格 */
   :root {
@@ -726,7 +726,7 @@
     <nav class="navbtns">
       <button class="navbtn" data-go="home" aria-current="page">🎬 動畫生成器</button>
       <button class="navbtn" data-go="teacher">📌 老師重點</button>
-      <a class="navbtn" href="./index.html" style="text-decoration:none">回課程總覽</a>
+      <a class="navbtn" href="../index.html" style="text-decoration:none">回課程總覽</a>
     </nav>
   </header>
 
@@ -752,7 +752,7 @@
   <path d="M49 95 L46 105 M54 96 L53 105 M66 96 L67 105 M71 95 L74 105" stroke="#F49D37" stroke-width="3.2" stroke-linecap="round"/>
 </svg></div>
           <div>
-            <span class="chip">🐸🐔👑 進階教室｜0 Token 離線動畫工坊</span>
+            <span class="chip">🐸🐔👑 ani_research｜0 Token 離線動畫工坊</span>
             <h1>角色動畫互動<span class="hl">網頁生成器</span></h1>
           </div>
         </div>
@@ -1102,11 +1102,11 @@
       <p>把角色動畫與分鏡景別結合虛擬攝影機變數 camX / camY，打造橫向捲軸與雙軸動態運鏡！</p>
       <div class="nu-btns">
         <a class="btn primary" href="./crosswalk-camera/index.html">前往下一單元 →</a>
-        <a class="btn ghost" href="./index.html">回到進階教室總覽</a>
+        <a class="btn ghost" href="../index.html">回到進階教室總覽</a>
       </div>
     </div>
     <div class="course-map-v1">
-      <span>🧭 <strong>進階教室課程地圖</strong>：角色動畫互動生成器（目前單元） → <a href="./crosswalk-camera/index.html">異次元斑馬線運鏡</a> → <a href="./index.html">全部 15 個進階教室</a></span>
+      <span>🧭 <strong>進階教室課程地圖</strong>：角色動畫互動生成器（目前單元） → <a href="./crosswalk-camera/index.html">異次元斑馬線運鏡</a> → <a href="../index.html">全部 15 個進階教室</a></span>
     </div>
   </main>
 
@@ -1119,7 +1119,7 @@
         </div>
         <button class="btn ghost" data-go="home">← 回動畫生成器</button>
       </div>
-      <iframe id="as-teacher-frame" title="老師重點公布欄" data-src="./teacher-board.html?embed=1&course=%E9%80%B2%E9%9A%8E%E6%95%99%E5%AE%A4&unit=%E8%A7%92%E8%89%B2%E5%8B%95%E7%95%AB%E4%BA%92%E5%8B%95%E7%94%9F%E6%88%90%E5%99%A8" loading="lazy"></iframe>
+      <iframe id="as-teacher-frame" title="老師重點公布欄" data-src="../teacher-board.html?embed=1&course=ani_research&unit=%E8%A7%92%E8%89%B2%E5%8B%95%E7%95%AB%E4%BA%92%E5%8B%95%E7%94%9F%E6%88%90%E5%99%A8" loading="lazy"></iframe>
     </section>
   </main>
 </div>
@@ -3415,6 +3415,6 @@ requestAnimationFrame(mainLoop);
   document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => goView(el.dataset.go)));
 })();
 </script>
-<script src="../assets/block-dict-drawer.js" defer></script>
+<script src="../../assets/block-dict-drawer.js" defer></script>
 </body>
 </html>

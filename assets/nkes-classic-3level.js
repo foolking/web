@@ -364,9 +364,12 @@ ClassicStage.prototype.tick = function(now){
 
 /* ==================== 主啟動函式 ==================== */
 function bootClassicUnit(U){
+  var root = U.rootPrefix || "../";
+  var tbCourseName = U.teacherCourse || "進階教室";
+  var tbCourse = encodeURIComponent(tbCourseName);
   var tbUnit = encodeURIComponent(U.teacherUnit || U.brandName);
-  var tbUrl = "../teacher-board.html?course=%E9%80%B2%E9%9A%8E%E6%95%99%E5%AE%A4&unit=" + tbUnit;
-  var tbEmbedUrl = "../teacher-board.html?embed=1&course=%E9%80%B2%E9%9A%8E%E6%95%99%E5%AE%A4&unit=" + tbUnit;
+  var tbUrl = root + "teacher-board.html?course=" + tbCourse + "&unit=" + tbUnit;
+  var tbEmbedUrl = root + "teacher-board.html?embed=1&course=" + tbCourse + "&unit=" + tbUnit;
 
   // 建立完整 DOM 結構（100% 對齊基本移動與觸碰偵測.html）
   document.body.innerHTML = ''
@@ -394,7 +397,7 @@ function bootClassicUnit(U){
   + '        <div class="hero-cta">'
   + '          <button class="btn primary" data-goto="lv1">開始第 1 關 →</button>'
   + '          <a class="btn warm" href="./'+esc(U.sb3File)+'" download="'+esc(U.sb3File)+'">⬇ 下載優化版 .sb3</a>'
-  + '          <a class="btn ghost" href="../index.html">回課程總覽</a>'
+  + '          <a class="btn ghost" href="'+root+'index.html">回課程總覽</a>'
   + '        </div>'
   + '        <div class="badges" aria-label="概念徽章">'
   + '          <div class="badge" data-badge="lv1"><span class="b-ico">'+U.badges[0][0]+'</span>'+esc(U.badges[0][1])+'</div>'
@@ -490,12 +493,12 @@ function bootClassicUnit(U){
   + '  </main>'
 
   + '  <main class="view" id="view-teacher">'
-  + '    <div class="tb-head"><div class="tb-mascot" aria-hidden="true">'+MASCOT_SVG+'</div><div class="tb-head-text"><span class="chip">進階教室 · '+esc(U.brandName)+'</span><h2>老師重點</h2><p>這裡只會出現老師<b>已發布</b>的截圖和重點。學生不用登入、也不能改；老師登入後才能貼截圖、寫重點和發布。</p></div><div class="tb-head-actions"><a class="btn warm" href="'+tbUrl+'" target="_blank" rel="noopener">在新視窗開啟公布欄</a></div></div>'
+  + '    <div class="tb-head"><div class="tb-mascot" aria-hidden="true">'+MASCOT_SVG+'</div><div class="tb-head-text"><span class="chip">'+esc(tbCourseName)+' · '+esc(U.brandName)+'</span><h2>老師重點</h2><p>這裡只會出現老師<b>已發布</b>的截圖和重點。學生不用登入、也不能改；老師登入後才能貼截圖、寫重點和發布。</p></div><div class="tb-head-actions"><a class="btn warm" href="'+tbUrl+'" target="_blank" rel="noopener">在新視窗開啟公布欄</a></div></div>'
   + '    <section aria-label="已公布的老師重點"><iframe title="'+esc(U.brandName)+' 老師重點公布欄" src="'+tbEmbedUrl+'" loading="lazy" style="display:block;width:100%;height:min(78vh,820px);min-height:560px;border:3px dashed #E8C96A;border-radius:22px;background:#FFF9E3"></iframe><p class="small muted" style="margin:12px 0 0">如果上面是空白的，請按「在新視窗開啟公布欄」。</p></section>'
   + '  </main>'
   + '</div>'
   + '<section data-next-unit="v1" aria-label="下一個單元建議" style="width:100%;max-width:none;box-sizing:border-box;margin:40px 0 0;padding:28px 20px 32px;background:#FFF3C4;border-top:3px dashed #FFD35E;border-bottom:3px dashed #FFD35E;text-align:center;color:#5B4A1F;"><h2 style="margin:0 0 10px;font-size:24px;line-height:1.4;">🐸🐔👑 練完這一單元，要去哪裡？</h2><p style="margin:0 auto 18px;max-width:720px;font-size:17px;line-height:1.7;">'+esc(U.nextUnit.desc)+'</p><a href="'+esc(U.nextUnit.href)+'" style="display:inline-block;padding:12px 26px;background:#FFD35E;color:#5B4A1F;border:2px solid #333;border-radius:999px;box-shadow:3px 3px 0 #333;font-size:18px;font-weight:700;text-decoration:none;">下一個單元：'+esc(U.nextUnit.title)+' →</a></section>'
-  + '<nav data-footer-nav="course-map-v1" style="margin:36px auto 0;padding:20px 16px 28px;border-top:3px dashed #FFD35E;background:#FDF7E1;text-align:center;"><a href="../index.html" style="display:inline-block;margin:4px 6px;padding:10px 20px;border:2px solid #FFD35E;border-radius:999px;background:#FFF3C4;color:#5B4A1F;font-weight:700;text-decoration:none;">回課程總覽</a></nav>';
+  + '<nav data-footer-nav="course-map-v1" style="margin:36px auto 0;padding:20px 16px 28px;border-top:3px dashed #FFD35E;background:#FDF7E1;text-align:center;"><a href="'+root+'index.html" style="display:inline-block;margin:4px 6px;padding:10px 20px;border:2px solid #FFD35E;border-radius:999px;background:#FFF3C4;color:#5B4A1F;font-weight:700;text-decoration:none;">回課程總覽</a></nav>';
 
   // 進度與護照同步
   var STORAGE_KEY = "av3_mq_" + U.slug + "_v1";

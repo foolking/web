@@ -270,21 +270,21 @@
     { id: 'nl-3', grp: 'Nested_loop', short: '漸層調色', title: '漸層調色盤', href: './Nested_loop/漸層調色盤/學生版/漸層調色盤.html' },
     { id: 'nl-4', grp: 'Nested_loop', short: '飄揚地毯', title: '飄揚地毯', href: './Nested_loop/飄揚地毯/學生版/飄揚地毯.html' },
     { id: 'oth-1', grp: '其他', short: '灑花', title: '灑花', myth: 'M-CLONE-LEAK', href: './灑花/灑花.html' },
-    { id: 'adv-1', grp: '進階教室', short: '動畫生成', title: '角色動畫互動網頁生成器', href: './anim-studio.html' },
+    { id: 'adv-1', grp: 'ani_research', short: '動畫生成', title: '角色動畫互動網頁生成器', href: './ani_research/anim-studio.html' },
     { id: 'adv-2', grp: '進階教室', short: '泡泡排序', title: '泡泡排序法互動教室', href: './bubble-sort-scratch/index.html' },
-    { id: 'adv-3', grp: '進階教室', short: '運鏡6合1', title: '攝影機運鏡引擎 6 合 1', href: './camera-movement-6/index.html' },
-    { id: 'adv-4', grp: '進階教室', short: '電影運鏡', title: '2D 攝影機引擎優化', href: './cinema-camera/index.html' },
+    { id: 'adv-3', grp: 'ani_research', short: '運鏡6合1', title: '攝影機運鏡引擎 6 合 1', href: './ani_research/camera-movement-6/index.html' },
+    { id: 'adv-4', grp: 'ani_research', short: '電影運鏡', title: '2D 攝影機引擎', href: './ani_research/cinema-camera/index.html' },
     { id: 'adv-5', grp: '進階教室', short: '九大分身', title: '九大分身粒子特效優化', href: './clone-magic/index.html' },
     { id: 'adv-6', grp: '進階教室', short: '遊戲11合1', title: '經典遊戲機制 11 合 1', href: './game-mechanics-11/index.html' },
     { id: 'adv-7', grp: '進階教室', short: '片頭片尾', title: '片頭片尾動態設計實驗室', href: './intro-outro-lab/index.html' },
-    { id: 'adv-8', grp: '進階教室', short: '多幕動畫', title: '多幕動畫系統範本', href: './multi-scene-anim/index.html' },
+    { id: 'adv-8', grp: 'ani_research', short: '多幕動畫', title: '多幕動畫系統', href: './ani_research/multi-scene-anim/index.html' },
     { id: 'adv-9', grp: '進階教室', short: '粒子8合1', title: '粒子物理 8 合 1', href: './particles-8in1/index.html' },
     { id: 'adv-10', grp: '進階教室', short: '畫筆6合1', title: '畫筆生成藝術 6 合 1', href: './pen-art-6/index.html' },
     { id: 'adv-11', grp: '進階教室', short: '平台物理', title: '平台動作物理三大引擎', href: './platform-physics-3in1/index.html' },
     { id: 'adv-12', grp: '進階教室', short: '街機10合一', title: '10 大經典街機遊戲', href: './scratch-10-games/index.html' },
     { id: 'adv-13', grp: '進階教室', short: '3D蓋章', title: '畫筆蓋章 × 3D 層疊', href: './stamp-3d-lab/index.html' },
     { id: 'adv-14', grp: '進階教室', short: '世界地圖', title: '3×3 世界地圖與過場', href: './worldmap-transition/index.html' },
-    { id: 'adv-15', grp: '進階教室', short: '異次元鏡', title: '低頭族的異次元斑馬線運鏡', href: './crosswalk-camera/index.html' }
+    { id: 'adv-15', grp: 'ani_research', short: '異次元鏡', title: '低頭族的異次元斑馬線運鏡', href: './ani_research/crosswalk-camera/index.html' }
   ];
 
   const MYTH_META = {
@@ -748,7 +748,8 @@
         ['sin', 'sin (4)'],
         ['cover', 'cover (10)'],
         ['Nested_loop', 'Nested_loop (4)'],
-        ['進階教室', '進階教室 (14)'],
+        ['ani_research', 'ani_research (5)'],
+      ['進階教室', '進階教室 (10)'],
         ['RED_ONLY', '🔴 只看紅燈待補救座號']
       ];
       $('groupTabs').innerHTML = grpDefs.map(([k, lbl]) =>
