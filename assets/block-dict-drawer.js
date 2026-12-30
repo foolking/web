@@ -925,11 +925,23 @@
     shadow.appendChild(style);
 
     const ui = document.createElement('div');
+    const decodedPath = decodeURIComponent(location.pathname);
+    const stepUnitMap = [
+      ['廣播應用', 'broadcast'],
+      ['分身排隊', 'grid'],
+      ['221隻龍龍', 'dragon'],
+      ['旋渦吸入', 'vortex']
+    ];
+    const matchedStep = stepUnitMap.find(([kw]) => decodedPath.includes(kw));
+    const stepFabHtml = matchedStep
+      ? `<a class="fab-btn" id="stepDbgFab" href="${ANGEL_BASE}step-debugger.html?unit=${matchedStep[1]}" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#DBEAFE 0%,#93C5FD 100%);text-decoration:none;" title="開啟本單元積木單步執行器／慢動作追蹤"><span>⏯️</span><span class="fab-txt">單步執行追蹤</span></a>`
+      : '';
     ui.innerHTML = `
       <div class="fab-wrap">
         <button type="button" class="fab-btn" id="dictFab" title="開啟 Scratch 積木字典與迷思急救卡（快捷鍵 Alt+D）">
           <span>📖</span><span class="fab-txt">積木字典急救卡</span>
         </button>
+        ${stepFabHtml}
         <button type="button" class="fab-min" id="dictMin" title="縮小／展開浮動鈕">−</button>
       </div>
       <div class="backdrop" id="dictBackdrop"></div>

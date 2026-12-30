@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⏯️ 積木單步執行器 / 慢動作軌跡追蹤｜南崁小天使 nkes_angel</title>
+<style>
+  :root {
+    --bg-cream: #FDF7E1;
+    --bg-grid: rgba(217, 179, 108, 0.22);
+    --ink: #1E293B;
+    --ink-sub: #475569;
+    --line-dark: #334155;
+    --blue: #2563EB;
+    --green: #16A34A;
+    --red: #DC2626;
+    --gold: #F59E0B;
+    --shadow: 0 8px 24px rgba(30, 41, 59, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    color: var(--ink);
+    background-color: var(--bg-cream);
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 26px 26px;
+    line-height: 1.5;
+  }
+
+  .sd-header {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    border-bottom: 3px dashed #D97706;
+    padding: 14px 20px;
+  }
+  .sd-head-in {
+    max-width: 1380px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .sd-brand { display: flex; align-items: center; gap: 13px; }
+  .sd-brand img {
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 3px solid #D97706; background: #fff; object-fit: cover;
+  }
+  .sd-brand h1 { margin: 0; font-size: 1.45rem; font-weight: 900; color: #1E293B; }
+  .sd-brand p { margin: 2px 0 0; font-size: 0.84rem; color: #78350F; font-weight: 700; }
+  .sd-nav { display: flex; flex-wrap: wrap; gap: 7px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 13px; border-radius: 999px; border: 2px solid var(--line-dark);
+    background: #fff; color: var(--ink); font-weight: 800; font-size: 0.83rem;
+    text-decoration: none; cursor: pointer; font-family: inherit;
+    box-shadow: 0 2px 0 var(--line-dark); transition: transform .1s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+  .btn.blue { background: var(--blue); color: #fff; border-color: #1E3A8A; box-shadow: 0 2px 0 #1E3A8A; }
+  .btn.green { background: var(--green); color: #fff; border-color: #14532D; box-shadow: 0 2px 0 #14532D; }
+  .btn.red { background: var(--red); color: #fff; border-color: #7F1D1D; box-shadow: 0 2px 0 #7F1D1D; }
+  .btn.gold { background: #FCD34D; color: #1E293B; }
+
+  main { max-width: 1380px; margin: 16px auto 44px; padding: 0 14px; }
+
+  /* Unit Selector & Mode Bar */
+  .top-ctrl {
+    background: #fff; border: 2px solid var(--line-dark); border-radius: 16px;
+    padding: 12px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .unit-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+  .u-tab {
+    padding: 8px 14px; border-radius: 12px; border: 2px solid #CBD5E1;
+    background: #F8FAFC; color: var(--ink); font-weight: 900; font-size: 0.88rem;
+    cursor: pointer; font-family: inherit;
+  }
+  .u-tab.active { background: var(--blue); color: #fff; border-color: #1E3A8A; box-shadow: 0 2px 0 #1E3A8A; }
+
+  .ver-switch { display: inline-flex; background: #F1F5F9; padding: 4px; border-radius: 12px; border: 2px solid #CBD5E1; gap: 4px; }
+  .ver-btn {
+    padding: 6px 13px; border-radius: 9px; border: none; background: transparent;
+    font-weight: 900; font-size: 0.84rem; cursor: pointer; font-family: inherit; color: var(--ink-sub);
+  }
+  .ver-btn.active.pro { background: #16A34A; color: #fff; }
+  .ver-btn.active.trap { background: #DC2626; color: #fff; }
+
+  /* 3-Column Debugger Workspace */
+  .dbg-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 1.05fr) minmax(360px, 1.25fr) minmax(280px, 0.95fr);
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1120px) { .dbg-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 780px) { .dbg-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #fff; border: 2px solid var(--line-dark); border-radius: 16px;
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .p-bar {
+    background: #F8FAFC; border-bottom: 2px solid #E2E8F0; padding: 10px 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-weight: 900; font-size: 0.92rem; color: var(--ink);
+  }
+  .p-body { padding: 12px 14px; }
+
+  /* Left: Scratch Blocks with Breakpoints & Active Glow */
+  .track-label {
+    font-size: 0.76rem; font-weight: 900; color: #1E3A8A;
+    background: #DBEAFE; border: 1px solid #93C5FD; border-radius: 8px;
+    padding: 3px 9px; margin: 8px 0 6px; display: inline-block;
+  }
+  .code-line {
+    display: flex; align-items: center; gap: 7px; padding: 4px 6px; border-radius: 10px;
+    border: 2px solid transparent; transition: background .12s ease, border-color .12s ease;
+    margin-bottom: 3px;
+  }
+  .code-line.active {
+    background: #FEF3C7; border-color: #F59E0B;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+  }
+  .code-line.active.trap-hit {
+    background: #FEE2E2; border-color: #DC2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28);
+  }
+  .bp-gutter {
+    width: 30px; height: 26px; border-radius: 7px; border: 1.5px solid #CBD5E1;
+    background: #F8FAFC; color: #64748B; font-size: 0.74rem; font-weight: 900;
+    cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  .bp-gutter:hover { border-color: #DC2626; color: #DC2626; }
+  .bp-gutter.bp-on { background: #DC2626; border-color: #7F1D1D; color: #fff; }
+  .exec-arrow { width: 16px; text-align: center; font-size: 0.85rem; font-weight: 900; color: #D97706; flex-shrink: 0; }
+
+  .sb {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px;
+    padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 800;
+    color: #fff; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22);
+  }
+  .sb.hat { border-radius: 16px 16px 8px 8px; }
+  .sb.evt { background: #D97706; } .sb.ctrl { background: #EA580C; }
+  .sb.mot { background: #2563EB; } .sb.looks { background: #7C3AED; }
+  .sb.var { background: #C2410C; } .sb.op { background: #16A34A; }
+  .sb.ind1 { margin-left: 16px; } .sb.ind2 { margin-left: 32px; }
+  .sb .pl { background: #fff; color: #1E293B; border-radius: 999px; padding: 0 7px; font-size: 0.75rem; font-weight: 900; }
+
+  /* Center: Stage & Transport */
+  .stage-wrap {
+    display: flex; justify-content: center; background: #F8FAFC;
+    border: 2px solid #CBD5E1; border-radius: 14px; padding: 8px; margin-bottom: 10px;
+  }
+  canvas#stageCanvas { width: 100%; max-width: 480px; height: auto; border-radius: 8px; border: 2px solid #334155; background: #fff; }
+
+  .explain-banner {
+    background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 12px;
+    padding: 10px 12px; font-size: 0.86rem; font-weight: 800; color: #78350F;
+    margin-bottom: 10px; min-height: 54px;
+  }
+  .explain-banner.trap { background: #FEF2F2; border-color: #DC2626; color: #991B1B; }
+
+  .transport { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .speed-group { display: inline-flex; gap: 4px; background: #F1F5F9; padding: 3px; border-radius: 999px; border: 1.5px solid #CBD5E1; }
+  .spd-btn {
+    border: none; background: transparent; padding: 4px 10px; border-radius: 999px;
+    font-size: 0.76rem; font-weight: 900; cursor: pointer; font-family: inherit; color: #475569;
+  }
+  .spd-btn.active { background: #1E293B; color: #fff; }
+
+  .scrub-row { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; font-weight: 900; color: #1E3A8A; }
+  .scrub-row input[type="range"] { flex: 1; accent-color: #2563EB; cursor: pointer; }
+
+  /* Right: Variable / Clone / Event / Why Inspector */
+  .sub-sec { margin-bottom: 12px; }
+  .sub-title { font-size: 0.82rem; font-weight: 900; color: #1E3A8A; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .var-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .var-card {
+    background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 10px;
+    padding: 6px 9px; font-size: 0.8rem; transition: all .15s ease;
+  }
+  .var-card.changed { background: #FEF3C7; border-color: #F59E0B; box-shadow: 0 0 0 2px rgba(245,158,11,0.28); }
+  .var-k { font-size: 0.72rem; color: #64748B; font-weight: 800; }
+  .var-v { font-size: 0.96rem; font-weight: 900; color: #1E293B; }
+
+  .clone-list { max-height: 155px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+  .clone-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 9px;
+    padding: 5px 9px; font-size: 0.76rem; font-weight: 800;
+  }
+  .clone-row.hi { background: #DCFCE7; border-color: #16A34A; color: #14532D; }
+  .clone-row.bad { background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
+
+  .evt-pill {
+    font-size: 0.78rem; font-weight: 800; padding: 6px 10px; border-radius: 10px;
+    background: #F3E8FF; border: 1.5px solid #C084FC; color: #581C87;
+  }
+
+  .why-list { display: flex; flex-direction: column; gap: 6px; }
+  .why-btn {
+    text-align: left; padding: 8px 10px; border-radius: 10px;
+    border: 1.5px solid #93C5FD; background: #EFF6FF; color: #1E3A8A;
+    font-weight: 800; font-size: 0.8rem; cursor: pointer; font-family: inherit;
+  }
+  .why-btn:hover { background: #DBEAFE; border-color: #2563EB; }
+  .why-ans {
+    display: none; margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+    background: #F0FDF4; border: 2px solid #4ADE80; color: #14532D;
+    font-size: 0.82rem; font-weight: 800; line-height: 1.55;
+  }
+  .why-ans.show { display: block; }
+
+  footer {
+    text-align: center; padding: 18px 16px; color: #64748B; font-size: 0.82rem; font-weight: 700;
+    border-top: 2px dashed #D97706; background: rgba(255, 251, 235, 0.7);
+  }
+</style>
+</head>
+<body>
+
+<header class="sd-header">
+  <div class="sd-head-in">
+    <div class="sd-brand">
+      <img src="../assets/frog-chicken-mascot.png" alt="南崁小天使蛙雞主角" onerror="this.style.display='none'">
+      <div>
+        <h1>⏯️ 積木單步執行器 / 慢動作軌跡追蹤實驗室</h1>
+        <p>Python Tutor 倒帶高亮 ＋ MakeCode 斷點慢動作 ＋ NuzzleBug「Why」因果提問・專治 4 大最抽象單元</p>
+      </div>
+    </div>
+    <nav class="sd-nav" aria-label="快速導覽">
+      <a class="btn" href="./index.html">📚 課程總覽</a>
+      <a class="btn" href="./myth-remediation.html">🎯 迷思補救營</a>
+      <a class="btn" href="./block-dictionary.html">📖 積木字典</a>
+      <a class="btn" href="./sb3-clinic.html">🩺 .sb3 診所</a>
+      <a class="btn gold" href="./placement-passport.html">🧭 診斷與護照</a>
+      <a class="btn" href="../index.html">🏠 總站</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="top-ctrl">
+    <div class="unit-tabs" id="unitTabs">
+      <button type="button" class="u-tab active" data-unit="broadcast">📢 廣播應用（點名 _id）</button>
+      <button type="button" class="u-tab" data-unit="grid">🧩 分身排隊（3×3 巢狀）</button>
+      <button type="button" class="u-tab" data-unit="dragon">🐉 221 隻龍龍（17×13 矩陣）</button>
+      <button type="button" class="u-tab" data-unit="vortex">🌀 旋渦吸入（雙軌旗標）</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div class="ver-switch" role="group" aria-label="切換優化版或原版地雷">
+        <button type="button" class="ver-btn active pro" id="btnModePro">✅ 優化神解</button>
+        <button type="button" class="ver-btn trap" id="btnModeTrap">❌ 原版地雷對照</button>
+      </div>
+      <a class="btn" id="btnOpenLesson" href="./hello_scratch/廣播應用/學生版/廣播應用.html" target="_blank" rel="noopener">📖 開啟本單元課堂 ↗</a>
+    </div>
+  </section>
+
+  <section class="dbg-grid">
+    <!-- Left Column: Colored Scratch Blocks + Breakpoints -->
+    <div class="panel">
+      <div class="p-bar">
+        <span>🧱 Scratch 積木軌跡（點左側行號設 🔴 斷點）</span>
+        <span id="bpCountBadge" style="font-size:0.75rem;color:#DC2626;">0 個斷點</span>
+      </div>
+      <div class="p-body" id="codeHost"></div>
+    </div>
+
+    <!-- Center Column: 480x360 Live Stage + Playback Controls -->
+    <div class="panel">
+      <div class="p-bar">
+        <span id="stageTitle">🎬 480×360 即時模擬舞台</span>
+        <span id="stepCounter" style="font-size:0.82rem;color:#2563EB;">Step 0 / 0</span>
+      </div>
+      <div class="p-body">
+        <div class="stage-wrap">
+          <canvas id="stageCanvas" width="480" height="360"></canvas>
+        </div>
+        <div class="explain-banner" id="explainBanner"></div>
+        <div class="transport">
+          <button type="button" class="btn" id="btnReset" title="重置到第 0 步">⏮ 重置</button>
+          <button type="button" class="btn" id="btnPrev" title="上一步倒帶（快捷鍵 ←）">◀ 上一步</button>
+          <button type="button" class="btn blue" id="btnPlay" title="播放或暫停（快捷鍵 Space）">▶ 播放</button>
+          <button type="button" class="btn green" id="btnNext" title="單步前進（快捷鍵 →）">▶| 單步</button>
+          <button type="button" class="btn red" id="btnRunBp" title="連續執行直到下一個紅點斷點">⏭ 跑至斷點</button>
+          <div class="speed-group" aria-label="播放速度">
+            <button type="button" class="spd-btn active" data-spd="1100">0.5x 慢</button>
+            <button type="button" class="spd-btn" data-spd="600">1x</button>
+            <button type="button" class="spd-btn" data-spd="260">2x</button>
+          </div>
+        </div>
+        <div class="scrub-row">
+          <span>時間軸</span>
+          <input type="range" id="timeScrubber" min="0" max="10" value="0">
+          <span id="scrubPct">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Variables + Clones + Broadcast + Why Menu -->
+    <div class="panel">
+      <div class="p-bar">
+        <span>🔬 即時變數・分身口袋・Why 提問</span>
+      </div>
+      <div class="p-body">
+        <div class="sub-sec">
+          <div class="sub-title"><span>📊 變數即時快照（黃框＝本步剛改變）</span></div>
+          <div class="var-grid" id="varGrid"></div>
+        </div>
+        <div class="sub-sec">
+          <div class="sub-title">
+            <span>🧬 分身獨立口袋清單</span>
+            <span id="cloneCapBadge" style="font-size:0.74rem;color:#15803D;">0 / 300</span>
+          </div>
+          <div class="clone-list" id="cloneList"></div>
+        </div>
+        <div class="sub-sec">
+          <div class="sub-title"><span>📡 廣播／事件軌跡</span></div>
+          <div class="evt-pill" id="evtBanner">待命中</div>
+        </div>
+        <div class="sub-sec" style="margin-bottom:0;">
+          <div class="sub-title"><span>❓ Why 為什麼提問選單（點選直跳關鍵步驟）</span></div>
+          <div class="why-list" id="whyList"></div>
+          <div class="why-ans" id="whyAns"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  南崁小天使（nkes_angel）積木單步執行器 / 慢動作軌跡追蹤・支援 ← / → 鍵盤單步與 Space 播放・100% 純前端離線運算
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  // ==================== 1. 4 大單元雙軌確定性追蹤生成器 ====================
+  const UNIT_META = {
+    broadcast: {
+      title: '📢 廣播應用：點名囉！（私有 _id vs 全域 _id）',
+      lessonHref: './hello_scratch/廣播應用/學生版/廣播應用.html',
+      blocks: mode => [
+        { track: '軌 A：主控建分身與廣播點名（當綠旗被點擊）', id: 'L1', cls: 'sb hat evt', html: '🚩 當綠旗被點擊' },
+        { id: 'L2', cls: 'sb var', html: mode === 'pro' ? '私有變數 <span class="pl">_id</span> 設為 <span class="pl">0</span>（本尊）' : '❌ 全域變數 <span class="pl">_id</span> 設為 <span class="pl">0</span>' },
+        { id: 'L3', cls: 'sb ctrl', html: '重複 <span class="pl">4</span> 次（建立 老師/蝙蝠/蝴蝶/鴨子）' },
+        { id: 'L4', cls: 'sb var ind1', html: '變數 <span class="pl">_id</span> 改變 <span class="pl">1</span>' },
+        { id: 'L5', cls: 'sb ctrl ind1', html: '建立 <span class="pl">自己</span> 的分身' },
+        { id: 'L6', cls: 'sb evt', html: '廣播訊息 <span class="pl">點名_蝴蝶</span> 並等待' },
+        { id: 'L7', cls: 'sb evt', html: '廣播訊息 <span class="pl">點名_鴨子</span> 並等待' },
+        { track: '軌 B：所有分身與本尊同時收到廣播', id: 'L8', cls: 'sb hat evt', html: '當收到訊息 <span class="pl">點名_蝴蝶</span>' },
+        { id: 'L9', cls: 'sb ctrl', html: '如果 <span class="pl">_id = 3</span> 那麼（只讓蝴蝶回應！）' },
+        { id: 'L10', cls: 'sb looks ind1', html: '說出 <span class="pl">🦋 蝴蝶 #3 有！</span> 持續 1 秒' },
+        { id: 'L11', cls: 'sb hat evt', html: '當收到訊息 <span class="pl">點名_鴨子</span>' },
+        { id: 'L12', cls: 'sb ctrl', html: '如果 <span class="pl">_id = 4</span> 那麼 → 說出 <span class="pl">🦆 鴨子 #4 有！</span>' }
+      ],
+      build(mode) {
+        const isPro = mode === 'pro';
+        const roles = [
+          { emo: '👩‍🏫', name: '老師', x: 0, y: 80 },
+          { emo: '🦇', name: '蝙蝠', x: -130, y: -55 },
+          { emo: '🦋', name: '蝴蝶', x: 0, y: -55 },
+          { emo: '🦆', name: '鴨子', x: 130, y: -55 }
+        ];
+        const steps = [];
+        let clones = [];
+        const snap = (lineId, vars, changed, bcast, explain, trapHit = false) => {
+          steps.push({
+            lineId, vars: { ...vars }, changed, bcast, explain, trapHit,
+            clones: clones.map(c => ({ ...c })),
+            stage: { type: 'broadcast', clones: clones.map(c => ({ ...c })), bcast, isPro }
+          });
+        };
+        snap('L1', { '_id(目前)': 0, '分身數': 0, '點名中': '無' }, [], '綠旗啟動', '程式開始！準備依序建立 4 位角色分身。');
+        snap('L2', { '_id(目前)': 0, '分身數': 0, '點名中': '無' }, ['_id(目前)'], '初始化', isPro ? '本尊把「僅適用此角色（私有）」變數 _id 設為 0。' : '⚠️ 地雷：建變數時忘記勾私有！大家將共用同一塊全域白板 _id！', !isPro);
+
+        for (let i = 1; i <= 4; i++) {
+          const r = roles[i - 1];
+          snap('L3', { '_id(目前)': i - 1, '分身數': clones.length, '點名中': '無' }, [], `迴圈第 ${i} 次`, `進入第 ${i} 輪迴圈，準備生出「${r.name}」分身。`);
+          // In trap mode, changing global _id overwrites ALL existing clones' _id too!
+          if (!isPro) clones.forEach(c => { c.id = i; c.bad = true; });
+          snap('L4', { '_id(目前)': i, '分身數': clones.length, '點名中': '無' }, ['_id(目前)'], '變數遞增', isPro ? `_id 變成 ${i}，已出生的分身口袋完全不受影響！` : `⚠️ 全域 _id 改成 ${i}！前面已出生的分身 _id 竟然也全被覆寫成 ${i}！`, !isPro);
+          clones.push({ id: i, emo: r.emo, name: r.name, x: r.x, y: r.y, say: '', hi: false, bad: !isPro });
+          snap('L5', { '_id(目前)': i, '分身數': clones.length, '點名中': '無' }, ['分身數'], `建立分身 #${i}`, `${r.emo} ${r.name} 分身誕生在 (${r.x}, ${r.y})，口袋裡記住 _id = ${i}。`);
+        }
+
+        // Broadcast Butterfly
+        snap('L6', { '_id(目前)': 4, '分身數': 4, '點名中': '點名_蝴蝶' }, ['點名中'], '📢 廣播 [點名_蝴蝶] 並等待', '老師廣播「點名_蝴蝶」並等待：本尊＋4 隻分身全部同時收到通知！');
+        snap('L8', { '_id(目前)': 4, '分身數': 4, '點名中': '點名_蝴蝶' }, [], '收到 [點名_蝴蝶]', '所有角色跳到「當收到訊息 點名_蝴蝶」，各自檢查自己口袋的 _id。');
+        if (isPro) {
+          snap('L9', { '_id(目前)': 4, '分身數': 4, '點名中': '點名_蝴蝶' }, [], '檢查 _id = 3', '老師(1)、蝙蝠(2)、鴨子(4) 條件不成立原地不動；只有蝴蝶(_id=3) 成立！');
+          clones[2].say = '有！我 #3'; clones[2].hi = true;
+          snap('L10', { '_id(目前)': 4, '分身數': 4, '點名中': '點名_蝴蝶' }, [], '🦋 蝴蝶回應完成', '✅ 精準命中！只有蝴蝶 #3 舉手喊「有！」，說完才結束等待交棒下一句。');
+          clones[2].say = ''; clones[2].hi = false;
+        } else {
+          snap('L9', { '_id(目前)': 4, '分身數': 4, '點名中': '點名_蝴蝶' }, [], '💥 全員都是 _id=4！', '❌ 慘案發生！因為用全域變數，連蝴蝶自己的 _id 都變成 4，全場沒有人滿足 _id = 3，沒人舉手！', true);
+        }
+
+        // Broadcast Duck
+        snap('L7', { '_id(目前)': 4, '分身數': 4, '點名中': '點名_鴨子' }, ['點名中'], '📢 廣播 [點名_鴨子] 並等待', '上一輪等待結束，接著廣播「點名_鴨子」並等待。');
+        snap('L11', { '_id(目前)': 4, '分身數': 4, '點名中': '點名_鴨子' }, [], '收到 [點名_鴨子]', '全場檢查 _id = 4。');
+        if (isPro) {
+          clones[3].say = '有！我 #4'; clones[3].hi = true;
+          snap('L12', { '_id(目前)': 4, '分身數': 4, '點名中': '點名_鴨子' }, [], '🦆 鴨子回應完成', '✅ 只有鴨子 #4 舉手回應，完美示範私有變數分身分流！');
+        } else {
+          clones.forEach(c => { c.say = '我也是4!'; c.bad = true; });
+          snap('L12', { '_id(目前)': 4, '分身數': 4, '點名中': '點名_鴨子' }, [], '💥 全場 4 隻一起暴動！', '❌ 災難！因為 4 隻的全域 _id 全都是 4，點名鴨子結果老師、蝙蝠、蝴蝶全部一起大喊「有」！', true);
+        }
+        return steps;
+      },
+      whys: [
+        { q: '❓ 為什麼點名蝴蝶時只有 #3 舉手，其他 3 隻不動？', jumpPro: 16, jumpTrap: 16, ans: '因為 _id 是「僅適用此角色（私有）」變數，每位分身出生時都獨立影印一份身分證，只有蝴蝶口袋裡是 3！' },
+        { q: '❓ 為什麼切到「原版地雷」後，點名蝴蝶沒人理、點名鴨子全體暴動？', jumpPro: 10, jumpTrap: 19, ans: '全域變數全場共用同一格！迴圈跑完後 _id 停在 4，所有分身都讀到 4，所以沒有 3、卻全部等於 4！' },
+        { q: '❓ 為什麼要用「廣播並等待」而不是普通「廣播」？', jumpPro: 14, jumpTrap: 14, ans: '「並等待」會等蝴蝶舉手說完 1 秒後，才接著點名鴨子，徹底避免兩個角色同時搶話疊在一起！' }
+      ]
+    },
+
+    grid: {
+      title: '🧩 分身排隊（3×3 巢狀迴圈 ＋ 換排歸位）',
+      lessonHref: './Nested_loop/分身排隊/學生版/分身排隊.html',
+      blocks: mode => [
+        { track: '雙層巢狀迴圈：外層 3 排 × 內層 3 隻 ＝ 9 隻', id: 'G1', cls: 'sb hat evt', html: '🚩 當綠旗被點擊' },
+        { id: 'G2', cls: 'sb mot', html: '移到 x:<span class="pl">-120</span> y:<span class="pl">90</span>，_id 設為 0' },
+        { id: 'G3', cls: 'sb ctrl', html: '外層：重複 <span class="pl">3</span> 次（管第幾排 row）' },
+        { id: 'G4', cls: 'sb ctrl ind1', html: '內層：重複 <span class="pl">3</span> 次（管每排第幾隻 col）' },
+        { id: 'G5', cls: 'sb var ind2', html: '_id 改變 <span class="pl">1</span> → 建立 <span class="pl">自己</span> 的分身' },
+        { id: 'G6', cls: 'sb mot ind2', html: 'x 改變 <span class="pl">110</span>（往右移一格）' },
+        { id: 'G7', cls: mode === 'pro' ? 'sb mot ind1' : 'sb looks ind1', html: mode === 'pro' ? '✅ 換排歸位：x 設為 <span class="pl">-120</span>，y 改變 <span class="pl">-85</span>' : '❌ 漏寫 x 歸位！只做 y 改變 <span class="pl">-85</span>' }
+      ],
+      build(mode) {
+        const isPro = mode === 'pro';
+        const steps = [];
+        const clones = [];
+        let x = -120, y = 90, id = 0;
+        const snap = (lineId, vars, changed, bcast, explain, trapHit = false) => {
+          steps.push({
+            lineId, vars: { ...vars }, changed, bcast, explain, trapHit,
+            clones: clones.map(c => ({ ...c })),
+            stage: { type: 'grid', clones: clones.map(c => ({ ...c })), cursor: { x, y }, isPro }
+          });
+        };
+        snap('G1', { row: 0, col: 0, _id: 0, x: 0, y: 0 }, [], '綠旗啟動', '準備用 3×3 巢狀迴圈排隊 9 隻小貓分身。');
+        snap('G2', { row: 0, col: 0, _id: 0, x, y }, ['x', 'y'], '定位起點', '本尊先站到左上角起點 (-120, 90)，_id 歸零。');
+
+        for (let r = 1; r <= 3; r++) {
+          snap('G3', { row: r, col: 0, _id: id, x, y }, ['row'], `外層第 ${r} 排`, `開始排第 ${r} 排！接下來內層會完整跑完 3 次。`);
+          for (let c = 1; c <= 3; c++) {
+            snap('G4', { row: r, col: c, _id: id, x, y }, ['col'], `第 ${r} 排第 ${c} 隻`, `內層第 ${c} 格準備就緒。`);
+            id++;
+            const oob = x > 220;
+            clones.push({ id, emo: '🐱', name: `R${r}C${c}`, x, y, hi: true, bad: oob });
+            snap('G5', { row: r, col: c, _id: id, x, y }, ['_id'], `生出分身 #${id}`, oob ? `⚠️ x=${x} 已經衝出舞台右邊界（240）擠在牆邊了！` : `在 (${x}, ${y}) 生出第 ${id} 隻分身！`, oob);
+            clones[clones.length - 1].hi = false;
+            x += 110;
+            snap('G6', { row: r, col: c, _id: id, x, y }, ['x'], '右移一格', `x 座標 +110 → 變成 ${x}，準備下一格位置。`);
+          }
+          if (isPro) {
+            x = -120; y -= 85;
+            snap('G7', { row: r, col: 3, _id: id, x, y }, ['x', 'y'], '✅ 換排歸位', `第 ${r} 排滿 3 隻！立刻把 x 拉回最左邊 -120，y 往下 85 換下一排！`);
+          } else {
+            y -= 85;
+            snap('G7', { row: r, col: 3, _id: id, x, y }, ['y'], '❌ 漏寫 x 設為 -120', `⚠️ 忘記把 x 拉回 -120！x 停在 ${x} 直接往下走，下一排會斜飛衝出右邊界！`, true);
+          }
+        }
+        return steps;
+      },
+      whys: [
+        { q: '❓ 為什麼外層 3 次、內層 3 次會生出 9 隻，而不是 3+3=6 隻？', jumpPro: 21, jumpTrap: 21, ans: '外層每跑 1 排，內層就會完整跑完 3 隻（第1排 #1~#3、第2排 #4~#6、第3排 #7~#9），所以是乘法 3 × 3 = 9！' },
+        { q: '❓ 第 4 隻分身是怎麼剛好回到最左邊第 2 排的？', jumpPro: 12, jumpTrap: 12, ans: '關鍵在第 7 行「換排歸位」：必須放在內層迴圈『外面』、外層迴圈『裡面』，每滿 3 隻就把 x 重設回 -120、y 減 85！' },
+        { q: '❓ 忘記寫「x 設為 -120」會發生什麼事？', jumpPro: 12, jumpTrap: 16, ans: '切到「原版地雷」看第 12 步之後：x 一路累加到 210、320、430，第 2、3 排全擠爆在右側牆壁上！' }
+      ]
+    },
+
+    dragon: {
+      title: '🐉 221 隻龍龍（17×13 矩陣 ＋ 300 分身上限警戒）',
+      lessonHref: './Nested_loop/221隻龍龍/學生版/221隻龍龍.html',
+      blocks: mode => [
+        { track: mode === 'pro' ? '✅ 優化規格：13 列 × 17 欄 ＝ 221 隻（安全 < 300）' : '❌ 超量地雷：20 列 × 17 欄 ＝ 340 隻（撞爆 300！）', id: 'D1', cls: 'sb hat evt', html: '🚩 當綠旗被點擊（清空並定位左上角）' },
+        { id: 'D2', cls: 'sb ctrl', html: mode === 'pro' ? '外層：重複 <span class="pl">13</span> 次（row = 1..13）' : '❌ 外層：重複 <span class="pl">20</span> 次（row = 1..20）' },
+        { id: 'D3', cls: 'sb ctrl ind1', html: '內層：重複 <span class="pl">17</span> 次（每列生 17 隻龍龍）' },
+        { id: 'D4', cls: 'sb looks ind2', html: '造型相位 ＝ <span class="pl">(row + col) mod 4</span>（織出斜波浪）' },
+        { id: 'D5', cls: 'sb ctrl ind2', html: '建立 <span class="pl">自己</span> 的分身（上限 300！）' },
+        { id: 'D6', cls: 'sb mot ind1', html: '換列歸位：x 設回左端、y 往下移一列' }
+      ],
+      build(mode) {
+        const isPro = mode === 'pro';
+        const totalRows = isPro ? 13 : 20;
+        const cols = 17;
+        const steps = [];
+        let created = 0;
+        let dropped = 0;
+        const snap = (lineId, vars, changed, bcast, explain, trapHit = false) => {
+          steps.push({
+            lineId, vars: { ...vars }, changed, bcast, explain, trapHit,
+            clones: Array.from({ length: Math.min(created, 6) }, (_, idx) => ({
+              id: created - idx, emo: '🐉', name: `龍#${created - idx}`,
+              x: ((created - idx - 1) % cols), y: Math.floor((created - idx - 1) / cols),
+              hi: idx === 0, bad: created >= 300 && !isPro
+            })),
+            stage: { type: 'dragon', totalRows, cols, created, dropped, isPro }
+          });
+        };
+        snap('D1', { row: 0, '每列': 17, '分身總數': 0, '被拒分身': 0 }, [], '初始化', `準備以每列 17 隻、共 ${totalRows} 列排滿龍龍陣列（預計 ${totalRows * cols} 隻）。`);
+
+        for (let r = 1; r <= totalRows; r++) {
+          snap('D2', { row: r, '每列': 17, '分身總數': created, '被拒分身': dropped }, ['row'], `第 ${r} / ${totalRows} 列`, `進入外層第 ${r} 列，準備鋪設 17 隻龍龍。`);
+          const canAdd = Math.max(0, Math.min(cols, 300 - created));
+          const failAdd = cols - canAdd;
+          created += canAdd;
+          dropped += failAdd;
+          const hitCap = failAdd > 0;
+          snap(hitCap ? 'D5' : 'D4', { row: r, '每列': 17, '分身總數': created, '被拒分身': dropped }, ['分身總數', ...(hitCap ? ['被拒分身'] : [])], hitCap ? '🚨 撞爆 300 分身上限！' : `第 ${r} 列完成（累計 ${created} 隻）`, hitCap ? `❌ 第 ${r} 列有 ${failAdd} 隻龍龍生不出來！已達 Scratch 硬上限 300 隻（累計消失 ${dropped} 隻）！` : `✅ 第 ${r} 列 17 隻龍龍依 (row+col) mod 4 錯開色彩相位，目前共 ${created} / 300 隻。`, hitCap);
+          snap('D6', { row: r, '每列': 17, '分身總數': created, '被拒分身': dropped }, [], '換列歸位', `本尊 x 歸位回左端，y 下移一列。`);
+        }
+        return steps;
+      },
+      whys: [
+        { q: '❓ 為什麼 221 隻龍龍會出現斜斜的彩虹波浪？', jumpPro: 8, jumpTrap: 8, ans: '每隻龍龍的初始造型編號用 (row + col) 錯開，相鄰的斜對角剛好處於同一相位，動起來就形成超美的波浪！' },
+        { q: '❓ 為什麼地雷版改成 20×17 後，最後幾排突然一片空白？', jumpPro: 38, jumpTrap: 54, ans: '20 × 17 = 340 隻超過 Scratch 300 分身上限！第 18 列第 11 隻撞到 300 紅線後，後面 40 隻全被系統直接拒生！' },
+        { q: '❓ 如何一眼算出場上總共有幾隻龍龍？', jumpPro: 38, jumpTrap: 38, ans: '永遠是「外層列數 × 內層欄數」！13 × 17 = 221 隻，既壯觀又留有 79 個分身安全餘裕。' }
+      ]
+    },
+
+    vortex: {
+      title: '🌀 旋渦吸入（雙軌平行執行 ＋ 旗標變數煞車）',
+      lessonHref: './hello_scratch/旋渦吸入/學生版/旋渦吸入.html',
+      blocks: mode => [
+        { track: '軌 A：主流程控制滑行與旗標（當綠旗被點擊）', id: 'V1', cls: 'sb hat evt', html: '🚩 當綠旗被點擊（初始化 x=-160, 大小=100）' },
+        { id: 'V2', cls: 'sb var', html: '變數 <span class="pl">吸入中</span> 設為 <span class="pl">1</span>' },
+        { id: 'V3', cls: 'sb evt', html: '廣播訊息 <span class="pl">旋渦特效</span>（不等待→啟動軌 B 平行跑！）' },
+        { id: 'V4', cls: 'sb mot', html: '逐步往黑洞滑行（x 每次 +35.5）' },
+        { id: 'V5', cls: 'sb var', html: mode === 'pro' ? '✅ 抵達黑洞！將 <span class="pl">吸入中</span> 設為 <span class="pl">0</span>' : '⚠️ 抵達附近（x = +17.5，剛好跨過 0！）' },
+        { track: '軌 B：同步平行旋轉特效（當收到 旋渦特效）', id: 'V6', cls: 'sb hat evt', html: '當收到訊息 <span class="pl">旋渦特效</span>' },
+        { id: 'V7', cls: 'sb ctrl', html: mode === 'pro' ? '✅ 重複直到 <span class="pl">吸入中 = 0</span>' : '❌ 重複直到 <span class="pl">x 座標 = 0</span>（浮點等號地雷！）' },
+        { id: 'V8', cls: 'sb looks ind1', html: '右轉 30° ＋ 旋渦特效 +25 ＋ 大小 -12%' }
+      ],
+      build(mode) {
+        const isPro = mode === 'pro';
+        const steps = [];
+        let x = -160, angle = 0, size = 100, flag = 0, vortexEff = 0;
+        const snap = (lineId, changed, bcast, explain, trapHit = false) => {
+          steps.push({
+            lineId,
+            vars: { 'x 座標': Number(x.toFixed(1)), '吸入中(旗標)': flag, '旋轉角度': angle + '°', '大小': size + '%' },
+            changed, bcast, explain, trapHit,
+            clones: [{ id: 0, emo: '🐱', name: '主角(本尊)', x: Number(x.toFixed(1)), y: 0, hi: flag === 1, bad: trapHit }],
+            stage: { type: 'vortex', x, angle, size, vortexEff, flag, isPro, trapHit }
+          });
+        };
+        snap('V1', ['x 座標', '大小'], '綠旗啟動', '本尊初始化定位在左側 (-160, 0)，大小 100%，準備被吸入中心黑洞 (0, 0)。');
+        flag = 1;
+        snap('V2', ['吸入中(旗標)'], '升起旗標', '把狀態旗標「吸入中」設為 1，代表吸入任務開始！');
+        snap('V3', [], '📢 廣播 [旋渦特效]（雙軌啟動）', '這裡故意用普通「廣播」（不等待），讓軌 A 繼續滑行、同時軌 B 開始旋轉縮小！');
+        snap('V6', [], '軌 B 啟動平行運作', '軌 B 收到「旋渦特效」，與軌 A 正式進入雙軌平行交替執行！');
+
+        const stepXs = [-124.5, -89.0, -53.5, -18.0, 17.5];
+        for (let i = 0; i < stepXs.length; i++) {
+          x = stepXs[i];
+          snap('V4', ['x 座標'], `軌 A 滑行 (${i + 1}/5)`, `軌 A 推進主角 x 座標 → ${x}（往黑洞中心 0 移動）。`);
+          snap('V7', [], '軌 B 檢查停止條件', isPro ? `檢查「吸入中 = 0」？目前吸入中 = ${flag}（尚未抵達），繼續旋轉！` : `檢查「x 座標 = 0」？目前 x = ${x} ≠ 0，繼續旋轉！`);
+          angle += 45; size = Math.max(20, size - 15); vortexEff += 25;
+          snap('V8', ['旋轉角度', '大小'], '軌 B 執行旋轉縮小', `主角右轉至 ${angle}°、縮小到 ${size}%、套用旋渦扭曲效果！`);
+        }
+
+        if (isPro) {
+          flag = 0; x = 0;
+          snap('V5', ['吸入中(旗標)', 'x 座標'], '✅ 軌 A 放下旗標', '主角抵達黑洞！軌 A 把旗標「吸入中」設為 0，通知軌 B 可以煞車了！');
+          snap('V7', [], '✅ 雙軌完美同步煞車！', '軌 B 下一輪檢查「吸入中 = 0」立刻成立，乾淨跳出迴圈結束特效！');
+        } else {
+          snap('V5', [], '💥 x 從 -18.0 直接跳到 +17.5！', '❌ 浮點跳過陷阱！滑行步進剛好跨過 x = 0，完全沒踩到精準的 0！', true);
+          angle += 45; size = 15;
+          snap('V7', [], '💥 無窮迴圈停不下來！', '❌ 軌 B 一直等 x = 0 永遠等不到，主角縮成小黑點在原地無止盡空轉！', true);
+          angle += 45;
+          snap('V8', ['旋轉角度'], '💥 持續空轉中…', '❌ 這就是為什麼必須改用「吸入中 = 0」狀態旗標或「距離 < 10」區間判斷！', true);
+        }
+        return steps;
+      },
+      whys: [
+        { q: '❓ 為什麼「旋渦吸入」需要兩條腳本同時平行跑？', jumpPro: 3, jumpTrap: 3, ans: '因為「滑行 2 秒」會卡住同一條腳本，所以必須用普通「廣播」把「旋轉＋縮小」交給軌 B 平行同步演！' },
+        { q: '❓ 變數「吸入中」這個旗標扮演什麼角色？', jumpPro: 19, jumpTrap: 19, ans: '它像兩條軌道之間的紅綠燈！軌 A 滑行一結束就把燈切回 0，軌 B 看到 0 就立刻優雅收尾。' },
+        { q: '❓ 為什麼不能直接寫「重複直到 x座標 = 0」？', jumpPro: 19, jumpTrap: 19, ans: '切到「原版地雷」看第 19 步：步進從 -18.0 跨到 +17.5 根本沒剛好等於 0，迴圈永遠停不下來！' }
+      ]
+    }
+  };
+
+  // ==================== 2. 狀態與畫布繪製引擎 ====================
+  let curUnit = 'broadcast';
+  let curMode = 'pro'; // 'pro' | 'trap'
+  let steps = [];
+  let curIdx = 0;
+  let breakpoints = new Set();
+  let playTimer = null;
+  let speedMs = 1100;
+
+  const urlUnit = new URLSearchParams(location.search).get('unit');
+  if (urlUnit && UNIT_META[urlUnit]) curUnit = urlUnit;
+
+  function drawStage(step) {
+    const canvas = document.getElementById('stageCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const toCx = sx => W / 2 + sx;
+    const toCy = sy => H / 2 - sy;
+
+    // Background + Scratch coordinate grid
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 1;
+    for (let gx = -240; gx <= 240; gx += 40) { ctx.beginPath(); ctx.moveTo(toCx(gx), 0); ctx.lineTo(toCx(gx), H); ctx.stroke(); }
+    for (let gy = -180; gy <= 180; gy += 40) { ctx.beginPath(); ctx.moveTo(0, toCy(gy)); ctx.lineTo(W, toCy(gy)); ctx.stroke(); }
+    // Axes
+    ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+    ctx.fillStyle = '#64748B'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('(0,0)', W / 2 + 4, H / 2 - 4);
+    ctx.fillText('x=+240', W - 46, H / 2 - 5);
+    ctx.fillText('x=-240', 4, H / 2 - 5);
+
+    const st = step.stage;
+    if (st.type === 'broadcast') {
+      // Broadcast banner at top
+      ctx.fillStyle = '#FEF3C7'; ctx.fillRect(10, 10, W - 20, 28);
+      ctx.strokeStyle = '#D97706'; ctx.strokeRect(10, 10, W - 20, 28);
+      ctx.fillStyle = '#92400E'; ctx.font = 'bold 13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(st.bcast, W / 2, 29);
+
+      st.clones.forEach(c => {
+        const cx = toCx(c.x), cy = toCy(c.y);
+        ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        ctx.fillStyle = c.bad ? '#FEE2E2' : (c.hi ? '#DCFCE7' : '#EFF6FF');
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = c.bad ? '#DC2626' : (c.hi ? '#16A34A' : '#2563EB');
+        ctx.stroke();
+        ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(c.emo, cx, cy);
+        // _id badge
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = c.bad ? '#DC2626' : '#1E293B';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(`${c.name} (_id=${c.id})`, cx, cy + 44);
+        if (c.say) {
+          ctx.fillStyle = '#fff'; ctx.fillRect(cx - 46, cy - 58, 92, 24);
+          ctx.strokeStyle = c.bad ? '#DC2626' : '#16A34A'; ctx.lineWidth = 2; ctx.strokeRect(cx - 46, cy - 58, 92, 24);
+          ctx.fillStyle = c.bad ? '#DC2626' : '#14532D'; ctx.font = 'bold 12px sans-serif';
+          ctx.fillText(c.say, cx, cy - 41);
+        }
+      });
+    }
+    else if (st.type === 'grid') {
+      st.clones.forEach(c => {
+        const clampedX = Math.min(220, c.x);
+        const cx = toCx(clampedX), cy = toCy(c.y);
+        ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+        ctx.fillStyle = c.bad ? '#FEE2E2' : (c.hi ? '#FEF3C7' : '#DCFCE7');
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = c.bad ? '#DC2626' : '#16A34A';
+        ctx.stroke();
+        ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🐱', cx, cy);
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = c.bad ? '#DC2626' : '#1E293B'; ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(`#${c.id}`, cx, cy + 33);
+      });
+      // Cursor
+      const curX = toCx(Math.min(230, st.cursor.x)), curY = toCy(st.cursor.y);
+      ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+      ctx.strokeRect(curX - 24, curY - 24, 48, 48); ctx.setLineDash([]);
+    }
+    else if (st.type === 'dragon') {
+      const padX = 24, padY = 48;
+      const cellW = (W - padX * 2) / st.cols;
+      const cellH = (H - padY - 20) / st.totalRows;
+      const palette = ['#2563EB', '#16A34A', '#F59E0B', '#7C3AED'];
+      let idx = 0;
+      for (let r = 0; r < st.totalRows; r++) {
+        for (let c = 0; c < st.cols; c++) {
+          idx++;
+          const rx = padX + c * cellW, ry = padY + r * cellH;
+          if (idx <= st.created) {
+            ctx.fillStyle = palette[(r + c) % 4];
+            ctx.fillRect(rx + 1, ry + 1, cellW - 2, cellH - 2);
+          } else if (idx <= st.created + st.dropped) {
+            ctx.fillStyle = '#FEE2E2';
+            ctx.fillRect(rx + 1, ry + 1, cellW - 2, cellH - 2);
+            ctx.strokeStyle = '#DC2626'; ctx.strokeRect(rx + 1, ry + 1, cellW - 2, cellH - 2);
+          } else {
+            ctx.fillStyle = '#F1F5F9';
+            ctx.fillRect(rx + 1, ry + 1, cellW - 2, cellH - 2);
+          }
+        }
+      }
+      // 300 clone limit bar
+      ctx.fillStyle = '#E2E8F0'; ctx.fillRect(24, 14, W - 48, 22);
+      const ratio = Math.min(1, st.created / 300);
+      ctx.fillStyle = st.dropped > 0 ? '#DC2626' : '#16A34A';
+      ctx.fillRect(24, 14, (W - 48) * ratio, 22);
+      ctx.fillStyle = '#1E293B'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`分身配額：${st.created} / 300${st.dropped > 0 ? `（💥 超限消失 ${st.dropped} 隻！）` : ' ✅ 安全'}`, W / 2, 29);
+    }
+    else if (st.type === 'vortex') {
+      // Center Black Hole (0,0)
+      for (let rad = 52; rad >= 12; rad -= 10) {
+        ctx.beginPath(); ctx.arc(W / 2, H / 2, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = rad === 12 ? '#7C3AED' : 'rgba(124,58,237,0.35)';
+        ctx.lineWidth = 3; ctx.stroke();
+      }
+      ctx.fillStyle = '#581C87'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🌀 旋渦中心 (0,0)', W / 2, H / 2 + 72);
+
+      // Rotating shrinking sprite
+      const sx = toCx(st.x), sy = toCy(0);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate((st.angle * Math.PI) / 180);
+      const scale = st.size / 100;
+      ctx.scale(scale, scale);
+      ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2);
+      ctx.fillStyle = st.trapHit ? '#FEE2E2' : '#FEF3C7';
+      ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = st.trapHit ? '#DC2626' : '#D97706'; ctx.stroke();
+      ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🐱', 0, 0);
+      ctx.restore();
+    }
+  }
+
+  function renderCodeBlocks() {
+    const meta = UNIT_META[curUnit];
+    const blocks = meta.blocks(curMode);
+    const host = document.getElementById('codeHost');
+    host.innerHTML = blocks.map((b, i) => `
+      ${b.track ? `<div class="track-label">${esc(b.track)}</div>` : ''}
+      <div class="code-line" data-line="${b.id}">
+        <button type="button" class="bp-gutter ${breakpoints.has(b.id) ? 'bp-on' : ''}" data-bp="${b.id}" title="點擊設定或取消第 ${i + 1} 行斷點">${breakpoints.has(b.id) ? '●' : (i + 1)}</button>
+        <span class="exec-arrow" data-arr="${b.id}"></span>
+        <div class="${b.cls}">${b.html}</div>
+      </div>
+    `).join('');
+
+    host.querySelectorAll('[data-bp]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lid = btn.dataset.bp;
+        if (breakpoints.has(lid)) breakpoints.delete(lid); else breakpoints.add(lid);
+        document.getElementById('bpCountBadge').textContent = `${breakpoints.size} 個斷點`;
+        renderCodeBlocks();
+        renderStep();
+      });
+    });
+  }
+
+  function renderWhys() {
+    const meta = UNIT_META[curUnit];
+    const host = document.getElementById('whyList');
+    const ansEl = document.getElementById('whyAns');
+    ansEl.classList.remove('show');
+    host.innerHTML = meta.whys.map((w, i) =>
+      `<button type="button" class="why-btn" data-why="${i}">${esc(w.q)}</button>`
+    ).join('');
+    host.querySelectorAll('[data-why]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopPlay();
+        const w = meta.whys[Number(btn.dataset.why)];
+        const targetStep = curMode === 'pro' ? w.jumpPro : w.jumpTrap;
+        curIdx = Math.max(0, Math.min(steps.length - 1, targetStep));
+        renderStep();
+        ansEl.textContent = '💡 因果解析（已自動跳轉至關鍵第 ' + curIdx + ' 步）：' + w.ans;
+        ansEl.classList.add('show');
+      });
+    });
+  }
+
+  function renderStep() {
+    const step = steps[curIdx];
+    if (!step) return;
+
+    document.getElementById('stepCounter').textContent = `Step ${curIdx} / ${steps.length - 1}`;
+    const scrub = document.getElementById('timeScrubber');
+    scrub.max = Math.max(0, steps.length - 1);
+    scrub.value = curIdx;
+    document.getElementById('scrubPct').textContent = `${steps.length > 1 ? Math.round((curIdx / (steps.length - 1)) * 100) : 0}%`;
+
+    document.getElementById('btnPrev').disabled = curIdx <= 0;
+    document.getElementById('btnNext').disabled = curIdx >= steps.length - 1;
+
+    // Highlight active Scratch block line
+    document.querySelectorAll('.code-line').forEach(el => {
+      const isAct = el.dataset.line === step.lineId;
+      el.classList.toggle('active', isAct);
+      el.classList.toggle('trap-hit', isAct && step.trapHit);
+      const arr = el.querySelector('[data-arr]');
+      if (arr) arr.textContent = isAct ? '▶' : '';
+    });
+
+    const exp = document.getElementById('explainBanner');
+    exp.textContent = `【第 ${curIdx} 步】${step.explain}`;
+    exp.className = 'explain-banner' + (step.trapHit ? ' trap' : '');
+
+    // Variable Snapshot
+    const changedSet = new Set(step.changed || []);
+    document.getElementById('varGrid').innerHTML = Object.entries(step.vars).map(([k, v]) => `
+      <div class="var-card ${changedSet.has(k) ? 'changed' : ''}">
+        <div class="var-k">${esc(k)}</div>
+        <div class="var-v">${esc(v)}</div>
+      </div>
+    `).join('');
+
+    // Clone Private Pocket List
+    const cloneCnt = step.stage.type === 'dragon' ? step.stage.created : step.clones.length;
+    document.getElementById('cloneCapBadge').textContent = `${cloneCnt} / 300`;
+    const cHost = document.getElementById('cloneList');
+    if (step.clones.length === 0) {
+      cHost.innerHTML = '<div style="font-size:0.78rem;color:#64748B;font-weight:700;">尚未建立任何分身</div>';
+    } else {
+      cHost.innerHTML = step.clones.map(c => `
+        <div class="clone-row ${c.bad ? 'bad' : (c.hi ? 'hi' : '')}">
+          <span>${c.emo} ${esc(c.name)}</span>
+          <span>_id = <strong>${c.id}</strong> ｜ (${c.x}, ${c.y})</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('evtBanner').textContent = step.bcast || '執行中';
+    drawStage(step);
+  }
+
+  function stopPlay() {
+    if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    document.getElementById('btnPlay').textContent = '▶ 播放';
+  }
+
+  function loadScenario() {
+    stopPlay();
+    breakpoints.clear();
+    document.getElementById('bpCountBadge').textContent = '0 個斷點';
+    const meta = UNIT_META[curUnit];
+    document.getElementById('stageTitle').textContent = meta.title;
+    document.getElementById('btnOpenLesson').href = meta.lessonHref;
+    document.querySelectorAll('.u-tab').forEach(b => b.classList.toggle('active', b.dataset.unit === curUnit));
+    document.getElementById('btnModePro').classList.toggle('active', curMode === 'pro');
+    document.getElementById('btnModeTrap').classList.toggle('active', curMode === 'trap');
+
+    steps = meta.build(curMode);
+    curIdx = 0;
+    renderCodeBlocks();
+    renderWhys();
+    renderStep();
+  }
+
+  // Controls binding
+  document.querySelectorAll('.u-tab').forEach(b => b.addEventListener('click', () => { curUnit = b.dataset.unit; loadScenario(); }));
+  document.getElementById('btnModePro').addEventListener('click', () => { curMode = 'pro'; loadScenario(); });
+  document.getElementById('btnModeTrap').addEventListener('click', () => { curMode = 'trap'; loadScenario(); });
+
+  document.getElementById('btnReset').addEventListener('click', () => { stopPlay(); curIdx = 0; renderStep(); });
+  document.getElementById('btnPrev').addEventListener('click', () => { stopPlay(); if (curIdx > 0) { curIdx--; renderStep(); } });
+  document.getElementById('btnNext').addEventListener('click', () => { stopPlay(); if (curIdx < steps.length - 1) { curIdx++; renderStep(); } });
+
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    if (playTimer) { stopPlay(); return; }
+    if (curIdx >= steps.length - 1) curIdx = 0;
+    document.getElementById('btnPlay').textContent = '⏸ 暫停';
+    playTimer = setInterval(() => {
+      if (curIdx < steps.length - 1) {
+        curIdx++;
+        renderStep();
+        if (breakpoints.has(steps[curIdx].lineId)) stopPlay();
+      } else {
+        stopPlay();
+      }
+    }, speedMs);
+  });
+
+  document.getElementById('btnRunBp').addEventListener('click', () => {
+    stopPlay();
+    if (curIdx >= steps.length - 1) curIdx = 0;
+    let moved = false;
+    while (curIdx < steps.length - 1) {
+      curIdx++; moved = true;
+      if (breakpoints.has(steps[curIdx].lineId)) break;
+    }
+    if (moved) renderStep();
+  });
+
+  document.querySelectorAll('.spd-btn').forEach(b => b.addEventListener('click', () => {
+    speedMs = Number(b.dataset.spd);
+    document.querySelectorAll('.spd-btn').forEach(x => x.classList.toggle('active', x === b));
+    if (playTimer) { stopPlay(); document.getElementById('btnPlay').click(); }
+  }));
+
+  document.getElementById('timeScrubber').addEventListener('input', e => {
+    stopPlay();
+    curIdx = Number(e.target.value);
+    renderStep();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); document.getElementById('btnNext').click(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); document.getElementById('btnPrev').click(); }
+    if (e.key === ' ') { e.preventDefault(); document.getElementById('btnPlay').click(); }
+  });
+
+  loadScenario();
+})();
+</script>
+<script src="../assets/block-dict-drawer.js" defer></script>
+</body>
+</html>
