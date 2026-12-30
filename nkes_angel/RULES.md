@@ -1,10 +1,12 @@
-# `nkes_angel` 互動教學網頁設計規則總索引（v3.1 模組化原子規則版）
+# `nkes_angel` 互動教學網頁與全站生態規則總索引（v4.0 全站模組化規則版）
 
-本分類之設計規則已拆分為 **12 條單一職責的超細原子規則**，存放於 `.agents/rules/`（由 Antigravity 原生自動發現且**僅作用於 `nkes_angel/` 目錄**，不影響 `nkes_maker/`）。
+本分類之設計與開發規則拆分為 **15 條單一職責的原子規則**，存放於 `.agents/rules/`（由 Antigravity 原生自動發現且**僅作用於 `nkes_angel/` 目錄**，不影響 `nkes_maker/`）。
 
-> 需要調整任一細節時，只需單獨修改對應的小規則檔案即可，互不干擾。
+> 凡於對話中提供 **Scratch 專案網址**、**`.sb3` 檔案**、**Scratch 積木／舞台截圖** 或 **Scratch 教學 YouTube 網址**，一律依本 v4.0 全套 15 條規則自動建立單元資料夾、優化 `.sb3`、互動 `index.html`、資訊圖表 PNG，並完成全站首頁與生態模組串接後推送 GitHub Pages。
 
-## 原子規則清單（共 12 條）
+---
+
+## 一、原子規則清單（共 15 條）
 
 | 啟用 | 編號 | 規則檔 | 單一職責摘要 |
 | :---: | :---: | :--- | :--- |
@@ -19,10 +21,42 @@
 | `[x]` | **09** | [09-no-role-image-gallery.md](./.agents/rules/09-no-role-image-gallery.md) | 版面禁令 A：移除各單元下方「教學文件對應角色資訊圖片」區塊 |
 | `[x]` | **10** | [10-no-reference-links.md](./.agents/rules/10-no-reference-links.md) | 版面禁令 B：移除頁面底部「相關參考網頁與延伸學習資源」區塊 |
 | `[x]` | **11** | [11-admin-notes-tab.md](./.agents/rules/11-admin-notes-tab.md) | 加密管理員筆記頁籤（`admin-notes.js`：PBKDF2＋AES-256-GCM＋Closed Shadow DOM） |
-| `[x]` | **12** | [12-offline-rwd-and-publish.md](./.agents/rules/12-offline-rwd-and-publish.md) | 純前端離線 0 Token、RWD、0 console error 驗收、首頁補卡與 GitHub 自動同步 |
+| `[x]` | **12** | [12-offline-rwd-and-publish.md](./.agents/rules/12-offline-rwd-and-publish.md) | 純前端離線 0 Token、RWD、無頭瀏覽器 0 console error 驗收、首頁補卡與 GitHub 同步 |
+| `[x]` | **13** | [13-multi-source-ingestion.md](./.agents/rules/13-multi-source-ingestion.md) | **v4.0 新增**：四大來源輸入（Scratch 網址／`.sb3`／截圖／YouTube 網址）全自動建課與 `.sb3` 重建標準 |
+| `[x]` | **14** | [14-ecosystem-linking-and-catalog.md](./.agents/rules/14-ecosystem-linking-and-catalog.md) | **v4.0 新增**：全站 8 大生態模組串接、分類首頁靜態卡片／護照／熱力圖／公布欄同步與零斷鏈檢查 |
+| `[x]` | **15** | [15-privacy-and-zero-pii.md](./.agents/rules/15-privacy-and-zero-pii.md) | **v4.0 新增**：零學生個資、零鏡頭人臉影像、PBKDF2 零明文防護、禁假評量與禁 PenguinMod 擴充 |
 
-## 對應共用前端套件
+---
 
-- 視覺與管理員筆記：`../../assets/frog-chicken-theme.css`、`../../assets/frog-chicken-theme.js`（自動載入 `admin-notes.js`）
-- v3.1 互動與對比度增強：`../../assets/angel-v3-kit.css`、`../../assets/angel-v3-kit.js`
-- 全站視覺設計規格：[../DESIGN_SPEC.md](../DESIGN_SPEC.md)
+## 二、全站 8 大核心生態模組與共用套件清單
+
+### 獨立工具與教學模組（位於 `D:\fo01king\antigravity\web\nkes_angel\`）
+| 模組 | 檔名 | 核心功能 |
+| :--- | :--- | :--- |
+| 📚 課程總覽首頁 | [index.html](./index.html) | 核心 24 課 ＋ 進階互動教室 ＋ 全部工具頂部導覽入口 |
+| 📌 老師重點公布欄 | [teacher-board.html](./teacher-board.html) | 課程群組收攏、PBKDF2 零明文＋Closed Shadow DOM（取代 `muse.ai`） |
+| 🩺 `.sb3` 作品健檢診所 | [sb3-clinic.html](./sb3-clinic.html) | 本機解壓、Dr. Scratch 六向度雷達、LitterBox 12 項處方、v1/v2 對比、全班批次 CSV |
+| 🧭 入門診斷與學習護照 | [placement-passport.html](./placement-passport.html) | 10 題免開 Scratch 分流、38+ 單元自動同步集章、備份碼、1200×820 PNG 證書 |
+| 📖 積木字典急救卡 | [block-dictionary.html](./block-dictionary.html) | 12 組對照積木 5 秒互動模擬＋問老師前 10 秒急救（亦由外掛掛載全站） |
+| 🔥 全班熱力圖戰情室 | [class-heatmap.html](./class-heatmap.html) | 加密老師端紅黃綠熱力矩陣、Top 5 迷思排行、GAS（`gas-class-telemetry.gs`）與離線匯入 |
+| 🎯 迷思補救重測營 | [myth-remediation.html](./myth-remediation.html) | 10 大迷思 × 30 秒三步驟微補救重測（與護照、健檢診所、積木字典閉環聯動） |
+| ⏯️ 積木單步執行器 | [step-debugger.html](./step-debugger.html) | 4 大抽象單元雙軌單步倒帶、🔴 斷點、480×360 舞台、分身口袋、Why 因果跳轉 |
+| 🎨 創作簡報與同儕互評 | [design-invent-studio.html](./design-invent-studio.html) | Design 改造單 → Invent 四軸 Brief 抽卡機 → 2 分鐘互評 ＋ 1200×840 簡報圖卡 |
+| 🏆 競賽模擬與 AI 模型卡 | [contest-ai-lab.html](./contest-ai-lab.html) | 貓咪盃／縣市賽模擬抽題與說明書 ＋ 零人臉純本機 Naive Bayes AI 三關與模型卡 |
+
+### 共用前端套件（位於 `D:\fo01king\antigravity\web\assets\`）
+- **視覺與自動掛載核心**：`frog-chicken-theme.css`、`frog-chicken-theme.js`（**自動載入** `admin-notes.js` 與 `block-dict-drawer.js`）
+- **v3.1 互動套件**：`angel-v3-kit.css`、`angel-v3-kit.js`（高對比、SVG 懸停積木泡泡、三關拖曳燈箱與 `av3_mq_<slug>_v1` 儲存）
+- **v4.0 全站共用外掛**：`block-dict-drawer.js`、`myth-remediation.js`、`class-telemetry.js`
+- **全站視覺設計規格**：[../DESIGN_SPEC.md](../DESIGN_SPEC.md)
+
+---
+
+## 三、建立新單元 6 步終極檢核表（建完必逐項打勾）
+
+1. **[來源重建]** 依規則 13 從網址／`.sb3`／截圖／YouTube 產出合法優化版 `.sb3`（無 BOM UTF-8、0 嚴重地雷）與 2x 資訊圖表 PNG。
+2. **[網頁規範]** 建立 `nkes_angel/<slug>/index.html`，完整遵循規則 01～12 與 15，載入 `../../assets/frog-chicken-theme.css/js` 與 `../../assets/angel-v3-kit.css/js`。
+3. **[分類首頁]** 更新 `nkes_angel/index.html`：於 `.grid` 新增 `<article class="card">` 並更新總項數與群組計數。
+4. **[生態同步]** 更新 `placement-passport.html`（`COURSE_CATALOG`）與 `class-heatmap.html`（`UNITS`）；若屬核心主題亦同步 `teacher-board.html`（`COURSES`）。
+5. **[自動驗收]** 以無頭 Edge 測試新單元與相關頁皆 **0 Console Error、0 斷鏈**，且用 `read_file` 目視檢查截圖與資訊圖表無破版。
+6. **[總站發布]** 執行 `D:\fo01king\antigravity\scripts\sync_web_to_github.ps1` 自動補上總站 `web/index.html` 卡片並推送至 GitHub Pages (`origin/main`)。
