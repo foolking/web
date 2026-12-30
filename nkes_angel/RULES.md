@@ -2,7 +2,7 @@
 
 本分類之設計與開發規則拆分為 **15 條單一職責的原子規則**，存放於 `.agents/rules/`（由 Antigravity 原生自動發現且**僅作用於 `nkes_angel/` 目錄**，不影響 `nkes_maker/`）。
 
-> 凡於對話中提供 **Scratch 專案網址**、**`.sb3` 檔案**、**Scratch 積木／舞台截圖** 或 **Scratch 教學 YouTube 網址**，一律依本 v4.0 全套 15 條規則自動建立單元資料夾、優化 `.sb3`、互動 `index.html`、資訊圖表 PNG，並完成全站首頁與生態模組串接後推送 GitHub Pages。
+> 凡於任何新對話中提供 **Scratch 專案網址**、**`.sb3` 檔案**、**Scratch 積木／舞台截圖**、**Scratch 教學 YouTube 網址** 或 **文字講解／`.md` 文件**（加輸入 `1` 即免詢問一鍵啟動），一律依本 v4.0 全套 15 條規則自動建立單元資料夾、優化 `.sb3`、互動 `index.html`、資訊圖表 PNG，並完成全站首頁與生態模組串接後推送 GitHub Pages。
 
 ---
 
@@ -22,7 +22,7 @@
 | `[x]` | **10** | [10-no-reference-links.md](./.agents/rules/10-no-reference-links.md) | 版面禁令 B：移除頁面底部「相關參考網頁與延伸學習資源」區塊 |
 | `[x]` | **11** | [11-admin-notes-tab.md](./.agents/rules/11-admin-notes-tab.md) | 加密管理員筆記頁籤（`admin-notes.js`：PBKDF2＋AES-256-GCM＋Closed Shadow DOM） |
 | `[x]` | **12** | [12-offline-rwd-and-publish.md](./.agents/rules/12-offline-rwd-and-publish.md) | 純前端離線 0 Token、RWD、無頭瀏覽器 0 console error 驗收、首頁補卡與 GitHub 同步 |
-| `[x]` | **13** | [13-multi-source-ingestion.md](./.agents/rules/13-multi-source-ingestion.md) | **v4.0 新增**：四大來源輸入（Scratch 網址／`.sb3`／截圖／YouTube 網址）全自動建課與 `.sb3` 重建標準 |
+| `[x]` | **13** | [13-multi-source-ingestion.md](./.agents/rules/13-multi-source-ingestion.md) | **v4.0 新增**：五大來源輸入（Scratch 網址／`.sb3`／截圖／YouTube 網址／文字講解與 `.md`）全自動建課與 `.sb3` 重建標準 |
 | `[x]` | **14** | [14-ecosystem-linking-and-catalog.md](./.agents/rules/14-ecosystem-linking-and-catalog.md) | **v4.0 新增**：全站 8 大生態模組串接、分類首頁靜態卡片／護照／熱力圖／公布欄同步與零斷鏈檢查 |
 | `[x]` | **15** | [15-privacy-and-zero-pii.md](./.agents/rules/15-privacy-and-zero-pii.md) | **v4.0 新增**：零學生個資、零鏡頭人臉影像、PBKDF2 零明文防護、禁假評量與禁 PenguinMod 擴充 |
 
@@ -54,7 +54,7 @@
 
 ## 三、建立新單元 6 步終極檢核表（建完必逐項打勾）
 
-1. **[來源重建]** 依規則 13 從網址／`.sb3`／截圖／YouTube 產出合法優化版 `.sb3`（無 BOM UTF-8、0 嚴重地雷）與 2x 資訊圖表 PNG。
+1. **[來源重建]** 依規則 13 從網址／`.sb3`／截圖／YouTube／文字講解或 `.md` 產出合法優化版 `.sb3`（無 BOM UTF-8、0 嚴重地雷）與 2x 資訊圖表 PNG。
 2. **[網頁規範]** 建立 `nkes_angel/<slug>/index.html`，完整遵循規則 01～12 與 15，載入 `../../assets/frog-chicken-theme.css/js` 與 `../../assets/angel-v3-kit.css/js`。
 3. **[分類首頁]** 更新 `nkes_angel/index.html`：於 `.grid` 新增 `<article class="card">` 並更新總項數與群組計數。
 4. **[生態同步]** 更新 `placement-passport.html`（`COURSE_CATALOG`）與 `class-heatmap.html`（`UNITS`）；若屬核心主題亦同步 `teacher-board.html`（`COURSES`）。
