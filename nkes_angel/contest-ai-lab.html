@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏆 貓咪盃模擬競賽 ＋ 零人臉 AI 模型卡實驗室｜南崁小天使 nkes_angel</title>
+<style>
+  :root {
+    --bg-cream: #FDF7E1;
+    --bg-grid: rgba(217, 179, 108, 0.22);
+    --ink: #1E293B;
+    --ink-sub: #475569;
+    --line-dark: #334155;
+    --blue: #2563EB;
+    --green: #16A34A;
+    --gold: #F59E0B;
+    --purple: #7C3AED;
+    --red: #DC2626;
+    --shadow: 0 8px 24px rgba(30, 41, 59, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    color: var(--ink);
+    background-color: var(--bg-cream);
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 26px 26px;
+    line-height: 1.6;
+  }
+
+  .ca-header {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    border-bottom: 3px dashed #D97706;
+    padding: 15px 20px;
+  }
+  .ca-head-in {
+    max-width: 1240px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .ca-brand { display: flex; align-items: center; gap: 13px; }
+  .ca-brand img {
+    width: 54px; height: 54px; border-radius: 50%;
+    border: 3px solid #D97706; background: #fff; object-fit: cover;
+  }
+  .ca-brand h1 { margin: 0; font-size: 1.46rem; font-weight: 900; color: #1E293B; }
+  .ca-brand p { margin: 2px 0 0; font-size: 0.85rem; color: #78350F; font-weight: 700; }
+  .ca-nav { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 8px 14px; border-radius: 999px; border: 2px solid var(--line-dark);
+    background: #fff; color: var(--ink); font-weight: 800; font-size: 0.83rem;
+    text-decoration: none; cursor: pointer; font-family: inherit;
+    box-shadow: 0 2px 0 var(--line-dark); transition: transform .1s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.blue { background: var(--blue); color: #fff; border-color: #1E3A8A; box-shadow: 0 2px 0 #1E3A8A; }
+  .btn.green { background: var(--green); color: #fff; border-color: #14532D; box-shadow: 0 2px 0 #14532D; }
+  .btn.purple { background: var(--purple); color: #fff; border-color: #4C1D95; box-shadow: 0 2px 0 #4C1D95; }
+  .btn.gold { background: #FCD34D; color: #1E293B; }
+  .btn.red { background: #FEE2E2; color: #991B1B; border-color: #DC2626; box-shadow: 0 2px 0 #DC2626; }
+
+  main { max-width: 1240px; margin: 18px auto 48px; padding: 0 16px; }
+
+  .profile-bar {
+    background: #fff; border: 2px solid var(--line-dark); border-radius: 16px;
+    padding: 11px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .pf-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pf-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 800; color: #1E3A8A; }
+  .inp, textarea.inp, select.inp {
+    border: 2px solid #CBD5E1; border-radius: 10px; padding: 7px 11px;
+    font-size: 0.86rem; font-weight: 700; color: var(--ink); font-family: inherit; background: #F8FAFC;
+  }
+  .inp:focus, textarea.inp:focus, select.inp:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .safe-pill {
+    font-size: 0.77rem; font-weight: 800; color: #15803D;
+    background: #F0FDF4; border: 1.5px solid #86EFAC; padding: 4px 10px; border-radius: 999px;
+  }
+
+  .mode-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+    background: #fff; padding: 8px; border-radius: 16px;
+    border: 2px solid var(--line-dark); box-shadow: var(--shadow);
+  }
+  .mode-tab {
+    flex: 1 1 220px; padding: 11px 14px; border: 2px solid transparent; border-radius: 12px;
+    background: transparent; color: var(--ink); font-weight: 900; font-size: 0.93rem;
+    cursor: pointer; font-family: inherit;
+  }
+  .mode-tab:hover { background: #F1F5F9; }
+  .mode-tab.active { background: var(--blue); color: #fff; border-color: #1E3A8A; box-shadow: 0 3px 0 #1E3A8A; }
+  .mode-panel { display: none; }
+  .mode-panel.active { display: block; }
+
+  .card {
+    background: #fff; border: 2px solid var(--line-dark); border-radius: 18px;
+    box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden;
+  }
+  .card-bar {
+    background: #F8FAFC; border-bottom: 2px solid #E2E8F0; padding: 12px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; font-weight: 900; font-size: 0.98rem; color: var(--ink);
+  }
+  .card-pad { padding: 18px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 0.85rem; font-weight: 900; color: #1E3A8A; }
+  .field input.inp, .field textarea.inp, .field select.inp { width: 100%; }
+  .field textarea.inp { min-height: 70px; resize: vertical; }
+
+  /* Contest Banner & Timer */
+  .notice-bar {
+    background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 12px;
+    padding: 9px 14px; font-size: 0.82rem; font-weight: 800; color: #92400E; margin-bottom: 14px;
+  }
+  .prompt-box {
+    background: linear-gradient(135deg, #EFF6FF 0%, #FAF5FF 100%);
+    border: 2.5px solid #3B82F6; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+  }
+  .prompt-box h3 { margin: 0 0 6px; font-size: 1.15rem; color: #1E3A8A; }
+  .prompt-box p { margin: 0; font-size: 0.88rem; color: #334155; font-weight: 700; }
+
+  .timer-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px;
+  }
+  .clock-val { font-size: 2rem; font-weight: 900; color: #1D4ED8; font-variant-numeric: tabular-nums; }
+
+  .chk-list { display: flex; flex-direction: column; gap: 7px; }
+  .chk-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 11px;
+    background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 10px;
+    font-size: 0.84rem; font-weight: 800; cursor: pointer;
+  }
+  .chk-item:has(input:checked) { background: #F0FDF4; border-color: #16A34A; color: #14532D; }
+
+  .rub-row {
+    background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px;
+    padding: 9px 12px; margin-bottom: 8px;
+  }
+  .rub-top { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 900; margin-bottom: 4px; }
+  .rub-row input[type="range"] { width: 100%; accent-color: #2563EB; }
+
+  .chip-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .t-chip {
+    padding: 5px 11px; border-radius: 999px; border: 1.5px solid #CBD5E1;
+    background: #fff; font-size: 0.78rem; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .t-chip.on { background: #DBEAFE; border-color: #2563EB; color: #1E40AF; }
+
+  /* AI Lab Styles */
+  .lv-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 900;
+    background: #DBEAFE; color: #1E40AF; border: 1.5px solid #93C5FD;
+  }
+  .lv-badge.done { background: #DCFCE7; color: #14532D; border-color: #4ADE80; }
+
+  .opt-btn {
+    width: 100%; text-align: left; padding: 10px 13px; border-radius: 12px;
+    border: 2px solid #CBD5E1; background: #F8FAFC; color: var(--ink);
+    font-weight: 800; font-size: 0.88rem; cursor: pointer; font-family: inherit; margin-bottom: 8px;
+  }
+  .opt-btn:hover { border-color: var(--blue); background: #EFF6FF; }
+  .opt-btn.ok { border-color: #16A34A; background: #DCFCE7; color: #14532D; }
+  .opt-btn.bad { border-color: #DC2626; background: #FEE2E2; color: #991B1B; }
+
+  .bucket {
+    border: 2px solid #CBD5E1; border-radius: 14px; padding: 12px; background: #F8FAFC;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .bucket h4 { margin: 0; font-size: 0.94rem; display: flex; justify-content: space-between; align-items: center; }
+  .sample-tags { display: flex; flex-wrap: wrap; gap: 5px; min-height: 44px; }
+  .s-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px; background: #fff; border: 1.5px solid #CBD5E1;
+    font-size: 0.78rem; font-weight: 800; color: #334155;
+  }
+  .s-tag button { border: none; background: transparent; color: #94A3B8; cursor: pointer; font-weight: 900; padding: 0; }
+  .s-tag button:hover { color: #DC2626; }
+
+  .bias-alert {
+    display: none; padding: 10px 14px; border-radius: 12px; margin: 10px 0;
+    background: #FEF3C7; border: 2px solid #F59E0B; color: #92400E; font-size: 0.84rem; font-weight: 800;
+  }
+  .bias-alert.show { display: block; }
+
+  .pred-box {
+    background: #EFF6FF; border: 2px solid #3B82F6; border-radius: 14px;
+    padding: 14px; margin-top: 12px;
+  }
+  .prob-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 0.84rem; font-weight: 800; }
+  .prob-bg { flex: 1; height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+  .prob-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563EB, #7C3AED); }
+
+  /* Scratch AI Block Assembly */
+  .ai-blk-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .ai-blk {
+    padding: 8px 13px; border-radius: 10px; border: 2px solid rgba(0,0,0,0.2);
+    color: #fff; font-weight: 900; font-size: 0.84rem; cursor: pointer; font-family: inherit;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2);
+  }
+  .ai-blk.used { opacity: 0.35; cursor: not-allowed; }
+  .ai-slot-area {
+    min-height: 110px; padding: 12px; border-radius: 14px;
+    border: 2.5px dashed #64748B; background: #F8FAFC;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 10px;
+  }
+
+  .toast { display: none; padding: 9px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 800; margin-top: 10px; }
+  .toast.ok { display: block; background: #DCFCE7; border: 1.5px solid #4ADE80; color: #14532D; }
+  .toast.warn { display: block; background: #FEF3C7; border: 1.5px solid #F59E0B; color: #92400E; }
+
+  .canvas-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .canvas-wrap canvas {
+    width: 100%; max-width: 960px; height: auto;
+    border-radius: 16px; border: 3px solid var(--line-dark); box-shadow: var(--shadow);
+  }
+
+  footer {
+    text-align: center; padding: 20px 16px; color: #64748B; font-size: 0.82rem; font-weight: 700;
+    border-top: 2px dashed #D97706; background: rgba(255, 251, 235, 0.7);
+  }
+
+  @media print {
+    .ca-nav, .mode-bar, .no-print { display: none !important; }
+    body { background: #fff !important; }
+    .card { box-shadow: none !important; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="ca-header">
+  <div class="ca-head-in">
+    <div class="ca-brand">
+      <img src="../assets/frog-chicken-mascot.png" alt="南崁小天使蛙雞主角" id="mascotImg" onerror="this.style.display='none'">
+      <div>
+        <h1>🏆 貓咪盃模擬競賽 ＋ 零人臉 AI 模型卡實驗室</h1>
+        <p>縣市賽模擬抽題與說明書產生器・本機離線 AI 文字分類三關・Experience AI 負責任模型卡（1200×840 PNG）</p>
+      </div>
+    </div>
+    <nav class="ca-nav" aria-label="快速導覽">
+      <a class="btn" href="./index.html">📚 課程總覽</a>
+      <a class="btn" href="./sb3-clinic.html">🩺 .sb3 健檢</a>
+      <a class="btn" href="./design-invent-studio.html">🎨 創作簡報</a>
+      <a class="btn" href="./step-debugger.html">⏯️ 單步執行</a>
+      <a class="btn gold" href="./placement-passport.html">🧭 學習護照</a>
+      <a class="btn" href="../index.html">🏠 總站</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Zero-PII Profile Strip -->
+  <section class="profile-bar">
+    <div class="pf-fields">
+      <label class="pf-lbl">🏫 班級代碼 <input class="inp" id="inClass" value="angel" maxlength="14" style="width:94px;"></label>
+      <label class="pf-lbl">🪑 選手座號 <input class="inp" id="inSeat" placeholder="如 07" maxlength="10" style="width:96px;"></label>
+    </div>
+    <span class="safe-pill">🛡️ 100% 零攝影機・零人臉影像・純本機離線運算（符合校園個資規範）</span>
+  </section>
+
+  <!-- 3 Mode Tabs -->
+  <nav class="mode-bar" aria-label="競賽與 AI 模型卡分頁">
+    <button type="button" class="mode-tab active" data-mode="contest">🏆 分頁一：貓咪盃／縣市賽模擬競賽工作台</button>
+    <button type="button" class="mode-tab" data-mode="ai">🤖 分頁二：零人臉 AI 三關實作（純前端分類器）</button>
+    <button type="button" class="mode-tab" data-mode="card">📋 分頁三：AI 模型卡出口票 ＋ PNG 圖卡匯出</button>
+  </nav>
+
+  <!-- ==================== TAB 1: CONTEST SIMULATOR ==================== -->
+  <section class="mode-panel active" id="panel-contest">
+    <div class="card">
+      <div class="card-bar">
+        <span>🎯 貓咪盃／桃園市賽／廣達游智盃 模擬抽題與計時訓練</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select class="inp" id="selCat" style="width:auto;">
+            <option value="game">🎮 國小遊戲組</option>
+            <option value="anim">🎬 國小動畫組</option>
+            <option value="ai">🤖 AI 應用創作組</option>
+          </select>
+          <button type="button" class="btn purple" id="btnDrawTopic">🎲 隨機抽一道模擬賽題</button>
+        </div>
+      </div>
+      <div class="card-pad">
+        <div class="notice-bar">
+          📌 溫馨提醒：本工作台為校隊模擬訓練與作品構思輔助工具，正式比賽題目、時間與評分權重請一律以<strong>當年度貓咪盃／縣市賽官網公告簡章</strong>為準。
+        </div>
+        <div class="prompt-box" id="contestPromptBox"></div>
+
+        <div class="timer-strip">
+          <div>
+            <div style="font-weight:900;font-size:0.9rem;color:#1E3A8A;" id="contestPhase">⏱️ 賽場三段節奏訓練（前 15% 企劃 → 中間 70% 程式實作 → 最後 15% 除錯與說明書）</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+              <button type="button" class="t-chip on" data-mins="30">30 分快閃</button>
+              <button type="button" class="t-chip" data-mins="60">60 分練習</button>
+              <button type="button" class="t-chip" data-mins="90">90 分模擬</button>
+              <button type="button" class="t-chip" data-mins="120">120 分正式賽</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="clock-val" id="contestClock">30:00</span>
+            <button type="button" class="btn blue" id="btnCTimer">▶ 開始計時</button>
+            <button type="button" class="btn" id="btnCReset">↺ 重置</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div style="font-weight:900;font-size:0.94rem;color:#1E3A8A;margin-bottom:8px;">✅ 官方規範白名單賽前總檢核</div>
+            <div class="chk-list" style="margin-bottom:12px;">
+              <label class="chk-item"><input type="checkbox" class="wl-chk" data-wl="0"> 100% 使用官方 Scratch 3.0 積木（未混用 PenguinMod 不相容擴充）</label>
+              <label class="chk-item"><input type="checkbox" class="wl-chk" data-wl="1"> 100% 離線可執行，按下綠旗後位置、分數、分身乾淨重置</label>
+              <label class="chk-item"><input type="checkbox" class="wl-chk" data-wl="2"> 圖片與音效皆為自繪、內建或合法授權素材（無侵權）</label>
+              <label class="chk-item"><input type="checkbox" class="wl-chk" data-wl="3"> 已通過 🩺 .sb3 作品健檢診所掃描（0 嚴重地雷、無分身漏刪）</label>
+              <label class="chk-item"><input type="checkbox" class="wl-chk" data-wl="4"> 開始畫面有明確操作指引，結束畫面有「再玩一次」機制</label>
+            </div>
+            <a class="btn green" href="./sb3-clinic.html" target="_blank" rel="noopener">🩺 立刻開啟 .sb3 作品健檢診所驗收 ↗</a>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-weight:900;font-size:0.94rem;color:#1E3A8A;">⚖️ 評審四大向度 100 分自評表</span>
+              <span style="font-weight:900;font-size:1.1rem;color:#15803D;" id="rubTotalBadge">總計 84 / 100 分</span>
+            </div>
+            <div class="rub-row">
+              <div class="rub-top"><span>💡 創意表現與故事性（滿分 25）</span><span id="rv1">21 / 25</span></div>
+              <input type="range" id="rs1" min="0" max="25" value="21">
+            </div>
+            <div class="rub-row">
+              <div class="rub-top"><span>🧱 程式架構與演算法深度（滿分 30）</span><span id="rv2">25 / 30</span></div>
+              <input type="range" id="rs2" min="0" max="30" value="25">
+            </div>
+            <div class="rub-row">
+              <div class="rub-top"><span>🎨 美編音效與互動流暢度（滿分 25）</span><span id="rv3">21 / 25</span></div>
+              <input type="range" id="rs3" min="0" max="25" value="21">
+            </div>
+            <div class="rub-row">
+              <div class="rub-top"><span>📄 主題切合與說明書完整度（滿分 20）</span><span id="rv4">17 / 20</span></div>
+              <input type="range" id="rs4" min="0" max="20" value="17">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-bar">
+        <span>📄 競賽作品說明書自動產生器</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+          <button type="button" class="btn blue" id="btnCopyContestMd">📋 複製作品說明書（Markdown）</button>
+          <button type="button" class="btn gold" id="btnJumpContestCard">🖼️ 前往產出競賽說明圖卡 PNG</button>
+          <button type="button" class="btn" id="btnPrintContest">🖨️ 列印 A4</button>
+        </div>
+      </div>
+      <div class="card-pad">
+        <div class="grid-2">
+          <div class="field"><label for="cTitle">作品名稱</label><input class="inp" id="cTitle" placeholder="例如：桃園埤塘守護者：AI 智慧分類大作戰"></div>
+          <div class="field"><label for="cControls">操作方式說明（讓評審 5 秒看懂）</label><input class="inp" id="cControls" placeholder="方向鍵移動角色、空白鍵發射回收光束、滑鼠點擊切換按鈕"></div>
+        </div>
+        <div class="field"><label for="cIdea">創作理念與主題切合</label><textarea class="inp" id="cIdea" placeholder="說明為什麼設計這個作品、想解決什麼生活問題或傳達什麼理念…"></textarea></div>
+        <div class="field">
+          <label>點選本作品運用的核心程式技巧亮點（自動寫入說明書）</label>
+          <div class="chip-bar" id="techChips"></div>
+          <textarea class="inp" id="cTechNote" placeholder="可補充說明最自豪的演算法或除錯過程（例如：如何用私有 _id 管理多隻分身並防爆 300）"></textarea>
+        </div>
+        <div class="toast" id="contestToast"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: ZERO-FACE AI 3-LEVEL LAB ==================== -->
+  <section class="mode-panel" id="panel-ai">
+    <div class="card">
+      <div class="card-bar">
+        <span>🤖 零人臉 AI 三關實作教室（純本機 Naive Bayes 文字特徵學習・零鏡頭零上傳）</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select class="inp" id="selAiTheme" style="width:auto;">
+            <option value="recycle">♻️ 主題 A：校園智慧垃圾分類師（3 類）</option>
+            <option value="scam">🛡️ 主題 B：校園反詐騙簡訊偵探（2 類）</option>
+          </select>
+          <button type="button" class="btn" id="btnResetAiSamples">↺ 還原預設樣本</button>
+        </div>
+      </div>
+      <div class="card-pad">
+        <!-- Level 1: Predict Bias -->
+        <div style="margin-bottom:18px;padding-bottom:16px;border-bottom:2px dashed #CBD5E1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:1rem;color:#1E3A8A;">🔮 第 1 關｜先猜 AI 為什麼會誤判？（預測鎖定）</strong>
+            <span class="lv-badge" id="aiLv1Badge">進行中</span>
+          </div>
+          <p id="aiLv1Prompt" style="margin:0 0 10px;font-size:0.9rem;font-weight:800;color:#334155;"></p>
+          <div id="aiLv1Opts"></div>
+          <div class="toast" id="aiLv1Fb"></div>
+        </div>
+
+        <!-- Level 2: Collect Samples + Live Local Naive Bayes Training -->
+        <div style="margin-bottom:18px;padding-bottom:16px;border-bottom:2px dashed #CBD5E1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:1rem;color:#1E3A8A;">🧪 第 2 關｜親手增刪訓練樣本 ＋ 即時測試本機 AI 模型</strong>
+            <span class="lv-badge" id="aiLv2Badge">即時訓練引擎就緒</span>
+          </div>
+          <p style="margin:0 0 10px;font-size:0.84rem;font-weight:700;color:#475569;">
+            試著在下方各分類箱新增或刪除樣本文字（例如把某箱刪到剩 1 筆觀察偏誤！），然後在下方測試框輸入新物品／句子，親眼看見本機 AI 的真實預測與關鍵詞權重！
+          </p>
+          <div class="grid-3" id="aiBucketsHost"></div>
+          <div class="bias-alert" id="aiBiasAlert"></div>
+
+          <div class="pred-box">
+            <div style="font-weight:900;font-size:0.9rem;color:#1E3A8A;margin-bottom:8px;">🔍 輸入新文字測試你剛剛訓練好的本機 AI 模型：</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input class="inp" id="aiTestInput" style="flex:1;min-width:220px;" placeholder="輸入測試文字（例如：沾油披薩紙盒、寶特瓶塑膠杯、免費送點數快點連結）">
+              <button type="button" class="btn blue" id="btnAiPredict">⚡ 本機 AI 預測</button>
+              <button type="button" class="btn gold" id="btnSendMisjudge">📌 記成模型卡的「誤判案例」</button>
+            </div>
+            <div id="aiPredOutput" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <!-- Level 3: Scratch AI Block Assembly -->
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:1rem;color:#1E3A8A;">🧩 第 3 關｜組裝「負責任的 Scratch AI 決策積木」（含信心度門檻把關）</strong>
+            <span class="lv-badge" id="aiLv3Badge">待組裝</span>
+          </div>
+          <p style="margin:0 0 8px;font-size:0.84rem;font-weight:700;color:#475569;">
+            依序點擊下方積木排進執行區：<strong>① 詢問使用者輸入 → ② 呼叫 AI 模型辨識標籤與信心度 → ③ 如果信心度 ≥ 60% 直接執行分類 → ④ 否則（信心不足）交由人類老師／同學複核！</strong>
+          </p>
+          <div class="ai-blk-pool" id="aiBlkPool"></div>
+          <div class="ai-slot-area" id="aiSlotArea">
+            <span style="color:#94A3B8;font-size:0.82rem;font-weight:800;">請依正確邏輯順序點擊上方 4 塊積木排入此處…</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn green" id="btnCheckAiBlks">✅ 驗證並用我的 AI 模型試跑</button>
+            <button type="button" class="btn" id="btnClearAiBlks">↺ 清空重排</button>
+            <button type="button" class="btn purple" id="btnToModelCard">下一步：填寫 AI 模型卡出口票 ➡️</button>
+          </div>
+          <div class="toast" id="aiLv3Fb"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: AI MODEL CARD & CANVAS EXPORT ==================== -->
+  <section class="mode-panel" id="panel-card">
+    <div class="card">
+      <div class="card-bar">
+        <span>📋 Experience AI 出口票：我的負責任 AI 模型卡（Model Card）</span>
+        <span style="font-size:0.82rem;color:#15803D;" id="mcAutoStats">已自動同步第 2 關樣本統計</span>
+      </div>
+      <div class="card-pad">
+        <div class="grid-2">
+          <div class="field">
+            <label for="mcName">1. 模型名稱與用途</label>
+            <input class="inp" id="mcName" placeholder="例如：校園智慧垃圾分類師（協助新生辨別回收類別）">
+          </div>
+          <div class="field">
+            <label for="mcDataDesc">2. 訓練資料來源與平衡狀態（已自動帶入第 2 關統計）</label>
+            <input class="inp" id="mcDataDesc" readonly>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="mcFail">3. ⚠️ 實測抓到的 1 個「AI 誤判案例」</label>
+            <textarea class="inp" id="mcFail" placeholder="例如：輸入「沾滿油的披薩紙盒」，AI 看到「紙」字誤判成紙類回收，但其實沾油應該丟一般垃圾！"></textarea>
+          </div>
+          <div class="field">
+            <label for="mcImpact">4. 👥 如果 AI 判錯了，誰會受到影響？（受影響者反思）</label>
+            <textarea class="inp" id="mcImpact" placeholder="例如：負責資源回收的環保小志工與清潔阿姨會需要重新分類，甚至讓整箱乾淨紙類被汙染無法回收！"></textarea>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mcFix">5. 🔧 我的改進與「人類把關」設計</label>
+          <textarea class="inp" id="mcFix" placeholder="例如：在一般垃圾箱補進 5 筆「沾油紙盒／油膩餐盒」樣本，並在 Scratch 程式加上「信心度 < 60% 就交給人類判斷」！"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-bar">
+        <span>🖼️ 1200×840 高解析證書圖卡匯出（可切換 AI 模型卡 ⇄ 競賽作品說明卡）</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+          <button type="button" class="btn purple" id="btnCardModeAi">🤖 繪製 AI 模型卡</button>
+          <button type="button" class="btn gold" id="btnCardModeContest">🏆 繪製競賽說明卡</button>
+          <button type="button" class="btn green" id="btnDownloadCardPng">🖼️ 下載 PNG 圖卡</button>
+          <button type="button" class="btn blue" id="btnCopyModelMd">📋 複製模型卡 Markdown</button>
+        </div>
+      </div>
+      <div class="card-pad">
+        <div class="canvas-wrap">
+          <canvas id="outCanvas" width="1200" height="840"></canvas>
+        </div>
+        <div class="toast" id="cardToast"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  南崁小天使（nkes_angel）貓咪盃模擬競賽 ＋ 零人臉 AI 模型卡實驗室・100% 純前端離線・零攝影機・零個資收集
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'nkes_contest_ai_v1';
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  // ==================== 1. 競賽模擬題庫與技術亮點 ====================
+  const CONTEST_TOPICS = {
+    game: [
+      { title: '桃園埤塘生態守護戰', desc: '設計一款互動遊戲，讓玩家操作生態守護員清理外來種與漂浮垃圾，同時保護台灣石虎與水鳥，需具備計分、難度遞增與完整結算畫面。' },
+      { title: '30 秒地震防災黃金逃生', desc: '模擬教室與家庭地震情境，玩家需依序完成「趴下、掩護、穩住」並避開掉落物逃往操場集合點，考驗即時碰撞與狀態切換設計。' },
+      { title: '校園節電巡邏大作戰', desc: '下課鐘響後巡邏多間教室，關閉未關電燈與電扇並處理突發狀況，考驗多場景切換（廣播並等待）與計時結算。' },
+      { title: '台灣夜市美食接接樂', desc: '操控餐盤承接隨機掉落的台灣小吃（珍珠奶茶、雞排、臭豆腐）並閃避過期食物，結合分身生命週期回收與連擊加分機制。' }
+    ],
+    anim: [
+      { title: '一滴水的桃園旅行日記', desc: '以多幕動畫呈現雨水從石門水庫流經埤塘到進入校園的故事，需運用「廣播並等待」串場、視差滾動與角色情緒造型變化。' },
+      { title: '反詐騙小偵探劇場', desc: '編導一段 2～3 分鐘宣導動畫，演繹遇到「免費遊戲點數連結」時如何冷靜求證與撥打 165，結尾附上互動問答彩蛋。' },
+      { title: '未來 2050 綠色校園一日遊', desc: '呈現太陽能屋頂、AI 智慧圖書館與無紙化教室，善用 sin 波浪動畫、平順轉場與自訂積木打造電影運鏡感。' },
+      { title: '台灣百岳四季變換交響曲', desc: '運用巢狀迴圈圖章與分身粒子特效，展現春櫻、夏雨、秋楓、冬雪的壯麗自然風景並搭配音樂節奏同步。' }
+    ],
+    ai: [
+      { title: 'AI 智慧校園回收分類站', desc: '結合純文字特徵分類模型辨識常見校園垃圾，並設計「AI 信心度不足 60% 時交給人類把關」的負責任人機協作流程與模型卡。' },
+      { title: '校園反詐騙簡訊過濾盾', desc: '訓練文字分類模型辨別正常師長通知與可疑詐騙話術，向玩家解釋為何 AI 會誤判以及如何透過平衡樣本降低誤報率。' },
+      { title: 'AI 營養午餐均衡小幫手', desc: '輸入菜色名稱由模型判斷六大類營養素並給出建議，設計出口票說明若缺少素食或原民料理樣本時會影響哪些同學。' },
+      { title: 'AI 情緒日記溫暖回應機', desc: '透過純文字正向／煩惱語句分類（不收集個資與臉部影像），給予同學正向鼓勵小語並在低信心度時建議找師長聊聊。' }
+    ]
+  };
+
+  const TECH_HIGHLIGHTS = [
+    '私有變數 _id 分身分流', '廣播並等待多幕同步', '刪除此分身防爆 300 上限',
+    '平滑趨近 / sin 波浪動畫', '雙層巢狀迴圈生成陣列', '自訂函式積木模組化',
+    '清單 (List) 資料驅動', '狀態旗標取代浮點等號', '本機 AI 文字分類 ＋ 信心度門檻'
+  ];
+
+  // ==================== 2. 零人臉 AI 兩大預設資料集 ====================
+  const AI_THEMES = {
+    recycle: {
+      name: '校園智慧垃圾分類師',
+      lv1Prompt: '想像我們的 AI 垃圾分類師訓練時，「紙類回收」裡誤放了「披薩紙盒」，而且「一般垃圾」只有 1 筆樣本。當學生丟進「沾油便當紙盒」時，AI 最可能發生什麼事？',
+      lv1Opts: [
+        'AI 會自己聞出油味，自動丟進一般垃圾',
+        'AI 看到「紙盒」字眼且一般垃圾樣本太少，極可能誤判成「紙類回收」造成汙染！',
+        'AI 會自動把電腦關機'
+      ],
+      lv1Ans: 1,
+      lv1Explain: '完全正確！AI 沒有真實生活常識，它只看「你餵給它的訓練樣本」做機率統計。樣本不平衡或標錯，AI 就會自信滿滿地判錯！',
+      defaultTest: '沾油便當紙盒',
+      buckets: [
+        { id: 'paper', label: '♻️ 紙類回收', color: '#2563EB', samples: ['乾淨考卷紙', '回收報紙', '瓦楞紙箱', '筆記本白紙', '乾淨紙袋'] },
+        { id: 'plastic', label: '🧴 塑膠金屬', color: '#16A34A', samples: ['礦泉水寶特瓶', '飲料塑膠杯', '鋁罐汽水瓶', '洗乾淨牛奶塑膠瓶', '鐵罐頭'] },
+        { id: 'trash', label: '🗑️ 一般垃圾', color: '#DC2626', samples: ['沾油衛生紙', '吃完的口香糖', '沾油便當盒', '破掉塑膠袋', '竹筷子'] }
+      ]
+    },
+    scam: {
+      name: '校園反詐騙簡訊偵探',
+      lv1Prompt: '如果反詐騙 AI 的訓練資料中，「正常校園通知」放了 10 筆，但「疑似詐騙」只放了 1 筆。收到新型詐騙簡訊時容易發生什麼問題？',
+      lv1Opts: [
+        'AI 因為看過太多正常通知，容易把詐騙簡訊也誤判成「正常通知」放行！',
+        'AI 會百分之百準確攔截所有詐騙',
+        '簡訊字數會自動變少'
+      ],
+      lv1Ans: 0,
+      lv1Explain: '答對了！這就是機器學習經典的「類別不平衡偏誤（Class Imbalance）」：樣本太少的類別，AI 基礎機率偏低，很容易漏抓！',
+      defaultTest: '恭喜中獎免費領點數快點連結',
+      buckets: [
+        { id: 'safe', label: '✅ 正常校園通知', color: '#16A34A', samples: ['明天校外教學請帶水壺與雨具', '下週三期中評量請準時到校', '社團成果發表會家長邀請函', '班級圖書借閱到期提醒通知', '運動會預演請穿著運動服'] },
+        { id: 'scam', label: '🚨 疑似詐騙訊息', color: '#DC2626', samples: ['恭喜中獎免費領遊戲點數快點連結', '緊急帳號凍結請立刻輸入密碼驗證', '限時免費送神裝點此登入領取', '包裹異常請點擊網址匯款解除', '高薪打工日領五千私訊加好友'] }
+      ]
+    }
+  };
+
+  const AI_BLOCKS_ORDER = [
+    { id: 'b1', color: '#0284C7', text: '① 詢問 [請輸入要分類的物品或句子] 並等待' },
+    { id: 'b2', color: '#7C3AED', text: '② 用本機 AI 辨識 (回答) → 取得「預測標籤」與「信心度%」' },
+    { id: 'b3', color: '#16A34A', text: '③ 如果 <信心度 ≥ 60%> 那麼 → 說出分類結果與建議' },
+    { id: 'b4', color: '#EA580C', text: '④ 否則（信心不足）→ 說出「AI 不確定，請由人類複核把關！」' }
+  ];
+
+  // ==================== 3. 本機純 JS 繁體中文 Naive Bayes 分類器 ====================
+  function tokenizeZh(text) {
+    const clean = String(text || '').toLowerCase().replace(/[\s，。！？、：；「」『』（）()\[\].,!?/\\_-]+/g, '');
+    const tokens = [];
+    const chars = Array.from(clean);
+    for (let i = 0; i < chars.length; i++) {
+      tokens.push(chars[i]);
+      if (i + 1 < chars.length) tokens.push(chars[i] + chars[i + 1]); // bigram boosts Chinese phrase precision!
+    }
+    return tokens;
+  }
+
+  function classifyLocalNB(buckets, queryText) {
+    const qTokens = tokenizeZh(queryText);
+    const vocab = new Set();
+    const classStats = buckets.map(b => {
+      const counts = new Map();
+      let totalToks = 0;
+      b.samples.forEach(s => {
+        tokenizeZh(s).forEach(tk => {
+          vocab.add(tk);
+          counts.set(tk, (counts.get(tk) || 0) + 1);
+          totalToks++;
+        });
+      });
+      return { id: b.id, label: b.label, color: b.color, docCount: b.samples.length, counts, totalToks };
+    });
+
+    const totalDocs = classStats.reduce((s, c) => s + c.docCount, 0) || 1;
+    const V = Math.max(1, vocab.size);
+
+    const logScores = classStats.map(c => {
+      const prior = Math.log((c.docCount + 0.5) / (totalDocs + 0.5 * classStats.length));
+      let ll = prior;
+      const matched = [];
+      qTokens.forEach(tk => {
+        const cnt = c.counts.get(tk) || 0;
+        if (cnt > 0 && tk.length >= 2) matched.push(tk);
+        else if (cnt > 0 && matched.length < 4) matched.push(tk);
+        ll += Math.log((cnt + 1) / (c.totalToks + V));
+      });
+      return { ...c, logP: ll, matched: Array.from(new Set(matched)).slice(0, 5) };
+    });
+
+    const maxLog = Math.max(...logScores.map(x => x.logP));
+    const exps = logScores.map(x => Math.exp(x.logP - maxLog));
+    const sumExp = exps.reduce((a, b) => a + b, 0) || 1;
+    const probs = logScores.map((x, i) => ({
+      id: x.id, label: x.label, color: x.color,
+      prob: exps[i] / sumExp, pct: Math.round((exps[i] / sumExp) * 100),
+      matched: x.matched
+    })).sort((a, b) => b.prob - a.prob);
+
+    return { top: probs[0], probs, tokens: qTokens };
+  }
+
+  // ==================== 4. 狀態與持久化 ====================
+  function cloneBuckets(themeKey) {
+    return AI_THEMES[themeKey].buckets.map(b => ({ ...b, samples: b.samples.slice() }));
+  }
+
+  function defaultState() {
+    return {
+      classCode: 'angel', seatNo: '',
+      contest: {
+        cat: 'game', topicIdx: 0, mins: 30,
+        whitelist: [false, false, false, false, false],
+        rubric: [21, 25, 21, 17],
+        title: '', controls: '', idea: '', techTags: [], techNote: ''
+      },
+      ai: {
+        theme: 'recycle',
+        lv1Done: false, lv3Done: false,
+        buckets: cloneBuckets('recycle'),
+        lastPredText: '', lastPredLabel: '', lastPredPct: 0
+      },
+      modelCard: {
+        name: '校園智慧垃圾分類師', fail: '', impact: '', fix: ''
+      },
+      canvasMode: 'ai' // 'ai' | 'contest'
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        const d = defaultState();
+        return {
+          ...d, ...raw,
+          contest: { ...d.contest, ...(raw.contest || {}) },
+          ai: { ...d.ai, ...(raw.ai || {}), buckets: Array.isArray(raw.ai?.buckets) ? raw.ai.buckets : d.ai.buckets },
+          modelCard: { ...d.modelCard, ...(raw.modelCard || {}) }
+        };
+      }
+    } catch (_) {}
+    const st = defaultState();
+    try {
+      const pp = JSON.parse(localStorage.getItem('nkes_passport_v1') || 'null');
+      if (pp) { st.classCode = pp.classCode || 'angel'; st.seatNo = pp.seatNo || ''; }
+    } catch (_) {}
+    return st;
+  }
+
+  let state = loadState();
+  const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} };
+
+  // ==================== 5. 分頁與個人資料 ====================
+  function switchMode(m) {
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    document.querySelectorAll('.mode-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + m));
+    if (m === 'card') { syncModelCardStats(); drawOutputCanvas(); }
+  }
+  document.querySelectorAll('.mode-tab').forEach(b => b.addEventListener('click', () => switchMode(b.dataset.mode)));
+
+  const bindIn = (id, get, set) => {
+    const el = document.getElementById(id);
+    el.value = get() || '';
+    el.addEventListener('input', () => { set(el.value); saveState(); drawOutputCanvas(); });
+  };
+  bindIn('inClass', () => state.classCode, v => state.classCode = v.trim() || 'angel');
+  bindIn('inSeat', () => state.seatNo, v => state.seatNo = v.trim());
+
+  // ==================== 6. TAB 1: 競賽模擬工作台 ====================
+  const selCat = document.getElementById('selCat');
+  selCat.value = state.contest.cat;
+
+  function renderContestPrompt() {
+    const list = CONTEST_TOPICS[state.contest.cat] || CONTEST_TOPICS.game;
+    const idx = state.contest.topicIdx % list.length;
+    const item = list[idx];
+    const catName = selCat.options[selCat.selectedIndex]?.text || '';
+    document.getElementById('contestPromptBox').innerHTML = `
+      <div style="font-size:0.78rem;font-weight:900;color:#6D28D9;margin-bottom:4px;">${esc(catName)}・模擬賽題 #${idx + 1}</div>
+      <h3>🏆 ${esc(item.title)}</h3>
+      <p>${esc(item.desc)}</p>
+    `;
+  }
+  selCat.addEventListener('change', () => { state.contest.cat = selCat.value; state.contest.topicIdx = 0; saveState(); renderContestPrompt(); drawOutputCanvas(); });
+  document.getElementById('btnDrawTopic').addEventListener('click', () => {
+    const list = CONTEST_TOPICS[state.contest.cat];
+    state.contest.topicIdx = (state.contest.topicIdx + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+    saveState(); renderContestPrompt(); drawOutputCanvas();
+  });
+  renderContestPrompt();
+
+  // Contest Timer
+  let cTotalSec = state.contest.mins * 60;
+  let cRemainSec = cTotalSec;
+  let cTimerIv = null;
+  function paintContestClock() {
+    const mm = String(Math.floor(cRemainSec / 60)).padStart(2, '0');
+    const ss = String(cRemainSec % 60).padStart(2, '0');
+    document.getElementById('contestClock').textContent = `${mm}:${ss}`;
+    const pctDone = 1 - (cRemainSec / Math.max(1, cTotalSec));
+    const ph = document.getElementById('contestPhase');
+    if (cRemainSec === 0) ph.textContent = '🔔 模擬賽時間到！請確認檔案存檔並檢視作品說明書！';
+    else if (pctDone < 0.15) ph.textContent = '🧭 階段一（前 15% 構思企劃）：釐清玩法、畫角色分工與流程草圖！';
+    else if (pctDone < 0.85) ph.textContent = '💻 階段二（中間 70% 核心實作）：專注寫積木、逐步測試每個功能！';
+    else ph.textContent = '🩺 階段三（最後 15% 除錯與說明書）：跑一次 .sb3 健檢並寫完作品說明書！';
+  }
+  document.querySelectorAll('[data-mins]').forEach(btn => {
+    btn.classList.toggle('on', Number(btn.dataset.mins) === state.contest.mins);
+    btn.addEventListener('click', () => {
+      clearInterval(cTimerIv); cTimerIv = null;
+      document.getElementById('btnCTimer').textContent = '▶ 開始計時';
+      state.contest.mins = Number(btn.dataset.mins);
+      cTotalSec = state.contest.mins * 60; cRemainSec = cTotalSec;
+      document.querySelectorAll('[data-mins]').forEach(x => x.classList.toggle('on', x === btn));
+      saveState(); paintContestClock();
+    });
+  });
+  document.getElementById('btnCTimer').addEventListener('click', () => {
+    const b = document.getElementById('btnCTimer');
+    if (cTimerIv) { clearInterval(cTimerIv); cTimerIv = null; b.textContent = '▶ 繼續計時'; }
+    else {
+      if (cRemainSec <= 0) cRemainSec = cTotalSec;
+      b.textContent = '⏸ 暫停';
+      cTimerIv = setInterval(() => {
+        if (cRemainSec > 0) { cRemainSec--; paintContestClock(); }
+        else { clearInterval(cTimerIv); cTimerIv = null; b.textContent = '▶ 重新計時'; }
+      }, 1000);
+    }
+  });
+  document.getElementById('btnCReset').addEventListener('click', () => {
+    clearInterval(cTimerIv); cTimerIv = null; cRemainSec = cTotalSec;
+    document.getElementById('btnCTimer').textContent = '▶ 開始計時'; paintContestClock();
+  });
+  paintContestClock();
+
+  // Whitelist & Rubric
+  document.querySelectorAll('.wl-chk').forEach(cb => {
+    const i = Number(cb.dataset.wl);
+    cb.checked = !!state.contest.whitelist[i];
+    cb.addEventListener('change', () => { state.contest.whitelist[i] = cb.checked; saveState(); drawOutputCanvas(); });
+  });
+  const rubMax = [25, 30, 25, 20];
+  function paintRubric() {
+    let sum = 0;
+    [0, 1, 2, 3].forEach(i => {
+      const v = Number(state.contest.rubric[i]);
+      sum += v;
+      document.getElementById('rs' + (i + 1)).value = v;
+      document.getElementById('rv' + (i + 1)).textContent = `${v} / ${rubMax[i]}`;
+    });
+    document.getElementById('rubTotalBadge').textContent = `總計 ${sum} / 100 分`;
+  }
+  [0, 1, 2, 3].forEach(i => {
+    document.getElementById('rs' + (i + 1)).addEventListener('input', e => {
+      state.contest.rubric[i] = Number(e.target.value);
+      saveState(); paintRubric(); drawOutputCanvas();
+    });
+  });
+  paintRubric();
+
+  // Contest doc fields & Tech chips
+  bindIn('cTitle', () => state.contest.title, v => state.contest.title = v);
+  bindIn('cControls', () => state.contest.controls, v => state.contest.controls = v);
+  bindIn('cIdea', () => state.contest.idea, v => state.contest.idea = v);
+  bindIn('cTechNote', () => state.contest.techNote, v => state.contest.techNote = v);
+
+  function renderTechChips() {
+    const host = document.getElementById('techChips');
+    host.innerHTML = TECH_HIGHLIGHTS.map(t => `<button type="button" class="t-chip ${state.contest.techTags.includes(t) ? 'on' : ''}" data-tech="${esc(t)}">${esc(t)}</button>`).join('');
+    host.querySelectorAll('[data-tech]').forEach(b => b.addEventListener('click', () => {
+      const t = b.dataset.tech;
+      const idx = state.contest.techTags.indexOf(t);
+      if (idx === -1) state.contest.techTags.push(t); else state.contest.techTags.splice(idx, 1);
+      saveState(); renderTechChips(); drawOutputCanvas();
+    }));
+  }
+  renderTechChips();
+
+  function buildContestMarkdown() {
+    const list = CONTEST_TOPICS[state.contest.cat] || CONTEST_TOPICS.game;
+    const topic = list[state.contest.topicIdx % list.length];
+    const total = state.contest.rubric.reduce((a, b) => a + Number(b), 0);
+    return `# 🏆 貓咪盃／縣市賽 作品說明書
+
+- **參賽班級／座號**：${state.classCode} 班 #${state.seatNo || '未填'}
+- **模擬組別與題目**：${topic.title}
+- **作品名稱**：${state.contest.title || '（未填）'}
+- **評審四大向度自評總分**：${total} / 100 分（創意 ${state.contest.rubric[0]}/25・程式 ${state.contest.rubric[1]}/30・互動美編 ${state.contest.rubric[2]}/25・主題說明 ${state.contest.rubric[3]}/20）
+
+## 1. 創作理念與主題切合
+${state.contest.idea || '（未填）'}
+
+## 2. 操作方式說明
+${state.contest.controls || '（未填）'}
+
+## 3. 核心程式技巧亮點
+- 已採用架構：${state.contest.techTags.join('、') || '（未勾選）'}
+- 技術與除錯補充：${state.contest.techNote || '（未填）'}
+`;
+  }
+
+  document.getElementById('btnCopyContestMd').addEventListener('click', async () => {
+    const md = buildContestMarkdown();
+    window.__LAST_CONTEST_MD__ = md;
+    try { if (navigator.clipboard) await navigator.clipboard.writeText(md); } catch (_) {}
+    const t = document.getElementById('contestToast');
+    t.textContent = '✅ 已複製競賽作品說明書 Markdown！可直接貼入 Google 文件或比賽繳交表單。';
+    t.className = 'toast ok';
+  });
+  document.getElementById('btnPrintContest').addEventListener('click', () => window.print());
+  document.getElementById('btnJumpContestCard').addEventListener('click', () => {
+    state.canvasMode = 'contest'; saveState(); switchMode('card');
+  });
+
+  // ==================== 7. TAB 2: 零人臉 AI 三關實作教室 ====================
+  const selAiTheme = document.getElementById('selAiTheme');
+  selAiTheme.value = state.ai.theme;
+
+  function renderAiLab() {
+    const th = AI_THEMES[state.ai.theme] || AI_THEMES.recycle;
+    // Level 1
+    document.getElementById('aiLv1Prompt').textContent = th.lv1Prompt;
+    const b1 = document.getElementById('aiLv1Badge');
+    b1.textContent = state.ai.lv1Done ? '✅ 已完成預測' : '進行中';
+    b1.className = 'lv-badge' + (state.ai.lv1Done ? ' done' : '');
+    const optsHost = document.getElementById('aiLv1Opts');
+    const letters = ['A', 'B', 'C'];
+    optsHost.innerHTML = th.lv1Opts.map((o, i) => `<button type="button" class="opt-btn" data-lv1="${i}">${letters[i]}. ${esc(o)}</button>`).join('');
+    optsHost.querySelectorAll('[data-lv1]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pick = Number(btn.dataset.lv1);
+        const fb = document.getElementById('aiLv1Fb');
+        if (pick === th.lv1Ans) {
+          btn.classList.add('ok');
+          state.ai.lv1Done = true; saveState();
+          b1.textContent = '✅ 已完成預測'; b1.className = 'lv-badge done';
+          fb.textContent = '🎉 ' + th.lv1Explain; fb.className = 'toast ok';
+        } else {
+          btn.classList.add('bad');
+          fb.textContent = '💡 再想想看：AI 是靠「訓練樣本的字眼與數量」做統計，並不會真的聞味道或讀心喔！換一個選項試試。';
+          fb.className = 'toast warn';
+        }
+      });
+    });
+
+    // Level 2 Buckets
+    const host = document.getElementById('aiBucketsHost');
+    host.innerHTML = state.ai.buckets.map((bk, bi) => `
+      <div class="bucket" style="border-top:5px solid ${bk.color};">
+        <h4><span style="color:${bk.color};">${esc(bk.label)}</span><span style="font-size:0.78rem;color:#64748B;">${bk.samples.length} 筆樣本</span></h4>
+        <div class="sample-tags">
+          ${bk.samples.map((s, si) => `<span class="s-tag">${esc(s)} <button type="button" data-del-s="${bi}:${si}" title="刪除此樣本">✕</button></span>`).join('')}
+        </div>
+        <div style="display:flex;gap:5px;">
+          <input class="inp" style="flex:1;padding:5px 8px;font-size:0.8rem;" placeholder="新增樣本文字…" data-add-in="${bi}">
+          <button type="button" class="btn" style="padding:4px 10px;font-size:0.78rem;" data-add-btn="${bi}">＋加</button>
+        </div>
+      </div>
+    `).join('');
+
+    host.querySelectorAll('[data-del-s]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [bi, si] = btn.dataset.delS.split(':').map(Number);
+        if (state.ai.buckets[bi].samples.length <= 1) return;
+        state.ai.buckets[bi].samples.splice(si, 1);
+        saveState(); renderAiLab(); runAiPrediction();
+      });
+    });
+    host.querySelectorAll('[data-add-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const bi = Number(btn.dataset.addBtn);
+        const inp = host.querySelector(`[data-add-in="${bi}"]`);
+        const val = (inp.value || '').trim();
+        if (!val) return;
+        state.ai.buckets[bi].samples.push(val);
+        inp.value = '';
+        saveState(); renderAiLab(); runAiPrediction();
+      });
+    });
+
+    // Check Class Imbalance Bias
+    const counts = state.ai.buckets.map(b => b.samples.length);
+    const minC = Math.min(...counts), maxC = Math.max(...counts);
+    const biasEl = document.getElementById('aiBiasAlert');
+    if (maxC >= minC * 2 || minC <= 2) {
+      biasEl.textContent = `⚠️ 偵測到「訓練資料不平衡偏誤」！目前最少類別只有 ${minC} 筆、最多有 ${maxC} 筆，AI 容易偏向大類別造成誤判，建議補齊較少的類別！`;
+      biasEl.classList.add('show');
+    } else {
+      biasEl.classList.remove('show');
+    }
+
+    const tInput = document.getElementById('aiTestInput');
+    if (!tInput.value) tInput.value = th.defaultTest;
+    syncModelCardStats();
+  }
+
+  function runAiPrediction() {
+    const txt = (document.getElementById('aiTestInput').value || '').trim();
+    const out = document.getElementById('aiPredOutput');
+    if (!txt) { out.innerHTML = ''; return; }
+    const res = classifyLocalNB(state.ai.buckets, txt);
+    state.ai.lastPredText = txt;
+    state.ai.lastPredLabel = res.top.label;
+    state.ai.lastPredPct = res.top.pct;
+    saveState();
+
+    const lowConf = res.top.pct < 60;
+    out.innerHTML = `
+      <div style="font-weight:900;font-size:0.98rem;color:${lowConf ? '#B45309' : res.top.color};margin-bottom:6px;">
+        🤖 預測結果：${esc(res.top.label)}（信心度 ${res.top.pct}%）${lowConf ? ' ⚠️ 信心度 < 60%，建議交由人類複核！' : ' ✅'}
+      </div>
+      ${res.probs.map(p => `
+        <div class="prob-row">
+          <span style="min-width:130px;color:${p.color};">${esc(p.label)}</span>
+          <div class="prob-bg"><div class="prob-fill" style="width:${p.pct}%;background:${p.color};"></div></div>
+          <span style="min-width:44px;text-align:right;">${p.pct}%</span>
+        </div>
+      `).join('')}
+      <div style="font-size:0.78rem;color:#475569;font-weight:800;margin-top:6px;">
+        🔎 命中關鍵特徵詞：${res.top.matched.length ? res.top.matched.map(w => `「${esc(w)}」`).join('、') : '（新詞未見過，依各類基礎機率推估）'}
+      </div>
+    `;
+  }
+
+  selAiTheme.addEventListener('change', () => {
+    state.ai.theme = selAiTheme.value;
+    state.ai.buckets = cloneBuckets(state.ai.theme);
+    state.ai.lv1Done = false;
+    state.modelCard.name = AI_THEMES[state.ai.theme].name;
+    document.getElementById('mcName').value = state.modelCard.name;
+    document.getElementById('aiTestInput').value = AI_THEMES[state.ai.theme].defaultTest;
+    saveState(); renderAiLab(); runAiPrediction();
+  });
+  document.getElementById('btnResetAiSamples').addEventListener('click', () => {
+    state.ai.buckets = cloneBuckets(state.ai.theme);
+    saveState(); renderAiLab(); runAiPrediction();
+  });
+  document.getElementById('btnAiPredict').addEventListener('click', runAiPrediction);
+  document.getElementById('btnSendMisjudge').addEventListener('click', () => {
+    if (!state.ai.lastPredText) runAiPrediction();
+    const note = `測試「${state.ai.lastPredText}」時，AI 判為「${state.ai.lastPredLabel}（信心度 ${state.ai.lastPredPct}%）」，若與實際不符代表樣本需要補強！`;
+    state.modelCard.fail = note;
+    document.getElementById('mcFail').value = note;
+    saveState();
+    switchMode('card');
+  });
+
+  // Level 3: AI Scratch Block Assembly
+  let assembledIds = [];
+  // Shuffled visual pool order: b3, b1, b4, b2
+  const poolOrder = ['b3', 'b1', 'b4', 'b2'];
+  function renderAiBlocks() {
+    const pool = document.getElementById('aiBlkPool');
+    pool.innerHTML = poolOrder.map(id => {
+      const b = AI_BLOCKS_ORDER.find(x => x.id === id);
+      const used = assembledIds.includes(id);
+      return `<button type="button" class="ai-blk ${used ? 'used' : ''}" style="background:${b.color};" data-aiblk="${b.id}" ${used ? 'disabled' : ''}>${esc(b.text)}</button>`;
+    }).join('');
+    pool.querySelectorAll('[data-aiblk]').forEach(btn => {
+      btn.addEventListener('click', () => { assembledIds.push(btn.dataset.aiblk); renderAiBlocks(); });
+    });
+
+    const slot = document.getElementById('aiSlotArea');
+    if (assembledIds.length === 0) {
+      slot.innerHTML = '<span style="color:#94A3B8;font-size:0.82rem;font-weight:800;">請依正確邏輯順序點擊上方 4 塊積木排入此處…</span>';
+    } else {
+      slot.innerHTML = assembledIds.map(id => {
+        const b = AI_BLOCKS_ORDER.find(x => x.id === id);
+        return `<div class="ai-blk" style="background:${b.color};cursor:default;">${esc(b.text)}</div>`;
+      }).join('');
+    }
+    const b3 = document.getElementById('aiLv3Badge');
+    b3.textContent = state.ai.lv3Done ? '✅ 已通關' : '待組裝';
+    b3.className = 'lv-badge' + (state.ai.lv3Done ? ' done' : '');
+  }
+  document.getElementById('btnClearAiBlks').addEventListener('click', () => {
+    assembledIds = []; document.getElementById('aiLv3Fb').className = 'toast'; renderAiBlocks();
+  });
+  document.getElementById('btnCheckAiBlks').addEventListener('click', () => {
+    const fb = document.getElementById('aiLv3Fb');
+    if (assembledIds.join(',') === 'b1,b2,b3,b4') {
+      state.ai.lv3Done = true; saveState(); renderAiBlocks();
+      runAiPrediction();
+      const dec = state.ai.lastPredPct >= 60 ? `直接輸出「${state.ai.lastPredLabel}」` : '信心度不足 60% → 自動轉交人類複核把關！';
+      fb.textContent = `🎉 完美通關！已用你的本機 AI 模型試跑「${state.ai.lastPredText}」（${state.ai.lastPredPct}%）→ 決策結果：${dec}`;
+      fb.className = 'toast ok';
+    } else {
+      fb.textContent = '⚠️ 積木順序還不太對喔！記得先「① 詢問輸入 → ② AI 辨識 → ③ 信心足夠才輸出 → ④ 否則交由人類複核」。';
+      fb.className = 'toast warn';
+    }
+  });
+  document.getElementById('btnToModelCard').addEventListener('click', () => switchMode('card'));
+
+  renderAiLab();
+  runAiPrediction();
+  renderAiBlocks();
+
+  // ==================== 8. TAB 3: AI 模型卡出口票 & 雙模式 1200x840 CANVAS ====================
+  function syncModelCardStats() {
+    const total = state.ai.buckets.reduce((s, b) => s + b.samples.length, 0);
+    const detail = state.ai.buckets.map(b => `${b.label.replace(/^[^\s]+\s*/, '')} ${b.samples.length}筆`).join('、');
+    const txt = `純本機文字共 ${total} 筆（${detail}）・零人臉零雲端上傳`;
+    document.getElementById('mcDataDesc').value = txt;
+    document.getElementById('mcAutoStats').textContent = `已同步：${txt}`;
+  }
+  bindIn('mcName', () => state.modelCard.name, v => state.modelCard.name = v);
+  bindIn('mcFail', () => state.modelCard.fail, v => state.modelCard.fail = v);
+  bindIn('mcImpact', () => state.modelCard.impact, v => state.modelCard.impact = v);
+  bindIn('mcFix', () => state.modelCard.fix, v => state.modelCard.fix = v);
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function wrapText(ctx, text, x, y, maxW, lineH, maxLines = 3) {
+    const chars = Array.from(String(text || '（尚未填寫）'));
+    let line = '', lines = 0;
+    for (let i = 0; i < chars.length; i++) {
+      const test = line + chars[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, y + lines * lineH);
+        line = chars[i]; lines++;
+        if (lines >= maxLines - 1) {
+          let rest = line + chars.slice(i + 1).join('');
+          while (rest.length > 1 && ctx.measureText(rest + '…').width > maxW) rest = rest.slice(0, -1);
+          ctx.fillText(rest + (i + 1 < chars.length ? '…' : ''), x, y + lines * lineH);
+          return;
+        }
+      } else { line = test; }
+    }
+    if (line) ctx.fillText(line, x, y + lines * lineH);
+  }
+
+  function drawOutputCanvas() {
+    const canvas = document.getElementById('outCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const isAi = state.canvasMode === 'ai';
+
+    ctx.fillStyle = '#FDF7E1'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(217, 179, 108, 0.25)'; ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    roundRect(ctx, 24, 24, W - 48, H - 48, 26);
+    ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 4.5;
+    ctx.strokeStyle = isAi ? '#7C3AED' : '#D97706'; ctx.stroke();
+
+    // Banner
+    roundRect(ctx, 52, 48, W - 104, 114, 18);
+    const g = ctx.createLinearGradient(52, 48, W - 52, 162);
+    if (isAi) { g.addColorStop(0, '#F3E8FF'); g.addColorStop(1, '#DBEAFE'); }
+    else { g.addColorStop(0, '#FEF3C7'); g.addColorStop(1, '#DCFCE7'); }
+    ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#334155'; ctx.stroke();
+
+    const mascot = document.getElementById('mascotImg');
+    ctx.save(); ctx.beginPath(); ctx.arc(116, 105, 39, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#D97706'; ctx.stroke(); ctx.clip();
+    if (mascot && mascot.complete && mascot.naturalWidth > 0) {
+      try { ctx.drawImage(mascot, 77, 66, 78, 78); } catch (_) {}
+    } else {
+      ctx.font = '36px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🐸', 116, 107);
+    }
+    ctx.restore();
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#1E293B'; ctx.font = '900 30px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(isAi ? `🤖 AI 模型卡（Model Card）：${state.modelCard.name || '我的本機 AI 分類器'}` : `🏆 貓咪盃作品說明卡：${state.contest.title || '我的參賽作品'}`, 172, 97);
+    ctx.fillStyle = '#475569'; ctx.font = '700 18px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`南崁小天使（nkes_angel）  ｜  班級：${state.classCode}  座號：${state.seatNo || '未填'}  ｜  日期：${new Date().toISOString().slice(0, 10)}`, 172, 134);
+
+    if (isAi) {
+      const blocks = [
+        { x: 52, y: 184, w: 536, h: 270, bg: '#EFF6FF', bd: '#3B82F6', c: '#1E3A8A', title: '📦 訓練資料來源與隱私承諾', body: document.getElementById('mcDataDesc').value + '\n\n✅ 本模型 100% 於瀏覽器本機訓練，絕不開啟攝影機、絕不儲存人臉影像或學生姓名個資。' },
+        { x: 612, y: 184, w: 536, h: 270, bg: '#FEF2F2', bd: '#EF4444', c: '#991B1B', title: '⚠️ 實測抓到的 AI 誤判案例', body: state.modelCard.fail || '（填寫你測試時發現 AI 判錯的具體例子與原因）' },
+        { x: 52, y: 476, w: 536, h: 280, bg: '#FFFBEB', bd: '#F59E0B', c: '#92400E', title: '👥 受影響者反思（判錯會影響誰？）', body: state.modelCard.impact || '（思考若 AI 判錯，誰會受害或不方便？）' },
+        { x: 612, y: 476, w: 536, h: 280, bg: '#F0FDF4', bd: '#16A34A', c: '#14532D', title: '🔧 改進方案與人類把關機制', body: state.modelCard.fix || '（例如：補足樣本數、設定信心度 < 60% 交由人類複核！）' }
+      ];
+      blocks.forEach(b => {
+        roundRect(ctx, b.x, b.y, b.w, b.h, 16);
+        ctx.fillStyle = b.bg; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = b.bd; ctx.stroke();
+        ctx.fillStyle = b.c; ctx.font = '900 20px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        ctx.fillText(b.title, b.x + 22, b.y + 38);
+        ctx.fillStyle = '#1E293B'; ctx.font = '700 17px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        wrapText(ctx, b.body, b.x + 22, b.y + 76, b.w - 44, 28, 6);
+      });
+    } else {
+      const list = CONTEST_TOPICS[state.contest.cat] || CONTEST_TOPICS.game;
+      const topic = list[state.contest.topicIdx % list.length];
+      const total = state.contest.rubric.reduce((a, b) => a + Number(b), 0);
+      const wlCnt = state.contest.whitelist.filter(Boolean).length;
+      const boxes = [
+        { x: 52, y: 184, w: 536, h: 270, bg: '#FFFBEB', bd: '#F59E0B', c: '#92400E', title: `🎯 模擬賽題：${topic.title}`, body: state.contest.idea || topic.desc },
+        { x: 612, y: 184, w: 536, h: 270, bg: '#EFF6FF', bd: '#3B82F6', c: '#1E3A8A', title: '🎮 操作指引與白名單檢核', body: `操作方式：${state.contest.controls || '（尚未填寫）'}\n\n官方白名單通過：${wlCnt} / 5 項（純 Scratch 3.0 官方積木・離線可跑）` },
+        { x: 52, y: 476, w: 536, h: 280, bg: '#F0FDF4', bd: '#16A34A', c: '#14532D', title: '🧱 核心程式技巧與除錯亮點', body: `已使用架構：${state.contest.techTags.join('、') || '（未勾選）'}\n\n補充說明：${state.contest.techNote || '（可補充最自豪的演算法設計）'}` },
+        { x: 612, y: 476, w: 536, h: 280, bg: '#FAF5FF', bd: '#7C3AED', c: '#5B21B6', title: `⚖️ 評審四大向度自評：${total} / 100 分`, body: `• 創意表現：${state.contest.rubric[0]} / 25 分\n• 程式架構：${state.contest.rubric[1]} / 30 分\n• 互動美編：${state.contest.rubric[2]} / 25 分\n• 主題說明：${state.contest.rubric[3]} / 20 分` }
+      ];
+      boxes.forEach(b => {
+        roundRect(ctx, b.x, b.y, b.w, b.h, 16);
+        ctx.fillStyle = b.bg; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = b.bd; ctx.stroke();
+        ctx.fillStyle = b.c; ctx.font = '900 20px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        ctx.fillText(b.title, b.x + 22, b.y + 38);
+        ctx.fillStyle = '#1E293B'; ctx.font = '700 17px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        wrapText(ctx, b.body, b.x + 22, b.y + 76, b.w - 44, 28, 6);
+      });
+    }
+
+    ctx.textAlign = 'center'; ctx.fillStyle = '#64748B'; ctx.font = '700 15px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText('南崁小天使（nkes_angel）貓咪盃模擬競賽 × Experience AI 負責任模型卡・零攝影機零個資認證', W / 2, 796);
+  }
+
+  document.getElementById('btnCardModeAi').addEventListener('click', () => { state.canvasMode = 'ai'; saveState(); drawOutputCanvas(); });
+  document.getElementById('btnCardModeContest').addEventListener('click', () => { state.canvasMode = 'contest'; saveState(); drawOutputCanvas(); });
+  document.getElementById('btnDownloadCardPng').addEventListener('click', () => {
+    drawOutputCanvas();
+    const a = document.createElement('a');
+    a.href = document.getElementById('outCanvas').toDataURL('image/png');
+    a.download = `${state.canvasMode === 'ai' ? 'AI模型卡' : '競賽作品說明卡'}_${state.classCode}_${state.seatNo || '00'}.png`;
+    a.click();
+    const t = document.getElementById('cardToast');
+    t.textContent = '✅ 已下載 1200×840 高解析 PNG 圖卡！'; t.className = 'toast ok';
+  });
+  document.getElementById('btnCopyModelMd').addEventListener('click', async () => {
+    const md = `# 🤖 AI 模型卡（Model Card）：${state.modelCard.name}\n\n- **班級／座號**：${state.classCode} 班 #${state.seatNo || '未填'}\n- **訓練資料統計**：${document.getElementById('mcDataDesc').value}\n- **⚠️ 實測誤判案例**：${state.modelCard.fail || '（未填）'}\n- **👥 受影響者反思**：${state.modelCard.impact || '（未填）'}\n- **🔧 改進與人類把關**：${state.modelCard.fix || '（未填）'}\n`;
+    window.__LAST_MODEL_MD__ = md;
+    try { if (navigator.clipboard) await navigator.clipboard.writeText(md); } catch (_) {}
+    const t = document.getElementById('cardToast');
+    t.textContent = '✅ 已複製 AI 模型卡 Markdown！'; t.className = 'toast ok';
+  });
+
+  const mascotEl = document.getElementById('mascotImg');
+  if (mascotEl && !mascotEl.complete) mascotEl.addEventListener('load', drawOutputCanvas);
+  syncModelCardStats();
+  drawOutputCanvas();
+})();
+</script>
+<script src="../assets/block-dict-drawer.js" defer></script>
+</body>
+</html>
