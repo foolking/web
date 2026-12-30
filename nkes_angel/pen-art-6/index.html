@@ -184,7 +184,6 @@
   <nav class="main-tabs">
     <button class="mtab active" data-tab="play">🎮 6 大畫筆闖關遊戲</button>
     <button class="mtab" data-tab="flow">🔀 6 組雙軌 SVG 流程圖</button>
-    <button class="mtab" data-tab="poster">🗺️ 重點整理總覽圖表</button>
     <button class="mtab" data-tab="gallery">🖼️ 6 張單元視覺圖卡</button>
     <button class="mtab" data-tab="quiz">🏆 畫筆除錯測驗 (6 題)</button>
   </nav>
@@ -238,20 +237,6 @@
       <span class="fcl"><span style="color:#34d399">⤸</span> 主控軌 ∥ 遞迴／副軌跨軌觸發</span>
     </div>
     <div class="fc-grid" id="fcGrid"></div>
-  </section>
-
-  <!-- TAB 3: INFOGRAPHIC -->
-  <section class="section" id="tab-poster">
-    <div class="poster-wrap">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-        <h3 style="color:#6ee7b7;font-size:1.1rem">高解析度重點總覽資訊圖表（點擊圖片全螢幕放大）</h3>
-        <div style="display:flex;gap:8px">
-          <a class="btn btn-primary" href="./pen_art_6_infographic.png" download>⬇ 下載總覽圖表 PNG</a>
-          <a class="btn btn-ghost" href="./pen_art_6_optimized.sb3" download>⬇ 下載六合一 .sb3</a>
-        </div>
-      </div>
-      <img src="./pen_art_6_infographic.png" alt="100% 畫筆生成藝術 6 合 1 總覽資訊圖表" id="posterImg">
-    </div>
   </section>
 
   <!-- TAB 4: 6 UNIT VISUAL CARDS -->
@@ -990,7 +975,6 @@ function closeLB(){ document.getElementById('lightbox').classList.remove('open')
 document.getElementById('lbPrev').onclick=()=>stepLB(-1);
 document.getElementById('lbNext').onclick=()=>stepLB(1);
 document.getElementById('lbClose').onclick=closeLB;
-document.getElementById('posterImg').onclick=()=>openLB(0,[{src:'./pen_art_6_infographic.png',title:'100% 畫筆生成藝術 6 合 1 總覽資訊圖表'}]);
 
 // ==================== 6-QUESTION QUIZ ====================
 const QUIZ = [

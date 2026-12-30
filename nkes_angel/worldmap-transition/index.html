@@ -181,7 +181,6 @@
   <nav class="main-tabs">
     <button class="mtab active" data-tab="play">🎮 雙模式互動闖關</button>
     <button class="mtab" data-tab="flow">🔀 4 組雙軌 SVG 流程圖</button>
-    <button class="mtab" data-tab="poster">🗺️ 重點整理總覽圖表</button>
     <button class="mtab" data-tab="gallery">🖼️ 4 張角色美術圖解卡</button>
     <button class="mtab" data-tab="quiz">🏆 架構除錯測驗 (6 題)</button>
   </nav>
@@ -250,20 +249,6 @@
       <span class="fcl"><span style="color:#34d399">⤸</span> 主控軌 ∥ 舞台／地圖副軌跨軌觸發</span>
     </div>
     <div class="fc-grid" id="fcGrid"></div>
-  </section>
-
-  <!-- TAB 3: INFOGRAPHIC -->
-  <section class="section" id="tab-poster">
-    <div class="poster-wrap">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-        <h3 style="color:#c4b5fd;font-size:1.1rem">高解析度重點總覽資訊圖表（點擊全螢幕放大）</h3>
-        <div style="display:flex;gap:8px">
-          <a class="btn btn-primary" href="./worldmap_transition_infographic.png" download>⬇ 下載總覽圖表 PNG</a>
-          <a class="btn btn-ghost" href="./worldmap_transition_optimized.sb3" download>⬇ 下載二合一 .sb3</a>
-        </div>
-      </div>
-      <img src="./worldmap_transition_infographic.png" alt="3x3 世界地圖與電影過場總覽資訊圖表" id="posterImg">
-    </div>
   </section>
 
   <!-- TAB 4: 4 ROLE CARDS -->
@@ -742,7 +727,6 @@ function closeLB(){ document.getElementById('lightbox').classList.remove('open')
 document.getElementById('lbPrev').onclick=()=>stepLB(-1);
 document.getElementById('lbNext').onclick=()=>stepLB(1);
 document.getElementById('lbClose').onclick=closeLB;
-document.getElementById('posterImg').onclick=()=>openLB(0,[{src:'./worldmap_transition_infographic.png',title:'3×3 世界地圖 × 5 大電影過場總覽資訊圖表'}]);
 
 // ==================== 6-QUESTION QUIZ ====================
 const QUIZ = [

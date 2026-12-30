@@ -349,18 +349,6 @@
     <div class="flow-wrap" id="flowWrap"></div>
   </section>
 
-  <!-- 5. High-Res Overview Infographic -->
-  <section class="sec">
-    <div class="sec-head">
-      <h2 class="sec-title">📊 重點總覽資訊圖表（6 合 1 優化全圖解）</h2>
-      <a class="btn btn-glass" href="./intro_outro_lab_infographic.png" download>⬇ 下載高畫質 PNG</a>
-    </div>
-    <div class="info-preview" onclick="openLightbox(0)">
-      <img src="./intro_outro_lab_infographic.png" alt="Scratch 片頭片尾動態設計實驗室 6 合 1 總覽資訊圖表">
-      <span class="zoom-hint">🔍 點擊放大全螢幕檢視</span>
-    </div>
-  </section>
-
   <!-- 6. 6 Character Role Guide Cards Gallery -->
   <section class="sec">
     <div class="sec-head">
@@ -368,12 +356,12 @@
       <span class="sec-sub">內嵌原版 Scratch 向量素材，逐一拆解 3 大地雷與標準解法</span>
     </div>
     <div class="gallery-grid" id="galleryGrid">
-      <div class="gcard active-card" data-gm="1" onclick="openLightbox(1)"><img src="./images/role_01.png" alt="01 t9decode片頭"><div class="gcap"><span>1. 01_t9decode片頭</span><span>🔍</span></div></div>
-      <div class="gcard" data-gm="2" onclick="openLightbox(2)"><img src="./images/role_02.png" alt="02 Chill流暢片頭"><div class="gcap"><span>2. 02_Chill流暢片頭</span><span>🔍</span></div></div>
-      <div class="gcard" data-gm="3" onclick="openLightbox(3)"><img src="./images/role_03.png" alt="03 Tacocat片尾"><div class="gcap"><span>3. 03_Tacocat片尾</span><span>🔍</span></div></div>
-      <div class="gcard" data-gm="4" onclick="openLightbox(4)"><img src="./images/role_04.png" alt="04 成績單動畫片尾"><div class="gcap"><span>4. 04_成績單動畫片尾</span><span>🔍</span></div></div>
-      <div class="gcard" data-gm="5" onclick="openLightbox(5)"><img src="./images/role_05.png" alt="05 Alex像素方塊片頭"><div class="gcap"><span>5. 05_Alex像素方塊片頭</span><span>🔍</span></div></div>
-      <div class="gcard" data-gm="6" onclick="openLightbox(6)"><img src="./images/role_06.png" alt="06 Kitten音浪片尾"><div class="gcap"><span>6. 06_Kitten音浪片尾</span><span>🔍</span></div></div>
+      <div class="gcard active-card" data-gm="1" onclick="openLightbox(0)"><img src="./images/role_01.png" alt="01 t9decode片頭"><div class="gcap"><span>1. 01_t9decode片頭</span><span>🔍</span></div></div>
+      <div class="gcard" data-gm="2" onclick="openLightbox(1)"><img src="./images/role_02.png" alt="02 Chill流暢片頭"><div class="gcap"><span>2. 02_Chill流暢片頭</span><span>🔍</span></div></div>
+      <div class="gcard" data-gm="3" onclick="openLightbox(2)"><img src="./images/role_03.png" alt="03 Tacocat片尾"><div class="gcap"><span>3. 03_Tacocat片尾</span><span>🔍</span></div></div>
+      <div class="gcard" data-gm="4" onclick="openLightbox(3)"><img src="./images/role_04.png" alt="04 成績單動畫片尾"><div class="gcap"><span>4. 04_成績單動畫片尾</span><span>🔍</span></div></div>
+      <div class="gcard" data-gm="5" onclick="openLightbox(4)"><img src="./images/role_05.png" alt="05 Alex像素方塊片頭"><div class="gcap"><span>5. 05_Alex像素方塊片頭</span><span>🔍</span></div></div>
+      <div class="gcard" data-gm="6" onclick="openLightbox(5)"><img src="./images/role_06.png" alt="06 Kitten音浪片尾"><div class="gcap"><span>6. 06_Kitten音浪片尾</span><span>🔍</span></div></div>
     </div>
   </section>
 
@@ -1431,7 +1419,6 @@ window.addEventListener('keydown', e => {
 // 8. Lightbox Gallery (Infographic + 6 Role Cards)
 // =========================================================================
 const LB_ITEMS = [
-  { src: './intro_outro_lab_infographic.png', cap: '總覽資訊圖表：片頭片尾動態設計 6 合 1 優化全圖解' },
   { src: './images/role_01.png', cap: '角色 1：01_t9decode片頭（#443659789）' },
   { src: './images/role_02.png', cap: '角色 2：02_Chill流暢片頭（#531350816）' },
   { src: './images/role_03.png', cap: '角色 3：03_Tacocat片尾（#472302694）' },

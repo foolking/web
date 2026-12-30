@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>《低頭族的異次元斑馬線》Scratch 虛擬攝影機與運鏡互動教室</title>
-<meta name="description" content="國小高年級與創客社團專用！透過誇張的交通安全 4 大電影分鏡，親手操作世界座標公式、虛擬攝影機縮放橫搖、阻尼震動衰減與緩動跟拍，附優化版 .sb3、總覽資訊圖表與三關拖曳積木任務。">
+<meta name="description" content="國小高年級與創客社團專用！透過誇張的交通安全 4 大電影分鏡，親手操作世界座標公式、虛擬攝影機縮放橫搖、阻尼震動衰減與緩動跟拍，附優化版 .sb3 與三關拖曳積木任務。">
 <link rel="stylesheet" href="../../assets/frog-chicken-theme.css">
 <link rel="stylesheet" href="../../assets/angel-v3-kit.css">
 <style>
@@ -239,12 +239,6 @@
   .legend-row { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; font-weight: 800; color: #334155; }
   .leg { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; background: #F1F5F9; border: 1.5px solid #CBD5E1; }
 
-  /* 資訊圖表 */
-  .info-img-wrap {
-    border: 2.5px solid #1E293B; border-radius: 14px; overflow: hidden; background: #FDF7E1; cursor: zoom-in;
-  }
-  .info-img-wrap img { width: 100%; height: auto; display: block; }
-
   /* 檢核測驗 */
   .q-card {
     background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
@@ -261,14 +255,6 @@
   .q-opt.wrong { background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
   .q-exp { display: none; margin-top: 9px; padding: 9px 12px; border-radius: 9px; background: #EFF6FF; border-left: 4px solid #2563EB; font-size: 0.84rem; font-weight: 700; color: #1E293B; }
   .q-exp.show { display: block; }
-
-  /* 資訊圖表放大燈箱 */
-  .img-lb {
-    position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.86);
-    display: none; align-items: center; justify-content: center; padding: 20px;
-  }
-  .img-lb.open { display: flex; }
-  .img-lb img { max-width: 96vw; max-height: 92vh; border-radius: 12px; border: 3px solid #FFD35E; background: #fff; }
 </style>
 </head>
 <body>
@@ -291,7 +277,6 @@
     </div>
     <div class="top-actions">
       <a class="act-link" href="./crosswalk_camera_optimized.sb3" download="crosswalk_camera_optimized.sb3">⬇️ 下載優化版 .sb3</a>
-      <a class="act-link blue" href="./crosswalk_camera_infographic.png" download="crosswalk_camera_infographic.png">🖼️ 下載資訊圖表</a>
       <a class="act-link secondary" href="../index.html">🏠 返回課程總覽</a>
     </div>
   </div>
@@ -302,7 +287,6 @@
   <div class="nav-inner">
     <button type="button" class="tab-btn active" data-tab="panel-sim">🎥 互動運鏡舞台</button>
     <button type="button" class="tab-btn" data-tab="panel-flow">🔀 雙軌程式流程圖</button>
-    <button type="button" class="tab-btn" data-tab="panel-info">🗺️ 重點總覽資訊圖表</button>
     <button type="button" class="tab-btn" data-tab="panel-quiz">✅ 觀念快篩測驗</button>
   </div>
 </nav>
@@ -455,21 +439,6 @@
     </div>
   </section>
 
-  <!-- 分頁 3：重點總覽資訊圖表 PNG（規則 08） -->
-  <section class="panel" id="panel-info">
-    <div class="card">
-      <div class="card-bar">
-        <span>🗺️ 本單元 2x 高解析總覽資訊圖表（點擊圖片可放大檢視）</span>
-        <a class="act-link" href="./crosswalk_camera_infographic.png" download="crosswalk_camera_infographic.png">⬇️ 下載高清 PNG</a>
-      </div>
-      <div class="card-pad">
-        <div class="info-img-wrap" id="infoImgTrigger">
-          <img src="./crosswalk_camera_infographic.png" alt="低頭族的異次元斑馬線 Scratch 虛擬攝影機與電影運鏡總覽資訊圖表">
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- 分頁 4：觀念快篩測驗 -->
   <section class="panel" id="panel-quiz">
     <div class="card">
@@ -484,11 +453,6 @@
     </div>
   </section>
 </main>
-
-<!-- 圖片放大燈箱 -->
-<div class="img-lb" id="imgLightbox" role="dialog" aria-modal="true" aria-label="資訊圖表放大預覽">
-  <img src="./crosswalk_camera_infographic.png" alt="放大預覽資訊圖表">
-</div>
 
 <script>
 (() => {
@@ -507,11 +471,6 @@
       if (btn.dataset.tab === 'panel-flow') renderFlow(currentFlowIdx);
     });
   });
-
-  // 資訊圖表放大燈箱
-  const imgLb = document.getElementById('imgLightbox');
-  document.getElementById('infoImgTrigger').addEventListener('click', () => imgLb.classList.add('open'));
-  imgLb.addEventListener('click', () => imgLb.classList.remove('open'));
 
   // ==================== 4 鏡教案資料 ====================
   const SHOTS = {

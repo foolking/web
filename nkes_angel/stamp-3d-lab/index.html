@@ -209,7 +209,6 @@
   <nav class="main-tabs">
     <button class="mtab active" data-tab="play">🎮 3 大引擎闖關遊戲</button>
     <button class="mtab" data-tab="flow">🔀 雙軌 SVG 程式流程圖</button>
-    <button class="mtab" data-tab="poster">🗺️ 重點整理總覽圖表</button>
     <button class="mtab" data-tab="gallery">🖼️ 5 張角色向量圖卡藝廊</button>
     <button class="mtab" data-tab="quiz">🏆 畫筆除錯測驗 (6 題)</button>
   </nav>
@@ -409,20 +408,6 @@
           </svg>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- TAB 3: INFOGRAPHIC -->
-  <section class="section" id="tab-poster">
-    <div class="poster-wrap">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-        <h3 style="color:#6ee7b7;font-size:1.1rem">高解析度重點總覽資訊圖表（點擊圖片全螢幕放大檢視）</h3>
-        <div style="display:flex;gap:8px">
-          <a class="btn btn-primary" href="./stamp_3d_lab_infographic.png" download>⬇ 下載總覽圖表 PNG</a>
-          <a class="btn btn-ghost" href="./stamp_3d_lab_optimized.sb3" download>⬇ 下載二合一 .sb3</a>
-        </div>
-      </div>
-      <img src="./stamp_3d_lab_infographic.png" alt="畫筆蓋章與3D層疊引擎總覽資訊圖表" id="posterImg">
     </div>
   </section>
 
@@ -1188,7 +1173,6 @@ function closeLB(){ document.getElementById('lightbox').classList.remove('open')
 document.getElementById('lbPrev').onclick = ()=>stepLB(-1);
 document.getElementById('lbNext').onclick = ()=>stepLB(1);
 document.getElementById('lbClose').onclick = closeLB;
-document.getElementById('posterImg').onclick = ()=>openLB(0, [{src:'./stamp_3d_lab_infographic.png', title:'畫筆蓋章 × 3D 層疊引擎總覽資訊圖表'}]);
 
 // ==================== 6-QUESTION DEBUGGING QUIZ ====================
 const QUIZ = [

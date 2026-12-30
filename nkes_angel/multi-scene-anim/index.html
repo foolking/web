@@ -416,36 +416,32 @@
   <!-- 4. Infographic & Role-Mapped Diagram Gallery -->
   <section class="sec">
     <div class="sec-head">
-      <h2 class="sec-title">🖼 重點整理總覽資訊圖表 ＆ 對應角色教學圖卡藝廊</h2>
+      <h2 class="sec-title">🖼 對應角色教學圖卡藝廊</h2>
       <span class="sec-tag">點擊任意圖片開啟全螢幕燈箱（支援 ← / → / Esc 鍵盤翻頁）</span>
     </div>
 
-    <div class="info-card" data-lb="0">
-      <img src="./multi-scene-anim_infographic.png" alt="Scratch 3.0 多幕動畫系統範本總覽資訊圖表">
-    </div>
-
     <div class="gallery" id="cardGallery">
-      <div class="g-card highlight" data-lb="1" data-u="0">
+      <div class="g-card highlight" data-lb="0" data-u="0">
         <img src="./images/card_01_stage.png" alt="單元 01 Stage 舞台總控圖卡">
         <div class="g-cap"><b>單元 01｜Stage 舞台總控</b><span>兩段式清場轉場、筆跡全清與 T 鍵單幕測試</span></div>
       </div>
-      <div class="g-card" data-lb="2" data-u="1">
+      <div class="g-card" data-lb="1" data-u="1">
         <img src="./images/card_02_a0_c.png" alt="單元 02 A0 開頭與 C 封面圖卡">
         <div class="g-cap"><b>單元 02｜A0 開頭 ＆ C 封面</b><span>拔除殘留 _d、按鈕緩動防連點、C-狗狗零閃爍分身</span></div>
       </div>
-      <div class="g-card" data-lb="3" data-u="2">
+      <div class="g-card" data-lb="2" data-u="2">
         <img src="./images/card_03_a1.png" alt="單元 03 A1 第1幕圖卡">
         <div class="g-cap"><b>單元 03｜A1 動畫第 1 幕</b><span>修正 0.5 秒搶話地雷！廣播並等待對話接力</span></div>
       </div>
-      <div class="g-card" data-lb="4" data-u="3">
+      <div class="g-card" data-lb="3" data-u="3">
         <img src="./images/card_04_a2.png" alt="單元 04 A2 第2幕圖卡">
         <div class="g-cap"><b>單元 04｜A2 動畫第 2 幕</b><span>行為與對白解耦防死鎖，池塘泡泡 _isClone 隔離</span></div>
       </div>
-      <div class="g-card" data-lb="5" data-u="4">
+      <div class="g-card" data-lb="4" data-u="4">
         <img src="./images/card_05_a3_e.png" alt="單元 05 A3 與 E 結尾圖卡">
         <div class="g-cap"><b>單元 05｜A3 大合體 ＆ E 結尾</b><span>串列接力喊口號 → 平行廣播同步狂歡與星光雨</span></div>
       </div>
-      <div class="g-card" data-lb="6" data-u="5">
+      <div class="g-card" data-lb="5" data-u="5">
         <img src="./images/card_06_director.png" alt="單元 06 D 導演技能包圖卡">
         <div class="g-cap"><b>單元 06｜D 導演技能包</b><span>修復紅點幽靈、glide 最短角防死鎖、路徑首點飛線</span></div>
       </div>
@@ -1510,7 +1506,6 @@ document.querySelectorAll('#unitTabs .tab').forEach(b => {
 
 // === LIGHTBOX ===
 const LB_ITEMS = [
-  { src:'./multi-scene-anim_infographic.png', cap:'總覽資訊圖表｜18 角色全架構健檢與五大黃金法則' },
   { src:'./images/card_01_stage.png', cap:'單元 01｜Stage 舞台總控：兩段式轉場與筆跡全清' },
   { src:'./images/card_02_a0_c.png', cap:'單元 02｜A0 開頭 ＆ C 封面：按鈕緩動與零閃爍分身' },
   { src:'./images/card_03_a1.png', cap:'單元 03｜A1 第 1 幕：廣播並等待消滅 0.5 秒搶話' },

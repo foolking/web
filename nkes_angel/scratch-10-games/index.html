@@ -335,14 +335,12 @@
   <!-- ==================== 4. 本關對應角色圖卡 ＋ 高解析總覽資訊海報 ==================== -->
   <section class="card">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-      <h2 style="margin:0;">📊 本關對應角色教學圖卡 ＋ 高解析整理資訊海報</h2>
+      <h2 style="margin:0;">📊 本關對應角色教學圖卡</h2>
       <div style="display:flex;flex-wrap:wrap;gap:7px;">
-        <a class="btn blue" href="./images/infographic_g1.png" download>⬇️ G1 攻略海報 PNG</a>
-        <a class="btn purple" href="./images/infographic_g2_10.png" download>⬇️ G2~10 攻略海報 PNG</a>
-        <button class="btn orange" onclick="openLightbox(0)">🔍 全螢幕燈箱（8 張圖庫）</button>
+        <button class="btn orange" onclick="openLightbox(0)">🔍 全螢幕燈箱（6 張圖庫）</button>
       </div>
     </div>
-    <p class="sub-note">點擊任一張圖片開啟全螢幕燈箱，可使用鍵盤 <code>←</code> / <code>→</code> 切換全部 8 張角色圖卡與總覽海報，按 <code>Esc</code> 關閉！</p>
+    <p class="sub-note">點擊任一張圖片開啟全螢幕燈箱，可使用鍵盤 <code>←</code> / <code>→</code> 切換全部 6 張角色圖卡，按 <code>Esc</code> 關閉！</p>
     <div class="gal-row" id="tabGallery"></div>
   </section>
 
@@ -399,10 +397,9 @@ const GAMES = [
       r1: '當子彈/敵機分身產生', r2: '敵機：出生邊=隨機1~4 (各25%) 鎖定太空船', r3: '子彈碰敵機 或 碰邊緣？', r4: '雙方等 0 秒 → 加分火花 → 刪分身'
     },
     cards: [
-      { lb: 2, src: './images/card_g1_player.svg', cap: '🛸 G1 角色圖卡：太空船雙軌瞄準與 3 顆心保護' },
-      { lb: 3, src: './images/card_g1_bullet.svg', cap: '⚡ G1 角色圖卡：雷射子彈本尊隱藏與等 0 秒神技' },
-      { lb: 4, src: './images/card_g1_enemy.svg',  cap: '👾 G1 角色圖卡：外星敵機 25% 公平出怪' },
-      { lb: 0, src: './images/infographic_g1.jpg', cap: '📊 G1 簡易射擊完全攻略高解析海報' }
+      { lb: 0, src: './images/card_g1_player.svg', cap: '🛸 G1 角色圖卡：太空船雙軌瞄準與 3 顆心保護' },
+      { lb: 1, src: './images/card_g1_bullet.svg', cap: '⚡ G1 角色圖卡：雷射子彈本尊隱藏與等 0 秒神技' },
+      { lb: 2, src: './images/card_g1_enemy.svg',  cap: '👾 G1 角色圖卡：外星敵機 25% 公平出怪' }
     ],
     quiz: {
       q: '【G1 除錯題】原版敵機在三個「如果」各擲一次隨機 1~4，為什麼左邊怪物會特別多（42.2%）？',
@@ -433,8 +430,7 @@ const GAMES = [
       r1: '敵機分身公平四邊出生', r2: '每幀重新「面向主角」並前進追蹤', r3: '碰到子彈 或 碰到主角？', r4: '等 0 秒加分 / 扣血 → 刪分身'
     },
     cards: [
-      { lb: 5, src: './images/pack_a_g2_g4.svg',    cap: '🟦 第一階圖卡（G2 移動射擊・G3 滑鼠閃避・G4 限時金幣）' },
-      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+      { lb: 3, src: './images/pack_a_g2_g4.svg',    cap: '🟦 第一階圖卡（G2 移動射擊・G3 滑鼠閃避・G4 限時金幣）' }
     ],
     quiz: {
       q: '【G2 除錯題】從 G1 定點射擊升級成 G2 移動射擊時，敵機的「面向太空船」積木必須移到哪裡才會持續追著玩家跑？',
@@ -465,8 +461,7 @@ const GAMES = [
       r1: '分身產生：設私有 Speed (4~8)', r2: '公平四邊出生 → 鎖定當前玩家方向一次', r3: '高速直線飛行直到離開舞台？', r4: '閃避成功加 5 分 → 刪分身'
     },
     cards: [
-      { lb: 5, src: './images/pack_a_g2_g4.svg',    cap: '🟦 第一階圖卡（G2～G4 重點與私有 Speed 解析）' },
-      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+      { lb: 3, src: './images/pack_a_g2_g4.svg',    cap: '🟦 第一階圖卡（G2～G4 重點與私有 Speed 解析）' }
     ],
     quiz: {
       q: '【G3 除錯題】敵機的隨機速度變數「Speed（4~8）」為什麼一定要設為「僅適用當前角色」？',
@@ -497,8 +492,7 @@ const GAMES = [
       r1: '每隔 0.55 秒檢查場上 < 12 枚', r2: '隨機找距離玩家 > 85 的位置顯示金幣', r3: '被主角碰到了嗎？', r4: '金幣 +1、播音效 → 刪分身'
     },
     cards: [
-      { lb: 5, src: './images/pack_a_g2_g4.svg',    cap: '🟦 第一階圖卡（G4 30 秒金幣倒數與上限保護）' },
-      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+      { lb: 3, src: './images/pack_a_g2_g4.svg',    cap: '🟦 第一階圖卡（G4 30 秒金幣倒數與上限保護）' }
     ],
     quiz: {
       q: '【G4 除錯題】為了避免金幣「直接出生在玩家身上白白撿到」，生成金幣座標時應該加上哪個條件檢查？',
@@ -528,8 +522,7 @@ const GAMES = [
       r1: '每 1.65 秒於距離 > 110 處生分身', r2: '半透明虛線預警 1 秒（期間無傷害！）', r3: '預警結束後持續追蹤，撞到玩家？', r4: '廣播玩家受傷 → 刪分身'
     },
     cards: [
-      { lb: 6, src: './images/pack_b_g5_g7.svg',    cap: '🟧 第二階圖卡（G5 預警追擊・G6 高空墜牆・G7 方塊飛鳥）' },
-      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+      { lb: 4, src: './images/pack_b_g5_g7.svg',    cap: '🟧 第二階圖卡（G5 預警追擊・G6 高空墜牆・G7 方塊飛鳥）' }
     ],
     quiz: {
       q: '【G5 除錯題】敵人剛出生在畫面隨機位置時，如何讓玩家看得見即將出現怪物又不會被莫名秒殺？',
@@ -560,8 +553,7 @@ const GAMES = [
       r1: '定時於頂端隨機 x 產生長條牆', r2: '每幀 y 座標依動態速度往下掉', r3: '掉出底部 (y < -175) 了嗎？', r4: '閃避成功加 10 分 → 刪分身'
     },
     cards: [
-      { lb: 6, src: './images/pack_b_g5_g7.svg',    cap: '🟧 第二階圖卡（G6 高空落牆與 y 座標回收）' },
-      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+      { lb: 4, src: './images/pack_b_g5_g7.svg',    cap: '🟧 第二階圖卡（G6 高空落牆與 y 座標回收）' }
     ],
     quiz: {
       q: '【G6 除錯題】高空墜牆掉到畫面最下方（y < -175）之後，為什麼一定要執行「刪除此分身」？',
@@ -592,8 +584,7 @@ const GAMES = [
       r1: '每 1.55 秒右側生成上下雙水管', r2: '每幀 x 座標向左移動 -3.2', r3: '水管越過主角 x 座標？', r4: '過管 +1 分 → 出左界刪分身'
     },
     cards: [
-      { lb: 6, src: './images/pack_b_g5_g7.svg',    cap: '🟧 第二階圖卡（G7 重力 yVel 與防作弊解析）' },
-      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+      { lb: 4, src: './images/pack_b_g5_g7.svg',    cap: '🟧 第二階圖卡（G7 重力 yVel 與防作弊解析）' }
     ],
     quiz: {
       q: '【G7 除錯題】在 Flappy Box 中，按下空白鍵設好向上速度後，為什麼要加「等待直到〈不成立 空白鍵被按下？〉」？',
@@ -623,8 +614,7 @@ const GAMES = [
       r1: '安全間距 (≥0.85s) 右側生成牆壁', r2: '貼著地板高速向左奔馳', r3: '撞到主角 或 越過左邊界？', r4: '撞到扣心 / 越過加 10 分刪分身'
     },
     cards: [
-      { lb: 7, src: './images/pack_c_g8_g10.svg',   cap: '🟪 第三階圖卡（G8 不更新畫面貼地修正神技）' },
-      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+      { lb: 5, src: './images/pack_c_g8_g10.svg',   cap: '🟪 第三階圖卡（G8 不更新畫面貼地修正神技）' }
     ],
     quiz: {
       q: '【G8 除錯題】無盡跑酷的粉紅自訂積木「貼地修正」為什麼一定要勾選「執行完畢再更新畫面（Run without screen refresh）」？',
@@ -654,8 +644,7 @@ const GAMES = [
       r1: '每 0.28~0.46 秒頂端隨機 x 產生', r2: '亮起紅點預告 0.35 秒 → 高速垂直墜落', r3: '砸中玩家 還是 安全插進地板？', r4: '扣血 / 躲過加 5 分 → 刪分身'
     },
     cards: [
-      { lb: 7, src: './images/pack_c_g8_g10.svg',   cap: '🟪 第三階圖卡（G9 鎖定邊界與落點紅點預告）' },
-      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+      { lb: 5, src: './images/pack_c_g8_g10.svg',   cap: '🟪 第三階圖卡（G9 鎖定邊界與落點紅點預告）' }
     ],
     quiz: {
       q: '【G9 除錯題】在《尖刺閃避》原版中，如果不限制玩家的左右 x 座標範圍，會出現什麼嚴重作弊漏洞？',
@@ -685,8 +674,7 @@ const GAMES = [
       r1: '兩條生成軌平行運作（協調節奏）', r2: '飛牆從左右兩側掃過 ∥ 尖刺紅點預告墜落', r3: '安全閃過 還是 擊中主角？', r4: '閃過加分 / 擊中扣心 → 刪分身'
     },
     cards: [
-      { lb: 7, src: './images/pack_c_g8_g10.svg',   cap: '🟪 第三階圖卡（G10 牆刺終極合體架構）' },
-      { lb: 1, src: './images/infographic_g2_10.jpg', cap: '📊 G2～G10 九大經典街機總覽高解析海報' }
+      { lb: 5, src: './images/pack_c_g8_g10.svg',   cap: '🟪 第三階圖卡（G10 牆刺終極合體架構）' }
     ],
     quiz: {
       q: '【G10 終極題】Game 10《牆刺終極挑戰》之所以這麼好玩，主要是融合了前面哪兩關的機制再加上雙向飛牆？',
@@ -696,16 +684,14 @@ const GAMES = [
   }
 ];
 
-// 全螢幕燈箱 8 張完整圖庫
+// 全螢幕燈箱 6 張完整圖庫
 const ALL_LB = [
-  { src: './images/infographic_g1.png',    cap: '1 / 8｜📊 Game 1 簡易射擊完全攻略高解析海報' },
-  { src: './images/infographic_g2_10.png', cap: '2 / 8｜📊 Game 2～Game 10 九大街機總覽高解析海報' },
-  { src: './images/card_g1_player.svg',    cap: '3 / 8｜🛸 G1 角色圖卡：太空船雙軌瞄準與 3 顆心無敵' },
-  { src: './images/card_g1_bullet.svg',    cap: '4 / 8｜⚡ G1 角色圖卡：雷射子彈本尊隱藏與等 0 秒神技' },
-  { src: './images/card_g1_enemy.svg',     cap: '5 / 8｜👾 G1 角色圖卡：外星敵機公平四邊 25% 出怪' },
-  { src: './images/pack_a_g2_g4.svg',      cap: '6 / 8｜🟦 第一階圖卡（G2 移動射擊・G3 滑鼠閃避・G4 限時金幣）' },
-  { src: './images/pack_b_g5_g7.svg',      cap: '7 / 8｜🟧 第二階圖卡（G5 敵人追擊・G6 高空墜牆・G7 方塊飛鳥）' },
-  { src: './images/pack_c_g8_g10.svg',     cap: '8 / 8｜🟪 第三階圖卡（G8 無盡跑酷・G9 尖刺閃避・G10 牆刺終極）' }
+  { src: './images/card_g1_player.svg',    cap: '1 / 6｜🛸 G1 角色圖卡：太空船雙軌瞄準與 3 顆心無敵' },
+  { src: './images/card_g1_bullet.svg',    cap: '2 / 6｜⚡ G1 角色圖卡：雷射子彈本尊隱藏與等 0 秒神技' },
+  { src: './images/card_g1_enemy.svg',     cap: '3 / 6｜👾 G1 角色圖卡：外星敵機公平四邊 25% 出怪' },
+  { src: './images/pack_a_g2_g4.svg',      cap: '4 / 6｜🟦 第一階圖卡（G2 移動射擊・G3 滑鼠閃避・G4 限時金幣）' },
+  { src: './images/pack_b_g5_g7.svg',      cap: '5 / 6｜🟧 第二階圖卡（G5 敵人追擊・G6 高空墜牆・G7 方塊飛鳥）' },
+  { src: './images/pack_c_g8_g10.svg',     cap: '6 / 6｜🟪 第三階圖卡（G8 無盡跑酷・G9 尖刺閃避・G10 牆刺終極）' }
 ];
 let lbIdx = 0;
 function openLightbox(i) { lbIdx = i; updLb(); document.getElementById('lightbox').classList.add('open'); }

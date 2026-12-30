@@ -1,8 +1,8 @@
-# `nkes_angel` 互動教學網頁與全站生態規則總索引（v4.0 全站模組化規則版）
+# `nkes_angel` 互動教學網頁與全站生態規則總索引（v4.1 無資訊圖表極簡互動版）
 
 本分類之設計與開發規則拆分為 **15 條單一職責的原子規則**，存放於 `.agents/rules/`（由 Antigravity 原生自動發現且**僅作用於 `nkes_angel/` 目錄**，不影響 `nkes_maker/`）。
 
-> 凡於任何新對話中提供 **Scratch 專案網址**、**`.sb3` 檔案**、**Scratch 積木／舞台截圖**、**Scratch 教學 YouTube 網址** 或 **文字講解／`.md` 文件**（加輸入 `1` 即免詢問一鍵啟動），一律依本 v4.0 全套 15 條規則自動建立單元資料夾、優化 `.sb3`、互動 `index.html`、資訊圖表 PNG，並完成全站首頁與生態模組串接後推送 GitHub Pages。
+> 凡於任何新對話中提供 **Scratch 專案網址**、**`.sb3` 檔案**、**Scratch 積木／舞台截圖**、**Scratch 教學 YouTube 網址** 或 **文字講解／`.md` 文件**（加輸入 `1` 即免詢問一鍵啟動），一律依本 v4.1 全套 15 條規則自動建立單元資料夾、優化 `.sb3`、互動 `index.html`（**嚴禁任何資訊圖表圖片、按鈕與分頁**），並完成全站首頁與生態模組串接後推送 GitHub Pages。
 
 ---
 
@@ -17,7 +17,7 @@
 | `[x]` | **05** | [05-drag-block-quest-3level.md](./.agents/rules/05-drag-block-quest-3level.md) | 拖曳積木三關任務燈箱（3 階提示／拖曳排序含地雷／WYSIWYG 即時舞台／嚴格鎖關） |
 | `[x]` | **06** | [06-svg-flowchart.md](./.agents/rules/06-svg-flowchart.md) | 純離線雙軌標準 SVG 程式流程圖（起點／處理／判斷／跨軌／結束符號） |
 | `[x]` | **07** | [07-flowchart-hover-bubble.md](./.agents/rules/07-flowchart-hover-bubble.md) | 流程圖節點滑鼠懸停（手機點擊）智慧定位泡泡，顯示對應 Scratch 3.0 彩色積木 |
-| `[x]` | **08** | [08-infographic-overview.md](./.agents/rules/08-infographic-overview.md) | 重點整理總覽資訊圖表（高解析 PNG 嵌入與一鍵下載） |
+| `[x]` | **08** | [08-infographic-overview.md](./.agents/rules/08-infographic-overview.md) | **v4.1 版面禁令 C**：嚴禁產出任何資訊圖表圖片，並禁止放置下載資訊圖表或總覽資訊圖表按鈕與分頁 |
 | `[x]` | **09** | [09-no-role-image-gallery.md](./.agents/rules/09-no-role-image-gallery.md) | 版面禁令 A：移除各單元下方「教學文件對應角色資訊圖片」區塊 |
 | `[x]` | **10** | [10-no-reference-links.md](./.agents/rules/10-no-reference-links.md) | 版面禁令 B：移除頁面底部「相關參考網頁與延伸學習資源」區塊 |
 | `[x]` | **11** | [11-admin-notes-tab.md](./.agents/rules/11-admin-notes-tab.md) | 加密管理員筆記頁籤（`admin-notes.js`：PBKDF2＋AES-256-GCM＋Closed Shadow DOM） |
@@ -54,9 +54,9 @@
 
 ## 三、建立新單元 6 步終極檢核表（建完必逐項打勾）
 
-1. **[來源重建]** 依規則 13 從網址／`.sb3`／截圖／YouTube／文字講解或 `.md` 產出合法優化版 `.sb3`（無 BOM UTF-8、0 嚴重地雷）與 2x 資訊圖表 PNG。
-2. **[網頁規範]** 建立 `nkes_angel/<slug>/index.html`，完整遵循規則 01～12 與 15，載入 `../../assets/frog-chicken-theme.css/js` 與 `../../assets/angel-v3-kit.css/js`。
+1. **[來源重建]** 依規則 13 從網址／`.sb3`／截圖／YouTube／文字講解或 `.md` 產出合法優化版 `.sb3`（無 BOM UTF-8、0 嚴重地雷），**不產出任何資訊圖表圖檔**。
+2. **[網頁規範]** 建立 `nkes_angel/<slug>/index.html`，完整遵循規則 01～12 與 15（**零資訊圖表按鈕與分頁**），載入 `../../assets/frog-chicken-theme.css/js` 與 `../../assets/angel-v3-kit.css/js`。
 3. **[分類首頁]** 更新 `nkes_angel/index.html`：於 `.grid` 新增 `<article class="card">` 並更新總項數與群組計數。
 4. **[生態同步]** 更新 `placement-passport.html`（`COURSE_CATALOG`）與 `class-heatmap.html`（`UNITS`）；若屬核心主題亦同步 `teacher-board.html`（`COURSES`）。
-5. **[自動驗收]** 以無頭 Edge 測試新單元與相關頁皆 **0 Console Error、0 斷鏈**，且用 `read_file` 目視檢查截圖與資訊圖表無破版。
+5. **[自動驗收]** 以無頭 Edge 測試新單元與相關頁皆 **0 Console Error、0 斷鏈、0 資訊圖表殘留**，且用 `read_file` 目視檢查實機截圖無破版。
 6. **[總站發布]** 執行 `D:\fo01king\antigravity\scripts\sync_web_to_github.ps1` 自動補上總站 `web/index.html` 卡片並推送至 GitHub Pages (`origin/main`)。

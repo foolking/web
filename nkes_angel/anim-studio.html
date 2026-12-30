@@ -928,16 +928,6 @@
 
     <section class="as-edu-sec">
       <div class="as-edu-head">
-        <h3>🖼️ 重點整理資訊圖片（4 表情 × 14 動作 × 3 景別總覽海報）</h3>
-        <a href="./assets/anim_studio_infographic.png" download style="font-size:0.8rem;background:#db2777;color:#fff;padding:5px 12px;border-radius:999px;text-decoration:none;font-weight:800;">⬇️ 下載高解析 PNG</a>
-      </div>
-      <div style="text-align:center;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px;">
-        <img src="./assets/anim_studio_infographic.png" alt="角色動畫互動網頁生成器總覽資訊圖表" id="asInfoImg" style="max-width:100%;border-radius:8px;cursor:zoom-in;" />
-      </div>
-    </section>
-
-    <section class="as-edu-sec">
-      <div class="as-edu-head">
         <h3>🧩 對應角色表情與影視分鏡圖解卡（點擊立即在舞台預演）</h3>
       </div>
       <div class="as-role-grid" id="asRoleCards"></div>
@@ -971,14 +961,6 @@
       </div>
     </section>
   </main>
-</div>
-
-<div class="as-lb" id="asLb" role="dialog" aria-modal="true">
-  <img src="./assets/anim_studio_infographic.png" alt="角色動畫重點資訊圖表放大預覽" />
-  <div style="margin-top:12px;display:flex;gap:10px;">
-    <a href="./assets/anim_studio_infographic.png" download style="background:#db2777;color:#fff;padding:7px 16px;border-radius:999px;text-decoration:none;font-weight:800;">⬇️ 下載 PNG</a>
-    <button id="asLbClose" style="background:#fff;color:#0f172a;padding:7px 16px;border-radius:999px;border:none;font-weight:800;cursor:pointer;">✕ 關閉 (Esc)</button>
-  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -2764,13 +2746,6 @@ function buildExportedHTML() {
   @media(max-width:720px){.sheet{grid-template-columns:repeat(2,1fr);}}
   footer{text-align:center;color:var(--muted);font-size:.8rem;padding:12px;}
 </style>
-<!-- FROG-CHICKEN-THEME-START -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/frog-chicken-theme.css">
-<script defer src="../assets/frog-chicken-theme.js"></script>
-<!-- FROG-CHICKEN-THEME-END -->
 </head>
 <body>
 <header><div class="hi">
@@ -3118,7 +3093,7 @@ requestAnimationFrame(mainLoop);
     { id: 'q_expr', icon: '😆', title: '任務 1：切換角色情緒表情', desc: '在左側或下方圖卡切換大笑、哭哭或生氣，觀察五官與情緒粒子變化！' },
     { id: 'q_act', icon: '⚡', title: '任務 2：施展基礎動作或閃身步', desc: '切換走路、跳躍或任一招閃身步，觀察預備動作與殘影效果！' },
     { id: 'q_shot', icon: '🎥', title: '任務 3：切換三大分鏡景別', desc: '點擊「中景 / 近景 / 特寫」任一景別卡，體驗鏡頭跟拍情緒張力！' },
-    { id: 'q_info', icon: '🖼️', title: '任務 4：研讀重點整理資訊海報', desc: '點擊下方總覽資訊圖表放大檢視動畫 12 原則與分鏡法則！' }
+    { id: 'q_info', icon: '🔀', title: '任務 4：研讀雙軌程式流程圖', desc: '點擊或查看下方雙軌 SVG 流程圖，認識 60fps 骨架插值與分鏡流程！' }
   ];
   const done = new Set();
   function renderQ() {
@@ -3243,13 +3218,8 @@ requestAnimationFrame(mainLoop);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }));
-
-  // 4. 燈箱
-  const lb = document.getElementById('asLb');
-  document.getElementById('asInfoImg').addEventListener('click', () => { lb.classList.add('open'); unlock('q_info'); });
-  document.getElementById('asLbClose').addEventListener('click', () => lb.classList.remove('open'));
-  lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  // 4. 雙軌流程圖研讀解鎖
+  document.getElementById('asFlowHost')?.addEventListener('click', () => unlock('q_info'));
 })();
 </script>
 </body>

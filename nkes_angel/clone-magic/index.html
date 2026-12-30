@@ -419,23 +419,6 @@
     
   </section>
 
-  <!-- Overview Infographic Section -->
-  <section id="infoSection" style="display:none;">
-    <div class="unit-head">
-      <div>
-        <h2>🖼️ 《clone》九大分身粒子特效優化與數學物理總覽資訊圖表</h2>
-        <p>一張圖濃縮 9 個角色的原版地雷、優化關鍵、核心數學物理公式與「分身特效五大心法」！點擊圖片可放大檢視。</p>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <a class="btn green" href="./clone_infographic.png" download>⬇️ 下載高解析 PNG</a>
-        <a class="btn" href="./clone_optimized.sb3" download>📦 下載優化版 .sb3</a>
-      </div>
-    </div>
-    <div class="info-card">
-      <img src="./clone_infographic.png" alt="clone 九大分身粒子特效總覽資訊圖表" id="overviewInfoImg">
-    </div>
-  </section>
-
   <!-- Quiz Section -->
   <section id="quizSection" style="display:none;">
     <div class="score-bar">
@@ -467,7 +450,7 @@
 </div>
 
 <footer>
-  《clone》Scratch 3.0 九大分身粒子特效互動教室・收錄原始 Google 文件 44 張角色資訊圖＋總覽資訊圖表＋優化版 .sb3・純前端離線可用
+  《clone》Scratch 3.0 九大分身粒子特效互動教室・收錄原始 Google 文件 44 張角色資訊圖＋優化版 .sb3・純前端離線可用
 </footer>
 
 <script>
@@ -766,11 +749,6 @@ UNITS.forEach((u, i) => {
   b.addEventListener('click', () => selectUnit(i));
   navTabs.appendChild(b);
 });
-const infoBtn = document.createElement('button');
-infoBtn.className = 'tab-btn'; infoBtn.dataset.nav = 'info';
-infoBtn.innerHTML = '🖼️ 總覽資訊圖表';
-infoBtn.addEventListener('click', () => selectSpecial('info'));
-navTabs.appendChild(infoBtn);
 
 const quizBtn = document.createElement('button');
 quizBtn.className = 'tab-btn'; quizBtn.dataset.nav = 'quiz';
@@ -786,7 +764,6 @@ function selectSpecial(mode) {
   viewMode = mode;
   updateNavActive(mode);
   document.getElementById('unitWorkspace').style.display = 'none';
-  document.getElementById('infoSection').style.display = mode === 'info' ? 'block' : 'none';
   document.getElementById('quizSection').style.display = mode === 'quiz' ? 'block' : 'none';
 }
 
@@ -796,7 +773,6 @@ function selectUnit(idx) {
   const u = UNITS[idx];
   updateNavActive(u.id);
   document.getElementById('unitWorkspace').style.display = 'block';
-  document.getElementById('infoSection').style.display = 'none';
   document.getElementById('quizSection').style.display = 'none';
 
   const badge = document.getElementById('uBadge');
@@ -1171,7 +1147,6 @@ document.getElementById('lbPrev').addEventListener('click', () => { lbIdx = (lbI
 document.getElementById('lbNext').addEventListener('click', () => { lbIdx = (lbIdx + 1) % lbList.length; updateLightbox(); });
 document.getElementById('lbClose').addEventListener('click', () => document.getElementById('lightbox').classList.remove('open'));
 document.getElementById('lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') document.getElementById('lightbox').classList.remove('open'); });
-document.getElementById('overviewInfoImg').addEventListener('click', () => openLightbox([{ src: './clone_infographic.png', cap: '《clone》九大分身粒子特效總覽資訊圖表' }], 0));
 
 // Code toggle & quality toggle
 document.querySelectorAll('#codeSeg button').forEach(btn => {

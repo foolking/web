@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🫧 國小生 Scratch 泡泡排序法互動教室（含資訊圖表與優化 .sb3）</title>
-<meta name="description" content="綜合分析 6 支國內外 Scratch 氣泡排序教學影片！專為國小生打造的泡泡排序互動實驗室、三杯水交換動畫、Scratch 雙優化積木對照、新手 3 大地雷除錯、整理資訊圖表與優化版 .sb3 免費下載。">
+<title>🫧 國小生 Scratch 泡泡排序法互動教室（含互動模擬與優化 .sb3）</title>
+<meta name="description" content="綜合分析 6 支國內外 Scratch 氣泡排序教學影片！專為國小生打造的泡泡排序互動實驗室、三杯水交換動畫、Scratch 雙優化積木對照、新手 3 大地雷除錯與優化版 .sb3 免費下載。">
 <style>
   :root {
     --bg: #fffaf0;
@@ -906,7 +906,6 @@
     <button class="nav-tab" data-tab="blocks">🧱 Scratch 積木對照</button>
     <button class="nav-tab" data-tab="flowref">🔀 程式流程圖</button>
     <button class="nav-tab" data-tab="bugs">⚠️ 新手 3 大地雷</button>
-    <button class="nav-tab" data-tab="infographic">📊 整理後資訊圖表</button>
     <button class="nav-tab" data-tab="videos">🎬 6 支影片分析＋測驗</button>
   </div>
 </nav>
@@ -1175,120 +1174,6 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 5: 整理後資訊圖表 ==================== -->
-  <section id="tab-infographic" class="tab-panel">
-    <div class="card">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
-        <div>
-          <h2 style="margin:0;">📊 整理後資訊圖表：國小生 Scratch 泡泡排序法完全攻略</h2>
-          <p class="sub-note" style="margin:4px 0 0;">點擊圖片可全螢幕放大投影教學，亦可免費下載 PNG / JPG 高解析海報檔！</p>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <a class="btn blue" href="./bubble_sort_infographic.png" download>⬇️ 下載高畫質 PNG</a>
-          <a class="btn" href="./bubble_sort_infographic.jpg" download>⬇️ 下載輕量 JPG</a>
-          <button class="btn orange" onclick="openLightbox()">🔍 全螢幕放大</button>
-        </div>
-      </div>
-
-      <div class="info-img-frame" onclick="openLightbox()" title="點擊全螢幕放大檢視">
-        <img src="./bubble_sort_infographic.jpg" alt="國小生 Scratch 泡泡排序法完全攻略資訊圖表" id="mainInfoImg">
-      </div>
-    </div>
-
-    <!-- 整理後的結構化 SVG 演算法流程圖 + 三階段比較表 -->
-    <div class="card">
-      <h2>🗺️ 泡泡排序法演算法決策流程圖（向量清晰版，適合列印學習單）</h2>
-      <svg viewBox="0 0 920 300" style="width:100%;height:auto;background:#ffffff;border:1.5px solid #bae6fd;border-radius:16px;">
-        <defs>
-          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
-          </marker>
-          <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
-          </marker>
-        </defs>
-        <!-- Step 1 -->
-        <rect x="20" y="34" width="150" height="66" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
-        <text x="95" y="62" text-anchor="middle" font-size="13" font-weight="900" fill="#0369a1">① 開始新一輪</text>
-        <text x="95" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">本輪有交換嗎 = 0</text>
-        <line x1="170" y1="67" x2="210" y2="67" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr)"/>
-        <!-- Step 2 -->
-        <rect x="215" y="34" width="175" height="66" rx="14" fill="#fff7ed" stroke="#f97316" stroke-width="2.5"/>
-        <text x="302" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#c2410c">② 相鄰兩兩比較</text>
-        <text x="302" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">第 i 項 &gt; 第 i+1 項嗎？</text>
-        <line x1="390" y1="67" x2="438" y2="67" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr)"/>
-        <text x="414" y="58" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">是！</text>
-        <!-- Step 3 -->
-        <rect x="444" y="28" width="195" height="78" rx="14" fill="#fef2f2" stroke="#ef4444" stroke-width="2.5"/>
-        <text x="541" y="54" text-anchor="middle" font-size="13" font-weight="900" fill="#b91c1c">③ 三杯水交換兩項</text>
-        <text x="541" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">用「暫存杯」互換位置</text>
-        <text x="541" y="93" text-anchor="middle" font-size="11" font-weight="800" fill="#15803d">本輪有交換嗎 = 1</text>
-        <line x1="639" y1="67" x2="682" y2="67" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr)"/>
-        <!-- Step 4 -->
-        <rect x="688" y="34" width="208" height="66" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
-        <text x="792" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#6d28d9">④ 走完「未排好數量-1」</text>
-        <text x="792" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">最大數冒泡鎖定，數量減 1</text>
-
-        <!-- Bypass arrow for "否" -->
-        <path d="M 302 100 L 302 132 L 755 132 L 755 104" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr)"/>
-        <text x="520" y="125" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">否（順序已對，不交換直接看下一組）</text>
-
-        <!-- Check Early Stop -->
-        <line x1="792" y1="100" x2="792" y2="178" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr)"/>
-        <rect x="646" y="184" width="250" height="74" rx="14" fill="#fefce8" stroke="#eab308" stroke-width="2.5"/>
-        <text x="771" y="212" text-anchor="middle" font-size="13" font-weight="900" fill="#a16207">⑤ 檢查提早收工條件</text>
-        <text x="771" y="233" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">本輪有交換嗎 = 0 或 未排好 &lt; 2？</text>
-
-        <!-- Done box -->
-        <line x1="646" y1="221" x2="515" y2="221" stroke="#16a34a" stroke-width="3" marker-end="url(#arrG)"/>
-        <text x="582" y="211" text-anchor="middle" font-size="12" font-weight="900" fill="#15803d">是！提前收工</text>
-        <rect x="295" y="188" width="214" height="66" rx="33" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
-        <text x="402" y="217" text-anchor="middle" font-size="14" font-weight="900" fill="#15803d">🎉 全部排序完成！</text>
-        <text x="402" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">所有長條由小到大變綠鎖定</text>
-
-        <!-- Loop back -->
-        <path d="M 771 258 L 771 282 L 95 282 L 95 104" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr)"/>
-        <text x="195" y="274" text-anchor="middle" font-size="11" font-weight="900" fill="#0369a1">否 → 回到 ① 進行下一輪</text>
-      </svg>
-
-      <h3>📋 國小生泡泡排序 3 階段版本比較總表（以 10 個數字為例）</h3>
-      <table class="cmp-tbl">
-        <thead>
-          <tr>
-            <th>演算法版本</th>
-            <th>內層比較次數</th>
-            <th>最多比較次數 (10 數)</th>
-            <th>幾乎排好時比較次數</th>
-            <th>適合學習階段</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><b>🐢 基礎雙迴圈版</b></td>
-            <td>固定 <code>長度 - 1</code></td>
-            <td>90 次</td>
-            <td>90 次（不會提早停）</td>
-            <td>初學理解「兩兩比較」</td>
-          </tr>
-          <tr>
-            <td><b>⚡ 優化 ① 尾端縮減版</b></td>
-            <td>遞減 <code>未排好數量 - 1</code></td>
-            <td><b>45 次（省 50%！）</b></td>
-            <td>45 次</td>
-            <td>理解「最大數已鎖定」</td>
-          </tr>
-          <tr>
-            <td><b>🚀 雙優化黃金版（.sb3 採用）</b></td>
-            <td>遞減 ＋ <code>本輪有交換嗎 = 0</code> 早停</td>
-            <td><b>45 次</b></td>
-            <td><b>最少僅 9 次！</b></td>
-            <td>完整演算法思維與實戰優化</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
   <!-- ==================== TAB 6: 6 支參考影片分析＋闖關測驗 ==================== -->
   <section id="tab-videos" class="tab-panel">
     <div class="card">
@@ -1477,11 +1362,6 @@
   🫧 國小生 Scratch 泡泡排序法互動教室 ｜ 支援電腦・平板・手機離線操作 ｜ fo01king 教學小站（nkes_angel）
 </footer>
 
-<!-- 全螢幕燈箱 -->
-<div class="lightbox" id="lightbox" onclick="closeLightbox()">
-  <img src="./bubble_sort_infographic.png" alt="國小生 Scratch 泡泡排序法完全攻略資訊圖表放大圖">
-</div>
-
 <script>
 // ==================== 頁籤切換 ====================
 function switchTab(name) {
@@ -1493,8 +1373,8 @@ document.querySelectorAll('.nav-tab').forEach(btn => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 });
 
-function openLightbox() { document.getElementById('lightbox').classList.add('open'); }
-function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+function openLightbox() {}
+function closeLightbox() {}
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 
 // ==================== Web Audio API 清脆泡泡音效 ====================
