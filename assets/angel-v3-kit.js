@@ -1381,6 +1381,74 @@
         orderMsg: '🔀 電影轉場黃金順序：淡入全黑 → 全黑換景 → 淡出隱藏！',
         clearTitle: '🏆 三關全破！世界地圖 × 電影過場引擎大師！', clearSub: '3×3 環狀座標、防鬼打牆對側傳送與兩段電影轉場全數征服！'
       }
+    ],
+
+    'crosswalk-camera': [
+      {
+        shortName: '第 1 關：虛擬攝影機公式', simType: 'camera',
+        title: '第 1 關：打造「虛擬攝影機接收器」核心公式',
+        desc: '在 Scratch 中沒有內建攝影機積木，但只要讓每個角色都用私有變數「世界X/Y」扣掉全域變數「鏡頭X/Y」，再乘上縮放比例，全場物件就會一起推近與橫搖！小心別把減號寫成加號喔！',
+        hat: '當 🏴 綠旗被點擊（重複無限次執行運鏡接收器）',
+        hints: [
+          '💡 提示 1：超大背景放大到 250% 會被 Scratch 鎖死尺寸，記得先切換「突破點」小造型再設定尺寸喔！',
+          '💡 提示 2：攝影機往右移 (+X) 時，畫面上的景物要往左移動，所以一定要用「世界X - 鏡頭X」（減號），不能用加號！',
+          '💡 提示 3：正確順序：① 切換「突破點」並設尺寸為 基礎大小 × (縮放比例 ÷ 100) → ② 切回原造型 → ③ 定位到 (世界X - 鏡頭X) × (縮放比例 ÷ 100) + 震動X。'
+        ],
+        blocks: [
+          { id: 'b1', cat: 'looks',    html: '切換造型為 <span class="av3-pill">突破點</span> → 尺寸設為 <span class="av3-pill">基礎大小 × (縮放比例 ÷ 100)</span> %' },
+          { id: 'b2', cat: 'looks',    html: '切換造型為 <span class="av3-pill">異次元斑馬線</span>（突破縮放上限！）' },
+          { id: 'b3', cat: 'motion',   html: '定位到 x:<span class="av3-pill">(世界X - 鏡頭X) × (縮放比例 ÷ 100) + 震動X</span> y:<span class="av3-pill">同理</span>' },
+          { id: 'bt', cat: 'motion',   html: '定位到 x:<span class="av3-pill">(世界X + 鏡頭X) × (縮放比例 ÷ 100)</span> <span class="av3-trap-tag">運鏡方向相反</span>', trap: true }
+        ],
+        targetOrder: ['b1', 'b2', 'b3'],
+        trapMsg: '⚠️ 原版地雷重現！寫成「世界X + 鏡頭X」會讓鏡頭往右移時景物也往右衝，整個橫搖方向顛倒穿幫！請改回減號「世界X - 鏡頭X」。',
+        orderMsg: '🔀 順序不對喔！必須先用「突破點」設定好超大尺寸 → 切回「異次元斑馬線」造型 → 最後才精準定位！',
+        clearTitle: '🎉 第 1 關通關！虛擬攝影機投影公式完美運作！', clearSub: '已解鎖第 2 關「阻尼鏡頭震動引擎」！'
+      },
+      {
+        shortName: '第 2 關：阻尼震動引擎', simType: 'camera',
+        title: '第 2 關：製作自然衰減的「鏡頭震動」特效',
+        desc: '輪胎怪獸衝過來時，只要把「震動強度」設為 25，畫面就要劇烈搖晃並自然減弱停下！請拼出正確的「門檻判斷 → 隨機偏移 → 乘以 0.85 衰減 → 否則歸零」結構！',
+        hat: '當 🏴 綠旗被點擊（導演角色：獨立震動迴圈）',
+        hints: [
+          '💡 提示 1：先用「如果 <震動強度 > 0.5> 那麼...否則」設下停振門檻，才不會永遠微微抖個不停！',
+          '💡 提示 2：每次隨機取數 (-震動強度 到 震動強度) 之後，一定要把震動強度乘以 0.85 才會自然平靜下來！',
+          '💡 提示 3：正確順序：① 如果 震動強度 > 0.5 → ② 震動X/Y 設為隨機 (-震動強度 到 震動強度) → ③ 震動強度 設為 震動強度 × 0.85 → ④ 否則 震動X 與 震動Y 設為 0。'
+        ],
+        blocks: [
+          { id: 'b1', cat: 'control',  html: '如果 <span class="av3-pill">震動強度 &gt; 0.5</span> 那麼' },
+          { id: 'b2', cat: 'var',      html: '震動X / 震動Y 設為 <span class="av3-pill">隨機取數 (-震動強度) 到 (震動強度)</span>' },
+          { id: 'b3', cat: 'var',      html: '將 <span class="av3-pill">震動強度</span> 設為 <span class="av3-pill">震動強度 × 0.85</span>（阻尼衰減）' },
+          { id: 'b4', cat: 'var',      html: '否則：將 <span class="av3-pill">震動X</span> 與 <span class="av3-pill">震動Y</span> 精準歸零設為 <span class="av3-pill">0</span>' },
+          { id: 'bt', cat: 'var',      html: '不衰減一直維持 <span class="av3-pill">震動強度 = 25</span> <span class="av3-trap-tag">畫面永久狂晃</span>', trap: true }
+        ],
+        targetOrder: ['b1', 'b2', 'b3', 'b4'],
+        trapMsg: '😵 頭暈啦！忘記把震動強度乘以 0.85 衰減，畫面會永遠以 25 級強震晃到天荒地老！請換成阻尼衰減積木。',
+        orderMsg: '🔀 順序有誤！請先判斷「震動強度 > 0.5」→ 產生隨機震動X/Y → 強度 × 0.85 衰減 → 最後在「否則」分支歸零！',
+        clearTitle: '🎉 第 2 關通關！電影級阻尼鏡頭震動誕生！', clearSub: '已解鎖第 3 關「導演 4 鏡時間軸與緩動追蹤」！'
+      },
+      {
+        shortName: '第 3 關：導演分鏡與追蹤', simType: 'camera',
+        title: '第 3 關：導演分鏡接力 ＋ 緩動跟拍飛出手機',
+        desc: '最後一關！請讓導演在開拍前先「重置全部」歸位，接著觸發鏡 3 輪胎逼近＋震動，最後在鏡 4 廣播「手機飛出去」並用電影緩動公式緊盯手機的世界座標！',
+        hat: '當 🏴 綠旗被點擊（導演分鏡總控時間軸）',
+        hints: [
+          '💡 提示 1：開拍第一步一定要先「廣播 [重置全部] 並等待」，確保主角、手機、輪胎和鏡頭全部回到原點！',
+          '💡 提示 2：鏡 4 追蹤手機時，用緩動公式「鏡頭X 改變 ([世界X] 項目 ([手機]) - 鏡頭X) ÷ 5」會比生硬瞬移更有電影感！',
+          '💡 提示 3：正確順序：① 廣播 [重置全部] 並等待 → ② 鏡 3：廣播 [輪胎出現並逼近] 並設 震動強度=25 → ③ 鏡 4：廣播 [手機飛出去] 且 縮放比例=120 → ④ 重複 60 次用緩動公式追蹤手機世界座標。'
+        ],
+        blocks: [
+          { id: 'b1', cat: 'event',    html: '廣播訊息 <span class="av3-pill">重置全部</span> 並等待（全角色徹底初始化）' },
+          { id: 'b2', cat: 'event',    html: '鏡 3：廣播 <span class="av3-pill">輪胎出現並逼近</span> ＋ 設 <span class="av3-pill">震動強度 = 25</span>' },
+          { id: 'b3', cat: 'event',    html: '鏡 4：廣播 <span class="av3-pill">手機飛出去</span> ＋ <span class="av3-pill">縮放比例 = 120</span>' },
+          { id: 'b4', cat: 'var',      html: '重複 60 次：鏡頭X/Y 改變 <span class="av3-pill">([世界X/Y] 項目 ([手機]) - 鏡頭) ÷ 5</span>' },
+          { id: 'bt', cat: 'motion',   html: '不廣播直接讓導演移動 <span class="av3-pill">x 座標</span> <span class="av3-trap-tag">角色沒連動</span>', trap: true }
+        ],
+        targetOrder: ['b1', 'b2', 'b3', 'b4'],
+        trapMsg: '💥 導演本身是隱藏角色，直接改導演的 x 座標不會影響鏡頭！必須透過全域變數「鏡頭X / 鏡頭Y」與廣播指揮全場！',
+        orderMsg: '🔀 分鏡時間軸亂掉囉！請依序：重置全部 → 鏡 3 輪胎逼近與震動 → 鏡 4 手機飛出去 → 重複 60 次緩動追蹤手機！',
+        clearTitle: '🏆 三關全破！異次元斑馬線金獎大導演！', clearSub: '世界座標、阻尼震動與電影緩動跟拍全部完美精通！'
+      }
     ]
   };
 

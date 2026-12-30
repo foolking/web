@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《低頭族的異次元斑馬線》Scratch 虛擬攝影機與運鏡互動教室</title>
+<meta name="description" content="國小高年級與創客社團專用！透過誇張的交通安全 4 大電影分鏡，親手操作世界座標公式、虛擬攝影機縮放橫搖、阻尼震動衰減與緩動跟拍，附優化版 .sb3、總覽資訊圖表與三關拖曳積木任務。">
+<link rel="stylesheet" href="../../assets/frog-chicken-theme.css">
+<link rel="stylesheet" href="../../assets/angel-v3-kit.css">
+<style>
+  :root {
+    --bg: #FDF7E1;
+    --card: #FFFFFF;
+    --ink: #1E293B;
+    --muted: #475569;
+    --border: #CBD5E1;
+    --accent: #2563EB;
+    --gold: #F59E0B;
+    --teal: #0D9488;
+    --red: #DC2626;
+    --purple: #7C3AED;
+    --radius: 18px;
+    --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    --sc-motion: #4C97FF;
+    --sc-looks: #9966FF;
+    --sc-event: #FFBF00;
+    --sc-control: #FFAB19;
+    --sc-sensing: #5CB1D6;
+    --sc-operator: #59C059;
+    --sc-var: #FF8C1A;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.6;
+  }
+
+  /* 規則 03：極簡中心焦點頁首（只保留蛙雞 IP 與置中 h1） */
+  header {
+    text-align: center;
+    padding: 20px 18px 18px;
+  }
+  header h1 {
+    margin: 8px auto 0;
+    max-width: 1120px;
+    font-size: clamp(1.28rem, 2.35vw, 1.82rem);
+    font-weight: 900;
+    color: #1E293B;
+    line-height: 1.28;
+  }
+
+  /* 規則 03：XP 進度條與工具列置於 header 下方容器 */
+  .av3-xp-carrier {
+    max-width: 1220px; margin: 10px auto 0; padding: 0 16px;
+  }
+  .xp-shell {
+    background: #FFFFFF; border: 2px solid #1E293B; border-radius: 16px;
+    padding: 12px 16px; box-shadow: 4px 4px 0 #1E293B;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .xp-left { flex: 1; min-width: 260px; }
+  .xp-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem; font-weight: 900; margin-bottom: 6px; color: #1E293B; }
+  .xp-track { height: 11px; background: #E2E8F0; border-radius: 999px; overflow: hidden; border: 1.5px solid #94A3B8; }
+  .xp-fill { height: 100%; width: 12%; background: linear-gradient(90deg, #F59E0B, #0D9488, #2563EB); border-radius: 999px; transition: width .35s ease; }
+  .xp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .xp-chip {
+    border: 1.5px solid #CBD5E1; background: #F8FAFC; color: #475569;
+    padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .xp-chip.lit { background: #DCFCE7; border-color: #16A34A; color: #166534; }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .act-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 900;
+    text-decoration: none; border: 2px solid #1E293B; cursor: pointer; font-family: inherit;
+    background: #FFD35E; color: #1E293B; box-shadow: 2px 2px 0 #1E293B; transition: transform .12s;
+  }
+  .act-link:hover { transform: translateY(-1px); }
+  .act-link.secondary { background: #FFFFFF; color: #1E293B; }
+  .act-link.blue { background: #DBEAFE; color: #1E3A8A; }
+
+  /* 導覽分頁 */
+  .nav-shell {
+    position: sticky; top: 0; z-index: 30; margin-top: 12px;
+    background: rgba(253, 247, 225, 0.94); backdrop-filter: blur(8px);
+    border-top: 1.5px solid #E2E8F0; border-bottom: 2px solid #1E293B; padding: 9px 16px;
+  }
+  .nav-inner {
+    max-width: 1220px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  }
+  .tab-btn {
+    border: 2px solid #1E293B; background: #FFFFFF; color: #1E293B;
+    padding: 8px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 900;
+    cursor: pointer; font-family: inherit; transition: all .14s;
+  }
+  .tab-btn:hover { background: #FEF3C7; }
+  .tab-btn.active { background: #2563EB; color: #FFFFFF; box-shadow: 3px 3px 0 #1E293B; }
+
+  main { max-width: 1220px; margin: 18px auto 54px; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* 主實驗室雙欄 */
+  .lab-grid { display: grid; grid-template-columns: minmax(320px, 540px) 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 960px) { .lab-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: #FFFFFF; border: 2px solid #1E293B; border-radius: var(--radius);
+    box-shadow: 5px 5px 0 #1E293B; overflow: hidden; margin-bottom: 16px;
+  }
+  .card-bar {
+    padding: 11px 16px; border-bottom: 2px solid #E2E8F0; background: #F8FAFC;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    font-weight: 900; font-size: 0.94rem; color: #0F172A;
+  }
+  .card-pad { padding: 15px 16px; }
+
+  /* 480x360 舞台 */
+  .stage-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    border-radius: 12px; border: 2.5px solid #1E293B; overflow: hidden;
+    background: #0F172A; user-select: none; touch-action: none;
+  }
+  .stage-wrap canvas { width: 100%; height: 100%; display: block; }
+
+  .mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 11px;
+  }
+  .mode-btn {
+    border: 2px solid #CBD5E1; background: #F8FAFC; color: #334155;
+    padding: 8px 10px; border-radius: 11px; font-size: 0.85rem; font-weight: 900;
+    cursor: pointer; font-family: inherit; transition: all .14s;
+  }
+  .mode-btn.bad.active { background: #FEF2F2; border-color: #DC2626; color: #991B1B; box-shadow: 0 0 0 3px rgba(220,38,38,0.16); }
+  .mode-btn.good.active { background: #ECFDF5; border-color: #16A34A; color: #166534; box-shadow: 0 0 0 3px rgba(22,163,74,0.16); }
+
+  .shot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 11px; }
+  .shot-btn {
+    border: 2px solid #CBD5E1; background: #FFFFFF; color: #1E293B;
+    padding: 8px 10px; border-radius: 11px; text-align: left;
+    cursor: pointer; font-family: inherit; transition: all .14s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .shot-btn:hover { border-color: #2563EB; background: #EFF6FF; }
+  .shot-btn.active { border-color: #2563EB; background: #DBEAFE; color: #1E3A8A; font-weight: 900; }
+  .kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 24px; height: 24px; padding: 0 6px; border-radius: 7px;
+    background: #1E293B; color: #FFD35E; font-size: 0.78rem; font-weight: 900; flex-shrink: 0;
+  }
+  .shot-btn span.lbl { font-size: 0.83rem; font-weight: 900; line-height: 1.25; }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .btn {
+    border: 2px solid #1E293B; background: #FFFFFF; color: #1E293B;
+    padding: 7px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 900;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { background: #F1F5F9; }
+  .btn.primary { background: #2563EB; color: #FFFFFF; }
+  .btn.warn { background: #FEF3C7; color: #92400E; }
+  .btn.danger { background: #FEE2E2; color: #991B1B; }
+
+  /* 舞台變數監控條 */
+  .hud-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .mon {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #EFF6FF; border: 1.5px solid #93C5FD; border-radius: 8px;
+    padding: 3px 6px 3px 9px; font-size: 0.78rem; font-weight: 900; color: #1E3A8A;
+  }
+  .mon span {
+    background: var(--sc-var); color: #FFFFFF; padding: 1px 7px; border-radius: 5px;
+    font-family: Consolas, monospace; font-weight: 900; min-width: 38px; text-align: center;
+  }
+  .mon.blue span { background: var(--sc-motion); }
+  .mon.purple span { background: var(--sc-looks); }
+
+  /* 滑桿教具區 */
+  .slider-panel {
+    margin-top: 12px; background: #FFFBEB; border: 2px dashed #F59E0B; border-radius: 12px; padding: 11px 13px;
+  }
+  .slider-panel h4 { margin: 0 0 8px; font-size: 0.86rem; font-weight: 900; color: #92400E; }
+  .slider-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .slider-grid { grid-template-columns: 1fr; } }
+  .sl-item label { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 900; color: #1E293B; margin-bottom: 3px; }
+  .sl-item input[type=range] { width: 100%; accent-color: #2563EB; cursor: pointer; }
+
+  /* 除錯對照卡片 */
+  .formula-box {
+    background: #0F172A; color: #F8FAFC; border-radius: 13px; padding: 12px 14px;
+    border: 2px solid #38BDF8; margin-bottom: 12px;
+  }
+  .formula-box .fl { font-size: 0.76rem; font-weight: 900; color: #38BDF8; margin-bottom: 4px; }
+  .formula-box code { display: block; font-family: Consolas, "Noto Sans TC", monospace; font-size: 0.85rem; color: #FDE047; line-height: 1.65; }
+
+  .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .cmp-grid { grid-template-columns: 1fr; } }
+  .cmp-bad { background: #FEF2F2; border: 2px solid #DC2626; border-radius: 12px; padding: 11px 13px; }
+  .cmp-good { background: #ECFDF5; border: 2px solid #16A34A; border-radius: 12px; padding: 11px 13px; }
+  .cmp-bad h4 { margin: 0 0 5px; font-size: 0.88rem; color: #991B1B; font-weight: 900; }
+  .cmp-good h4 { margin: 0 0 5px; font-size: 0.88rem; color: #166534; font-weight: 900; }
+  .cmp-bad p, .cmp-good p { margin: 0; font-size: 0.83rem; color: #1E293B; font-weight: 700; }
+
+  /* Scratch 積木示意條 */
+  .sb-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .sb {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px;
+    padding: 6px 12px; border-radius: 9px; font-size: 0.82rem; font-weight: 800; color: #FFFFFF;
+    border-bottom: 3px solid rgba(0,0,0,0.22);
+  }
+  .sb.event { background: var(--sc-event); color: #1E293B; }
+  .sb.control { background: var(--sc-control); color: #1E293B; }
+  .sb.motion { background: var(--sc-motion); }
+  .sb.looks { background: var(--sc-looks); }
+  .sb.var { background: var(--sc-var); }
+  .sb-pill { background: rgba(255,255,255,0.92); color: #0F172A; padding: 1px 7px; border-radius: 999px; font-family: Consolas, "Noto Sans TC", monospace; font-size: 0.78rem; font-weight: 900; }
+
+  /* 角色清單 */
+  .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .role-card {
+    background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 13px; padding: 11px 13px;
+  }
+  .role-card h4 { margin: 0 0 4px; font-size: 0.92rem; color: #1D4ED8; font-weight: 900; }
+  .role-card p { margin: 0; font-size: 0.82rem; color: #334155; font-weight: 700; }
+  .var-tag { display: inline-block; background: #FF8C1A; color: #FFF; padding: 1px 6px; border-radius: 5px; font-size: 0.74rem; font-weight: 900; margin: 4px 3px 0 0; }
+
+  /* 流程圖區塊 */
+  .flow-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .flow-tab {
+    border: 2px solid #CBD5E1; background: #FFFFFF; color: #1E293B;
+    padding: 6px 13px; border-radius: 999px; font-size: 0.83rem; font-weight: 900; cursor: pointer; font-family: inherit;
+  }
+  .flow-tab.active { background: #1E293B; color: #FFD35E; border-color: #1E293B; }
+  .flow-canvas-box {
+    background: #FFFFFF; border: 2px solid #CBD5E1; border-radius: 14px; padding: 10px; overflow-x: auto;
+  }
+  .flow-canvas-box svg { width: 100%; min-width: 760px; height: auto; display: block; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; font-weight: 800; color: #334155; }
+  .leg { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; background: #F1F5F9; border: 1.5px solid #CBD5E1; }
+
+  /* 資訊圖表 */
+  .info-img-wrap {
+    border: 2.5px solid #1E293B; border-radius: 14px; overflow: hidden; background: #FDF7E1; cursor: zoom-in;
+  }
+  .info-img-wrap img { width: 100%; height: auto; display: block; }
+
+  /* 檢核測驗 */
+  .q-card {
+    background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+  }
+  .q-title { font-size: 0.96rem; font-weight: 900; color: #0F172A; margin-bottom: 9px; }
+  .q-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 680px) { .q-opts { grid-template-columns: 1fr; } }
+  .q-opt {
+    text-align: left; padding: 9px 12px; border-radius: 10px; border: 2px solid #CBD5E1;
+    background: #FFFFFF; color: #1E293B; font-weight: 800; font-size: 0.85rem; cursor: pointer; font-family: inherit;
+  }
+  .q-opt:hover:not(:disabled) { border-color: #2563EB; background: #EFF6FF; }
+  .q-opt.correct { background: #DCFCE7; border-color: #16A34A; color: #166534; }
+  .q-opt.wrong { background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
+  .q-exp { display: none; margin-top: 9px; padding: 9px 12px; border-radius: 9px; background: #EFF6FF; border-left: 4px solid #2563EB; font-size: 0.84rem; font-weight: 700; color: #1E293B; }
+  .q-exp.show { display: block; }
+
+  /* 資訊圖表放大燈箱 */
+  .img-lb {
+    position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.86);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .img-lb.open { display: flex; }
+  .img-lb img { max-width: 96vw; max-height: 92vh; border-radius: 12px; border: 3px solid #FFD35E; background: #fff; }
+</style>
+</head>
+<body>
+
+<!-- 規則 03：極簡中心焦點頁首（僅置中主標題，蛙雞 IP 由 frog-chicken-theme.js 自動注入） -->
+<header>
+  <h1>🎬《低頭族的異次元斑馬線》Scratch 虛擬攝影機與運鏡互動教室</h1>
+</header>
+
+<!-- XP 進度列與主要資源下載（置於 header 之外，遵守規則 03） -->
+<div class="av3-xp-carrier">
+  <div class="xp-shell">
+    <div class="xp-left">
+      <div class="xp-top">
+        <span id="xpRank">🎬 運鏡實習攝影師</span>
+        <span id="xpText">探索分鏡：0 / 4（0 XP）</span>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+      <div class="xp-chips" id="xpChips"></div>
+    </div>
+    <div class="top-actions">
+      <a class="act-link" href="./crosswalk_camera_optimized.sb3" download="crosswalk_camera_optimized.sb3">⬇️ 下載優化版 .sb3</a>
+      <a class="act-link blue" href="./crosswalk_camera_infographic.png" download="crosswalk_camera_infographic.png">🖼️ 下載資訊圖表</a>
+      <a class="act-link secondary" href="../index.html">🏠 返回課程總覽</a>
+    </div>
+  </div>
+</div>
+
+<!-- 黏性分頁導覽列 -->
+<nav class="nav-shell" aria-label="教室功能分頁">
+  <div class="nav-inner">
+    <button type="button" class="tab-btn active" data-tab="panel-sim">🎥 互動運鏡舞台</button>
+    <button type="button" class="tab-btn" data-tab="panel-flow">🔀 雙軌程式流程圖</button>
+    <button type="button" class="tab-btn" data-tab="panel-info">🗺️ 重點總覽資訊圖表</button>
+    <button type="button" class="tab-btn" data-tab="panel-quiz">✅ 觀念快篩測驗</button>
+  </div>
+</nav>
+
+<main>
+  <!-- 分頁 1：480x360 互動運鏡實驗室 -->
+  <section class="panel active" id="panel-sim">
+    <div class="lab-grid">
+      <!-- 左欄：480x360 即時模擬舞台 -->
+      <div class="card">
+        <div class="card-bar">
+          <span>🎬 Scratch 480×360 虛擬攝影機即時舞台</span>
+          <span id="stageStatusPill" style="font-size:0.78rem;padding:2px 9px;border-radius:999px;background:#DCFCE7;color:#166534;">✅ 優化電影版</span>
+        </div>
+        <div class="card-pad">
+          <div class="mode-switch">
+            <button type="button" class="mode-btn bad" id="btnModeBad">🐛 原版地雷模式（看常見 Bug）</button>
+            <button type="button" class="mode-btn good active" id="btnModeGood">✅ 優化標準版（電影級運鏡）</button>
+          </div>
+
+          <div class="stage-wrap">
+            <canvas id="stageCanvas" width="480" height="360"></canvas>
+          </div>
+
+          <div class="hud-row">
+            <div class="mon">鏡頭X <span id="monCamX">-100</span></div>
+            <div class="mon">鏡頭Y <span id="monCamY">20</span></div>
+            <div class="mon blue">縮放比例 <span id="monZoom">250%</span></div>
+            <div class="mon purple">震動強度 <span id="monShake">0.0</span></div>
+            <div class="mon">分鏡 <span id="monShot">鏡 1</span></div>
+          </div>
+
+          <div class="shot-grid">
+            <button type="button" class="shot-btn active" data-shot="1"><span class="kbd">1</span><span class="lbl">鏡 1：超特寫滑手機<br><small style="color:#64748b;">Zoom In (250%)</small></span></button>
+            <button type="button" class="shot-btn" data-shot="2"><span class="kbd">2</span><span class="lbl">鏡 2：橫搖斑馬線<br><small style="color:#64748b;">Pan + Zoom Out</small></span></button>
+            <button type="button" class="shot-btn" data-shot="3"><span class="kbd">3</span><span class="lbl">鏡 3：輪胎怪獸逼近<br><small style="color:#64748b;">Fast Zoom + Shake</small></span></button>
+            <button type="button" class="shot-btn" data-shot="4"><span class="kbd">4</span><span class="lbl">鏡 4：風壓彈飛追蹤<br><small style="color:#64748b;">Smooth Tracking</small></span></button>
+          </div>
+
+          <div class="ctrl-row">
+            <button type="button" class="btn primary" id="btnPlayAll">▶ 播放完整 4 鏡動畫（Space）</button>
+            <button type="button" class="btn warn" id="btnTriggerShake">💥 測試震動 (25)</button>
+            <button type="button" class="btn danger" id="btnReset">🔄 重置全部（R）</button>
+          </div>
+
+          <!-- 教案小撇步：手動滑桿實驗室 -->
+          <div class="slider-panel">
+            <h4>🎛️ 教案小撇步：手動拉動滑桿，體會「改一個變數，全場物件聯動」！</h4>
+            <div class="slider-grid">
+              <div class="sl-item">
+                <label><span>鏡頭X</span><span id="slCamXVal">-100</span></label>
+                <input type="range" id="slCamX" min="-240" max="240" value="-100">
+              </div>
+              <div class="sl-item">
+                <label><span>鏡頭Y</span><span id="slCamYVal">20</span></label>
+                <input type="range" id="slCamY" min="-120" max="120" value="20">
+              </div>
+              <div class="sl-item">
+                <label><span>縮放比例 %</span><span id="slZoomVal">250</span></label>
+                <input type="range" id="slZoom" min="60" max="260" value="250">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右欄：分鏡解析、公式、原版 vs 優化與角色分工 -->
+      <div>
+        <div class="card">
+          <div class="card-bar">
+            <span id="shotCardTitle">🎯 鏡 1：超特寫滑手機（Zoom In）</span>
+            <span style="font-size:0.78rem;color:#2563EB;">支援鍵盤 1~4 / Space / R</span>
+          </div>
+          <div class="card-pad">
+            <div class="formula-box">
+              <div class="fl">📐 全場角色共用之「虛擬攝影機接收器」核心公式</div>
+              <code>x = (世界X - 鏡頭X) × (縮放比例 ÷ 100) + 震動X</code>
+              <code>y = (世界Y - 鏡頭Y) × (縮放比例 ÷ 100) + 震動Y</code>
+              <code>尺寸 = 基礎大小 × (縮放比例 ÷ 100) %</code>
+            </div>
+
+            <div class="cmp-grid">
+              <div class="cmp-bad">
+                <h4 id="badTitle">❌ 原版地雷現象</h4>
+                <p id="badDesc"></p>
+              </div>
+              <div class="cmp-good">
+                <h4 id="goodTitle">✅ 優化標準解法</h4>
+                <p id="goodDesc"></p>
+              </div>
+            </div>
+
+            <div style="font-size:0.86rem;font-weight:900;color:#0F172A;margin-bottom:6px;">🧱 本分鏡對應 Scratch 3.0 核心積木：</div>
+            <div class="sb-list" id="shotBlocks"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-bar"><span>🎭 五大角色分工與私有變數配置（0 嚴重地雷架構）</span></div>
+          <div class="card-pad">
+            <div class="role-grid">
+              <div class="role-card">
+                <h4>🛣️ 背景_斑馬線</h4>
+                <p>超大霓虹異次元斑馬線，搭配 1×1「突破點」造型繞過 Scratch 縮放上限。</p>
+                <span class="var-tag">世界X</span><span class="var-tag">世界Y</span><span class="var-tag">基礎大小</span>
+              </div>
+              <div class="role-card">
+                <h4>🚶 主角（低頭族）</h4>
+                <p>雙造型切換（低頭滑手機 / 驚嚇飛起來），遇輪胎逼近切換冷汗造型並向後彈飛。</p>
+                <span class="var-tag">世界X</span><span class="var-tag">世界Y</span><span class="var-tag">基礎大小</span>
+              </div>
+              <div class="role-card">
+                <h4>📱 手機（獨立角色）</h4>
+                <p>鏡 4 收到廣播後沿重力拋物線飛出並自轉，讓導演鏡頭即時鎖定跟拍！</p>
+                <span class="var-tag">世界X</span><span class="var-tag">世界Y</span><span class="var-tag">_vy</span>
+              </div>
+              <div class="role-card">
+                <h4>🛞 輪胎怪獸 ＋ 🎬 導演</h4>
+                <p>輪胎響應鏡 3 逼近；隱藏的「導演」專職控制阻尼震動迴圈與 4 鏡時間軸。</p>
+                <span class="var-tag">鏡頭X/Y</span><span class="var-tag">縮放比例</span><span class="var-tag">震動強度</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 分頁 2：雙軌標準 SVG 程式流程圖（支援規則 06 + 07 懸停積木泡泡） -->
+  <section class="panel" id="panel-flow">
+    <div class="card">
+      <div class="card-bar">
+        <span>🔀 雙軌標準 SVG 程式流程圖（懸停／點擊節點可預覽 Scratch 3.0 彩色積木）</span>
+        <div class="legend-row">
+          <span class="leg">🟡 事件起點</span>
+          <span class="leg">🟦 處理動作</span>
+          <span class="leg">🔶 條件判斷</span>
+          <span class="leg">🟣 跨軌廣播</span>
+          <span class="leg">⬛ 結束收尾</span>
+        </div>
+      </div>
+      <div class="card-pad">
+        <div class="flow-tabs" id="flowTabs">
+          <button type="button" class="flow-tab active" data-flow="0">1. 虛擬攝影機接收器（突破點縮放）</button>
+          <button type="button" class="flow-tab" data-flow="1">2. 阻尼鏡頭震動引擎（× 0.85 衰減）</button>
+          <button type="button" class="flow-tab" data-flow="2">3. 導演 4 鏡時間軸 ＋ 緩動跟拍</button>
+        </div>
+        <div class="flow-canvas-box" id="flowSvgHost"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 分頁 3：重點總覽資訊圖表 PNG（規則 08） -->
+  <section class="panel" id="panel-info">
+    <div class="card">
+      <div class="card-bar">
+        <span>🗺️ 本單元 2x 高解析總覽資訊圖表（點擊圖片可放大檢視）</span>
+        <a class="act-link" href="./crosswalk_camera_infographic.png" download="crosswalk_camera_infographic.png">⬇️ 下載高清 PNG</a>
+      </div>
+      <div class="card-pad">
+        <div class="info-img-wrap" id="infoImgTrigger">
+          <img src="./crosswalk_camera_infographic.png" alt="低頭族的異次元斑馬線 Scratch 虛擬攝影機與電影運鏡總覽資訊圖表">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 分頁 4：觀念快篩測驗 -->
+  <section class="panel" id="panel-quiz">
+    <div class="card">
+      <div class="card-bar">
+        <span>✅ 虛擬攝影機與運鏡核心觀念檢核（共 5 題）</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <strong id="quizScore" style="color:#2563EB;">得分：0 / 5</strong>
+          <button type="button" class="btn" id="btnQuizReset">🔄 重新測驗</button>
+        </div>
+      </div>
+      <div class="card-pad" id="quizHost"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 圖片放大燈箱 -->
+<div class="img-lb" id="imgLightbox" role="dialog" aria-modal="true" aria-label="資訊圖表放大預覽">
+  <img src="./crosswalk_camera_infographic.png" alt="放大預覽資訊圖表">
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== 分頁切換 ====================
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const target = document.getElementById(btn.dataset.tab);
+      if (target) target.classList.add('active');
+      if (btn.dataset.tab === 'panel-flow') renderFlow(currentFlowIdx);
+    });
+  });
+
+  // 資訊圖表放大燈箱
+  const imgLb = document.getElementById('imgLightbox');
+  document.getElementById('infoImgTrigger').addEventListener('click', () => imgLb.classList.add('open'));
+  imgLb.addEventListener('click', () => imgLb.classList.remove('open'));
+
+  // ==================== 4 鏡教案資料 ====================
+  const SHOTS = {
+    1: {
+      title: '🎯 鏡 1：超特寫滑手機（Zoom In）',
+      badTitle: '❌ 原版地雷：超大背景被 Scratch 鎖死尺寸上限',
+      badDesc: '把「縮放比例」設成 250% 時，超大「背景_斑馬線」角色會被 Scratch 自動卡在約 115%，導致主角放大了但背後馬路沒跟著放大，比例瞬間脫鉤！',
+      goodTitle: '✅ 優化解法：切換 1×1「突破點」→ 設尺寸 → 切回原造型',
+      goodDesc: '在設定尺寸前先瞬間切換成極小的「突破點」造型，設完 250% 再切回「異次元斑馬線」，背景與主角嚴絲合縫同步超特寫！',
+      blocks: [
+        { cat: 'var', text: '將 [鏡頭X] 設為 (-100) ｜ 將 [鏡頭Y] 設為 (20)' },
+        { cat: 'var', text: '將 [縮放比例] 設為 (250)' },
+        { cat: 'looks', text: '切換造型為 [突破點] → 尺寸設為 (基礎大小 × 縮放比例 ÷ 100)% → 切回 [異次元斑馬線]' },
+        { cat: 'control', text: '等待 (1.5) 秒（停格聚焦主角滑手機神情）' }
+      ]
+    },
+    2: {
+      title: '🎯 鏡 2：橫搖帶出異次元斑馬線（Pan + Zoom Out）',
+      badTitle: '❌ 原版地雷：接收器把減號寫成加號「世界X + 鏡頭X」',
+      badDesc: '鏡頭X 每次 +8 想往右看馬路，卻因為寫成加號，整條斑馬線反而往右跑出畫面外，方向完全顛倒穿幫！',
+      goodTitle: '✅ 優化解法：嚴守「(世界X - 鏡頭X)」相對投影公式',
+      goodDesc: '重複 30 次「鏡頭X +8、縮放比例 -3」，畫面平滑向右橫搖同時拉遠，完整揭露霓虹異次元斑馬線與紅綠燈！',
+      blocks: [
+        { cat: 'control', text: '重複 (30) 次' },
+        { cat: 'var', text: '  將 [鏡頭X] 改變 (8) ｜ 將 [縮放比例] 改變 (-3)' },
+        { cat: 'motion', text: '  角色定位 x: ((世界X - 鏡頭X) × (縮放比例 ÷ 100) + 震動X)' },
+        { cat: 'control', text: '等待 (0.5) 秒' }
+      ]
+    },
+    3: {
+      title: '🎯 鏡 3：輪胎怪獸極速逼近＋冷汗震動（Fast Zoom + Shake）',
+      badTitle: '❌ 原版地雷：震動強度忘記衰減或沒設停振門檻',
+      badDesc: '觸發震動強度 = 25 後如果沒寫「× 0.85」就會無限狂震；若沒寫「如果 強度 > 0.5 否則歸零」，畫面會一直微小抖動停不下來！',
+      goodTitle: '✅ 優化解法：獨立震動迴圈 ＋ 0.85 阻尼衰減 ＋ 0.5 歸零門檻',
+      goodDesc: '廣播 [輪胎出現並逼近]，重複 10 次極速推近（鏡頭X -24、縮放 +15），再設「震動強度 = 25」帶來震撼冷汗特效並優雅停穩！',
+      blocks: [
+        { cat: 'event', text: '廣播訊息 [輪胎出現並逼近]（輪胎衝入、主角切驚嚇造型）' },
+        { cat: 'control', text: '重複 (10) 次：將 [鏡頭X] 改變 (-24) ｜ 將 [縮放比例] 改變 (15)' },
+        { cat: 'var', text: '將 [震動強度] 設為 (25)（導演副迴圈每幀 × 0.85 自動衰減）' },
+        { cat: 'control', text: '如果 <震動強度 > 0.5> 隨機偏移，否則 [震動X/Y] 設為 (0)' }
+      ]
+    },
+    4: {
+      title: '🎯 鏡 4：風壓彈飛，鏡頭緩動跟隨手機（Smooth Tracking）',
+      badTitle: '❌ 原版地雷：切鏡瞬間硬設座標造成生硬瞬移',
+      badDesc: '直接把鏡頭X「設為手機世界X」會在切換瞬間猛然跳動，且手機若沒用私有變數管理世界座標，會跟主角座標互相覆蓋打架！',
+      goodTitle: '✅ 優化解法：獨立私有座標 ＋ 緩動追蹤「改變 (目標 - 鏡頭) ÷ 5」',
+      goodDesc: '廣播 [手機飛出去] 讓手機沿 _vy 拋物線旋轉飛出，導演用「(手機世界X - 鏡頭X) ÷ 5」絲滑追焦跟拍，拍出電影大作質感！',
+      blocks: [
+        { cat: 'event', text: '廣播訊息 [手機飛出去] ｜ 將 [縮放比例] 設為 (120)' },
+        { cat: 'control', text: '重複 (60) 次（電影級緩動追焦迴圈）' },
+        { cat: 'var', text: '  將 [鏡頭X] 改變 ((([世界X] 項目 ([手機])) - 鏡頭X) ÷ 5)' },
+        { cat: 'var', text: '  將 [鏡頭Y] 改變 ((([世界Y] 項目 ([手機])) - 鏡頭Y) ÷ 5)' }
+      ]
+    }
+  };
+
+  function renderShotInfo(shotNum) {
+    const s = SHOTS[shotNum];
+    document.getElementById('shotCardTitle').textContent = s.title;
+    document.getElementById('badTitle').textContent = s.badTitle;
+    document.getElementById('badDesc').textContent = s.badDesc;
+    document.getElementById('goodTitle').textContent = s.goodTitle;
+    document.getElementById('goodDesc').textContent = s.goodDesc;
+    document.getElementById('shotBlocks').innerHTML = s.blocks.map(b => {
+      const formatted = b.text
+        .replace(/\[([^\]]+)\]/g, '<span class="sb-pill">$1</span>')
+        .replace(/\(([^()]+)\)/g, '<span class="sb-pill">$1</span>');
+      return `<div class="sb ${b.cat}">${formatted}</div>`;
+    }).join('');
+    document.querySelectorAll('.shot-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.shot) === shotNum);
+    });
+  }
+
+  // ==================== XP 探索追蹤 ====================
+  const triedShots = new Set([1]);
+  const SHOT_NAMES = ['鏡 1 特寫', '鏡 2 橫搖', '鏡 3 震動逼近', '鏡 4 緩動跟拍'];
+  function updateXp() {
+    const n = triedShots.size;
+    document.getElementById('xpText').textContent = `探索分鏡：${n} / 4（${n * 25} XP）`;
+    document.getElementById('xpFill').style.width = `${Math.max(12, n * 25)}%`;
+    document.getElementById('xpRank').textContent = n === 4 ? '🏆 異次元斑馬線金獎大導演' : (n >= 2 ? '✨ 進階運鏡攝影師' : '🎬 運鏡實習攝影師');
+    const host = document.getElementById('xpChips');
+    host.innerHTML = SHOT_NAMES.map((nm, i) =>
+      `<button type="button" class="xp-chip ${triedShots.has(i + 1) ? 'lit' : ''}" data-go="${i + 1}">${triedShots.has(i + 1) ? '✅ ' : '🎯 '}${nm}</button>`
+    ).join('');
+    host.querySelectorAll('.xp-chip').forEach(b => b.addEventListener('click', () => triggerShot(Number(b.dataset.go))));
+  }
+
+  // ==================== 480x360 虛擬攝影機即時模擬引擎 ====================
+  const canvas = document.getElementById('stageCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let badMode = false;
+  const st = {
+    camX: -100, camY: 20, zoom: 250,
+    shakeP: 0, shakeX: 0, shakeY: 0,
+    shot: 1,
+    seqMode: false, // true = 連播 1->4
+    seqTimer: 0,
+    hero: { wx: -100, wy: -20, shock: false, rot: 0 },
+    phone: { wx: -72, wy: -18, vy: 0, flying: false, rot: 0 },
+    tire: { wx: 320, wy: -10, visible: false, rot: 0, approaching: false, frames: 0 },
+    activeAnim: null, // { type, frame }
+    tick: 0
+  };
+
+  function resetWorld(keepShot = 1) {
+    st.camX = -100; st.camY = 20; st.zoom = 250;
+    st.shakeP = 0; st.shakeX = 0; st.shakeY = 0;
+    st.shot = keepShot;
+    st.hero = { wx: -100, wy: -20, shock: false, rot: 0 };
+    st.phone = { wx: -72, wy: -18, vy: 0, flying: false, rot: 0 };
+    st.tire = { wx: 320, wy: -10, visible: false, rot: 0, approaching: false, frames: 0 };
+    st.activeAnim = null;
+    st.seqMode = false;
+    syncSliders();
+  }
+
+  function triggerShot(num, chainNext = false) {
+    triedShots.add(num);
+    updateXp();
+    renderShotInfo(num);
+    st.shot = num;
+    st.seqMode = chainNext;
+    if (num === 1) {
+      resetWorld(1);
+      st.seqMode = chainNext;
+      st.activeAnim = { type: 'shot1', frame: 0 };
+    } else if (num === 2) {
+      st.hero = { wx: -100, wy: -20, shock: false, rot: 0 };
+      st.phone = { wx: -72, wy: -18, vy: 0, flying: false, rot: 0 };
+      st.tire = { wx: 320, wy: -10, visible: false, rot: 0, approaching: false, frames: 0 };
+      st.camX = -100; st.camY = 20; st.zoom = 250; st.shakeP = 0;
+      st.activeAnim = { type: 'shot2', frame: 0 };
+    } else if (num === 3) {
+      st.hero = { wx: -100, wy: -20, shock: false, rot: 0 };
+      st.phone = { wx: -72, wy: -18, vy: 0, flying: false, rot: 0 };
+      st.camX = 140; st.camY = 10; st.zoom = 160; st.shakeP = 0;
+      st.tire = { wx: 320, wy: -10, visible: true, rot: 0, approaching: true, frames: 0 };
+      st.activeAnim = { type: 'shot3', frame: 0 };
+    } else if (num === 4) {
+      st.hero = { wx: -100, wy: -20, shock: true, rot: -15 };
+      st.tire = { wx: 20, wy: -10, visible: true, rot: 0, approaching: false, frames: 20 };
+      st.phone = { wx: -72, wy: -18, vy: 11, flying: true, rot: 0 };
+      st.zoom = 120;
+      st.activeAnim = { type: 'shot4', frame: 0 };
+    }
+    syncSliders();
+  }
+
+  function syncSliders() {
+    document.getElementById('slCamX').value = Math.round(Math.max(-240, Math.min(240, st.camX)));
+    document.getElementById('slCamY').value = Math.round(Math.max(-120, Math.min(120, st.camY)));
+    document.getElementById('slZoom').value = Math.round(Math.max(60, Math.min(260, st.zoom)));
+    document.getElementById('slCamXVal').textContent = Math.round(st.camX);
+    document.getElementById('slCamYVal').textContent = Math.round(st.camY);
+    document.getElementById('slZoomVal').textContent = Math.round(st.zoom);
+  }
+
+  // 手動滑桿控制（教案小撇步）
+  ['slCamX', 'slCamY', 'slZoom'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      st.activeAnim = null;
+      st.seqMode = false;
+      st.camX = Number(document.getElementById('slCamX').value);
+      st.camY = Number(document.getElementById('slCamY').value);
+      st.zoom = Number(document.getElementById('slZoom').value);
+      document.getElementById('slCamXVal').textContent = Math.round(st.camX);
+      document.getElementById('slCamYVal').textContent = Math.round(st.camY);
+      document.getElementById('slZoomVal').textContent = Math.round(st.zoom);
+    });
+  });
+
+  // 模式切換
+  const btnBad = document.getElementById('btnModeBad');
+  const btnGood = document.getElementById('btnModeGood');
+  const pill = document.getElementById('stageStatusPill');
+  btnBad.addEventListener('click', () => {
+    badMode = true;
+    btnBad.classList.add('active'); btnGood.classList.remove('active');
+    pill.textContent = '🐛 原版地雷模式'; pill.style.background = '#FEE2E2'; pill.style.color = '#991B1B';
+    triggerShot(st.shot, false);
+  });
+  btnGood.addEventListener('click', () => {
+    badMode = false;
+    btnGood.classList.add('active'); btnBad.classList.remove('active');
+    pill.textContent = '✅ 優化電影版'; pill.style.background = '#DCFCE7'; pill.style.color = '#166534';
+    triggerShot(st.shot, false);
+  });
+
+  document.querySelectorAll('.shot-btn').forEach(btn => {
+    btn.addEventListener('click', () => triggerShot(Number(btn.dataset.shot), false));
+  });
+  document.getElementById('btnPlayAll').addEventListener('click', () => triggerShot(1, true));
+  document.getElementById('btnTriggerShake').addEventListener('click', () => { st.shakeP = 25; });
+  document.getElementById('btnReset').addEventListener('click', () => { resetWorld(1); renderShotInfo(1); });
+
+  // 鍵盤快捷鍵 1~4 / Space / R
+  window.addEventListener('keydown', e => {
+    if (document.getElementById('av3MqModal')?.classList.contains('open')) return;
+    if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k === '1') triggerShot(1, false);
+    else if (k === '2') triggerShot(2, false);
+    else if (k === '3') triggerShot(3, false);
+    else if (k === '4') triggerShot(4, false);
+    else if (k === 'r') { resetWorld(1); renderShotInfo(1); }
+    else if (k === ' ') { e.preventDefault(); triggerShot(1, true); }
+  });
+
+  // 世界座標 → Canvas 480x360 螢幕座標轉換
+  function worldToScreen(wx, wy, isBg = false) {
+    const scaleRaw = st.zoom / 100;
+    const scale = (badMode && isBg) ? Math.min(1.15, scaleRaw) : scaleRaw;
+    const dx = badMode ? (wx + st.camX) : (wx - st.camX);
+    const dy = wy - st.camY;
+    return {
+      x: 240 + dx * scale + st.shakeX,
+      y: 180 - dy * scale + st.shakeY,
+      scale
+    };
+  }
+
+  function stepSimulation() {
+    st.tick++;
+
+    // 1. 阻尼鏡頭震動引擎
+    if (badMode) {
+      if (st.shakeP > 0.05) {
+        st.shakeX = (Math.random() * 2 - 1) * st.shakeP;
+        st.shakeY = (Math.random() * 2 - 1) * st.shakeP;
+        // 原版地雷：忘記乘 0.85 或無 0.5 歸零門檻，卡在抖動！
+        st.shakeP = Math.max(4.5, st.shakeP * 0.985);
+      }
+    } else {
+      if (st.shakeP > 0.5) {
+        st.shakeX = (Math.random() * 2 - 1) * st.shakeP;
+        st.shakeY = (Math.random() * 2 - 1) * st.shakeP;
+        st.shakeP *= 0.85;
+      } else {
+        st.shakeP = 0; st.shakeX = 0; st.shakeY = 0;
+      }
+    }
+
+    // 2. 分鏡動畫排程
+    if (st.activeAnim) {
+      const a = st.activeAnim;
+      a.frame++;
+      if (a.type === 'shot1') {
+        if (a.frame >= 75) {
+          if (st.seqMode) triggerShot(2, true);
+          else st.activeAnim = null;
+        }
+      } else if (a.type === 'shot2') {
+        if (a.frame <= 30) {
+          st.camX += 8;
+          st.zoom -= 3;
+          syncSliders();
+        } else if (a.frame >= 55) {
+          if (st.seqMode) triggerShot(3, true);
+          else st.activeAnim = null;
+        }
+      } else if (a.type === 'shot3') {
+        if (st.tire.approaching && st.tire.frames < 20) {
+          st.tire.wx -= 15;
+          st.tire.rot -= 0.32;
+          st.tire.frames++;
+        }
+        if (a.frame === 8) st.hero.shock = true;
+        if (a.frame <= 10) {
+          st.camX -= 24;
+          st.zoom += 15;
+          syncSliders();
+        } else if (a.frame === 11) {
+          st.shakeP = 25;
+        } else if (a.frame >= 65) {
+          if (st.seqMode) triggerShot(4, true);
+          else st.activeAnim = null;
+        }
+      } else if (a.type === 'shot4') {
+        if (a.frame <= 25) {
+          st.hero.wx -= 5.2;
+          st.hero.wy += 1.6;
+          st.hero.rot -= 0.04;
+        }
+        if (a.frame <= 60) {
+          st.phone.wx += 6.2;
+          st.phone.wy += st.phone.vy;
+          st.phone.vy -= 0.35;
+          st.phone.rot += 0.28;
+          if (badMode) {
+            st.camX = st.phone.wx;
+            st.camY = st.phone.wy;
+          } else {
+            st.camX += (st.phone.wx - st.camX) / 5;
+            st.camY += (st.phone.wy - st.camY) / 5;
+          }
+          syncSliders();
+        } else if (a.frame >= 85) {
+          st.activeAnim = null;
+          st.seqMode = false;
+        }
+      }
+    }
+
+    // 3. 更新變數監控面板
+    document.getElementById('monCamX').textContent = Math.round(st.camX);
+    document.getElementById('monCamY').textContent = Math.round(st.camY);
+    document.getElementById('monZoom').textContent = Math.round(st.zoom) + '%';
+    document.getElementById('monShake').textContent = st.shakeP.toFixed(1);
+    document.getElementById('monShot').textContent = '鏡 ' + st.shot;
+
+    drawStage();
+  }
+
+  function drawStage() {
+    // 背景夜空（舞台層）
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 360);
+    skyGrad.addColorStop(0, '#0B1026');
+    skyGrad.addColorStop(0.6, '#1E1B4B');
+    skyGrad.addColorStop(1, '#312E81');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, 480, 360);
+
+    // 1. 背景_斑馬線
+    const bg = worldToScreen(0, 0, true);
+    ctx.save();
+    ctx.translate(bg.x, bg.y);
+    ctx.scale(bg.scale, bg.scale);
+
+    // 遠景霓虹大樓
+    const bldgs = [
+      [-340, -145, 58, 120], [-270, -170, 72, 145], [-185, -135, 55, 110],
+      [-115, -162, 78, 137], [-20, -182, 92, 157], [90, -148, 66, 123],
+      [172, -168, 86, 143], [274, -140, 74, 115]
+    ];
+    bldgs.forEach(([bx, by, bw, bh]) => {
+      ctx.fillStyle = '#172554';
+      ctx.strokeStyle = 'rgba(56,189,248,0.45)';
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.fillStyle = '#FDE047';
+      for (let wy = by + 16; wy < by + bh - 24; wy += 24) {
+        ctx.fillRect(bx + 12, wy, 10, 12);
+        if (bw > 64) ctx.fillRect(bx + 34, wy, 10, 12);
+      }
+    });
+
+    // 人行道與馬路
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(-440, -25, 880, 22);
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(-440, -3, 880, 230);
+
+    // 異次元光暈
+    const rift = ctx.createRadialGradient(0, 62, 12, 0, 62, 240);
+    rift.addColorStop(0, 'rgba(192,132,252,0.46)');
+    rift.addColorStop(0.55, 'rgba(56,189,248,0.22)');
+    rift.addColorStop(1, 'rgba(15,23,42,0)');
+    ctx.fillStyle = rift;
+    ctx.fillRect(-340, 0, 680, 150);
+
+    // 斑馬線白條（帶霓虹青光邊）
+    ctx.fillStyle = '#F8FAFC';
+    ctx.strokeStyle = '#38BDF8';
+    ctx.lineWidth = 2.2;
+    for (let sx = -320; sx <= 280; sx += 86) {
+      ctx.beginPath(); ctx.roundRect(sx, 22, 58, 22, 4); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(sx - 10, 62, 64, 26, 4); ctx.fill(); ctx.stroke();
+    }
+    // 黃色警示線
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(-440, 1, 880, 5);
+    ctx.fillRect(-440, 122, 880, 6);
+
+    // 紅綠燈（右側）
+    ctx.fillStyle = '#64748B';
+    ctx.fillRect(218, -110, 10, 96);
+    ctx.fillStyle = '#0F172A';
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(208, -124, 30, 58, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath(); ctx.arc(223, -108, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.arc(223, -84, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 2. 輪胎怪獸
+    if (st.tire.visible) {
+      const tr = worldToScreen(st.tire.wx, st.tire.wy);
+      ctx.save();
+      ctx.translate(tr.x, tr.y);
+      ctx.scale(tr.scale * 0.78, tr.scale * 0.78);
+      ctx.rotate(st.tire.rot);
+      ctx.fillStyle = '#0F172A';
+      ctx.strokeStyle = '#EF4444';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 7; ctx.setLineDash([12, 8]);
+      ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#94A3B8';
+      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FDE047';
+      ctx.beginPath(); ctx.moveTo(-26, -12); ctx.lineTo(-4, -4); ctx.lineTo(-26, 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(26, -12); ctx.lineTo(4, -4); ctx.lineTo(26, 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // 3. 主角
+    const hr = worldToScreen(st.hero.wx, st.hero.wy);
+    ctx.save();
+    ctx.translate(hr.x, hr.y);
+    ctx.scale(hr.scale * 0.72, hr.scale * 0.72);
+    ctx.rotate(st.hero.rot);
+    // 腳
+    ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-6, 22); ctx.lineTo(st.hero.shock ? -22 : -12, 46);
+    ctx.moveTo(8, 22); ctx.lineTo(st.hero.shock ? 22 : 14, 46);
+    ctx.stroke();
+    // 帽 T 身體
+    ctx.fillStyle = st.hero.shock ? '#FB7185' : '#38BDF8';
+    ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-18, -14, 36, 40, 13); ctx.fill(); ctx.stroke();
+    // 頭
+    ctx.fillStyle = '#FDE68A';
+    ctx.beginPath(); ctx.arc(2, -30, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath(); ctx.arc(0, -36, 17, Math.PI, Math.PI * 2); ctx.fill();
+    if (st.hero.shock) {
+      ctx.fillStyle = '#FFF';
+      ctx.beginPath(); ctx.arc(-4, -31, 4.5, 0, Math.PI * 2); ctx.arc(9, -31, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath(); ctx.arc(-4, -31, 2, 0, Math.PI * 2); ctx.arc(9, -31, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#991B1B';
+      ctx.beginPath(); ctx.ellipse(3, -20, 5, 6, 0, 0, Math.PI * 2); ctx.fill();
+      // 冷汗
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath(); ctx.arc(22, -38, 5, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath(); ctx.arc(7, -27, 2.3, 0, Math.PI * 2); ctx.arc(14, -26, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(103,232,249,0.35)';
+      ctx.beginPath(); ctx.arc(14, -22, 9, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // 4. 手機
+    const ph = worldToScreen(st.phone.wx, st.phone.wy);
+    ctx.save();
+    ctx.translate(ph.x, ph.y);
+    ctx.scale(ph.scale * 0.56, ph.scale * 0.56);
+    ctx.rotate(st.phone.rot);
+    ctx.fillStyle = '#0F172A';
+    ctx.strokeStyle = '#38BDF8';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-14, -24, 28, 48, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38BDF8';
+    ctx.fillRect(-10, -18, 20, 34);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(-8, -14, 16, 7);
+    ctx.restore();
+
+    // 攝影機取景框覆蓋 HUD
+    ctx.save();
+    ctx.strokeStyle = badMode ? 'rgba(239,68,68,0.85)' : 'rgba(250,204,21,0.75)';
+    ctx.lineWidth = 2;
+    const m = 12, arm = 18;
+    ctx.beginPath();
+    ctx.moveTo(m, m + arm); ctx.lineTo(m, m); ctx.lineTo(m + arm, m);
+    ctx.moveTo(480 - m - arm, m); ctx.lineTo(480 - m, m); ctx.lineTo(480 - m, m + arm);
+    ctx.moveTo(m, 360 - m - arm); ctx.lineTo(m, 360 - m); ctx.lineTo(m + arm, 360 - m);
+    ctx.moveTo(480 - m - arm, 360 - m); ctx.lineTo(480 - m, 360 - m); ctx.lineTo(480 - m, 360 - m - arm);
+    ctx.stroke();
+
+    // REC 指示燈與目前診斷字幕
+    ctx.fillStyle = 'rgba(15,23,42,0.78)';
+    ctx.beginPath(); ctx.roundRect(18, 16, 175, 24, 8); ctx.fill();
+    ctx.fillStyle = (st.tick % 40 < 20) ? '#EF4444' : '#FCA5A5';
+    ctx.beginPath(); ctx.arc(30, 28, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(`REC ｜ 鏡 ${st.shot} ｜ ${Math.round(st.zoom)}%`, 40, 28);
+
+    if (badMode) {
+      ctx.fillStyle = 'rgba(220,38,38,0.92)';
+      ctx.beginPath(); ctx.roundRect(128, 322, 334, 24, 8); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚠️ 原版地雷：方向相反 / 背景鎖縮放 / 震動不停', 295, 334);
+    }
+    ctx.restore();
+  }
+
+  // ==================== 雙軌標準 SVG 流程圖引擎（規則 06 & 07） ====================
+  const FLOWS = [
+    {
+      leftTitle: '主軌：角色運鏡接收器（背景 / 主角 / 手機）',
+      rightTitle: '副軌：開拍前徹底重置初始化',
+      linkFrom: 2,
+      linkLabel: '跨軌重置歸位 ⇢',
+      left: [
+        { type: 'start', t: '當綠旗被點擊', s: '啟動虛擬攝影機接收器' },
+        { type: 'proc', cat: 'looks', t: '切換造型 [突破點] → 設定尺寸', s: '基礎大小 × (縮放比例 ÷ 100) %' },
+        { type: 'proc', cat: 'looks', t: '切換造型回 [異次元斑馬線]', s: '突破 Scratch 最大縮放限制！' },
+        { type: 'proc', cat: 'motion', t: '定位到 x:(世界X - 鏡頭X)×縮放 + 震動X', s: 'y 同理套用，嚴守減號！', loopBack: 1, loopTxt: '↺ 重複無限次' }
+      ],
+      right: [
+        { type: 'start', t: '當收到訊息 [重置全部]', s: '由導演或按 R 鍵觸發' },
+        { type: 'proc', cat: 'var', t: '重設私有 世界X・世界Y・基礎大小', s: '確保每個角色回到精準世界座標' },
+        { type: 'proc', cat: 'looks', t: '切換初始造型・清除所有圖像效果', s: '方向設為 90° 並決定顯示或隱藏' },
+        { type: 'end', t: '初始化完成・待命演出', s: '回應導演的「廣播並等待」' }
+      ]
+    },
+    {
+      leftTitle: '主軌：導演阻尼鏡頭震動迴圈',
+      rightTitle: '副軌：鏡 3 觸發震撼搖晃事件',
+      linkFrom: 1,
+      linkLabel: '注入震動強度 ⇢',
+      left: [
+        { type: 'start', t: '當綠旗被點擊（導演角色）', s: '隱藏導演並將 震動強度 設為 0' },
+        { type: 'dec', t: '震動強度 > 0.5 ？', s: '判斷是否還在震動範圍內', yesLbl: '是（震動中）', noLoop: '否 → 歸零' },
+        { type: 'proc', cat: 'var', t: '震動X / 震動Y 設為 隨機 (-強度 到 強度)', s: '製造上下左右隨機電影晃動感' },
+        { type: 'proc', cat: 'var', t: '震動強度 設為 震動強度 × 0.85', s: '自然指數阻尼衰減，不再狂晃', loopBack: 1, loopTxt: '↺ 重複無限次' }
+      ],
+      right: [
+        { type: 'start', t: '當鏡 3 輪胎怪獸逼近完成', s: '導演於分鏡時間軸中觸發' },
+        { type: 'proc', cat: 'var', t: '將 [震動強度] 設為 25', s: '非阻塞注入能量，主迴圈自動接手' },
+        { type: 'dec', t: '衰減後 震動強度 ≤ 0.5 ？', s: '門檻截斷微小抖動', yesLbl: '是' },
+        { type: 'end', t: '將 震動X 與 震動Y 設為 0', s: '畫面精準回正，零殘留偏移！' }
+      ]
+    },
+    {
+      leftTitle: '主軌：導演 4 鏡電影時間軸',
+      rightTitle: '副軌：輪胎怪獸與手機物理演出',
+      linkFrom: 3,
+      linkLabel: '非阻塞廣播演出 ⇢',
+      left: [
+        { type: 'start', t: '當綠旗被點擊（開拍總控）', s: '先廣播 [重置全部] 並等待' },
+        { type: 'proc', cat: 'var', t: '鏡 1 特寫：鏡頭(-100,20)・縮放 250', s: '等待 1.5 秒聚焦低頭滑手機' },
+        { type: 'proc', cat: 'motion', t: '鏡 2 橫搖：重複 30 次 鏡頭X+8・縮放-3', s: '拉遠帶出整條霓虹異次元斑馬線' },
+        { type: 'spawn', t: '鏡 3 廣播 [輪胎出現並逼近] ＋ 震動 25', s: '重複 10 次極速推近 鏡頭X-24・縮放+15' },
+        { type: 'proc', cat: 'var', t: '鏡 4 廣播 [手機飛出去]・緩動追蹤 60 次', s: '鏡頭改變 ([世界X/Y] 項目 [手機] - 鏡頭) ÷ 5' }
+      ],
+      right: [
+        { type: 'start', t: '當收到訊息 [輪胎出現並逼近]', s: '輪胎顯現衝刺・主角切驚嚇造型' },
+        { type: 'proc', cat: 'motion', t: '輪胎重複 20 次：世界X -15 並左轉', s: '搭配攝影機推近產生壓迫感' },
+        { type: 'start', t: '當收到訊息 [手機飛出去]', s: '設 _vy = 11 啟動拋物線物理' },
+        { type: 'proc', cat: 'motion', t: '重複 60 次：世界X+6.5・世界Y+_vy・右轉', s: '_vy 每幀 -0.35 模擬重力墜落' },
+        { type: 'end', t: '導演鏡頭完成 60 幀緩動跟拍', s: '安全宣導片完美落幕！' }
+      ]
+    }
+  ];
+
+  let currentFlowIdx = 0;
+
+  function renderFlow(idx) {
+    currentFlowIdx = idx;
+    document.querySelectorAll('.flow-tab').forEach(b => b.classList.toggle('active', Number(b.dataset.flow) === idx));
+    const f = FLOWS[idx];
+    const rowH = 98;
+    const maxLen = Math.max(f.left.length, f.right.length);
+    const H = maxLen * rowH + 92;
+    const Lx = 262, Rx = 858;
+    const catStyle = {
+      motion: { fill: '#EFF6FF', stroke: '#2563EB' },
+      looks: { fill: '#F5F3FF', stroke: '#7C3AED' },
+      var: { fill: '#FFF7ED', stroke: '#EA580C' },
+      pen: { fill: '#ECFDF5', stroke: '#059669' }
+    };
+
+    function drawNode(n, cx, cy) {
+      let s = '';
+      if (n.type === 'start') {
+        s += `<rect x="${cx - 184}" y="${cy - 26}" width="368" height="52" rx="26" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>`;
+      } else if (n.type === 'end') {
+        s += `<rect x="${cx - 178}" y="${cy - 25}" width="356" height="50" rx="25" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>`;
+      } else if (n.type === 'dec') {
+        s += `<polygon points="${cx},${cy - 33} ${cx + 188},${cy} ${cx},${cy + 33} ${cx - 188},${cy}" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5"/>`;
+      } else if (n.type === 'spawn') {
+        s += `<rect x="${cx - 188}" y="${cy - 28}" width="376" height="56" rx="10" fill="#F3E8FF" stroke="#9333EA" stroke-width="2.5"/>`;
+        s += `<line x1="${cx - 174}" y1="${cy - 28}" x2="${cx - 174}" y2="${cy + 28}" stroke="#9333EA" stroke-width="2"/>`;
+        s += `<line x1="${cx + 174}" y1="${cy - 28}" x2="${cx + 174}" y2="${cy + 28}" stroke="#9333EA" stroke-width="2"/>`;
+      } else {
+        const cs = catStyle[n.cat || 'motion'];
+        s += `<rect x="${cx - 188}" y="${cy - 27}" width="376" height="54" rx="11" fill="${cs.fill}" stroke="${cs.stroke}" stroke-width="2.4"/>`;
+      }
+      const tc = n.type === 'end' ? '#FFFFFF' : '#0F172A';
+      const sc = n.type === 'end' ? '#CBD5E1' : '#475569';
+      s += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="14" font-weight="900" fill="${tc}">${n.t}</text>`;
+      if (n.s) {
+        s += `<text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${sc}">${n.s}</text>`;
+      }
+      return s;
+    }
+
+    let svg = `<svg viewBox="0 0 1120 ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+      <defs>
+        <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker>
+        <marker id="arrPurp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9333EA"/></marker>
+        <marker id="arrOrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#EA580C"/></marker>
+      </defs>
+      <rect x="14" y="14" width="496" height="${H - 28}" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <rect x="610" y="14" width="496" height="${H - 28}" rx="18" fill="#FAF5FF" stroke="#DDD6FE" stroke-width="2"/>
+      <text x="${Lx}" y="42" text-anchor="middle" font-size="15" font-weight="900" fill="#1E3A8A">${f.leftTitle}</text>
+      <text x="${Rx}" y="42" text-anchor="middle" font-size="15" font-weight="900" fill="#6B21A8">${f.rightTitle}</text>`;
+
+    // Left track arrows & nodes
+    f.left.forEach((n, i) => {
+      const cy = 92 + i * rowH;
+      if (i < f.left.length - 1) {
+        const y1 = cy + (n.type === 'dec' ? 33 : 28);
+        const y2 = cy + rowH - (f.left[i + 1].type === 'dec' ? 33 : 28) - 4;
+        svg += `<line x1="${Lx}" y1="${y1}" x2="${Lx}" y2="${y2}" stroke="#475569" stroke-width="2.4" marker-end="url(#arrDark)"/>`;
+        if (n.yesLbl) {
+          svg += `<rect x="${Lx + 8}" y="${(y1 + y2) / 2 - 10}" width="84" height="20" rx="10" fill="#DCFCE7" stroke="#16A34A"/>`;
+          svg += `<text x="${Lx + 50}" y="${(y1 + y2) / 2 + 4}" text-anchor="middle" font-size="11" font-weight="900" fill="#166534">${n.yesLbl}</text>`;
+        }
+      }
+      if (typeof n.loopBack === 'number') {
+        const ty = 92 + n.loopBack * rowH;
+        svg += `<path d="M ${Lx - 188} ${cy} L 34 ${cy} L 34 ${ty} L ${Lx - 194} ${ty}" fill="none" stroke="#EA580C" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrOrg)"/>`;
+        svg += `<rect x="20" y="${(cy + ty) / 2 - 12}" width="92" height="24" rx="12" fill="#FFEDD5" stroke="#EA580C"/>`;
+        svg += `<text x="66" y="${(cy + ty) / 2 + 4}" text-anchor="middle" font-size="11" font-weight="900" fill="#9A3412">${n.loopTxt}</text>`;
+      }
+      svg += drawNode(n, Lx, cy);
+    });
+
+    // Right track arrows & nodes
+    f.right.forEach((n, i) => {
+      const cy = 92 + i * rowH;
+      if (i < f.right.length - 1) {
+        const y1 = cy + (n.type === 'dec' ? 33 : 28);
+        const y2 = cy + rowH - (f.right[i + 1].type === 'dec' ? 33 : 28) - 4;
+        svg += `<line x1="${Rx}" y1="${y1}" x2="${Rx}" y2="${y2}" stroke="#475569" stroke-width="2.4" marker-end="url(#arrDark)"/>`;
+        if (n.yesLbl) {
+          svg += `<rect x="${Rx + 8}" y="${(y1 + y2) / 2 - 10}" width="44" height="20" rx="10" fill="#DCFCE7" stroke="#16A34A"/>`;
+          svg += `<text x="${Rx + 30}" y="${(y1 + y2) / 2 + 4}" text-anchor="middle" font-size="11" font-weight="900" fill="#166534">${n.yesLbl}</text>`;
+        }
+      }
+      svg += drawNode(n, Rx, cy);
+    });
+
+    // Cross-track purple dashed bezier arrow
+    const fromY = 92 + f.linkFrom * rowH;
+    const toY = 92;
+    svg += `<path d="M ${Lx + 188} ${fromY} C 560 ${fromY}, 560 ${toY}, ${Rx - 186} ${toY}" fill="none" stroke="#9333EA" stroke-width="2.8" stroke-dasharray="8 5" marker-end="url(#arrPurp)"/>`;
+    svg += `<rect x="498" y="${(fromY + toY) / 2 - 14}" width="126" height="28" rx="14" fill="#9333EA"/>`;
+    svg += `<text x="561" y="${(fromY + toY) / 2 + 4}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FFFFFF">${f.linkLabel}</text>`;
+
+    svg += `</svg>`;
+    document.getElementById('flowSvgHost').innerHTML = svg;
+  }
+
+  document.querySelectorAll('.flow-tab').forEach(btn => {
+    btn.addEventListener('click', () => renderFlow(Number(btn.dataset.flow)));
+  });
+
+  // ==================== 觀念快篩測驗（5 題） ====================
+  const QUIZ = [
+    {
+      q: '1. 在虛擬攝影機公式「x = (世界X - 鏡頭X) × (縮放比例 ÷ 100)」中，為什麼要用減號「- 鏡頭X」？',
+      opts: ['攝影機往右移動時，畫面中的景物應該相對往左移', '為了讓角色永遠固定在舞台中心 (0, 0)', '因為 Scratch 的加號積木無法計算負數', '讓角色尺寸自動變成負值翻轉'],
+      ans: 0,
+      exp: '就像真實拿手機往右平移拍風景，樹和建築物會從鏡頭裡往左滑動！所以必須用「世界X - 鏡頭X」算出相對位置。'
+    },
+    {
+      q: '2. 為什麼「背景_斑馬線」、「主角」、「手機」的『世界X、世界Y、基礎大小』都必須設成「僅適用於此角色（私有）」？',
+      opts: ['因為全域變數最多只能建立 3 個', '避免三個角色搶同一個座標變數而全部重疊在一起', '私有變數跑起來比全域變數快 100 倍', '因為只有私有變數能放進乘法積木'],
+      ans: 1,
+      exp: '每個角色在世界裡的位置都不同（例如鏡 4 手機飛出去但主角向後彈飛），所以各自必須擁有獨立的私有世界座標！'
+    },
+    {
+      q: '3. 在「導演」的鏡頭震動迴圈中，為什麼除了「震動強度 × 0.85」外，還要加判斷「如果 震動強度 > 0.5 否則 震動X/Y 設為 0」？',
+      opts: ['讓震動幅度越來越大', '讓角色在震動結束後自動隱藏', '避免數字一直乘 0.85 永遠不等於 0 而殘留微抖，確保徹底停穩歸零', '為了符合 Scratch 的音效播放格式'],
+      ans: 2,
+      exp: '25 不斷乘以 0.85 在數學上只會無限逼近 0，設下 0.5 門檻並在「否則」歸零，才能讓鏡頭自然平靜並精準回正！'
+    },
+    {
+      q: '4. 當鏡 1 把「縮放比例」放大到 250% 時，為什麼「背景_斑馬線」要先切換成極小的「突破點」造型再設定尺寸？',
+      opts: ['為了讓背景暫時隱形嚇觀眾', '繞過 Scratch 內建的「大造型最大尺寸上限」，避免背景縮放被鎖死而跟主角比例脫鉤', '減少電腦記憶體用量', '讓紅綠燈自動變成綠燈'],
+      ans: 1,
+      exp: 'Scratch 會限制原本就很大的造型不能繼續放大；先切小造型設尺寸再切回大造型，就能突破上限讓背景與人物完美同步放大！'
+    },
+    {
+      q: '5. 教案進階挑戰中，把「鏡頭X 設為 目標值」改成「鏡頭X 改變 ((目標值 - 鏡頭X) ÷ 5)」會帶來什麼視覺效果？',
+      opts: ['畫面瞬間閃爍跳切', '鏡頭先快後慢、帶有電影感減速阻尼的「緩動跟拍」效果', '手機會停止旋轉並卡在空中', '背景顏色會變成黑白復古風'],
+      ans: 1,
+      exp: '每次只移動剩餘距離的 1/5（線性插值緩動），距離遠時追得快、快追到時優雅減速，正是專業電影與遊戲運鏡的秘密武器！'
+    }
+  ];
+
+  let qScore = 0;
+  function renderQuiz() {
+    qScore = 0;
+    document.getElementById('quizScore').textContent = `得分：0 / ${QUIZ.length}`;
+    const host = document.getElementById('quizHost');
+    host.innerHTML = QUIZ.map((item, qi) => `
+      <div class="q-card">
+        <div class="q-title">${item.q}</div>
+        <div class="q-opts">
+          ${item.opts.map((o, oi) => `<button type="button" class="q-opt" data-q="${qi}" data-o="${oi}">${String.fromCharCode(65 + oi)}. ${o}</button>`).join('')}
+        </div>
+        <div class="q-exp" id="qexp-${qi}"></div>
+      </div>
+    `).join('');
+    host.querySelectorAll('.q-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+        const item = QUIZ[qi];
+        const siblings = btn.parentElement.querySelectorAll('.q-opt');
+        siblings.forEach((b, i) => {
+          b.disabled = true;
+          if (i === item.ans) b.classList.add('correct');
+          else if (i === oi) b.classList.add('wrong');
+        });
+        const expEl = document.getElementById(`qexp-${qi}`);
+        expEl.innerHTML = (oi === item.ans ? '<strong style="color:#15803D;">✅ 答對了！</strong> ' : '<strong style="color:#B91C1C;">❌ 觀念解析：</strong> ') + item.exp;
+        expEl.classList.add('show');
+        if (oi === item.ans) {
+          qScore++;
+          document.getElementById('quizScore').textContent = `得分：${qScore} / ${QUIZ.length}`;
+        }
+      });
+    });
+  }
+  document.getElementById('btnQuizReset').addEventListener('click', renderQuiz);
+
+  // ==================== 啟動 ====================
+  renderShotInfo(1);
+  updateXp();
+  renderFlow(0);
+  renderQuiz();
+  function mainLoop() {
+    stepSimulation();
+    requestAnimationFrame(mainLoop);
+  }
+  requestAnimationFrame(mainLoop);
+})();
+</script>
+<script src="../../assets/frog-chicken-theme.js" defer></script>
+<script src="../../assets/angel-v3-kit.js" defer></script>
+</body>
+</html>
