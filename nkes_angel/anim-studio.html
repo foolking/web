@@ -594,33 +594,193 @@
   .as-lb.open { display: flex; }
   .as-lb img { max-width: 92vw; max-height: 80vh; border-radius: 12px; background: #fff; padding: 6px; }
 </style>
-<!-- FROG-CHICKEN-THEME-START -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/frog-chicken-theme.css">
-<script defer src="../assets/frog-chicken-theme.js"></script>
-<!-- FROG-CHICKEN-THEME-END -->
+<link rel="stylesheet" href="../assets/nkes-classic-3level.css">
+<style id="as-classic-skin">
+  /* 角色動畫互動生成器：對齊「基本移動與觸碰偵測」暖奶油手繪風格 */
+  :root {
+    --panel: #FFFDF5;
+    --border: #EBCB7A;
+    --accent: #3B7BD6;
+    --accent-dark: #285EAA;
+    --accent-soft: #FFF6D6;
+    --blue-soft: #EAF3FF;
+    --green-soft: #EEFBE8;
+    --purple-soft: #F3ECFF;
+  }
+  .wrap.as-wrap { max-width: 1360px; }
+  header.topbar {
+    background: rgba(255,253,245,.95);
+    color: var(--ink);
+    padding: 7px 10px 7px 14px;
+    border: 2.5px solid var(--line);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+  }
+  header.topbar .brand { color: var(--ink); gap: 8px; }
+  .as-hero-strip {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+  @media (max-width: 960px) { .as-hero-strip { grid-template-columns: 1fr; } }
+  .as-hero-strip h1 { font-size: clamp(24px, 3.4vw, 34px); font-weight: 900; margin: 10px 0 6px; color: var(--ink); }
+  .as-hero-strip h1 .hl { color: var(--blue-d); background: linear-gradient(transparent 62%, rgba(255,211,94,.85) 62%); border-radius: 6px; padding: 0 3px; }
+  .as-hero-strip .lead { margin: 0 0 12px; color: var(--muted); font-size: 14.5px; line-height: 1.65; }
+  .as-action-card {
+    background: #FFFDF5;
+    border: 2.5px solid var(--line);
+    border-radius: 26px 30px 24px 32px/30px 24px 32px 26px;
+    box-shadow: var(--shadow);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .as-action-card .hero-cta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .workspace {
+    max-width: 100%;
+    margin: 18px 0 24px;
+    padding: 0;
+    grid-template-columns: 375px 1fr;
+  }
+  @media (max-width: 1080px) { .workspace { grid-template-columns: 1fr; } }
+  .workspace .card, .as-edu-sec {
+    background: #FFFDF5;
+    border: 2.5px solid var(--line);
+    border-radius: 26px 30px 24px 32px/30px 24px 32px 26px;
+    box-shadow: var(--shadow);
+  }
+  .sec-title { color: var(--ink); }
+  .sec-badge { background: #FFF6D6; color: #5C4300; border: 1.5px solid var(--line); }
+  .dropzone { border: 2.5px dashed var(--line); background: #FFF9E2; border-radius: 18px; }
+  .dropzone:hover { border-color: var(--blue-d); background: #EAF3FF; }
+  .mode-switch { background: #FFF6D6; border: 1.5px solid var(--line); border-radius: 14px; }
+  .mode-opt { color: var(--ink); min-height: 36px; }
+  .mode-opt.active { background: var(--blue); color: #fff; box-shadow: 0 2px 0 #3B7BD6; }
+  .preset-btn { background: #FFFDF5; border: 2px solid var(--line); color: var(--ink); border-radius: 999px; min-height: 36px; }
+  .preset-btn.active { background: var(--orange); border-color: #43351F; color: #5C4300; box-shadow: 0 2px 0 #D9A441; }
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    border: 2px solid #43351F;
+    border-radius: 999px;
+    box-shadow: 0 4px 0 #3B7BD6;
+  }
+  .btn-primary:hover { background: var(--blue-d); color: #fff; }
+  .export-banner {
+    background: linear-gradient(135deg, #FFF6D6, #FFFDF5);
+    border: 2.5px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    color: var(--ink);
+  }
+  .export-banner strong { color: var(--ink); }
+  .export-banner small { color: var(--muted); }
+  .as-game-banner {
+    background: linear-gradient(135deg, #6CA6FD, #3B7BD6);
+    border: 2px solid #43351F;
+    border-radius: 20px;
+    box-shadow: 0 4px 0 rgba(59,123,214,.35);
+  }
+  .as-q-card { border: 2px solid var(--line); background: #FFF9E2; border-radius: 16px; }
+  .as-q-card.done { border-color: var(--green); background: #EEFBE8; }
+  .as-flow-box { background: #FFFDF5; border: 2px solid var(--line); border-radius: 18px; }
+  .as-role-card { border: 2px solid var(--line); background: #FFFDF5; border-radius: 16px; }
+  .as-role-card:hover { border-color: var(--blue-d); background: #EAF3FF; }
+  .shot-mini-card { border: 2px solid var(--line); border-radius: 16px; background: #FFFDF5; }
+  .shot-mini-head { background: #FFF6D6; color: var(--ink); border-bottom: 1.5px solid var(--line); }
+  .as-teacher-wrap { margin-top: 22px; }
+  .as-teacher-wrap iframe { width: 100%; min-height: 760px; border: 2px solid var(--line); border-radius: 18px; background: #FFFDF5; display: block; }
+  .workspace button { min-height: 36px; }
+</style>
 </head>
 <body>
 
-<header>
-  <div class="header-inner">
+<div class="wrap as-wrap">
+  <header class="topbar" aria-label="單元導覽">
     <div class="brand">
-      <div class="brand-icon">🎬</div>
+      <span class="dot" aria-hidden="true"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <circle cx="60" cy="62" r="54" fill="#FFFDF5" stroke="#EBCB7A" stroke-width="5"/>
+  <circle cx="60" cy="62" r="46" fill="none" stroke="#F4D37B" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M51 22 L49 12 L57 17 L60 10 L63 17 L71 12 L69 22 Z" fill="#FFD35E" stroke="#43351F" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M35 28 Q39 18 48 24 Q60 16 72 24 Q81 18 85 28 Q92 44 86 64 Q84 78 60 79 Q36 78 34 64 Q28 44 35 28 Z" fill="#FFFDF5" stroke="#43351F" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="54" rx="22" ry="18" fill="#8CD47E" stroke="#43351F" stroke-width="2.8"/>
+  <circle cx="51" cy="48" r="4.8" fill="#FFFDF5" stroke="#43351F" stroke-width="2.2"/>
+  <circle cx="69" cy="48" r="4.8" fill="#FFFDF5" stroke="#43351F" stroke-width="2.2"/>
+  <circle cx="52" cy="48" r="2.2" fill="#43351F"/>
+  <circle cx="70" cy="48" r="2.2" fill="#43351F"/>
+  <ellipse cx="44" cy="57" rx="4" ry="2.4" fill="#FF9EB5" opacity=".75"/>
+  <ellipse cx="76" cy="57" rx="4" ry="2.4" fill="#FF9EB5" opacity=".75"/>
+  <path d="M52 59 Q60 66 68 59" fill="none" stroke="#43351F" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M46 77 Q60 83 74 77 L77 95 Q60 100 43 95 Z" fill="#FFFDF5" stroke="#43351F" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M49 77 L60 83 L71 77 L66 86 L60 82 L54 86 Z" fill="#6CA6FD" stroke="#43351F" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M49 95 L46 105 M54 96 L53 105 M66 96 L67 105 M71 95 L74 105" stroke="#F49D37" stroke-width="3.2" stroke-linecap="round"/>
+</svg></span>
+      <span>角色動畫互動網頁生成器</span>
+    </div>
+    <nav class="navbtns">
+      <button class="navbtn" data-go="home" aria-current="page">🎬 動畫生成器</button>
+      <button class="navbtn" data-go="teacher">📌 老師重點</button>
+      <a class="navbtn" href="./index.html" style="text-decoration:none">回課程總覽</a>
+    </nav>
+  </header>
+
+  <main class="view active" id="view-home">
+    <section class="as-hero-strip">
       <div>
-        <h1>角色動畫互動網頁生成器 <span class="zero-badge">0 Token 純離線</span></h1>
-        <p>上傳任意角色頭像或 Scratch <code>.sprite3</code>，自由勾選表情・動作・分鏡，一鍵打包成獨立互動教學網頁</p>
+        <div class="mascot-row">
+          <div class="mascot-hero" style="width:92px"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <circle cx="60" cy="62" r="54" fill="#FFFDF5" stroke="#EBCB7A" stroke-width="5"/>
+  <circle cx="60" cy="62" r="46" fill="none" stroke="#F4D37B" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M51 22 L49 12 L57 17 L60 10 L63 17 L71 12 L69 22 Z" fill="#FFD35E" stroke="#43351F" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M35 28 Q39 18 48 24 Q60 16 72 24 Q81 18 85 28 Q92 44 86 64 Q84 78 60 79 Q36 78 34 64 Q28 44 35 28 Z" fill="#FFFDF5" stroke="#43351F" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="60" cy="54" rx="22" ry="18" fill="#8CD47E" stroke="#43351F" stroke-width="2.8"/>
+  <circle cx="51" cy="48" r="4.8" fill="#FFFDF5" stroke="#43351F" stroke-width="2.2"/>
+  <circle cx="69" cy="48" r="4.8" fill="#FFFDF5" stroke="#43351F" stroke-width="2.2"/>
+  <circle cx="52" cy="48" r="2.2" fill="#43351F"/>
+  <circle cx="70" cy="48" r="2.2" fill="#43351F"/>
+  <ellipse cx="44" cy="57" rx="4" ry="2.4" fill="#FF9EB5" opacity=".75"/>
+  <ellipse cx="76" cy="57" rx="4" ry="2.4" fill="#FF9EB5" opacity=".75"/>
+  <path d="M52 59 Q60 66 68 59" fill="none" stroke="#43351F" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M46 77 Q60 83 74 77 L77 95 Q60 100 43 95 Z" fill="#FFFDF5" stroke="#43351F" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M49 77 L60 83 L71 77 L66 86 L60 82 L54 86 Z" fill="#6CA6FD" stroke="#43351F" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M49 95 L46 105 M54 96 L53 105 M66 96 L67 105 M71 95 L74 105" stroke="#F49D37" stroke-width="3.2" stroke-linecap="round"/>
+</svg></div>
+          <div>
+            <span class="chip">🐸🐔👑 進階教室｜0 Token 離線動畫工坊</span>
+            <h1>角色動畫互動<span class="hl">網頁生成器</span></h1>
+          </div>
+        </div>
+        <p class="lead">上傳任意角色頭像或 Scratch <code>.sprite3</code>，自由勾選表情・動作・分鏡景別，即時在 60fps 舞台預演並一鍵打包成獨立離線互動教學網頁！</p>
+        <div class="tw1" style="margin-top:8px">
+          <div class="tw1-card">
+            <div class="tw1-head">
+              <b>🐸🐔👑 本單元標籤</b>
+              <div class="tw1-tags">
+                <span class="tw1-tag">動畫狀態機</span>
+                <span class="tw1-tag">表情粒子</span>
+                <span class="tw1-tag">中景/近景/特寫</span>
+                <span class="tw1-tag">0 Token 離線打包</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="header-actions">
-      <a class="btn btn-ghost-dark" href="./index.html" style="text-decoration:none;">👼 回分類首頁</a>
-      <button class="btn btn-ghost-dark" id="btnExportPNG">🖼️ 匯出 6 格分解圖</button>
-      <button class="btn btn-ghost-dark" id="btnPreviewExport">👀 新分頁預覽成品</button>
-      <button class="btn btn-primary" id="btnDownloadHTML">✨ 生成並下載互動網頁 (.html)</button>
-    </div>
-  </div>
-</header>
+      <div class="as-action-card">
+        <div style="font-weight:900;font-size:15px;color:var(--ink)">🚀 快速匯出與預覽工具列</div>
+        <div style="font-size:13.5px;color:var(--muted);line-height:1.55">調整好左側角色與動作後，直接匯出 6 格分解圖 PNG 或打包成獨立可離線開啟的互動 HTML！</div>
+        <div class="hero-cta">
+          <button class="btn ghost" id="btnExportPNG">🖼️ 匯出 6 格分解圖</button>
+          <button class="btn warm" id="btnPreviewExport">👀 新分頁預覽成品</button>
+          <button class="btn primary" id="btnDownloadHTML">✨ 生成並下載互動網頁 (.html)</button>
+        </div>
+      </div>
+    </section>
 
 <div class="workspace">
   <!-- ==================== LEFT SIDEBAR: GENERATOR CONFIG ==================== -->
@@ -770,7 +930,7 @@
   </aside>
 
   <!-- ==================== RIGHT STAGE: LIVE STUDIO PREVIEW ==================== -->
-  <main class="preview-col">
+  <div class="preview-col">
     <!-- Quick Interactive Switchers -->
     <div class="card">
       <div class="selector-strip">
@@ -933,32 +1093,33 @@
       <div class="as-role-grid" id="asRoleCards"></div>
     </section>
 
-    <section class="as-edu-sec">
-      <div class="as-edu-head">
-        <h3>🔗 相關參考網頁與延伸學習資源</h3>
+  </div>
+</div>
+
+    <div class="next-unit-v1">
+      <div class="nu-kicker">🐸🐔👑 本單元探索完成・準備下一課！</div>
+      <h3>下一單元：低頭族的異次元斑馬線（虛擬攝影機與運鏡）</h3>
+      <p>把角色動畫與分鏡景別結合虛擬攝影機變數 camX / camY，打造橫向捲軸與雙軸動態運鏡！</p>
+      <div class="nu-btns">
+        <a class="btn primary" href="./crosswalk-camera/index.html">前往下一單元 →</a>
+        <a class="btn ghost" href="./index.html">回到進階教室總覽</a>
       </div>
-      <div class="as-ref-grid">
-        <a class="as-ref-card" href="https://en.scratch-wiki.info/wiki/Animating_a_Sprite" target="_blank" rel="noopener">
-          <strong>🐱 Scratch Wiki：Animating a Sprite</strong>
-          <span>官方教學教你如何將多張關鍵影格造型匯入 Scratch 做出流暢動畫。</span>
-        </a>
-        <a class="as-ref-card" href="https://zh.wikipedia.org/zh-tw/%E5%8B%95%E7%95%AB%E7%9A%8412%E9%A0%85%E5%9F%BA%E6%9C%AC%E6%B3%95%E5%89%87" target="_blank" rel="noopener">
-          <strong>🎞️ 維基百科：迪士尼動畫 12 項基本法則</strong>
-          <span>學習「預備動作」「擠壓與伸展」「誇張」「跟隨動作」讓角色活起來！</span>
-        </a>
-        <a class="as-ref-card" href="https://zh.wikipedia.org/zh-tw/%E6%99%AF%E5%88%A5" target="_blank" rel="noopener">
-          <strong>🎥 維基百科：電影與動畫景別（中景／近景／特寫）</strong>
-          <span>了解不同鏡頭景別如何引導觀眾注意力與放大角色情緒張力。</span>
-        </a>
-        <a class="as-ref-card" href="./clone-magic/index.html">
-          <strong>✨ 站內延伸：《clone》九大分身粒子特效教室</strong>
-          <span>幫你的動畫角色加上腳印、流星、雪花與閃電粒子背景！</span>
-        </a>
-        <a class="as-ref-card" href="./index.html">
-          <strong>👼 返回 nkes_angel 互動教學教室</strong>
-          <span>瀏覽 Scratch 泡泡排序、五大角色除錯與更多互動教材。</span>
-        </a>
+    </div>
+    <div class="course-map-v1">
+      <span>🧭 <strong>進階教室課程地圖</strong>：角色動畫互動生成器（目前單元） → <a href="./crosswalk-camera/index.html">異次元斑馬線運鏡</a> → <a href="./index.html">全部 15 個進階教室</a></span>
+    </div>
+  </main>
+
+  <main class="view" id="view-teacher">
+    <section class="card as-teacher-wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div>
+          <span class="chip">📌 老師重點公布欄</span>
+          <h2 style="margin-top:8px">進階教室｜角色動畫互動生成器</h2>
+        </div>
+        <button class="btn ghost" data-go="home">← 回動畫生成器</button>
       </div>
+      <iframe id="as-teacher-frame" title="老師重點公布欄" data-src="./teacher-board.html?embed=1&course=%E9%80%B2%E9%9A%8E%E6%95%99%E5%AE%A4&unit=%E8%A7%92%E8%89%B2%E5%8B%95%E7%95%AB%E4%BA%92%E5%8B%95%E7%94%9F%E6%88%90%E5%99%A8" loading="lazy"></iframe>
     </section>
   </main>
 </div>
@@ -3218,9 +3379,42 @@ requestAnimationFrame(mainLoop);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }));
-  // 4. 雙軌流程圖研讀解鎖
-  document.getElementById('asFlowHost')?.addEventListener('click', () => unlock('q_info'));
+  // 4. 雙軌流程圖研讀解鎖 + 護照進度同步
+  const origUnlock = unlock;
+  function syncPassport() {
+    try {
+      const n = done.size;
+      const cleared = [];
+      if (n >= 1) cleared.push(0);
+      if (n >= 2) cleared.push(1);
+      if (n >= 4) cleared.push(2);
+      localStorage.setItem('av3_mq_anim-studio_v1', JSON.stringify({
+        unlockedMax: Math.min(2, cleared.length),
+        cleared
+      }));
+    } catch (_) {}
+  }
+  const _baseRenderQ = renderQ;
+  document.getElementById('asFlowHost')?.addEventListener('click', () => { origUnlock('q_info'); syncPassport(); });
+  document.querySelectorAll('.shot-mini-card, #asRoleCards .as-role-card').forEach(el => el.addEventListener('click', syncPassport));
+  document.querySelector('.sidebar')?.addEventListener('click', syncPassport);
+
+  // 5. 頂部導覽列分頁切換（動畫生成器 / 老師重點）
+  function goView(v) {
+    document.querySelectorAll('.wrap.as-wrap > main.view').forEach(m => m.classList.toggle('active', m.id === 'view-' + v));
+    document.querySelectorAll('header.topbar .navbtn[data-go]').forEach(b => {
+      if (b.dataset.go === v) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    if (v === 'teacher') {
+      const ifr = document.getElementById('as-teacher-frame');
+      if (ifr && !ifr.getAttribute('src') && ifr.dataset.src) ifr.setAttribute('src', ifr.dataset.src);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => goView(el.dataset.go)));
 })();
 </script>
+<script src="../assets/block-dict-drawer.js" defer></script>
 </body>
 </html>

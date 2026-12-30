@@ -1,1765 +1,607 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>《clone》九大分身粒子特效優化互動教室</title>
-<style>
-  :root {
-    --bg: #fffaf0;
-    --card: #ffffff;
-    --ink: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --radius: 18px;
-    --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-
-    --sc-motion: #4C97FF;   --sc-motion-d: #3373CC;
-    --sc-looks: #9966FF;    --sc-looks-d: #774DCB;
-    --sc-pen: #0FBD8C;      --sc-pen-d: #0B8E69;
-    --sc-event: #FFBF00;    --sc-event-d: #CC9900;
-    --sc-control: #FFAB19;  --sc-control-d: #CF8B17;
-    --sc-sensing: #5CB1D6;  --sc-sensing-d: #2E8EB8;
-    --sc-operator: #59C059; --sc-operator-d: #389438;
-    --sc-var: #FF8C1A;      --sc-var-d: #DB6E00;
-  }
-
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0;
-    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
-    background: var(--bg); color: var(--ink); line-height: 1.6;
-  }
-
-  /* Header */
-  header {
-    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 48%, #4338ca 100%);
-    color: #fff;
-    padding: 24px 20px 28px;
-    position: relative; overflow: hidden;
-    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.25);
-  }
-  header::before, header::after {
-    content: ""; position: absolute; border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08); pointer-events: none;
-  }
-  header::before { width: 320px; height: 320px; top: -150px; right: -50px; }
-  header::after  { width: 200px; height: 200px; bottom: -100px; left: -40px; }
-
-  .hero-wrap {
-    max-width: 1260px; margin: 0 auto; position: relative; z-index: 1;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-  }
-  .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
-  .badge {
-    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
-    padding: 3px 11px; border-radius: 999px; font-size: 0.77rem; font-weight: 800;
-  }
-  .badge.gold { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
-  header h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 2.0rem); font-weight: 900; line-height: 1.22; }
-  header p { margin: 6px 0 0; font-size: 0.92rem; opacity: 0.93; max-width: 680px; }
-
-  .hero-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-  .h-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 8px 14px; border-radius: 999px; font-size: 0.83rem; font-weight: 800;
-    text-decoration: none; cursor: pointer; font-family: inherit;
-    border: 1.5px solid rgba(255,255,255,0.42); background: rgba(255,255,255,0.14); color: #fff;
-    transition: all 0.15s ease;
-  }
-  .h-btn:hover { background: #fff; color: #1e1b4b; border-color: #fff; transform: translateY(-1px); }
-  .h-btn.primary { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
-  .h-btn.primary:hover { background: #fde047; }
-
-  /* Sticky Navigation */
-  .nav-shell {
-    position: sticky; top: 0; z-index: 30;
-    background: rgba(255, 250, 240, 0.95); backdrop-filter: blur(8px);
-    border-bottom: 1.5px solid var(--border); padding: 9px 16px;
-  }
-  .nav-inner {
-    max-width: 1260px; margin: 0 auto;
-    display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px;
-  }
-  .tab-btn {
-    border: 1.5px solid var(--border); background: #fff; color: #334155;
-    padding: 7px 12px; border-radius: 999px; font-size: 0.83rem; font-weight: 800;
-    cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
-    transition: all 0.15s ease; font-family: inherit;
-  }
-  .tab-btn:hover { border-color: #818cf8; color: #3730a3; }
-  .tab-btn.active { background: #4338ca; color: #fff; border-color: #4338ca; box-shadow: 0 4px 12px rgba(67,56,202,0.25); }
-  .kbd { background: rgba(0,0,0,0.08); padding: 1px 6px; border-radius: 5px; font-size: 0.72rem; font-weight: 900; }
-  .tab-btn.active .kbd { background: rgba(255,255,255,0.25); }
-
-  /* Main Container */
-  main { max-width: 1260px; margin: 18px auto 48px; padding: 0 16px; }
-
-  .unit-head {
-    background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius);
-    padding: 15px 18px; margin-bottom: 16px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    box-shadow: var(--shadow);
-  }
-  .unit-head h2 { margin: 0; font-size: 1.22rem; font-weight: 900; display: flex; align-items: center; gap: 9px; }
-  .unit-head p { margin: 4px 0 0; font-size: 0.89rem; color: var(--muted); }
-  .pill { padding: 3px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 900; color: #fff; }
-
-  /* Lab Grid */
-  .lab-grid {
-    display: grid; grid-template-columns: minmax(320px, 530px) 1fr; gap: 16px; align-items: start;
-  }
-  @media (max-width: 960px) { .lab-grid { grid-template-columns: 1fr; } }
-
-  .card {
-    background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius);
-    box-shadow: var(--shadow); overflow: hidden;
-  }
-  .card-bar {
-    padding: 10px 15px; border-bottom: 1.5px solid var(--border); background: #f8fafc;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    font-weight: 900; font-size: 0.89rem;
-  }
-  .card-pad { padding: 14px 15px; }
-
-  /* Scratch Stage */
-  .stage-wrap {
-    position: relative; width: 100%; aspect-ratio: 4 / 3;
-    border-radius: 12px; border: 2px solid #cbd5e1; overflow: hidden;
-    user-select: none; touch-action: none; background: #0b1120;
-  }
-  .stage-wrap canvas { width: 100%; height: 100%; display: block; }
-
-  .hud-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-  .mon {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: #eef2ff; border: 1.4px solid #cbd5e1; border-radius: 7px;
-    padding: 2px 6px 2px 9px; font-size: 0.77rem; font-weight: 800; color: #334155;
-  }
-  .mon span {
-    background: var(--sc-var); color: #fff; padding: 1px 7px; border-radius: 5px;
-    font-family: Consolas, monospace; font-weight: 900; min-width: 30px; text-align: center;
-  }
-  .mon.blue span { background: var(--sc-motion); }
-  .mon.green span { background: var(--sc-pen); }
-
-  .ctrl-bar {
-    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; align-items: center;
-    background: #f8fafc; border: 1.2px solid #e2e8f0; border-radius: 12px; padding: 9px 11px;
-  }
-  .btn {
-    border: 1.5px solid var(--border); background: #fff; color: #1e293b;
-    padding: 6px 12px; border-radius: 9px; font-size: 0.8rem; font-weight: 800;
-    cursor: pointer; font-family: inherit; transition: all 0.14s ease;
-    display: inline-flex; align-items: center; gap: 5px;
-  }
-  .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
-  .btn.active { background: #4338ca; color: #fff; border-color: #4338ca; }
-  .btn.green { background: #16a34a; color: #fff; border-color: #15803d; }
-  .btn.red { background: #ef4444; color: #fff; border-color: #dc2626; }
-  .slider-wrap { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 800; color: #334155; }
-  .slider-wrap input[type=range] { width: 110px; accent-color: #4338ca; }
-
-  /* Code compare switcher */
-  .seg { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 9px; gap: 3px; }
-  .seg button {
-    border: none; background: transparent; padding: 4px 11px; border-radius: 7px;
-    font-size: 0.79rem; font-weight: 800; cursor: pointer; color: #475569; font-family: inherit;
-  }
-  .seg button.ab { background: #fee2e2; color: #b91c1c; }
-  .seg button.ag { background: #dcfce7; color: #15803d; }
-
-  /* Scratch Visual Blocks */
-  .sb-area {
-    display: flex; flex-direction: column; gap: 8px;
-    padding: 11px; background: #f8fafc; border-radius: 12px; border: 1.4px solid #e2e8f0;
-    max-height: 410px; overflow-y: auto;
-  }
-  .sb-line {
-    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px;
-    padding: 5px 10px; border-radius: 5px; color: #fff; font-size: 0.8rem; font-weight: 800;
-    border: 1px solid rgba(0,0,0,0.14); width: fit-content; max-width: 100%;
-  }
-  .sb-line.hat { border-radius: 14px 14px 5px 5px; margin-top: 4px; }
-  .sb-line.event   { background: var(--sc-event); border-color: var(--sc-event-d); color: #1e293b; }
-  .sb-line.motion  { background: var(--sc-motion); border-color: var(--sc-motion-d); }
-  .sb-line.looks   { background: var(--sc-looks); border-color: var(--sc-looks-d); }
-  .sb-line.pen     { background: var(--sc-pen); border-color: var(--sc-pen-d); }
-  .sb-line.control { background: var(--sc-control); border-color: var(--sc-control-d); }
-  .sb-line.var     { background: var(--sc-var); border-color: var(--sc-var-d); }
-  .sb-indent-1 { margin-left: 18px; }
-  .sb-indent-2 { margin-left: 36px; }
-  .sb-note {
-    margin-top: 10px; padding: 10px 12px; border-radius: 11px; font-size: 0.84rem; line-height: 1.55;
-  }
-  .sb-note.bad { background: #fef2f2; border: 1.2px solid #fecaca; color: #7f1d1d; }
-  .sb-note.good { background: #f0fdf4; border: 1.2px solid #bbf7d0; color: #14532d; }
-
-  /* Document Visual Gallery Section */
-  .flow-sec {
-    margin-top: 18px;
-    background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius);
-    box-shadow: var(--shadow); overflow: hidden;
-  }
-  .flow-legend {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-    font-size: 0.76rem; font-weight: 800; color: #475569;
-  }
-  .fl-dot {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 8px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
-  }
-  .flow-canvas-wrap {
-    padding: 14px 16px 16px;
-    background: radial-gradient(circle at 12% 10%, rgba(99,102,241,0.05), transparent 40%), #f8fafc;
-    overflow-x: auto;
-  }
-  .flow-canvas-wrap svg {
-    width: 100%; min-width: 760px; height: auto; display: block; margin: 0 auto;
-  }
-
-  .gallery-sec {
-    margin-top: 18px;
-    background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius);
-    box-shadow: var(--shadow); overflow: hidden;
-  }
-  .gallery-grid {
-    padding: 15px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 14px;
-  }
-  .g-item {
-    border: 1.5px solid #e2e8f0; border-radius: 13px; overflow: hidden;
-    background: #f8fafc; cursor: zoom-in; transition: all 0.16s ease;
-    display: flex; flex-direction: column;
-  }
-  .g-item:hover { transform: translateY(-3px); border-color: #6366f1; box-shadow: 0 10px 22px rgba(67,56,202,0.14); }
-  .g-item img { width: 100%; height: 190px; object-fit: cover; display: block; background: #fff; }
-  .g-cap {
-    padding: 8px 11px; font-size: 0.8rem; font-weight: 800; color: #334155;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-
-  /* Lightbox */
-  .lightbox {
-    position: fixed; inset: 0; z-index: 100;
-    background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(4px);
-    display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
-  }
-  .lightbox.open { display: flex; }
-  .lightbox img { max-width: 94vw; max-height: 82vh; border-radius: 12px; box-shadow: 0 18px 46px rgba(0,0,0,0.5); background: #fff; }
-  .lb-bar {
-    margin-top: 12px; display: flex; align-items: center; gap: 12px; color: #fff; font-weight: 800; font-size: 0.9rem;
-  }
-  .lb-btn {
-    background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35);
-    padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 800; font-family: inherit;
-  }
-  .lb-btn:hover { background: #fff; color: #0f172a; }
-
-  /* Infographic & Quiz Views */
-  .info-card {
-    background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius);
-    padding: 18px; box-shadow: var(--shadow); text-align: center;
-  }
-  .info-card img { max-width: 100%; border-radius: 12px; border: 1px solid #e2e8f0; cursor: zoom-in; }
-
-  .score-bar {
-    background: linear-gradient(135deg, #0f172a, #312e81); color: #fff;
-    border-radius: 16px; padding: 15px 20px; margin-bottom: 14px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  }
-  .q-card {
-    background: #fff; border: 1.5px solid var(--border); border-radius: 15px;
-    padding: 15px 17px; margin-bottom: 12px; box-shadow: var(--shadow);
-  }
-  .q-title { font-weight: 900; font-size: 0.95rem; margin-bottom: 9px; }
-  .q-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
-  .q-opt {
-    text-align: left; border: 1.5px solid #cbd5e1; background: #f8fafc;
-    border-radius: 9px; padding: 9px 11px; font-size: 0.84rem; font-weight: 700;
-    cursor: pointer; font-family: inherit;
-  }
-  .q-opt:hover { border-color: #4338ca; background: #eef2ff; }
-  .q-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
-  .q-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
-  .q-exp { margin-top: 9px; padding: 8px 11px; border-radius: 8px; font-size: 0.83rem; display: none; }
-  .q-exp.show { display: block; background: #eef2ff; border: 1px solid #c7d2fe; color: #1e1b4b; }
-
-  .cm-game-bar {
-    background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #7e22ce 100%);
-    color: #fff; border-radius: 16px; padding: 14px 18px; margin-bottom: 16px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    box-shadow: 0 8px 22px rgba(55,48,163,0.18);
-  }
-  .cm-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .cm-chip { font-size: 0.75rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.12); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; }
-  .cm-chip.lit { background: #10b981; color: #fff; border-color: #34d399; }
-  .cm-xp-bg { width: 210px; height: 9px; background: rgba(15,23,42,0.45); border-radius: 999px; overflow: hidden; margin-top: 5px; }
-  .cm-xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fde047, #34d399); transition: width 0.35s; }
-  .cm-ref-sec { margin-top: 24px; background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow); }
-  .cm-ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
-  .cm-ref-card { display: flex; flex-direction: column; gap: 4px; padding: 11px 13px; border-radius: 12px; border: 1.5px solid #e2e8f0; text-decoration: none; color: var(--ink); transition: all 0.15s; }
-  .cm-ref-card:hover { border-color: #7c3aed; background: #f5f3ff; transform: translateY(-2px); }
-  .cm-ref-card strong { font-size: 0.88rem; color: #5b21b6; }
-  .cm-ref-card span { font-size: 0.77rem; color: var(--muted); }
-
-  footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--border); }
-</style>
-<!-- FROG-CHICKEN-THEME-START -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>《clone》九大分身粒子特效三關 v1.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/frog-chicken-theme.css">
-<script defer src="../../assets/frog-chicken-theme.js"></script>
-<!-- FROG-CHICKEN-THEME-END -->
-<!-- ANGEL-V3-KIT-START -->
-<link rel="stylesheet" href="../../assets/angel-v3-kit.css">
-<script defer src="../../assets/angel-v3-kit.js"></script>
-<!-- ANGEL-V3-KIT-END -->
+<link rel="stylesheet" href="../../assets/nkes-classic-3level.css">
 </head>
 <body>
-<div hidden aria-hidden="true" style="display:none!important"><div id="galCount"></div><div id="galleryGrid"></div></div>
-
-<header>
-  <div class="hero-wrap" style="justify-content:center;text-align:center;max-width:1220px;margin:0 auto;">
-    <div>
-      <h1>✨《clone》九大分身粒子特效優化互動教室</h1>
-    </div>
-  </div>
-</header>
-
-<nav class="nav-shell">
-  <div class="nav-inner" id="navTabs"></div>
-</nav>
-
-<main>
-  <!-- 玩遊戲就學會：九大特效特訓進度條 -->
-  <section class="cm-game-bar">
-    <div>
-      <div style="font-size:0.96rem;font-weight:900;">🎮 玩遊戲就學會：九大分身特效特訓挑戰（切換原版找 Bug ＋ 優化版驗證即可集滿 9 枚勳章！）</div>
-      <div class="cm-badges" id="cmQuestBadges"></div>
-    </div>
-    <div>
-      <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;">
-        <span id="cmRank">🏅 分身實習魔法師</span>
-        <span id="cmXpText">0 / 9 特效</span>
-      </div>
-      <div class="cm-xp-bg"><div class="cm-xp-fill" id="cmXpFill"></div></div>
-    </div>
-  </section>
-
-  <!-- Dynamic Unit Workspace (Units 1..9) -->
-  <section id="unitWorkspace">
-    <div class="unit-head">
-      <div>
-        <h2><span class="pill" id="uBadge">單元 1</span> <span id="uTitle"></span></h2>
-        <p id="uSub"></p>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn red" id="btnModeBad">❌ 模擬原版問題</button>
-        <button class="btn green active" id="btnModeGood">✅ 執行優化版本</button>
-        <button class="btn" id="btnResetStage">🔄 重置舞台</button>
-      </div>
-    </div>
-
-    <div class="lab-grid">
-      <!-- Left: Interactive Canvas -->
-      <div class="card">
-        <div class="card-bar">
-          <span id="stageLabel">🎮 Scratch 480×360 即時粒子舞台</span>
-          <span id="stageModeTag" class="pill" style="background:#16a34a;">優化模式</span>
-        </div>
-        <div class="card-pad">
-          <div class="stage-wrap">
-            <canvas id="stageCanvas" width="480" height="360"></canvas>
-          </div>
-          <div class="hud-row">
-            <div class="mon">目前分身數 <span id="hudClones">0</span></div>
-            <div class="mon blue" id="hudP1Wrap">參數 <span id="hudP1">-</span></div>
-            <div class="mon green" id="hudP2Wrap">核心公式 <span id="hudP2">-</span></div>
-          </div>
-          <div class="ctrl-bar" id="unitControls"></div>
-        </div>
-      </div>
-
-      <!-- Right: Scratch Blocks Before / After -->
-      <div class="card">
-        <div class="card-bar">
-          <span>🧱 程式積木優化前後對照</span>
-          <div class="seg" id="codeSeg">
-            <button data-side="bad">❌ 優化前問題</button>
-            <button data-side="good" class="ag">✅ 優化後標準</button>
-          </div>
-        </div>
-        <div class="card-pad">
-          <div class="sb-area" id="sbContainer"></div>
-          <div class="sb-note good" id="sbDiag"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Program Flowchart Section (Dual-Lane Master || Clone SVG) -->
-    <section class="flow-sec">
-      <div class="card-bar">
-        <span>🔀 角色程式流程圖（本尊主控 ∥ 分身生命週期）</span>
-        <div class="flow-legend">
-          <span class="fl-dot" style="background:#fef3c7;border-color:#f59e0b;color:#92400e;">🟡 事件起點</span>
-          <span class="fl-dot" style="background:#eff6ff;border-color:#3b82f6;color:#1e40af;">🟦 處理動作</span>
-          <span class="fl-dot" style="background:#fffbeb;border-color:#d97706;color:#92400e;">🔶 條件／迴圈判斷</span>
-          <span class="fl-dot" style="background:#f3e8ff;border-color:#9333ea;color:#6b21a8;">⇢ 建立分身觸發</span>
-          <span class="fl-dot" style="background:#1e293b;border-color:#0f172a;color:#fff;">⬛ 刪除分身</span>
-        </div>
-      </div>
-      <div class="flow-canvas-wrap" id="flowContainer"></div>
-    </section>
-
-    <!-- Corresponding Google Doc Images Gallery -->
-    
-  </section>
-
-  <!-- Quiz Section -->
-  <section id="quizSection" style="display:none;">
-    <div class="score-bar">
-      <div>
-        <h2 style="margin:0;font-size:1.2rem;">🏆 分身特效除錯大師挑戰（6 題）</h2>
-        <p style="margin:4px 0 0;opacity:0.9;font-size:0.85rem;">涵蓋分身順序、300 上限節流、3D 景深、遞迴限深與正弦風場防除零！</p>
-      </div>
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div style="font-size:1.25rem;font-weight:900;color:#fde047;">得分：<span id="qScore">0</span> / 6</div>
-        <button class="btn" id="qReset">🔄 重新測驗</button>
-      </div>
-    </div>
-    <div id="quizList"></div>
-  </section>
-
-  <!-- 相關參考網頁與延伸學習 -->
-  
-</main>
-
-<!-- Fullscreen Lightbox -->
-<div class="lightbox" id="lightbox">
-  <img id="lbImg" src="" alt="預覽圖">
-  <div class="lb-bar">
-    <button class="lb-btn" id="lbPrev">◀ 上一張</button>
-    <span id="lbCap"></span>
-    <button class="lb-btn" id="lbNext">下一張 ▶</button>
-    <button class="lb-btn" id="lbClose">✕ 關閉 (Esc)</button>
-  </div>
-</div>
-
-<footer>
-  《clone》Scratch 3.0 九大分身粒子特效互動教室・收錄原始 Google 文件 44 張角色資訊圖＋優化版 .sb3・純前端離線可用
-</footer>
-
 <script>
-// ==================== 9 UNITS DATA + GOOGLE DOC IMAGE MAPPING ====================
-const UNITS = [
-  {
-    id: 'u1', key: '1', name: '腳印', color: '#059669',
-    title: '腳印（活點地圖漸層殘影）',
-    sub: '在舞台上移動滑鼠！本尊保持距離門檻 > 30px 留下左右交替腳印，分身漸顯停留再漸隱自動刪除。',
-    hint: '🐾 移動滑鼠經過舞台即可留下漸層腳印！試著調整「距離門檻」觀察密集毛毛蟲 vs 輕功水上飄。',
-    p2: '距鼠標 > 門檻 → 漸顯10幀 → 漸隱25幀',
-    images: [
-      { src: 'images/u1_footprint_1.jpg', cap: '① 引起動機與任務拆解（活點地圖）' },
-      { src: 'images/u1_footprint_2.jpg', cap: '② 核心積木與實作步驟' },
-      { src: 'images/u1_footprint_3.jpg', cap: '③ 延伸挑戰與結業總結' },
-      { src: 'images/u1_footprint_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
+window.NKES_CLASSIC_UNIT = {
+  "slug": "clone-magic",
+  "title": "《clone》九大分身粒子特效三關 v1.0",
+  "brandName": "九大分身粒子特效",
+  "teacherUnit": "九大分身粒子特效",
+  "sb3File": "clone_optimized.sb3",
+  "simType": "clone-magic",
+  "chip": "Scratch 分身特效 · 粒子三關",
+  "mascotSay": "呱呱！腳印、泡泡、天燈、流星、雪花，秘訣都在「刪除此分身」！",
+  "h1Html": "《clone》九大<br><span class=\"hl\">分身粒子特效</span>",
+  "leadHtml": "把腳印、泡泡、放天燈、駭客雨、七彩瀑布、流星、閃電、下雨與雪花 9 種特效濃縮成同一套「節流發射 → 私有物理 → 淡出刪除」黃金架構！先在舞台玩玩看，再進三關通關！",
+  "badges": [
+    [
+      "✨",
+      "節流發射器"
     ],
-    badBlocks: [
-      { cls:'event hat', txt:'當 🏴 綠旗被點擊（下方完全斷開！）' },
-      { cls:'looks', txt:'隱藏 → 背景換成 backdrop1（沒定位鼠標與清特效）' },
-      { cls:'control', txt:'重複 40 次 { 幻影 +2.5 }（退場過久，快畫容易累積分身）' }
+    [
+      "💫",
+      "私有物理變數"
     ],
-    badDiag: '❌ 原版痛點：綠旗斷開無法直接啟動；開場未將本尊定位至鼠標且未清除圖像特效；淡出 40 幀偏久，快速揮動滑鼠時分身留存過多。',
-    goodBlocks: [
-      { cls:'event hat', txt:'當收到訊息 [單元1_腳印]' },
-      { cls:'looks', txt:'隱藏 → 清除所有圖像效果 → 尺寸 100% → 背景 backdrop1' },
-      { cls:'motion', txt:'定位到 [鼠標] 位置（避免首顆腳印從角落飛出）' },
-      { cls:'control', txt:'重複無限次' },
-      { cls:'control sb-indent-1', txt:'等待直到 <(與 鼠標 的間距) > 30>' },
-      { cls:'motion sb-indent-1', txt:'面朝 [鼠標] 向 → 定位到 [鼠標] 位置' },
-      { cls:'looks sb-indent-1', txt:'下一個造型 → 建立 [自己] 的分身' },
-      { cls:'control hat', txt:'當分身產生 → 顯示 → 幻影 100 → 漸顯10次(-10) → 等0.8s → 漸隱25次(+4) → 刪除分身' }
-    ],
-    goodDiag: '✅ 優化亮點：完整初始化並縮短退場時間至 25 幀，畫面乾淨俐落、兼顧流暢度與 300 分身上限保護！'
-  },
-  {
-    id: 'u2', key: '2', name: '泡泡', color: '#0284c7',
-    title: '泡泡（空氣阻力阻尼減速）',
-    sub: '滑鼠控制吹泡泡管！每顆泡泡隨機初速噴出後，透過阻尼公式 _speed += (3 - _speed) × 0.2 漸漸減速飄浮。',
-    hint: '💧 在舞台上移動滑鼠吹泡泡！切換「原版 vs 優化」感受無節流爆量與加入上升浮力的差異。',
-    p2: '_speed += (3 - _speed) × 0.2',
-    images: [
-      { src: 'images/u2_bubble_1.jpg', cap: '① 泡泡引起動機與架構拆解' },
-      { src: 'images/u2_bubble_2.jpg', cap: '② 核心積木與阻尼減速步驟' },
-      { src: 'images/u2_bubble_3.jpg', cap: '③ 參數實驗與延伸挑戰' },
-      { src: 'images/u2_bubble_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
-    ],
-    badBlocks: [
-      { cls:'control', txt:'建立分身 → 造型換成 管子 → 建立分身 → 造型換成 back ⚠️ 順序全錯位！' },
-      { cls:'control', txt:'重複無限次 { 建立分身 → 面朝 60~120 → 換成泡泡 } ⚠️ 首顆變背景且無節流！' },
-      { cls:'control sb-indent-1', txt:'泡泡分身外層多包了一層無意義的「重複無限次」才刪除分身' }
-    ],
-    badDiag: '❌ 原版 3 大 Bug：先建分身再換造型造成角色錯位；未加等待 0.05s 導致秒撞 300 分身上限；泡泡分身外層多餘的「重複無限次」混淆邏輯。',
-    goodBlocks: [
-      { cls:'event hat', txt:'當收到訊息 [單元2_泡泡] → 隱藏 → 迴轉方式設為 不旋轉' },
-      { cls:'looks', txt:'造型換成 [back] → 定位(0,0) → 建立分身（移到最底層）' },
-      { cls:'looks', txt:'造型換成 [管子] → 建立分身（移到最上層跟隨滑鼠）' },
-      { cls:'control', txt:'重複無限次' },
-      { cls:'looks sb-indent-1', txt:'造型換成 [泡泡] → 面朝 隨機(60~120) 度 → 建立分身' },
-      { cls:'control sb-indent-1', txt:'等待 (0.05) 秒 ✨ 穩幀不爆 300 分身！' },
-      { cls:'control hat', txt:'當分身產生(造型2) → 定位鼠標 → 尺寸隨機15~60 → _speed=隨機6~24' },
-      { cls:'motion sb-indent-1', txt:'重複直到 碰邊緣 { 移動 _speed；y 改變 +0.5 浮力；_speed += (3-_speed)*0.2 } → 刪除分身' }
-    ],
-    goodDiag: '✅ 優化亮點：嚴守「先換造型設方向→再建分身」，移除冗餘迴圈、加入 0.05s 節流與微幅上升浮力，泡泡飄動超自然！'
-  },
-  {
-    id: 'u3', key: '3', name: '放天燈', color: '#ea580c',
-    title: '放天燈（3D 景深視差與正弦微搖）',
-    sub: '修復原版把尺寸硬蓋回 40% 的 Bug！讓 60 盞天燈從 20% 漸大至 62%，遠小慢、近大快，搭配燭火閃爍與正弦輕搖緩緩升空。',
-    hint: '🏮 切換「原版固定 40%」vs「優化 3D 景深」，一眼看出尺寸與速度連動帶來的立體層次！',
-    p2: '右轉 sin(_dir)｜速 = 尺寸 / 26',
-    images: [
-      { src: 'images/u3_lantern_1.jpg', cap: '① 放天燈引起動機與任務拆解' },
-      { src: 'images/u3_lantern_2.jpg', cap: '② 核心積木與實作步驟' },
-      { src: 'images/u3_lantern_3.jpg', cap: '③ 延伸挑戰與總結' },
-      { src: 'images/u3_lantern_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
-    ],
-    badBlocks: [
-      { cls:'control', txt:'建立分身 → 換成背景 ⚠️ 順序顛倒！' },
-      { cls:'looks', txt:'重複 100 次 { 建立分身 → 換成天燈 → 尺寸改變 +0.4 } ⚠️ 沒歸零累到 320%！' },
-      { cls:'looks sb-indent-1', txt:'分身啟動又寫「尺寸設為 40%」把原本的景深漸變全抹消了！' }
-    ],
-    badDiag: '❌ 原版 3 大 Bug：分身順序錯位；本尊尺寸沒重設一路累加到 320%，分身卻又硬改回 40% 毀掉景深；亮度 0.1~4.5 幾乎看不出燭光閃爍。',
-    goodBlocks: [
-      { cls:'event hat', txt:'當收到訊息 [單元3_天燈] → 隱藏' },
-      { cls:'looks', txt:'造型換成 [背景] → 尺寸 100% → 定位(0,0) → 建立分身' },
-      { cls:'looks', txt:'造型換成 [天燈] → 尺寸設為 (20) %（建立遠→近景深起點！）' },
-      { cls:'control', txt:'重複 60 次 { 隨機x(-220..220), y(-150..-110) → 面朝0° → 建立分身 → 尺寸改變 +0.7 }' },
-      { cls:'control hat', txt:'當分身產生(天燈) → 隨機等待 0.05~3.5s → 顯示（保留各自尺寸！）' },
-      { cls:'motion sb-indent-1', txt:'重複直到 y>165 { 亮度隨機 0~16；移動 尺寸/26；右轉 sin(_dir)；_dir += 5 }' },
-      { cls:'looks sb-indent-1', txt:'重複 10 次 { 幻影 +10 } → 刪除分身 ✨ 優雅淡出夜空' }
-    ],
-    goodDiag: '✅ 優化亮點：保留每一盞天燈由小到大的真實 3D 景深，再以「尺寸/26」控制升空視差，頂端平滑淡出超療癒！'
-  },
-  {
-    id: 'u4', key: '4', name: '駭客任務', color: '#15803d',
-    title: '駭客任務（Matrix 數位雨＋遮罩殘影）',
-    sub: '舞台透過半透明黑幕不斷蓋章製造綠色拖尾！優化修正造型範圍 1~2、加入水平格線對齊與近大遠小墜落視差。',
-    hint: '💻 比較「原版亂散」vs「優化矩陣直排對齊」，體驗電影《駭客任務》經典數位雨！',
-    p2: 'x = 隨機(-15..15)×16｜dy = 尺寸×-0.18',
-    images: [
-      { src: 'images/u4_matrix_1.jpg', cap: '① 駭客任務數位雨引起動機' },
-      { src: 'images/u4_matrix_2.jpg', cap: '② 舞台遮罩與分身積木拆解' },
-      { src: 'images/u4_matrix_3.jpg', cap: '③ 參數微調與延伸挑戰' },
-      { src: 'images/u4_matrix_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
-    ],
-    badBlocks: [
-      { cls:'looks', txt:'造型換成 隨機(1 到 9) ⚠️ 角色其實只有 2 個造型！' },
-      { cls:'event', txt:'舞台收到 mask 後跑「隱藏 + 重複無限次蓋章」永不停止，切換單元會蓋黑其他特效！' },
-      { cls:'control', txt:'重複無限次無節流狂生分身 + 等待 0 秒拖累幀率' }
-    ],
-    badDiag: '❌ 原版 3 大問題：造型編號隨機 1~9 超出範圍；舞台 mask 遮罩沒有隨單元切換停止；數位字未對齊直排網格且無節流。',
-    goodBlocks: [
-      { cls:'event hat', txt:'當收到訊息 [單元4_駭客任務] → 隱藏 → 清筆跡 → 廣播 [mask]' },
-      { cls:'control', txt:'重複無限次' },
-      { cls:'motion sb-indent-1', txt:'定位到 x: (隨機 -15~15 × 16) y: 隨機(40~175) ✨ 矩陣直排對齊！' },
-      { cls:'looks sb-indent-1', txt:'造型換成 隨機(1~2) → 建立分身 → 等待 (0.05) 秒' },
-      { cls:'control hat', txt:'當分身產生 → 顯示 → 尺寸隨機 45~95%' },
-      { cls:'pen sb-indent-1', txt:'重複直到 y < -178 { 隨機換造型 1~2 → 蓋章 → y 改變 (尺寸 × -0.18) } → 刪除分身' }
-    ],
-    goodDiag: '✅ 優化亮點：直排網格對齊＋正確造型範圍＋舞台切換自動停止舊遮罩，畫面俐落宛如真電影特效！'
-  },
-  {
-    id: 'u5', key: '5', name: '七彩瀑布', color: '#9333ea',
-    title: '七彩融化瀑布（HSB 霓虹畫筆流體）',
-    sub: '多支畫筆分身同時從天而降，疊加半透明粗筆刷營造融化油畫質感！優化鎖定高彩明度區間並補齊停筆清理。',
-    hint: '🌈 比較「原版飽和/亮度隨機 1~100（偏灰暗）」vs「優化高彩霓虹色域（飽60~100 / 亮65~100）」！',
-    p2: '筆寬 8~65｜飽 60~100｜亮 65~100',
-    images: [
-      { src: 'images/u5_waterfall_1.jpg', cap: '① 七彩融化瀑布引起動機' },
-      { src: 'images/u5_waterfall_2.jpg', cap: '② HSB 畫筆屬性與分身步驟' },
-      { src: 'images/u5_waterfall_3.jpg', cap: '③ 藝術配色實驗與總結' },
-      { src: 'images/u5_waterfall_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
-    ],
-    badBlocks: [
-      { cls:'pen', txt:'飽和度 1~100、亮度 1~100 ⚠️ 常常隨機到接近 1 變成黑灰髒線！' },
-      { cls:'control', txt:'重複無限次無節流狂生分身，且分身結束前未呼叫「停筆」' }
-    ],
-    badDiag: '❌ 原版痛點：飽和度與亮度下限設 1 容易畫出混濁暗色；無節流容易爆 300 分身；落完 90 步直接刪分身漏掉停筆。',
-    goodBlocks: [
-      { cls:'event hat', txt:'當收到訊息 [單元5_七彩瀑布] → 背景 black → 停筆 → 清筆跡 → 隱藏' },
-      { cls:'control', txt:'重複無限次 { 建立分身 → 等待 (0.04) 秒 }' },
-      { cls:'control hat', txt:'當分身產生' },
-      { cls:'pen sb-indent-1', txt:'筆寬 隨機(8~65)｜顏色 隨機(1~100)｜透明度 隨機(30~80)' },
-      { cls:'pen sb-indent-1', txt:'飽和度 隨機(60~100)｜亮度 隨機(65~100) ✨ 鎖定高彩霓虹區！' },
-      { cls:'motion sb-indent-1', txt:'定位到 (隨機-240..240, 177) → 下筆 → 重複 90 次 { y 改變 -4 } → 停筆 → 刪除分身' }
-    ],
-    goodDiag: '✅ 優化亮點：只要把 HSB 的飽和度與亮度鎖在 60~100%，每一條畫筆瀑布都是繽紛夢幻的霓虹融化光瀑！'
-  },
-  {
-    id: 'u6', key: '6', name: '流星', color: '#4f46e5',
-    title: '流星雨（分身獨立參數＋夜空軌跡）',
-    sub: '修復原版把筆寬與透明度放在迴圈外導致「所有流星長一樣」的經典 Bug，改於分身內獨立設定粗細、亮度與速度！',
-    hint: '☄️ 切換「原版（全同粗細＋隨機出生秒撞邊）」vs「優化（獨立粗細速度＋左上天際劃過）」！',
-    p2: '起點(-230..160, 80..175)｜角 120~142°',
-    images: [
-      { src: 'images/u6_meteor_1.jpg', cap: '① 流星雨引起動機與設計拆解' },
-      { src: 'images/u6_meteor_2.jpg', cap: '② 畫筆拖尾與分身核心積木' },
-      { src: 'images/u6_meteor_3.jpg', cap: '③ 角度速度微調與延伸挑戰' },
-      { src: 'images/u6_meteor_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
-    ],
-    badBlocks: [
-      { cls:'pen', txt:'筆寬隨機 1~5、透明度隨機 20~80 放在「重複無限次」外面 ⚠️ 全場流星長一樣！' },
-      { cls:'motion', txt:'定位到 [隨機位置] ⚠️ 很多流星出生在右下角邊緣，閃 1 幀就死掉！' },
-      { cls:'control', txt:'無等待時間每幀生一顆，整個螢幕變白線網' }
-    ],
-    badDiag: '❌ 原版 3 大 Bug：隨機參數放錯位置導致失去變化性；隨機出生常瞬間碰邊緣；發射太密缺乏夜空流星雨的節奏美感。',
-    goodBlocks: [
-      { cls:'event hat', txt:'當收到訊息 [單元6_流星] → 隱藏 → 停筆清畫布 → 廣播 [mask]' },
-      { cls:'control', txt:'重複無限次' },
-      { cls:'motion sb-indent-1', txt:'定位到 x:隨機(-230~160) y:隨機(80~175) → 面朝 隨機(120~142)°' },
-      { cls:'control sb-indent-1', txt:'建立分身 → 等待 隨機(0.1~0.3) 秒 ✨ 自然流星雨節奏' },
-      { cls:'control hat', txt:'當分身產生 → 顯示 → 筆色 #ffffff' },
-      { cls:'pen sb-indent-1', txt:'筆寬 隨機(1~5)｜透明度 隨機(15~65)｜_speed 隨機(10~18) ✨ 顆顆獨一無二！' },
-      { cls:'motion sb-indent-1', txt:'下筆 → 重複直到 碰邊緣 { 移動 _speed 點 } → 停筆 → 刪除分身' }
-    ],
-    goodDiag: '✅ 優化亮點：把「隨機屬性」移進「當分身產生」裡，是 Scratch 粒子系統最關鍵的一課——讓每顆流星都有自己的亮度與速度！'
-  },
-  {
-    id: 'u7', key: '7', name: '閃電', color: '#0ea5e9',
-    title: '閃電（遞迴分岔＋分支層數防爆）',
-    sub: '示範「分身也能建立分身」的遞迴分岔演算法！新增私有變數 _分支層 限制最多 3 層且越分越細，徹底解決原版 2 秒撞爆 300 分身！',
-    hint: '⚡ 點擊舞台上方任意位置也能手動召喚落雷！對比原版無限遞迴卡頓 vs 優化限深清晰雷網。',
-    p2: '機率<6% 且 _分支層<3 → 分岔；筆寬 = 4 - 層',
-    images: [
-      { src: 'images/u7_lightning_1.jpg', cap: '① 閃電分岔引起動機與概念' },
-      { src: 'images/u7_lightning_2.jpg', cap: '② 遞迴分身與角度偏移步驟' },
-      { src: 'images/u7_lightning_3.jpg', cap: '③ 除錯挑戰與結業總結' },
-      { src: 'images/u7_lightning_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
-    ],
-    badBlocks: [
-      { cls:'control', txt:'重複無限次 { 定位到隨機位置 → 建立分身 } ⚠️ 每幀劈雷且從地底冒出！' },
-      { cls:'control sb-indent-1', txt:'如果 隨機(1..100) < 6 { 建立分身 } ⚠️ 沒有分支深度上限，2 秒爆 300 分身卡死！' }
-    ],
-    badDiag: '❌ 原版 3 大地雷：無節流＋無限遞迴造成指數級分身爆炸；起點隨機導致閃電從半空或地底誕生；主幹與細分支粗細相同缺乏真實感。',
-    goodBlocks: [
-      { cls:'event hat', txt:'當收到訊息 [單元7_閃電] → 隱藏 → 清筆跡 → 廣播 [mask]' },
-      { cls:'control', txt:'重複無限次 { 停筆 → 定位 (隨機-200..200, 175) → _方向=180 → _分支層=1 → 建分身 → 等 0.35~0.7s }' },
-      { cls:'control hat', txt:'當分身產生 → 筆色 #e0f2fe → 筆寬 (4 - _分支層) → 下筆' },
-      { cls:'motion sb-indent-1', txt:'重複直到 碰邊緣 { 面朝 _方向 → 右轉 隨機(-45..45)° → 移動 12 點 }' },
-      { cls:'control sb-indent-2', txt:'如果 <隨機(1..100) < 6 且 _分支層 < 3> 那麼 ✨ 防爆核心！' },
-      { cls:'var sb-indent-2', txt:'_方向 = 目前方向；_分支層 +1 → 建立分身 → _分支層 -1' }
-    ],
-    goodDiag: '✅ 優化亮點：利用「僅適用本角色」的 <code>_分支層</code> 同時做到「限制遞迴層數防爆」與「分支筆寬自動變細」，一舉兩得！'
-  },
-  {
-    id: 'u8', key: '8', name: '下雨', color: '#0f766e',
-    title: '下雨（景深雨絲＋水面透視漣漪）',
-    sub: '同一個角色用 2 種造型身兼「立體景深雨絲」與「水面擴散漣漪」，拉動下方速度滑桿即可從毛毛細雨切換成傾盆暴雨！',
-    hint: '🌧️ 拖動下方「雨勢速度」滑桿（10~100），觀察雨滴落速、密度與漣漪擴散速度同步聯動！',
-    p2: '雨速 = 尺寸×速度/-1000｜漣漪 = (5-0.2y)×(速/50)',
-    images: [
-      { src: 'images/u8_rain_1.jpg', cap: '① 下雨與水波漣漪引起動機' },
-      { src: 'images/u8_rain_2.jpg', cap: '② 景深雨絲與透視漣漪公式拆解' },
-      { src: 'images/u8_rain_3.jpg', cap: '③ 速度變數實驗與延伸挑戰' },
-      { src: 'images/u8_rain_4.jpg', cap: '④ 原版 Scratch 積木參考圖' }
-    ],
-    badBlocks: [
-      { cls:'control', txt:'重複無限次 { 呼叫生分身(速度/20) → 下一個造型 } ⚠️ 未先重置造型且結束未停筆' },
-      { cls:'pen', txt:'雨滴與漣漪強制 1:1 交替，缺乏比例微調且切單元後 mask2 殘影仍繼續蓋章' }
-    ],
-    badDiag: '❌ 原版問題：造型切換落後自訂函式一拍；雨滴分身刪除前沒停筆；舞台 mask2 切換單元時不會停止。',
-    goodBlocks: [
-      { cls:'event hat', txt:'當收到訊息 [單元8_下雨] → 隱藏 → 清筆跡 → 速度=50 → 廣播 [mask2]' },
-      { cls:'control', txt:'重複無限次 { 切造型1生 2 滴雨絲 → 切造型2生 1 個水面漣漪 → 等待 0.03s }' },
-      { cls:'pen hat', txt:'當分身產生(造型1 雨絲)：尺寸 100~300 → 筆寬=尺寸/150 → 透明=5000/尺寸' },
-      { cls:'motion sb-indent-1', txt:'下筆 → 重複直到 y<-165 { y += 尺寸×速度/-1000 } → 停筆 → 刪除分身' },
-      { cls:'looks hat', txt:'當分身產生(造型2 漣漪)：y 隨機(-25..-170) → 重複 20 次 { 尺寸 += (5-0.2y)×(速/50)；幻影 +4 }' }
-    ],
-    goodDiag: '✅ 優化亮點：明確拆清雨絲與漣漪比例（2:1）、補齊停筆清理，並以單一「速度」變數同步連動景深雨速與水面漣漪！'
-  },
-  {
-    id: 'u9', key: '9', name: 'Snow', color: '#334155',
-    title: 'Snow（正弦呼吸雪花＋滑鼠風場慣性）',
-    sub: '完整實裝 Google 文件中兩大進階秘技：風吹水平慣性 _vx（吹散後不再彈回原軌！）＋依吹散速度淡出 _ghost＋分母防除以零！',
-    hint: '❄️ 在舞台上「按住滑鼠左鍵（或空白鍵）」吹散雪花！切換「原版彈回軌道」vs「優化風吹慣性＋消散」手感差超多！',
-    p2: '_vx += sin(dir)×-280/(d+8)｜_vx *= 0.92',
-    images: [
-      { src: 'images/u9_snow_1.jpg',  cap: '① Snow 粒子特效視覺圖解 1' },
-      { src: 'images/u9_snow_2.jpg',  cap: '② Snow 粒子特效視覺圖解 2' },
-      { src: 'images/u9_snow_3.jpg',  cap: '③ Snow 粒子特效視覺圖解 3' },
-      { src: 'images/u9_snow_4.jpg',  cap: '④ 原版 Snow 完整積木圖' },
-      { src: 'images/u9_snow_5.jpg',  cap: '⑤ 正弦波呼吸縮放解析圖 1' },
-      { src: 'images/u9_snow_6.jpg',  cap: '⑥ 正弦波呼吸縮放解析圖 2' },
-      { src: 'images/u9_snow_7.jpg',  cap: '⑦ 正弦波左右搖曳解析圖 3' },
-      { src: 'images/u9_snow_8.jpg',  cap: '⑧ 正弦呼吸縮放積木公式特寫' },
-      { src: 'images/u9_snow_9.jpg',  cap: '⑨ 風吹慣性與消散解析圖 1' },
-      { src: 'images/u9_snow_10.jpg', cap: '⑩ 風吹慣性與消散解析圖 2' },
-      { src: 'images/u9_snow_11.jpg', cap: '⑪ 進階風場物理整合圖' },
-      { src: 'images/u9_snow_12.jpg', cap: '⑫ 左右搖曳正弦波積木公式特寫' }
-    ],
-    badBlocks: [
-      { cls:'looks', txt:'造型換成 [costume1] → 改尺寸 → 造型換成 [costume2] ⚠️ 角色根本沒有 costume1！' },
-      { cls:'motion', txt:'移動 (-100 / 與鼠標間距) × 3 ⚠️ 距離=0 會除以零飛出宇宙！且沒改 _x 下一幀彈回原軌！' },
-      { cls:'control', txt:'重複無限次無節流狂生雪花 + 閒置垃圾變數 _y, _fall' }
-    ],
-    badDiag: '❌ 原版 3 大問題：引用不存在的 costume1；吹散只改 x 沒更新 _x 造成雪花像橡皮筋彈回原位；與鼠標距離為 0 時除以零爆出異常位移！',
-    goodBlocks: [
-      { cls:'event hat', txt:'當收到訊息 [單元9_Snow] → 背景 black → 隱藏 → 重複無限次 { 建分身 → 等 0.06s }' },
-      { cls:'var hat', txt:'當分身產生 → _x=隨機(-260..260)；_id=隨機(-100..100)；_vx=0；_ghost=40' },
-      { cls:'control sb-indent-1', txt:'重複直到 <(y < -185) 或 (_ghost > 99)> ✨ 吹散透明立刻回收分身！' },
-      { cls:'looks sb-indent-2', txt:'尺寸設為 sin((_id + 計時器)×50)×60 + 80（平滑呼吸 20%~140%）' },
-      { cls:'var sb-indent-2', txt:'_x += _vx；_vx *= 0.92（空氣阻力）；_ghost += abs(_vx)×0.45 → 幻影=_ghost' },
-      { cls:'motion sb-indent-2', txt:'x 設為 sin((_id + 計時器)×-100)×45 + _x；y 改變 隨機(-5..-2)' },
-      { cls:'control sb-indent-2', txt:'如果 <按空白鍵 或 按滑鼠> { 面朝鼠標；_vx += sin(dir)×-280/(距+8)；y += cos(dir)×-280/(距+8) }' }
-    ],
-    goodDiag: '✅ 優化亮點：完美落地文件中「風吹慣性 _vx」與「依速度消散 _ghost」兩大進階設計，加上 (距離+8) 防除零保護，手感絲滑逼真！'
-  }
-];
-
-// ==================== STATE & NAVIGATION ====================
-let curUnitIdx = 0;
-let viewMode = 'unit'; // 'unit' | 'info' | 'quiz'
-let simQuality = 'good'; // 'good' | 'bad'
-let codeSide = 'good';
-
-// Interactive parameters per unit
-const params = {
-  u1Thresh: 30,
-  u8Speed: 50,
-  mouseX: 0, mouseY: 0, mouseIn: false, mouseDown: false, spaceDown: false
-};
-
-const canvas = document.getElementById('stageCanvas');
-const ctx = canvas.getContext('2d');
-const toCX = x => x + 240;
-const toCY = y => 180 - y;
-
-// Build navigation bar
-const navTabs = document.getElementById('navTabs');
-UNITS.forEach((u, i) => {
-  const b = document.createElement('button');
-  b.className = 'tab-btn' + (i === 0 ? ' active' : '');
-  b.dataset.nav = u.id;
-  b.innerHTML = `<span class="kbd">${u.key}</span> ${u.name}`;
-  b.addEventListener('click', () => selectUnit(i));
-  navTabs.appendChild(b);
-});
-
-const quizBtn = document.createElement('button');
-quizBtn.className = 'tab-btn'; quizBtn.dataset.nav = 'quiz';
-quizBtn.innerHTML = '🏆 6 題除錯闖關';
-quizBtn.addEventListener('click', () => selectSpecial('quiz'));
-navTabs.appendChild(quizBtn);
-
-function updateNavActive(id) {
-  navTabs.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === id));
-}
-
-function selectSpecial(mode) {
-  viewMode = mode;
-  updateNavActive(mode);
-  document.getElementById('unitWorkspace').style.display = 'none';
-  document.getElementById('quizSection').style.display = mode === 'quiz' ? 'block' : 'none';
-}
-
-function selectUnit(idx) {
-  viewMode = 'unit';
-  curUnitIdx = idx;
-  const u = UNITS[idx];
-  updateNavActive(u.id);
-  document.getElementById('unitWorkspace').style.display = 'block';
-  document.getElementById('quizSection').style.display = 'none';
-
-  const badge = document.getElementById('uBadge');
-  badge.textContent = `單元 ${u.key}`;
-  badge.style.background = u.color;
-  document.getElementById('uTitle').textContent = u.title;
-  document.getElementById('uSub').textContent = u.sub;
-  document.getElementById('hudP2').textContent = u.p2;
-
-  renderUnitControls(u);
-  renderBlocks(u);
-  renderFlowchart(u.id);
-  renderGallery(u);
-  resetSim();
-}
-
-// ==================== PURE-SVG DUAL-LANE FLOWCHART ENGINE ====================
-const FLOWCHARTS = {
-  u1: {
-    leftTitle: '本尊主控軌（幕後發射器）',
-    rightTitle: '分身生命週期軌（漸顯→停留→漸隱）',
-    linkLabel: '建立分身 ⇢', linkFrom: 4,
-    left: [
-      { type:'start', t:'當收到訊息 [單元1_腳印]' },
-      { type:'proc', cat:'looks', t:'初始化：隱藏・清特效・尺寸 100%', s:'背景換成 backdrop1・定位到鼠標' },
-      { type:'dec', t:'與鼠標間距 > 30 ？', noLoop:'等待移動', yesLbl:'是' },
-      { type:'proc', cat:'motion', t:'面朝鼠標 → 定位到鼠標 → 換下一個造型' },
-      { type:'spawn', t:'建立 [自己] 的分身', loopBack:2, loopTxt:'↺ 重複無限次' }
-    ],
-    right: [
-      { type:'start', t:'當分身產生' },
-      { type:'proc', cat:'looks', t:'顯示並將「幻影」設為 100（全透明）' },
-      { type:'dec', t:'重複 10 次：幻影改變 -10', s:'從 100 → 0 平滑漸顯', yesLbl:'完成' },
-      { type:'proc', cat:'var', t:'等待 0.8 秒（保留完整清晰腳印）' },
-      { type:'dec', t:'重複 25 次：幻影改變 +4', s:'從 0 → 100 平滑漸隱', yesLbl:'完成' },
-      { type:'end', t:'刪除這個分身（釋放記憶體）' }
+    [
+      "♻️",
+      "徹底刪除回收"
+    ]
+  ],
+  "certLine": "精通分身節流發射、私有速度變數與防爆 300 回收機制",
+  "readoutLabels": [
+    "分身數量",
+    "發射密度",
+    "重力加速度",
+    "特效模式"
+  ],
+  "sliders": [
+    {
+      "label": "發射密度",
+      "min": 15,
+      "max": 90,
+      "val": 45
+    },
+    {
+      "label": "重力/風場",
+      "min": 10,
+      "max": 80,
+      "val": 40
+    }
+  ],
+  "modes": [
+    {
+      "tab": "模式 1",
+      "name": "泡泡與天燈升空",
+      "short": "浮力上升",
+      "hint": "每個分身擁有私有速度與搖擺相位，慢慢上升並增加虛像淡出！"
+    },
+    {
+      "tab": "模式 2",
+      "name": "煙火放射綻放",
+      "short": "360° 擴散",
+      "hint": "發射器一次建立多顆分身，每顆沿不同角度飛散並優雅消失。"
+    },
+    {
+      "tab": "模式 3",
+      "name": "駭客雨與雪花",
+      "short": "隨機落下",
+      "hint": "在舞台頂端隨機 x 生成分身，落到底部就立刻「刪除此分身」回收！"
+    },
+    {
+      "tab": "模式 4",
+      "name": "七彩瀑布拋物線",
+      "short": "重力加速",
+      "hint": "每顆水花都有私有 <b>_vy</b>，每幀受重力減速下墜，畫出逼真弧線！"
+    }
+  ],
+  "levelCards": [
+    "觀察升空、放射、落雪與瀑布 4 大粒子家族，用雙向箭頭對應流程與積木，答 3 題預測題。",
+    "先完成干擾積木 Parsons，再拖曳排好 7 塊「粒子分身完整生命週期」腳本。",
+    "修好三個分身致命 Bug：爆 300 上限卡死、只隱藏不刪除、共用全域速度，領結業證書。"
+  ],
+  "lv1": {
+    "title": "看懂流程：一顆粒子分身的誕生、飛行與回收",
+    "desc": "所有粒子特效都分成兩軌：<b>本尊負責隱藏節流發射，分身負責演出並在結束時「刪除此分身」</b>！",
+    "flows": {
+      "1": [
+        [
+          "本尊隱藏待命",
+          "本尊只當發射器，先隱藏避免留在原地穿幫。"
+        ],
+        [
+          "節流等待再建分身",
+          "每次建立分身後加上「等待 0.05~0.1 秒」，絕不撞爆 300 上限！"
+        ],
+        [
+          "分身初始化私有參數",
+          "分身產生後設定私有速度、大小與顏色，再顯示。"
+        ],
+        [
+          "淡出並刪除此分身",
+          "虛像到達 100 或出界後，務必執行「刪除此分身」釋放名額！"
+        ]
+      ],
+      "2": [
+        [
+          "隨機分配發射角度",
+          "每顆粒子在建立前或產生時隨機設方向 0~360°。"
+        ],
+        [
+          "高速向外移動",
+          "重複移動步數，並逐漸減小速度呈現空氣阻力。"
+        ],
+        [
+          "同步增加虛像淡出",
+          "每幀虛像增加 5，柔和融入夜空。"
+        ],
+        [
+          "壽命結束徹底刪除",
+          "跑完迴圈立刻「刪除此分身」，永不卡頓！"
+        ]
+      ],
+      "3": [
+        [
+          "頂端隨機 x 定位",
+          "在 x: −230 到 230、y: 180 處誕生雪花或雨滴。"
+        ],
+        [
+          "依私有速度下落",
+          "大雪花落得快、小雪花落得慢，更有層次感！"
+        ],
+        [
+          "加上 sin 微風搖擺",
+          "x 座標微幅左右飄動，像真雪花一樣輕盈。"
+        ],
+        [
+          "y < −175 刪除此分身",
+          "掉出地板立刻回收名額，下再久都不爆量！"
+        ]
+      ],
+      "4": [
+        [
+          "設定私有初始 _vx/_vy",
+          "每顆水花賦予不同初速，散開成扇形水幕。"
+        ],
+        [
+          "每幀施加重力",
+          "將 _vy 改變 −0.6，自然彎出拋物線！"
+        ],
+        [
+          "依速度更新座標",
+          "x 改變 _vx、y 改變 _vy。"
+        ],
+        [
+          "落地或淡出刪除",
+          "離開舞台立刻「刪除此分身」保持 60fps！"
+        ]
+      ]
+    },
+    "blocks": {
+      "1": {
+        "note": "重點：Scratch 全場硬上限只有 300 個分身！沒有節流等待與「刪除此分身」幾秒內就會當機！",
+        "list": [
+          [
+            "looks",
+            "本尊：<span class='pill'>隱藏</span>",
+            0
+          ],
+          [
+            "control",
+            "重複無限次：建立自己的分身 → 等待 <span class='pill'>0.08</span> 秒",
+            0
+          ],
+          [
+            "control",
+            "當分身產生：設私有 <span class='pill'>_vy</span> → <span class='pill'>顯示</span>",
+            0
+          ],
+          [
+            "control",
+            "重複直到 <span class='hex'>虛像 ≥ 100 或 碰到邊緣</span>：上升並虛像 +5",
+            1
+          ],
+          [
+            "control",
+            "刪除 <span class='pill'>此分身</span>（真正回收名額！）",
+            1
+          ]
+        ]
+      },
+      "2": {
+        "note": "重點：加上虛像淡出再刪除，粒子消失才不會生硬閃沒！",
+        "list": [
+          [
+            "control",
+            "當分身產生：面朝隨機 <span class='pill'>1 ~ 360</span> 度 → 顯示",
+            0
+          ],
+          [
+            "control",
+            "重複 <span class='pill'>20</span> 次",
+            0
+          ],
+          [
+            "motion",
+            "移動 <span class='pill'>6</span> 點",
+            1
+          ],
+          [
+            "looks",
+            "虛像特效增加 <span class='pill'>5</span>",
+            1
+          ],
+          [
+            "control",
+            "刪除 <span class='pill'>此分身</span>",
+            0
+          ]
+        ]
+      },
+      "3": {
+        "note": "重點：私有速度變數讓每片雪花各走各的，畫面立體度瞬間倍增！",
+        "list": [
+          [
+            "control",
+            "當分身產生：定位 x:<span class='pill'>隨機 -230~230</span> y:<span class='pill'>180</span>",
+            0
+          ],
+          [
+            "variable",
+            "設私有 <span class='pill'>_速度</span> 為隨機 <span class='pill'>2 ~ 5</span> → 顯示",
+            0
+          ],
+          [
+            "control",
+            "重複直到 <span class='hex'>y 座標 &lt; -175</span>：y 改變 <span class='pill'>-_速度</span>",
+            0
+          ],
+          [
+            "control",
+            "刪除 <span class='pill'>此分身</span>",
+            0
+          ]
+        ]
+      },
+      "4": {
+        "note": "重點：私有變數 _vy 每幀減去重力，就是物理引擎的拋物線核心！",
+        "list": [
+          [
+            "control",
+            "當分身產生：設私有 <span class='pill'>_vy = 隨機 6~10</span> → 顯示",
+            0
+          ],
+          [
+            "control",
+            "重複直到 <span class='hex'>y 座標 &lt; -170</span>",
+            0
+          ],
+          [
+            "motion",
+            "y 座標改變 <span class='pill'>_vy</span>",
+            1
+          ],
+          [
+            "variable",
+            "將 <span class='pill'>_vy</span> 改變 <span class='pill'>-0.6</span>（重力）",
+            1
+          ],
+          [
+            "control",
+            "刪除 <span class='pill'>此分身</span>",
+            0
+          ]
+        ]
+      }
+    },
+    "maps": {
+      "1": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "2": [
+        [
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      "3": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "4": [
+        [
+          0
+        ],
+        [
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          4
+        ]
+      ]
+    },
+    "quiz": [
+      {
+        "text": "Scratch 舞台全場同時最多能存在幾個分身？",
+        "options": [
+          "30 個",
+          "300 個",
+          "無限多個"
+        ],
+        "answer": 1,
+        "why": "Scratch 硬體上限是 300 個分身！超過後「建立分身」積木會直接失效生不出東西！",
+        "hint": "記得三大地雷中的「爆 ___ 上限」嗎？"
+      },
+      {
+        "text": "粒子飄完淡出後，為什麼不能只放「隱藏」而一定要放「刪除此分身」？",
+        "options": [
+          "隱藏的分身其實還活著佔名額，一下就塞爆 300 上限！",
+          "隱藏會讓背景變黑",
+          "刪除分身會讓分數歸零"
+        ],
+        "answer": 0,
+        "why": "只隱藏會製造「幽靈分身」塞爆記憶體與 300 上限，只有「刪除此分身」才真正回收！",
+        "hint": "把人藏到桌子底下，房間裡的人數有減少嗎？"
+      },
+      {
+        "text": "想讓每片雪花有各自不同的落下速度，速度變數要選哪一種？",
+        "options": [
+          "適用於所有角色（全域）",
+          "僅適用於此角色（私有）",
+          "清單變數"
+        ],
+        "answer": 1,
+        "why": "私有變數會在每次建立分身時獨立複製一份，每片雪花才不會互相覆蓋速度！",
+        "hint": "全域變數大家共用同一個數字，雪花速度會變得怎樣？"
+      }
     ]
   },
-  u2: {
-    leftTitle: '本尊主控軌（先換裝定位→再生分身）',
-    rightTitle: '分身生命週期軌（依造型分流＋空氣阻力）',
-    linkLabel: '依序生成分身 ⇢', linkFrom: 4,
-    left: [
-      { type:'start', t:'當收到訊息 [單元2_泡泡]' },
-      { type:'proc', cat:'looks', t:'隱藏・迴轉設為不旋轉・尺寸 100%' },
-      { type:'proc', cat:'looks', t:'換 [back] 定位(0,0) → 建背景分身', s:'再換 [管子] → 建泡泡管分身' },
-      { type:'proc', cat:'motion', t:'換 [泡泡] → 面朝 隨機(60~120)°' },
-      { type:'spawn', t:'建立泡泡分身 → 等待 0.05 秒', s:'節流防爆 300 分身上限', loopBack:3, loopTxt:'↺ 重複無限次' }
+  "lv2": {
+    "title": "組裝積木：打造永不爆量的粒子分身生命週期",
+    "desc": "把 7 塊打亂的分身積木拖進腳本區，排出「產生 → 設私有速度 → 顯示 → 迴圈移動淡出 → 刪除此分身」標準結構！",
+    "orderHint": "當分身產生 → 設私有_vy → 顯示 → 重複直到出界 → 更新y座標 → 重力減_vy → 刪除此分身。",
+    "labTitle": "粒子密度實驗室",
+    "labDesc": "組對後拉動發射密度滑桿，觀察粒子華麗綻放又穩穩維持在 300 上限內！",
+    "labParamLabel": "發射密度",
+    "labMin": 15,
+    "labMax": 90,
+    "labStep": 15,
+    "labVal": 45,
+    "labUnit": "%",
+    "labTip": "提示：只要每顆粒子都會在 1~2 秒內刪除此分身，全場分身數就會永遠保持平衡！",
+    "blocks": [
+      {
+        "id": "b1",
+        "cls": "control",
+        "html": "當分身產生",
+        "indent": 0
+      },
+      {
+        "id": "b2",
+        "cls": "variable",
+        "html": "設私有 <span class='pill'>_vy</span> 為隨機 <span class='pill'>6 ~ 10</span>",
+        "indent": 0
+      },
+      {
+        "id": "b3",
+        "cls": "looks",
+        "html": "顯示並清除圖像效果",
+        "indent": 0
+      },
+      {
+        "id": "b4",
+        "cls": "control",
+        "html": "重複直到 <span class='hex'>虛像 ≥ 100 或 y &lt; -170</span>",
+        "indent": 0
+      },
+      {
+        "id": "b5",
+        "cls": "motion",
+        "html": "y 座標改變 <span class='pill'>_vy</span>，虛像增加 <span class='pill'>4</span>",
+        "indent": 1
+      },
+      {
+        "id": "b6",
+        "cls": "variable",
+        "html": "將私有 <span class='pill'>_vy</span> 改變 <span class='pill'>-0.5</span>（重力）",
+        "indent": 1
+      },
+      {
+        "id": "b7",
+        "cls": "control",
+        "html": "刪除 <span class='pill'>此分身</span>（回收名額！）",
+        "indent": 0
+      }
     ],
-    right: [
-      { type:'start', t:'當分身產生 → 顯示' },
-      { type:'dec', t:'判斷造型編號 (1管 / 2泡 / 3底)', s:'1:永久跟隨鼠標｜3:固定最底層', yesLbl:'造型2 泡泡' },
-      { type:'proc', cat:'var', t:'移到鼠標・尺寸隨機15~60・_speed 6~24' },
-      { type:'dec', t:'是否碰到舞台邊緣？', s:'否：移動 _speed、y+0.5、阻尼收斂至 3', noLoop:'↺ 持續飄浮', yesLbl:'是' },
-      { type:'end', t:'刪除這個分身' }
+    "quiz": [
+      {
+        "text": "如果把「刪除此分身」誤放進「重複直到」迴圈裡面，會發生什麼事？",
+        "options": [
+          "分身會變得特別大",
+          "分身只動了一步就立刻被刪掉消失，根本看不見特效！",
+          "分身會變成 300 個"
+        ],
+        "answer": 1,
+        "why": "「刪除此分身」必須放在迴圈「外面正下方」，等壽命結束才執行！",
+        "hint": "還沒跑完壽命就馬上刪除自己，分身活得過 0.03 秒嗎？"
+      },
+      {
+        "text": "發射器本尊為什麼開場要執行「隱藏」？",
+        "options": [
+          "避免一顆死僵僵的本尊卡在發射點不動，只有分身顯示才自然！",
+          "因為本尊隱藏才能建立分身",
+          "為了不讓音效播放"
+        ],
+        "answer": 0,
+        "why": "本尊負責待命生產分身，隱藏本尊、分身產生時再「顯示」是最乾淨的做法！",
+        "hint": "如果雪花本尊沒隱藏，天空中會不會永遠浮著一片不會掉下來的雪花？"
+      }
     ]
   },
-  u3: {
-    leftTitle: '本尊主控軌（遠→近 3D 景深生成）',
-    rightTitle: '分身生命週期軌（視差升空＋正弦搖擺）',
-    linkLabel: '保留景深尺寸 ⇢', linkFrom: 3,
-    left: [
-      { type:'start', t:'當收到訊息 [單元3_天燈]' },
-      { type:'proc', cat:'looks', t:'換 [背景]・尺寸100%・定位(0,0) → 建背景' },
-      { type:'proc', cat:'looks', t:'換 [天燈]・設定初始景深尺寸 = 20%' },
-      { type:'spawn', t:'隨機(x, y)・面朝0° → 建立分身', s:'本尊尺寸 +0.7%（漸大至 62%）' },
-      { type:'dec', t:'已生成滿 60 盞天燈？', noLoop:'↺ 繼續生成', yesLbl:'是' },
-      { type:'end', t:'本尊發射任務結束' }
-    ],
-    right: [
-      { type:'start', t:'當分身產生（天燈保留各自景深尺寸）' },
-      { type:'proc', cat:'var', t:'先隱藏 → 隨機等待 0.05~3.5 秒 → 顯示', s:'設 _dir = 隨機(-90~90) 錯開搖擺相位' },
-      { type:'dec', t:'y 座標 > 165（飛抵夜空頂端）？', s:'否：亮度0~16・移動(尺寸/26)・右轉sin(_dir)', noLoop:'↺ 搖擺升空', yesLbl:'是' },
-      { type:'proc', cat:'looks', t:'重複 10 次：幻影 +10（優雅淡出）' },
-      { type:'end', t:'刪除這個分身' }
-    ]
+  "bugs": [
+    {
+      "short": "無節流爆300",
+      "mode": 2,
+      "title": "Bug 1：分身狂噴撞爆 300 上限直接卡死！",
+      "story": "發射器在「重複無限次」裡沒放等待積木，10 秒內就把 300 個名額噴光了！",
+      "blocks": [
+        [
+          "control",
+          "重複無限次（本尊發射器）",
+          0,
+          false
+        ],
+        [
+          "control",
+          "建立自己的分身（完全沒有等待節流！）",
+          1,
+          true
+        ]
+      ],
+      "options": [
+        "每次建立分身後加上「等待 0.06 秒」節流",
+        "再多加一個建立分身",
+        "把本尊顯示出來"
+      ],
+      "answer": 0,
+      "why": "加上 0.05~0.1 秒節流等待，既流暢又永不爆量！",
+      "hint": "每 1/30 秒就狂生分身，300 個名額幾秒會用完？"
+    },
+    {
+      "short": "幽靈分身洩漏",
+      "mode": 1,
+      "title": "Bug 2：粒子越玩越卡，最後全部生不出來！",
+      "story": "分身淡出後只放了「隱藏」，300 個看不見的幽靈分身把舞台名額全部佔滿了！",
+      "blocks": [
+        [
+          "control",
+          "重複 25 次：上升並虛像增加 4",
+          0,
+          false
+        ],
+        [
+          "looks",
+          "隱藏（沒有刪除此分身！）",
+          0,
+          true
+        ]
+      ],
+      "options": [
+        "把「隱藏」換成「刪除此分身」真正釋放名額",
+        "再加一個虛像設為 100",
+        "把重複 25 次改成 100 次"
+      ],
+      "answer": 0,
+      "why": "「刪除此分身」才會真正歸還名額，杜絕幽靈分身！",
+      "hint": "隱藏只是看不見，分身還活著嗎？"
+    },
+    {
+      "short": "共用全域速度",
+      "mode": 4,
+      "title": "Bug 3：所有瀑布水花變成同一條直線掉下來！",
+      "story": "不小心把 _vy 建成了「全域變數」，新水花一出生就把所有舊水花的速度全部蓋掉了！",
+      "blocks": [
+        [
+          "control",
+          "當分身產生",
+          0,
+          false
+        ],
+        [
+          "variable",
+          "將全域 <span class='pill'>vy</span> 設為隨機 6~10",
+          1,
+          true
+        ]
+      ],
+      "options": [
+        "改建「僅適用於此角色（私有）」的 _vy 變數",
+        "把重力改成 0",
+        "把所有水花固定在 (0,0)"
+      ],
+      "answer": 0,
+      "why": "只有私有變數能讓每個分身保有自己獨立的物理速度！",
+      "hint": "全域變數同時只能存幾個數字？"
+    }
+  ],
+  "extend": {
+    "title": "設計自己的夢幻粒子特效",
+    "desc": "調整發射密度與重力風場，先預測粒子會向上飄還是向下灑，再執行驗證！"
   },
-  u4: {
-    leftTitle: '本尊主控軌（矩陣直排＋啟動遮罩）',
-    rightTitle: '分身生命週期軌（蓋章殘影＋大小視差）',
-    linkLabel: '發射數位流 ⇢', linkFrom: 3,
-    left: [
-      { type:'start', t:'當收到訊息 [單元4_駭客任務]' },
-      { type:'proc', cat:'pen', t:'隱藏・清筆跡 → 廣播 [mask]', s:'舞台半透明黑幕持續蓋章製造綠拖尾' },
-      { type:'proc', cat:'motion', t:'x = 隨機(-15..15)×16・y = 隨機(40..175)', s:'對齊矩陣格線＋造型隨機 1~2' },
-      { type:'spawn', t:'建立分身 → 等待 0.05 秒', loopBack:2, loopTxt:'↺ 重複無限次' }
+  "wave1": {
+    "grade": "建議四年級起",
+    "diff": "難度 ●●○ 中",
+    "time": "約 25 分鐘",
+    "miscon": [
+      "迷思：分身用「隱藏」就回收了（幽靈分身會塞爆 300！）",
+      "迷思：發射器不用加等待（瞬間爆量卡死）",
+      "迷思：速度用全域變數就好（所有分身會互相覆蓋）"
     ],
-    right: [
-      { type:'start', t:'當分身產生 → 顯示' },
-      { type:'proc', cat:'looks', t:'尺寸設為 隨機(45~95)%' },
-      { type:'dec', t:'y 座標 < -178（掉出底部）？', s:'否：隨機切0/1 → 蓋章 → y改變(尺寸×-0.18)', noLoop:'↺ 近快遠慢落下', yesLbl:'是' },
-      { type:'end', t:'刪除這個分身' }
-    ]
+    "parsons_title": "排好「分身粒子黃金 5 步」",
+    "correct": [
+      "本尊隱藏 → 節流等待 0.08 秒建立分身",
+      "當分身產生：設私有速度 _vy",
+      "顯示分身並清除圖像效果",
+      "重複直到虛像 ≥ 100 或出界：更新物理與淡出",
+      "刪除這個分身"
+    ],
+    "distractors": [
+      [
+        "只執行「隱藏」不刪除分身",
+        "幽靈分身會佔滿 300 上限導致後續全部生不出來！"
+      ],
+      [
+        "不加等待在重複無限次狂生分身",
+        "幾秒內就會撞爆 300 分身上限！"
+      ],
+      [
+        "把 _vy 設成全域變數",
+        "新分身會直接蓋掉場上所有舊分身的速度！"
+      ]
+    ],
+    "hints": [
+      "提示 1：本尊先隱藏並節流發射！",
+      "提示 2：分身產生後設私有變數、顯示並跑壽命迴圈。",
+      "提示 3：最後一步絕對是「刪除此分身」！"
+    ],
+    "concept": "節流發射＋私有物理變數＋刪除此分身回收",
+    "reusable": "這套 5 步結構可套用到煙火、雪花、子彈、金幣與所有特效",
+    "design": "設計一款專屬於你的節慶粒子特效（顏色、密度、重力方向），寫下你的預測！",
+    "invent": "匯入 clone_optimized.sb3 改出第 10 種專屬粒子特效並實測分身數不爆量！"
   },
-  u5: {
-    leftTitle: '本尊主控軌（黑底初始化＋穩定發射）',
-    rightTitle: '分身生命週期軌（HSB 高彩畫筆瀑布）',
-    linkLabel: '生成畫筆流 ⇢', linkFrom: 2,
-    left: [
-      { type:'start', t:'當收到訊息 [單元5_七彩瀑布]' },
-      { type:'proc', cat:'pen', t:'背景 black・停筆・清筆跡・隱藏' },
-      { type:'spawn', t:'建立分身 → 等待 0.04 秒', s:'控制同時存活筆刷數不爆 300 上限', loopBack:2, loopTxt:'↺ 重複無限次' }
-    ],
-    right: [
-      { type:'start', t:'當分身產生' },
-      { type:'proc', cat:'pen', t:'筆寬 8~65・顏色 1~100・透明 30~80', s:'鎖定高彩區：飽和度 60~100・亮度 65~100' },
-      { type:'proc', cat:'motion', t:'定位到 (隨機-240..240, 177) → 下筆' },
-      { type:'dec', t:'重複 90 次：y 座標改變 -4', s:'向下流淌 360px 貫穿整個舞台', yesLbl:'畫完' },
-      { type:'proc', cat:'pen', t:'執行「停筆」避免殘留線條' },
-      { type:'end', t:'刪除這個分身' }
-    ]
-  },
-  u6: {
-    leftTitle: '本尊主控軌（西北天際定位＋流星節奏）',
-    rightTitle: '分身生命週期軌（獨立粗細亮度＋劃破夜空）',
-    linkLabel: '發射流星 ⇢', linkFrom: 3,
-    left: [
-      { type:'start', t:'當收到訊息 [單元6_流星]' },
-      { type:'proc', cat:'pen', t:'隱藏・停筆清畫布 → 廣播 [mask]', s:'啟動黑底半透明遮罩形成光尾' },
-      { type:'proc', cat:'motion', t:'定位左上天際 (-230..160, 80..175)', s:'面朝右下方 隨機(120~142)°' },
-      { type:'spawn', t:'建立分身 → 等待 隨機(0.1~0.3) 秒', loopBack:2, loopTxt:'↺ 重複無限次' }
-    ],
-    right: [
-      { type:'start', t:'當分身產生 → 顯示' },
-      { type:'proc', cat:'pen', t:'獨立設定：筆寬 1~5・透明 15~65', s:'私有 _speed = 隨機(10~18) 顆顆不同！' },
-      { type:'proc', cat:'pen', t:'筆色 #ffffff → 下筆開始繪製軌跡' },
-      { type:'dec', t:'是否碰到舞台邊緣？', s:'否：朝流星方向移動 _speed 點', noLoop:'↺ 劃破夜空', yesLbl:'是' },
-      { type:'end', t:'停筆 → 刪除這個分身' }
-    ]
-  },
-  u7: {
-    leftTitle: '本尊主控軌（天頂劈雷＋初始化層數）',
-    rightTitle: '分身生命週期軌（折線前進＋限深遞迴分岔）',
-    linkLabel: '劈下主閃電 ⇢', linkFrom: 3,
-    left: [
-      { type:'start', t:'當收到訊息 [單元7_閃電]' },
-      { type:'proc', cat:'pen', t:'隱藏・停筆清畫布 → 廣播 [mask]' },
-      { type:'proc', cat:'var', t:'定位天頂 (隨機-200..200, 175)', s:'設 _方向 = 180・_分支層 = 1' },
-      { type:'spawn', t:'建立主閃電分身 → 等 0.35~0.7 秒', loopBack:2, loopTxt:'↺ 重複無限次' }
-    ],
-    right: [
-      { type:'start', t:'當分身產生（繼承 _方向 與 _分支層）' },
-      { type:'proc', cat:'pen', t:'筆色 #e0f2fe・筆寬 = (4 - _分支層) → 下筆' },
-      { type:'proc', cat:'motion', t:'面朝 _方向 → 右轉隨機(-45~45)° → 走12點' },
-      { type:'dec', t:'隨機<6% 且 _分支層 < 3 ？', s:'是：_分支層+1 → 建立分支分身 → -1復原', yesLbl:'繼續檢查邊緣' },
-      { type:'dec', t:'是否碰到舞台邊緣？', noLoop:'↺ 繼續折線劈下', yesLbl:'是' },
-      { type:'end', t:'停筆 → 刪除這個分身' }
-    ]
-  },
-  u8: {
-    leftTitle: '本尊主控軌（水景遮罩＋2:1 雙造型派發）',
-    rightTitle: '分身生命週期軌（雨絲景深 ∥ 水面漣漪）',
-    linkLabel: '派發雨絲與漣漪 ⇢', linkFrom: 3,
-    left: [
-      { type:'start', t:'當收到訊息 [單元8_下雨]' },
-      { type:'proc', cat:'pen', t:'隱藏・清筆跡・速度=50 → 廣播 [mask2]', s:'舞台以 water 背景半透明疊加雨幕' },
-      { type:'proc', cat:'looks', t:'切 [造型1] 在頂部生成 2 滴雨絲分身' },
-      { type:'spawn', t:'切 [造型2] 在水面生成 1 個漣漪 → 等0.03s', loopBack:2, loopTxt:'↺ 重複無限次' }
-    ],
-    right: [
-      { type:'start', t:'當分身產生 → 判斷造型編號' },
-      { type:'dec', t:'造型 = 1（雨絲）還是 2（漣漪）？', s:'2 漣漪：擴散 (5-0.2y)×(速/50)＋幻影漸隱', yesLbl:'1 雨絲' },
-      { type:'proc', cat:'pen', t:'尺寸100~300 → 筆寬=尺寸/150・透明=5000/尺寸' },
-      { type:'dec', t:'雨絲 y < -165（落入水面）？', s:'否：y += 尺寸 × 速度 / -1000（近大快）', noLoop:'↺ 繼續落下', yesLbl:'是' },
-      { type:'end', t:'停筆 → 刪除這個分身' }
-    ]
-  },
-  u9: {
-    leftTitle: '本尊主控軌（黑夜背景＋穩幀造雪）',
-    rightTitle: '分身生命週期軌（正弦呼吸＋風吹慣性＋消散）',
-    linkLabel: '生成雪花分身 ⇢', linkFrom: 2,
-    left: [
-      { type:'start', t:'當收到訊息 [單元9_Snow]' },
-      { type:'proc', cat:'looks', t:'背景 black・清筆跡・隱藏本尊' },
-      { type:'spawn', t:'建立雪花分身 → 等待 0.06 秒', s:'維持約 120~180 顆流暢雪花不卡頓', loopBack:2, loopTxt:'↺ 重複無限次' }
-    ],
-    right: [
-      { type:'start', t:'當分身產生 → 隨機 _x、_id；_vx=0；_ghost=40' },
-      { type:'proc', cat:'looks', t:'呼吸尺寸 sin((_id+計時器)×50)×60+80', s:'_x += _vx；_vx *= 0.92；_ghost += |_vx|×0.45' },
-      { type:'proc', cat:'motion', t:'搖曳 x = sin((_id+計時器)×-100)×45 + _x', s:'自然下墜 y 改變 隨機(-5..-2)' },
-      { type:'dec', t:'按滑鼠或空白鍵？（排斥風場）', s:'是：面朝鼠標 → _vx += sin(dir)×-280/(距+8)', yesLbl:'檢查結束' },
-      { type:'dec', t:'y < -185 或 _ghost > 99 ？', noLoop:'↺ 下一幀繼續飄落', yesLbl:'是' },
-      { type:'end', t:'刪除這個分身（落地或吹散即回收）' }
-    ]
+  "nextUnit": {
+    "title": "粒子物理・煙火與火焰引擎 8 合 1",
+    "desc": "掌握基礎分身回收後，接著挑戰清單連動煙火與進階粒子物理 8 合 1！",
+    "href": "../particles-8in1/index.html"
   }
 };
-
-function escSvg(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
-function renderFlowchart(unitId) {
-  const cfg = FLOWCHARTS[unitId];
-  const box = document.getElementById('flowContainer');
-  if (!cfg || !box) return;
-
-  const STEP_Y = 82;
-  const TOP_Y = 54;
-  const rows = Math.max(cfg.left.length, cfg.right.length);
-  const svgH = TOP_Y + rows * STEP_Y + 26;
-
-  const catStyle = {
-    motion: { fill:'#eff6ff', stroke:'#2563eb', text:'#1e3a8a' },
-    looks:  { fill:'#f5f3ff', stroke:'#7c3aed', text:'#4c1d95' },
-    pen:    { fill:'#ecfdf5', stroke:'#059669', text:'#064e3b' },
-    var:    { fill:'#fff7ed', stroke:'#ea580c', text:'#7c2d12' }
-  };
-
-  let svg = `<svg viewBox="0 0 1120 ${svgH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="程式流程圖">
-    <defs>
-      <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
-      </marker>
-      <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-        <path d="M 0 1 L 10 5 L 0 9 z" fill="#9333ea"/>
-      </marker>
-      <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
-      </marker>
-    </defs>
-    <!-- Swimlane Containers -->
-    <rect x="14" y="10" width="496" height="${svgH - 20}" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-    <rect x="14" y="10" width="496" height="34" rx="16" fill="#eef2ff"/>
-    <rect x="14" y="28" width="496" height="16" fill="#eef2ff"/>
-    <text x="262" y="32" text-anchor="middle" font-size="13.5" font-weight="900" fill="#312e81">${escSvg(cfg.leftTitle)}</text>
-
-    <rect x="610" y="10" width="496" height="${svgH - 20}" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-    <rect x="610" y="10" width="496" height="34" rx="16" fill="#fdf4ff"/>
-    <rect x="610" y="28" width="496" height="16" fill="#fdf4ff"/>
-    <text x="858" y="32" text-anchor="middle" font-size="13.5" font-weight="900" fill="#6b21a8">${escSvg(cfg.rightTitle)}</text>
-  `;
-
-  function drawLane(nodes, cx, laneRightX, isLeft) {
-    nodes.forEach((n, idx) => {
-      const cy = TOP_Y + idx * STEP_Y + 34;
-      const w = 368, h = 54;
-      const x = cx - w / 2, y = cy - h / 2;
-
-      // Connector to next node
-      if (idx < nodes.length - 1) {
-        const nextCy = TOP_Y + (idx + 1) * STEP_Y + 34;
-        const y1 = (n.type === 'dec') ? cy + 31 : cy + h / 2;
-        const y2 = (nodes[idx + 1].type === 'dec') ? nextCy - 33 : nextCy - h / 2 - 2;
-        svg += `<line x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2}" stroke="#475569" stroke-width="2" marker-end="url(#arr-dark)"/>`;
-        if (n.yesLbl) {
-          svg += `<rect x="${cx + 6}" y="${(y1 + y2) / 2 - 9}" width="${n.yesLbl.length * 12 + 12}" height="17" rx="5" fill="#dcfce7" stroke="#86efac"/>
-                  <text x="${cx + 12}" y="${(y1 + y2) / 2 + 3}" font-size="10.5" font-weight="900" fill="#15803d">${escSvg(n.yesLbl)}</text>`;
-        }
-      }
-
-      // Draw Node Shape
-      if (n.type === 'start') {
-        svg += `<rect x="${x + 26}" y="${y + 4}" width="${w - 52}" height="${h - 8}" rx="23" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
-                <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="13" font-weight="900" fill="#92400e">${escSvg(n.t)}</text>`;
-      } else if (n.type === 'end') {
-        svg += `<rect x="${x + 44}" y="${y + 5}" width="${w - 88}" height="${h - 10}" rx="22" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
-                <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#ffffff">${escSvg(n.t)}</text>`;
-      } else if (n.type === 'spawn') {
-        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.2"/>
-                <line x1="${x + 12}" y1="${y}" x2="${x + 12}" y2="${y + h}" stroke="#9333ea" stroke-width="1.6"/>
-                <line x1="${x + w - 12}" y1="${y}" x2="${x + w - 12}" y2="${y + h}" stroke="#9333ea" stroke-width="1.6"/>`;
-        if (n.s) {
-          svg += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#581c87">${escSvg(n.t)}</text>
-                  <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.8" font-weight="700" fill="#6b21a8">${escSvg(n.s)}</text>`;
-        } else {
-          svg += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="13" font-weight="900" fill="#581c87">${escSvg(n.t)}</text>`;
-        }
-      } else if (n.type === 'dec') {
-        const dx = 186, dy = 31;
-        svg += `<polygon points="${cx},${cy - dy} ${cx + dx},${cy} ${cx},${cy + dy} ${cx - dx},${cy}" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>`;
-        if (n.s) {
-          svg += `<text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="11.8" font-weight="900" fill="#92400e">${escSvg(n.t)}</text>
-                  <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b45309">${escSvg(n.s)}</text>`;
-        } else {
-          svg += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12.2" font-weight="900" fill="#92400e">${escSvg(n.t)}</text>`;
-        }
-        // Self/Loopback badge on left edge of diamond
-        if (n.noLoop) {
-          const lx = cx - dx;
-          svg += `<path d="M ${lx} ${cy} C ${lx - 38} ${cy}, ${lx - 38} ${cy - 32}, ${lx - 6} ${cy - 20}" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>
-                  <rect x="${isLeft ? 20 : 616}" y="${cy - 38}" width="92" height="17" rx="5" fill="#fef3c7" stroke="#fcd34d"/>
-                  <text x="${(isLeft ? 20 : 616) + 46}" y="${cy - 26}" text-anchor="middle" font-size="10" font-weight="900" fill="#92400e">${escSvg(n.noLoop)}</text>`;
-        }
-      } else {
-        const st = catStyle[n.cat] || catStyle.motion;
-        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${st.fill}" stroke="${st.stroke}" stroke-width="2"/>`;
-        if (n.s) {
-          svg += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="12.2" font-weight="900" fill="${st.text}">${escSvg(n.t)}</text>
-                  <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.6" font-weight="700" fill="#475569">${escSvg(n.s)}</text>`;
-        } else {
-          svg += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${st.text}">${escSvg(n.t)}</text>`;
-        }
-      }
-
-      // Loopback arrow for forever loops on left lane
-      if (typeof n.loopBack === 'number') {
-        const targetCy = TOP_Y + n.loopBack * STEP_Y + 34;
-        const loopX = 34;
-        svg += `<path d="M ${x} ${cy} L ${loopX} ${cy} L ${loopX} ${targetCy} L ${x - 2} ${targetCy}" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
-                <rect x="20" y="${(cy + targetCy) / 2 - 10}" width="84" height="19" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
-                <text x="62" y="${(cy + targetCy) / 2 + 3}" text-anchor="middle" font-size="10.2" font-weight="900" fill="#92400e">${escSvg(n.loopTxt || '↺ 重複無限次')}</text>`;
-      }
-    });
-  }
-
-  drawLane(cfg.left, 262, 510, true);
-  drawLane(cfg.right, 858, 1106, false);
-
-  // Cross-lane Spawn Trigger Arrow (Left spawn node -> Right start node)
-  const fromCy = TOP_Y + cfg.linkFrom * STEP_Y + 34;
-  const toCy = TOP_Y + 34;
-  svg += `<path d="M 446 ${fromCy} C 555 ${fromCy}, 525 ${toCy}, 696 ${toCy}" fill="none" stroke="#9333ea" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arr-purple)"/>
-          <rect x="514" y="${(fromCy + toCy) / 2 - 13}" width="92" height="24" rx="12" fill="#9333ea"/>
-          <text x="560" y="${(fromCy + toCy) / 2 + 3}" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">${escSvg(cfg.linkLabel)}</text>`;
-
-  svg += `</svg>`;
-  box.innerHTML = svg;
-}
-
-function renderUnitControls(u) {
-  const bar = document.getElementById('unitControls');
-  let extra = '';
-  if (u.id === 'u1') {
-    extra = `<label class="slider-wrap">距離門檻：<input type="range" min="10" max="80" value="${params.u1Thresh}" id="slU1"><strong id="slU1Val">${params.u1Thresh}px</strong></label>`;
-  } else if (u.id === 'u8') {
-    extra = `<label class="slider-wrap">雨勢速度：<input type="range" min="10" max="100" value="${params.u8Speed}" id="slU8"><strong id="slU8Val">${params.u8Speed}</strong></label>`;
-  }
-  bar.innerHTML = `<div style="font-size:0.81rem;font-weight:700;color:#334155;flex:1;min-width:220px;">${u.hint}</div>${extra}`;
-  const sl1 = document.getElementById('slU1');
-  if (sl1) sl1.addEventListener('input', e => { params.u1Thresh = Number(e.target.value); document.getElementById('slU1Val').textContent = params.u1Thresh + 'px'; });
-  const sl8 = document.getElementById('slU8');
-  if (sl8) sl8.addEventListener('input', e => { params.u8Speed = Number(e.target.value); document.getElementById('slU8Val').textContent = params.u8Speed; });
-}
-
-function renderBlocks(u) {
-  const list = codeSide === 'good' ? u.goodBlocks : u.badBlocks;
-  const cont = document.getElementById('sbContainer');
-  cont.innerHTML = list.map(b => `<div class="sb-line ${b.cls}">${b.txt}</div>`).join('');
-  const diag = document.getElementById('sbDiag');
-  diag.className = 'sb-note ' + codeSide;
-  diag.innerHTML = codeSide === 'good' ? u.goodDiag : u.badDiag;
-}
-
-// Gallery & Lightbox
-let lbList = [];
-let lbIdx = 0;
-
-function renderGallery(u) {
-  document.getElementById('galCount').textContent = `共 ${u.images.length} 張原文件教學圖片`;
-  const grid = document.getElementById('galleryGrid');
-  grid.innerHTML = '';
-  u.images.forEach((im, i) => {
-    const el = document.createElement('div');
-    el.className = 'g-item';
-    el.innerHTML = `<img src="${im.src}" loading="lazy" alt="${im.cap}"><div class="g-cap"><span>${im.cap}</span><span>🔍</span></div>`;
-    el.addEventListener('click', () => openLightbox(u.images, i));
-    grid.appendChild(el);
-  });
-}
-
-function openLightbox(list, index) {
-  lbList = list; lbIdx = index;
-  updateLightbox();
-  document.getElementById('lightbox').classList.add('open');
-}
-function updateLightbox() {
-  const item = lbList[lbIdx];
-  document.getElementById('lbImg').src = item.src;
-  document.getElementById('lbCap').textContent = `${item.cap} (${lbIdx + 1} / ${lbList.length})`;
-}
-document.getElementById('lbPrev').addEventListener('click', () => { lbIdx = (lbIdx - 1 + lbList.length) % lbList.length; updateLightbox(); });
-document.getElementById('lbNext').addEventListener('click', () => { lbIdx = (lbIdx + 1) % lbList.length; updateLightbox(); });
-document.getElementById('lbClose').addEventListener('click', () => document.getElementById('lightbox').classList.remove('open'));
-document.getElementById('lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') document.getElementById('lightbox').classList.remove('open'); });
-
-// Code toggle & quality toggle
-document.querySelectorAll('#codeSeg button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    codeSide = btn.dataset.side;
-    document.querySelectorAll('#codeSeg button').forEach(x => x.classList.remove('ab', 'ag'));
-    btn.classList.add(codeSide === 'good' ? 'ag' : 'ab');
-    renderBlocks(UNITS[curUnitIdx]);
-  });
-});
-
-function setSimQuality(q) {
-  simQuality = q;
-  document.getElementById('btnModeBad').classList.toggle('active', q === 'bad');
-  document.getElementById('btnModeGood').classList.toggle('active', q === 'good');
-  const tag = document.getElementById('stageModeTag');
-  tag.textContent = q === 'good' ? '✅ 優化模式' : '❌ 原版問題重現';
-  tag.style.background = q === 'good' ? '#16a34a' : '#ef4444';
-  // Sync code tab too!
-  codeSide = q;
-  document.querySelectorAll('#codeSeg button').forEach(x => {
-    x.classList.remove('ab', 'ag');
-    if (x.dataset.side === q) x.classList.add(q === 'good' ? 'ag' : 'ab');
-  });
-  renderBlocks(UNITS[curUnitIdx]);
-  resetSim();
-}
-document.getElementById('btnModeBad').addEventListener('click', () => setSimQuality('bad'));
-document.getElementById('btnModeGood').addEventListener('click', () => setSimQuality('good'));
-document.getElementById('btnResetStage').addEventListener('click', resetSim);
-
-// Pointer & Keyboard Events
-canvas.addEventListener('pointermove', e => {
-  const r = canvas.getBoundingClientRect();
-  params.mouseX = ((e.clientX - r.left) / r.width) * 480 - 240;
-  params.mouseY = 180 - ((e.clientY - r.top) / r.height) * 360;
-  params.mouseIn = true;
-});
-canvas.addEventListener('pointerdown', e => {
-  params.mouseDown = true;
-  if (viewMode === 'unit' && UNITS[curUnitIdx].id === 'u7') {
-    spawnLightning(params.mouseX, 175, 180, 1);
-  }
-});
-window.addEventListener('pointerup', () => { params.mouseDown = false; });
-canvas.addEventListener('pointerleave', () => { params.mouseIn = false; });
-
-window.addEventListener('keydown', e => {
-  const lbOpen = document.getElementById('lightbox').classList.contains('open');
-  if (lbOpen) {
-    if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
-    if (e.key === 'ArrowLeft') { lbIdx = (lbIdx - 1 + lbList.length) % lbList.length; updateLightbox(); }
-    if (e.key === 'ArrowRight') { lbIdx = (lbIdx + 1) % lbList.length; updateLightbox(); }
-    return;
-  }
-  if (e.key >= '1' && e.key <= '9' && document.activeElement.tagName !== 'INPUT') {
-    selectUnit(Number(e.key) - 1);
-  }
-  if (e.key === ' ') {
-    if (viewMode === 'unit' && UNITS[curUnitIdx].id === 'u9') e.preventDefault();
-    params.spaceDown = true;
-  }
-});
-window.addEventListener('keyup', e => { if (e.key === ' ') params.spaceDown = false; });
-
-// ==================== 9 LIVE PARTICLE SIMULATORS ====================
-let simItems = [];
-let simTick = 0;
-let lastFoot = { x: 0, y: 0, side: 0 };
-let badMeteorFixed = { w: 3, a: 0.7 };
-
-function resetSim() {
-  simItems = [];
-  simTick = 0;
-  lastFoot = { x: params.mouseX || 0, y: params.mouseY || 0, side: 0 };
-  badMeteorFixed = { w: 2.5, a: 0.75 };
-  const uid = UNITS[curUnitIdx].id;
-
-  // Clear canvas according to backdrop
-  if (uid === 'u1') {
-    ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, 480, 360);
-  } else if (uid === 'u2') {
-    ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, 480, 360);
-  } else if (uid === 'u3') {
-    drawLanternBg();
-    // Pre-spawn 45 sky lanterns!
-    for (let i = 0; i < 45; i++) {
-      const sz = simQuality === 'good' ? (20 + i * 0.9) : 40;
-      simItems.push({
-        x: (Math.random() * 440) - 220,
-        y: -155 + Math.random() * 40,
-        size: sz,
-        dir: (Math.random() * 180) - 90,
-        delay: Math.floor(Math.random() * 180),
-        ghost: 0
-      });
-    }
-  } else if (uid === 'u8') {
-    ctx.fillStyle = '#0f2942'; ctx.fillRect(0, 0, 480, 360);
-  } else {
-    ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, 480, 360);
-  }
-}
-
-function drawLanternBg() {
-  const g = ctx.createLinearGradient(0, 0, 0, 360);
-  g.addColorStop(0, '#090d24');
-  g.addColorStop(0.65, '#1e1b4b');
-  g.addColorStop(1, '#3b1f3b');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 480, 360);
-  // Subtle silhouette mountains
-  ctx.fillStyle = '#0f172a';
-  ctx.beginPath(); ctx.moveTo(0, 360); ctx.lineTo(0, 315); ctx.lineTo(110, 290); ctx.lineTo(240, 320); ctx.lineTo(370, 285); ctx.lineTo(480, 312); ctx.lineTo(480, 360); ctx.closePath(); ctx.fill();
-}
-
-function spawnLightning(x, y, dir, depth) {
-  if (simItems.length >= 260) return;
-  simItems.push({ x, y, dir, depth });
-}
-
-function stepSim() {
-  if (viewMode !== 'unit') return;
-  simTick++;
-  const uid = UNITS[curUnitIdx].id;
-  let p1Text = '-';
-
-  // -------- U1: 腳印 --------
-  if (uid === 'u1') {
-    ctx.fillStyle = '#fefce8';
-    ctx.fillRect(0, 0, 480, 360);
-    // Subtle map grid
-    ctx.strokeStyle = 'rgba(180, 83, 9, 0.1)'; ctx.lineWidth = 1;
-    for (let x = 0; x < 480; x += 30) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,360); ctx.stroke(); }
-    for (let y = 0; y < 360; y += 30) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(480,y); ctx.stroke(); }
-
-    const mx = params.mouseIn ? params.mouseX : Math.cos(simTick * 0.03) * 150;
-    const my = params.mouseIn ? params.mouseY : Math.sin(simTick * 0.05) * 90;
-    const dist = Math.hypot(mx - lastFoot.x, my - lastFoot.y);
-    p1Text = `門檻 ${params.u1Thresh}px`;
-
-    if (dist > params.u1Thresh && simItems.length < 240) {
-      const ang = Math.atan2(my - lastFoot.y, mx - lastFoot.x);
-      lastFoot.side = 1 - lastFoot.side;
-      simItems.push({
-        x: mx, y: my, ang, side: lastFoot.side,
-        phase: 0, ghost: 100, wait: 48,
-        fadeStep: simQuality === 'good' ? 4 : 2.2
-      });
-      lastFoot.x = mx; lastFoot.y = my;
-    }
-
-    for (let i = simItems.length - 1; i >= 0; i--) {
-      const f = simItems[i];
-      if (f.phase === 0) { f.ghost -= 10; if (f.ghost <= 0) { f.ghost = 0; f.phase = 1; } }
-      else if (f.phase === 1) { f.wait--; if (f.wait <= 0) f.phase = 2; }
-      else { f.ghost += f.fadeStep; if (f.ghost >= 100) { simItems.splice(i, 1); continue; } }
-
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - f.ghost / 100);
-      ctx.translate(toCX(f.x), toCY(f.y));
-      ctx.rotate(-f.ang + Math.PI / 2);
-      const ox = f.side === 0 ? -7 : 7;
-      ctx.fillStyle = '#92400e';
-      ctx.beginPath(); ctx.ellipse(ox, 0, 6, 11, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(ox, 13, 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  // -------- U2: 泡泡 --------
-  else if (uid === 'u2') {
-    const g = ctx.createLinearGradient(0, 0, 0, 360);
-    g.addColorStop(0, '#bae6fd'); g.addColorStop(1, '#f0f9ff');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 480, 360);
-
-    const mx = params.mouseIn ? params.mouseX : -80 + Math.sin(simTick * 0.04) * 50;
-    const my = params.mouseIn ? params.mouseY : Math.cos(simTick * 0.03) * 40;
-    const rate = simQuality === 'good' ? 3 : 1;
-    p1Text = simQuality === 'good' ? '0.05s 節流＋浮力' : '無節流狂生！';
-
-    if (simTick % rate === 0 && simItems.length < 280) {
-      const ang = (60 + Math.random() * 60) * Math.PI / 180;
-      simItems.push({
-        x: mx + 22, y: my,
-        dir: ang,
-        speed: 6 + Math.random() * 18,
-        r: 7 + Math.random() * 20,
-        hue: Math.random() * 360
-      });
-    }
-
-    // Draw bubbles
-    for (let i = simItems.length - 1; i >= 0; i--) {
-      const b = simItems[i];
-      b.x += Math.sin(b.dir) * b.speed * 0.55;
-      b.y += Math.cos(b.dir) * b.speed * 0.55 + (simQuality === 'good' ? 0.45 : 0);
-      b.speed += (3 - b.speed) * 0.14;
-      if (b.x > 250 || b.x < -250 || b.y > 195 || b.y < -195) { simItems.splice(i, 1); continue; }
-
-      const cx = toCX(b.x), cy = toCY(b.y);
-      ctx.save();
-      ctx.fillStyle = `hsla(${b.hue}, 85%, 78%, 0.35)`;
-      ctx.strokeStyle = `hsla(${b.hue}, 90%, 58%, 0.85)`;
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(cx, cy, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.beginPath(); ctx.arc(cx - b.r * 0.32, cy - b.r * 0.32, b.r * 0.22, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
-    // Draw bubble wand at mouse
-    const wx = toCX(mx), wy = toCY(my);
-    ctx.save();
-    ctx.strokeStyle = '#db2777'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(wx - 22, wy + 18); ctx.lineTo(wx + 8, wy); ctx.stroke();
-    ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(wx + 16, wy, 7, 13, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-  }
-
-  // -------- U3: 放天燈 --------
-  else if (uid === 'u3') {
-    drawLanternBg();
-    p1Text = simQuality === 'good' ? '3D 景深 20%~62%' : '固定 40% (無景深)';
-    for (let i = 0; i < simItems.length; i++) {
-      const l = simItems[i];
-      if (l.delay > 0) { l.delay--; continue; }
-      const spd = simQuality === 'good' ? (l.size / 36) : 1.1;
-      l.y += spd;
-      l.dir += 4;
-      l.x += Math.sin((l.dir * Math.PI) / 180) * 0.65;
-      if (l.y > 165) {
-        if (simQuality === 'good') {
-          l.ghost += 8;
-          if (l.ghost >= 100) { l.y = -155; l.x = (Math.random() * 440) - 220; l.ghost = 0; }
-        } else {
-          l.y = -155; l.x = (Math.random() * 440) - 220;
-        }
-      }
-      const cx = toCX(l.x), cy = toCY(l.y);
-      const sc = l.size / 100;
-      const flicker = simQuality === 'good' ? (0.86 + Math.random() * 0.14) : 0.96;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, (1 - l.ghost / 100) * flicker);
-      ctx.translate(cx, cy);
-      ctx.scale(sc, sc);
-      // Warm glow
-      const glow = ctx.createRadialGradient(0, 4, 4, 0, 4, 34);
-      glow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
-      glow.addColorStop(0.5, 'rgba(249, 115, 22, 0.55)');
-      glow.addColorStop(1, 'rgba(249, 115, 22, 0)');
-      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 4, 34, 0, Math.PI * 2); ctx.fill();
-      // Lantern body
-      ctx.fillStyle = '#fb923c';
-      ctx.beginPath(); ctx.moveTo(-14, -18); ctx.lineTo(14, -18); ctx.lineTo(10, 14); ctx.lineTo(-10, 14); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath(); ctx.arc(0, 11, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  // -------- U4: 駭客任務 --------
-  else if (uid === 'u4') {
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.13)';
-    ctx.fillRect(0, 0, 480, 360);
-    const rate = simQuality === 'good' ? 2 : 1;
-    p1Text = simQuality === 'good' ? '矩陣直排對齊' : '亂散無對齊';
-    if (simTick % rate === 0 && simItems.length < 180) {
-      const gx = simQuality === 'good' ? (Math.floor(Math.random() * 31) - 15) * 16 : (Math.random() * 460 - 230);
-      simItems.push({ x: gx, y: 60 + Math.random() * 120, size: 45 + Math.random() * 50 });
-    }
-    for (let i = simItems.length - 1; i >= 0; i--) {
-      const m = simItems[i];
-      ctx.fillStyle = m.size > 75 ? '#86efac' : '#22c55e';
-      ctx.font = `bold ${Math.round(m.size * 0.22)}px Consolas, monospace`;
-      ctx.fillText(Math.random() < 0.5 ? '0' : '1', toCX(m.x), toCY(m.y));
-      m.y -= m.size * 0.14;
-      if (m.y < -180) simItems.splice(i, 1);
-    }
-  }
-
-  // -------- U5: 七彩融化瀑布 --------
-  else if (uid === 'u5') {
-    p1Text = simQuality === 'good' ? '高彩霓虹區 (S/B≥60)' : '全隨機 (含暗灰)';
-    if (simTick % 2 === 0 && simItems.length < 160) {
-      const h = Math.random() * 360;
-      const s = simQuality === 'good' ? (65 + Math.random() * 35) : (Math.random() * 100);
-      const l = simQuality === 'good' ? (50 + Math.random() * 20) : (10 + Math.random() * 75);
-      simItems.push({
-        x: Math.random() * 480 - 240, y: 180,
-        w: 8 + Math.random() * 52,
-        color: `hsla(${h}, ${s}%, ${l}%, ${0.22 + Math.random() * 0.45})`,
-        steps: 90
-      });
-    }
-    for (let i = simItems.length - 1; i >= 0; i--) {
-      const w = simItems[i];
-      ctx.strokeStyle = w.color; ctx.lineWidth = w.w; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(toCX(w.x), toCY(w.y));
-      w.y -= 4; w.steps--;
-      ctx.lineTo(toCX(w.x), toCY(w.y)); ctx.stroke();
-      if (w.steps <= 0) simItems.splice(i, 1);
-    }
-  }
-
-  // -------- U6: 流星 --------
-  else if (uid === 'u6') {
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.14)';
-    ctx.fillRect(0, 0, 480, 360);
-    p1Text = simQuality === 'good' ? '分身獨立粗細速度' : '全同粗細＋隨機出生';
-    const spawnProb = simQuality === 'good' ? 0.16 : 0.45;
-    if (Math.random() < spawnProb && simItems.length < 120) {
-      if (simQuality === 'good') {
-        simItems.push({
-          x: -230 + Math.random() * 380, y: 80 + Math.random() * 95,
-          dir: (120 + Math.random() * 22) * Math.PI / 180,
-          spd: 8 + Math.random() * 8,
-          w: 1.2 + Math.random() * 3.5,
-          a: 0.45 + Math.random() * 0.55
-        });
-      } else {
-        simItems.push({
-          x: -230 + Math.random() * 460, y: -170 + Math.random() * 340,
-          dir: 120 * Math.PI / 180, spd: 9,
-          w: badMeteorFixed.w, a: badMeteorFixed.a
-        });
-      }
-    }
-    for (let i = simItems.length - 1; i >= 0; i--) {
-      const m = simItems[i];
-      const ox = m.x, oy = m.y;
-      m.x += Math.sin(m.dir) * m.spd;
-      m.y += Math.cos(m.dir) * m.spd;
-      ctx.strokeStyle = `rgba(255, 255, 255, ${m.a})`; ctx.lineWidth = m.w; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(toCX(ox), toCY(oy)); ctx.lineTo(toCX(m.x), toCY(m.y)); ctx.stroke();
-      if (m.x > 240 || m.x < -240 || m.y < -180 || m.y > 180) simItems.splice(i, 1);
-    }
-  }
-
-  // -------- U7: 閃電 --------
-  else if (uid === 'u7') {
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.14)';
-    ctx.fillRect(0, 0, 480, 360);
-    p1Text = simQuality === 'good' ? '天頂劈下＋限深<3' : '隨機亂劈＋易爆分身';
-    const interval = simQuality === 'good' ? 28 : 4;
-    if (simTick % interval === 0) {
-      const sx = -200 + Math.random() * 400;
-      const sy = simQuality === 'good' ? 175 : (-120 + Math.random() * 290);
-      spawnLightning(sx, sy, 180, 1);
-    }
-    for (let i = simItems.length - 1; i >= 0; i--) {
-      const lt = simItems[i];
-      const ox = lt.x, oy = lt.y;
-      const angDeg = lt.dir + (Math.random() * 90 - 45);
-      const rad = (angDeg * Math.PI) / 180;
-      lt.x += Math.sin(rad) * 12;
-      lt.y += Math.cos(rad) * 12;
-      ctx.strokeStyle = lt.depth === 1 ? '#e0f2fe' : '#38bdf8';
-      ctx.lineWidth = simQuality === 'good' ? Math.max(1, 4 - lt.depth) : 2;
-      ctx.beginPath(); ctx.moveTo(toCX(ox), toCY(oy)); ctx.lineTo(toCX(lt.x), toCY(lt.y)); ctx.stroke();
-
-      const canBranch = simQuality === 'good' ? (Math.random() < 0.06 && lt.depth < 3) : (Math.random() < 0.09);
-      if (canBranch) spawnLightning(lt.x, lt.y, angDeg, lt.depth + 1);
-      if (lt.x > 240 || lt.x < -240 || lt.y < -180 || lt.y > 180) simItems.splice(i, 1);
-    }
-  }
-
-  // -------- U8: 下雨 --------
-  else if (uid === 'u8') {
-    ctx.fillStyle = 'rgba(15, 41, 66, 0.32)';
-    ctx.fillRect(0, 0, 480, 360);
-    // Water horizon
-    ctx.fillStyle = 'rgba(12, 74, 110, 0.28)';
-    ctx.fillRect(0, 200, 480, 160);
-    const spd = params.u8Speed;
-    p1Text = `速度 = ${spd}`;
-    const drops = Math.max(1, Math.round(spd / 25));
-    for (let d = 0; d < drops; d++) {
-      if (simItems.length < 240) {
-        simItems.push({ type: 'drop', x: Math.random() * 480 - 240, y: 180, size: 100 + Math.random() * 200 });
-      }
-    }
-    if (simTick % 2 === 0 && simItems.length < 250) {
-      simItems.push({ type: 'rip', x: Math.random() * 460 - 230, y: -25 - Math.random() * 145, r: 4, alpha: 0.8 });
-    }
-    for (let i = simItems.length - 1; i >= 0; i--) {
-      const it = simItems[i];
-      if (it.type === 'drop') {
-        const oy = it.y;
-        it.y -= (it.size * spd) / 1000;
-        ctx.strokeStyle = `rgba(224, 242, 254, ${Math.min(0.95, it.size / 300)})`;
-        ctx.lineWidth = it.size / 150;
-        ctx.beginPath(); ctx.moveTo(toCX(it.x), toCY(oy)); ctx.lineTo(toCX(it.x), toCY(it.y)); ctx.stroke();
-        if (it.y < -165) simItems.splice(i, 1);
-      } else {
-        const grow = (5 - 0.14 * it.y) * (spd / 50) * 0.08;
-        it.r += grow; it.alpha -= 0.038;
-        if (it.alpha <= 0) { simItems.splice(i, 1); continue; }
-        ctx.strokeStyle = `rgba(186, 230, 253, ${it.alpha})`; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.ellipse(toCX(it.x), toCY(it.y), it.r, it.r * 0.32, 0, 0, Math.PI * 2); ctx.stroke();
-      }
-    }
-  }
-
-  // -------- U9: Snow --------
-  else if (uid === 'u9') {
-    ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, 480, 360);
-    const windOn = params.mouseDown || params.spaceDown;
-    p1Text = windOn ? '🌬️ 風場排斥啟動中！' : '按住滑鼠/空白鍵吹散';
-    if (simTick % 2 === 0 && simItems.length < 200) {
-      simItems.push({
-        baseX: Math.random() * 520 - 260, y: 190,
-        id: Math.random() * 200 - 100,
-        vx: 0, ghost: 35, x: 0
-      });
-    }
-    const timer = simTick / 60;
-    for (let i = simItems.length - 1; i >= 0; i--) {
-      const s = simItems[i];
-      const rad1 = ((s.id + timer) * 50) * Math.PI / 180;
-      const rad2 = ((s.id + timer) * -100) * Math.PI / 180;
-      const r = Math.max(2, (Math.sin(rad1) * 4.5 + 6.5));
-
-      if (simQuality === 'good') {
-        s.baseX += s.vx;
-        s.vx *= 0.92;
-        s.ghost += Math.abs(s.vx) * 0.45;
-      }
-      s.x = Math.sin(rad2) * 42 + s.baseX;
-      s.y -= (1.3 + Math.random() * 1.4);
-
-      if (windOn && params.mouseIn) {
-        const dx = params.mouseX - s.x, dy = params.mouseY - s.y;
-        const dist = Math.hypot(dx, dy);
-        if (simQuality === 'good') {
-          const f = -260 / (dist + 8);
-          const ux = dx / (dist || 1), uy = dy / (dist || 1);
-          s.vx += ux * f * 0.25;
-          s.y += uy * f * 0.25;
-        } else {
-          // Bad mode: moves x only for 1 frame -> snaps back next frame!
-          const f = -240 / Math.max(2, dist);
-          s.x += (dx / (dist || 1)) * f;
-          s.y += (dy / (dist || 1)) * f * 0.3;
-        }
-      }
-
-      if (s.y < -190 || s.ghost > 99) { simItems.splice(i, 1); continue; }
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - s.ghost / 100);
-      const cx = toCX(s.x), cy = toCY(s.y);
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.5, '#bae6fd');
-      g.addColorStop(1, 'rgba(186, 230, 253, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-    if (windOn && params.mouseIn) {
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(toCX(params.mouseX), toCY(params.mouseY), 24 + (simTick % 16), 0, Math.PI * 2); ctx.stroke();
-    }
-  }
-
-  document.getElementById('hudClones').textContent = simItems.length;
-  document.getElementById('hudP1').textContent = p1Text;
-}
-
-// ==================== 6-QUESTION QUIZ ====================
-const QUIZ = [
-  {
-    q: '1. 【泡泡＆天燈】為什麼原版的第一顆泡泡會變背景、第一盞天燈會變夜空？',
-    opts: [
-      'A. 因為電腦跑太快',
-      'B. 因為先呼叫「建立分身」才「換造型與定位」，導致分身複製到上一個造型',
-      'C. 因為 Scratch 不支援背景分身',
-      'D. 因為沒有使用音效積木'
-    ],
-    ans: 1,
-    exp: '解析：建立分身的那一瞬間就會複製本尊當下的狀態！黃金順序一定是「先換造型、設方向/位置/私有變數 → 最後才建立分身」。'
-  },
-  {
-    q: '2. 【放天燈 3D 景深】原版天燈為何看不出「遠小近大」的 3D 景深層次？',
-    opts: [
-      'A. 因為分身啟動後又硬寫了「尺寸設為 40%」，把本尊漸變增加的尺寸全蓋掉了',
-      'B. 因為天燈不能超過 10 盞',
-      'C. 因為使用了 sin 函數',
-      'D. 因為沒有用畫筆積木'
-    ],
-    ans: 0,
-    exp: '解析：本尊從 20% 漸大至 62% 依序生成後，分身只要「保留繼承來的尺寸」並讓升空速度 = 尺寸 / 26，就能自然呈現遠小慢、近大快的 3D 視差！'
-  },
-  {
-    q: '3. 【流星雨】為什麼原版所有流星的筆寬與透明度都長得一模一樣？',
-    opts: [
-      'A. 因為畫筆顏色是白色的',
-      'B. 因為把「筆寬隨機 1~5」與「透明度隨機 20~80」放在重複無限次外面，只抽了一次',
-      'C. 因為流星飛太快了',
-      'D. 因為沒有用變數'
-    ],
-    ans: 1,
-    exp: '解析：每個分身要擁有不同外觀與速度，必須把隨機設定積木放進「當分身產生」裡面，每顆流星才會獨立抽籤！'
-  },
-  {
-    q: '4. 【閃電防爆】為什麼遞迴分岔閃電容易在 2 秒內卡死截斷？怎麼修最有效？',
-    opts: [
-      'A. 把筆寬改成 100',
-      'B. 因為無限分岔撞破 Scratch 300 分身上限；應加發射間隔並用私有變數 _分支層 < 3 限制深度',
-      'C. 把背景改成白色',
-      'D. 改成不用分身'
-    ],
-    ans: 1,
-    exp: '解析：分身生分身是指數爆炸！用「僅適用當前角色」的 _分支層 限制最多 3 層，同時讓筆寬 = 4 - _分支層，兼顧效能與美感！'
-  },
-  {
-    q: '5. 【Snow 風場慣性】原版雪花被滑鼠吹開後為什麼下一秒就「彈回原軌道」？',
-    opts: [
-      'A. 因為只用移動積木改了 x，沒有把推力更新到基準線 _x（或慣性速度 _vx）',
-      'B. 因為幻影效果設為 40',
-      'C. 因為雪花造型太大',
-      'D. 因為背景是黑色的'
-    ],
-    ans: 0,
-    exp: '解析：下一幀程式執行「x 設為 sin(...) + _x」時會直接把雪花拉回 _x！只要把風力加入 _vx 並讓 _x += _vx、_vx *= 0.92，就能自然飄散！'
-  },
-  {
-    q: '6. 【安全防除零】反比排斥力場寫成 -280 / (與鼠標間距 + 8) 比 -280 / 與鼠標間距 好在哪裡？',
-    opts: [
-      'A. 讓積木變長比較帥',
-      'B. 防止游標剛好重疊雪花（距離 = 0）時發生「除以零」變成無限大飛出畫面',
-      'C. 可以讓雪花變綠色',
-      'D. 可以突破 300 分身上限'
-    ],
-    ans: 1,
-    exp: '解析：在物理與遊戲程式設計中，反比公式分母加上軟化常數（如 +8）能徹底避免距離為 0 的除以零奇異點（Singularity）！'
-  }
-];
-
-let qScore = 0;
-let qDone = new Set();
-function renderQuiz() {
-  qScore = 0; qDone.clear();
-  document.getElementById('qScore').textContent = '0';
-  const box = document.getElementById('quizList');
-  box.innerHTML = '';
-  QUIZ.forEach((item, qi) => {
-    const c = document.createElement('div');
-    c.className = 'q-card';
-    c.innerHTML = `<div class="q-title">${item.q}</div><div class="q-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}</div><div class="q-exp" id="qe-${qi}">${item.exp}</div>`;
-    box.appendChild(c);
-  });
-  box.querySelectorAll('.q-opt').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const qi = Number(btn.dataset.qi), oi = Number(btn.dataset.oi);
-      if (qDone.has(qi)) return;
-      qDone.add(qi);
-      const item = QUIZ[qi];
-      const sib = btn.parentElement.querySelectorAll('.q-opt');
-      sib[item.ans].classList.add('correct');
-      if (oi === item.ans) { qScore++; document.getElementById('qScore').textContent = qScore; }
-      else btn.classList.add('wrong');
-      document.getElementById('qe-' + qi).classList.add('show');
-    });
-  });
-}
-document.getElementById('qReset').addEventListener('click', renderQuiz);
-
-// Boot
-selectUnit(0);
-renderQuiz();
-function mainLoop() {
-  stepSim();
-  requestAnimationFrame(mainLoop);
-}
-requestAnimationFrame(mainLoop);
 </script>
-<script>
-(() => {
-  const NAMES = ['1 腳印','2 泡泡','3 天燈','4 駭客','5 瀑布','6 流星','7 閃電','8 下雨','9 雪花'];
-  const cleared = new Set();
-  const seenBad = new Set();
-  function renderBadges() {
-    const host = document.getElementById('cmQuestBadges');
-    if (!host) return;
-    host.innerHTML = NAMES.map((nm, i) => `<button class="cm-chip ${cleared.has(i) ? 'lit' : ''}" data-go="${i}">${cleared.has(i) ? '✅ ' : '🎯 '}${nm}</button>`).join('');
-    host.querySelectorAll('.cm-chip').forEach(b => b.addEventListener('click', () => {
-      const idx = Number(b.dataset.go);
-      const navBtns = document.querySelectorAll('#navTabs button');
-      if (navBtns[idx]) navBtns[idx].click();
-    }));
-    const n = cleared.size;
-    document.getElementById('cmXpText').textContent = `${n} / 9 特效（${n * 10} XP）`;
-    document.getElementById('cmXpFill').style.width = `${(n / 9) * 100}%`;
-    document.getElementById('cmRank').textContent = n === 9 ? '🏆 九大分身特效宗師' : n >= 5 ? '✨ 進階粒子魔法師' : '🏅 分身實習魔法師';
-  }
-  function getCurIdx() {
-    const t = document.getElementById('uBadge')?.textContent || '';
-    const m = t.match(/\d+/);
-    return m ? Math.max(0, Math.min(8, Number(m[0]) - 1)) : 0;
-  }
-  document.getElementById('btnModeBad')?.addEventListener('click', () => {
-    const i = getCurIdx(); seenBad.add(i); cleared.add(i); renderBadges();
-  });
-  document.getElementById('btnModeGood')?.addEventListener('click', () => {
-    const i = getCurIdx(); cleared.add(i); renderBadges();
-  });
-  document.getElementById('stageCanvas')?.addEventListener('pointerdown', () => {
-    const i = getCurIdx(); cleared.add(i); renderBadges();
-  });
-  renderBadges();
-})();
-</script>
+<script src="../../assets/nkes-classic-3level.js"></script>
+<script src="../../assets/block-dict-drawer.js" defer></script>
 </body>
 </html>
