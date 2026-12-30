@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎨 Design → Invent 創作簡報產生器 ＋ 兩分鐘同儕回饋｜南崁小天使 nkes_angel</title>
+<style>
+  :root {
+    --bg-cream: #FDF7E1;
+    --bg-grid: rgba(217, 179, 108, 0.22);
+    --ink: #1E293B;
+    --ink-sub: #475569;
+    --line-dark: #334155;
+    --blue: #2563EB;
+    --green: #16A34A;
+    --gold: #F59E0B;
+    --purple: #7C3AED;
+    --red: #DC2626;
+    --shadow: 0 8px 24px rgba(30, 41, 59, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    color: var(--ink);
+    background-color: var(--bg-cream);
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 26px 26px;
+    line-height: 1.6;
+  }
+
+  .di-header {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    border-bottom: 3px dashed #D97706;
+    padding: 15px 20px;
+  }
+  .di-head-in {
+    max-width: 1220px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .di-brand { display: flex; align-items: center; gap: 13px; }
+  .di-brand img {
+    width: 54px; height: 54px; border-radius: 50%;
+    border: 3px solid #D97706; background: #fff; object-fit: cover;
+  }
+  .di-brand h1 { margin: 0; font-size: 1.48rem; font-weight: 900; color: #1E293B; }
+  .di-brand p { margin: 2px 0 0; font-size: 0.85rem; color: #78350F; font-weight: 700; }
+  .di-nav { display: flex; flex-wrap: wrap; gap: 7px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 8px 14px; border-radius: 999px; border: 2px solid var(--line-dark);
+    background: #fff; color: var(--ink); font-weight: 800; font-size: 0.84rem;
+    text-decoration: none; cursor: pointer; font-family: inherit;
+    box-shadow: 0 2px 0 var(--line-dark); transition: transform .1s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.blue { background: var(--blue); color: #fff; border-color: #1E3A8A; box-shadow: 0 2px 0 #1E3A8A; }
+  .btn.green { background: var(--green); color: #fff; border-color: #14532D; box-shadow: 0 2px 0 #14532D; }
+  .btn.purple { background: var(--purple); color: #fff; border-color: #4C1D95; box-shadow: 0 2px 0 #4C1D95; }
+  .btn.gold { background: #FCD34D; color: #1E293B; }
+  .btn.red { background: #FEE2E2; color: #991B1B; border-color: #DC2626; box-shadow: 0 2px 0 #DC2626; }
+
+  main { max-width: 1220px; margin: 18px auto 48px; padding: 0 16px; }
+
+  /* Profile bar */
+  .profile-bar {
+    background: #fff; border: 2px solid var(--line-dark); border-radius: 16px;
+    padding: 11px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .pf-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .pf-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 800; color: #1E3A8A; }
+  .inp, textarea.inp, select.inp {
+    border: 2px solid #CBD5E1; border-radius: 10px; padding: 7px 11px;
+    font-size: 0.88rem; font-weight: 700; color: var(--ink); font-family: inherit;
+    background: #F8FAFC;
+  }
+  .inp:focus, textarea.inp:focus, select.inp:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .zero-pii {
+    font-size: 0.77rem; font-weight: 800; color: #15803D;
+    background: #F0FDF4; border: 1.5px solid #86EFAC; padding: 4px 10px; border-radius: 999px;
+  }
+
+  /* Mode Tabs */
+  .mode-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+    background: #fff; padding: 8px; border-radius: 16px;
+    border: 2px solid var(--line-dark); box-shadow: var(--shadow);
+  }
+  .mode-tab {
+    flex: 1 1 220px; padding: 11px 14px; border: 2px solid transparent; border-radius: 12px;
+    background: transparent; color: var(--ink); font-weight: 900; font-size: 0.93rem;
+    cursor: pointer; font-family: inherit;
+  }
+  .mode-tab:hover { background: #F1F5F9; }
+  .mode-tab.active { background: var(--blue); color: #fff; border-color: #1E3A8A; box-shadow: 0 3px 0 #1E3A8A; }
+  .mode-panel { display: none; }
+  .mode-panel.active { display: block; }
+
+  .card {
+    background: #fff; border: 2px solid var(--line-dark); border-radius: 18px;
+    box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden;
+  }
+  .card-bar {
+    background: #F8FAFC; border-bottom: 2px solid #E2E8F0; padding: 12px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; font-weight: 900; font-size: 0.98rem; color: var(--ink);
+  }
+  .card-pad { padding: 18px; }
+
+  /* Form layouts */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 0.86rem; font-weight: 900; color: #1E3A8A; }
+  .field textarea.inp { min-height: 76px; resize: vertical; width: 100%; }
+  .field input.inp, .field select.inp { width: 100%; }
+
+  /* Skeleton pill list */
+  .skel-box {
+    background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 14px;
+  }
+  .skel-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .skel-pill {
+    font-size: 0.78rem; font-weight: 900; padding: 3px 10px; border-radius: 999px;
+    background: #FEF3C7; color: #92400E; border: 1.5px solid #F59E0B;
+  }
+
+  .chk-list { display: flex; flex-direction: column; gap: 7px; }
+  .chk-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 10px;
+    font-size: 0.86rem; font-weight: 800; cursor: pointer;
+  }
+  .chk-item:has(input:checked) { background: #F0FDF4; border-color: #16A34A; color: #14532D; }
+
+  /* 4-Axis Invent Slot Machine */
+  .brief-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .brief-card {
+    border: 2.5px solid var(--line-dark); border-radius: 16px; padding: 14px;
+    background: #FFFBEB; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    transition: transform .15s ease;
+  }
+  .brief-card.locked { border-color: #16A34A; background: #F0FDF4; }
+  .bc-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .bc-lbl { font-size: 0.78rem; font-weight: 900; color: #78350F; }
+  .brief-card.locked .bc-lbl { color: #14532D; }
+  .lock-btn {
+    border: 1.5px solid #94A3B8; background: #fff; border-radius: 999px;
+    padding: 3px 9px; font-size: 0.74rem; font-weight: 900; cursor: pointer; font-family: inherit;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .brief-card.locked .lock-btn { background: #16A34A; color: #fff; border-color: #14532D; }
+  .bc-val { font-size: 1.02rem; font-weight: 900; color: #1E293B; line-height: 1.45; }
+
+  /* 2-Minute Peer Feedback Timer */
+  .timer-bar {
+    background: linear-gradient(135deg, #EFF6FF 0%, #FAF5FF 100%);
+    border: 2px solid #60A5FA; border-radius: 16px; padding: 14px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .timer-clock { font-size: 2.1rem; font-weight: 900; color: #1D4ED8; font-variant-numeric: tabular-nums; }
+  .timer-phase { font-size: 0.9rem; font-weight: 900; color: #4C1D95; }
+
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .qchip {
+    padding: 4px 10px; border-radius: 999px; border: 1.5px solid #CBD5E1;
+    background: #fff; color: #334155; font-size: 0.76rem; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+  .qchip:hover { border-color: var(--blue); background: #EFF6FF; color: #1D4ED8; }
+
+  .fb-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .fb-item {
+    background: #F8FAFC; border: 2px solid #CBD5E1; border-left: 6px solid #7C3AED;
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .fb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 900; font-size: 0.88rem; margin-bottom: 4px; }
+
+  .toast { display: none; padding: 9px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 800; margin-top: 10px; }
+  .toast.ok { display: block; background: #DCFCE7; border: 1.5px solid #4ADE80; color: #14532D; }
+
+  /* Poster Canvas */
+  .poster-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .poster-wrap canvas {
+    width: 100%; max-width: 960px; height: auto;
+    border-radius: 16px; border: 3px solid var(--line-dark); box-shadow: var(--shadow);
+  }
+
+  footer {
+    text-align: center; padding: 20px 16px; color: #64748B; font-size: 0.82rem; font-weight: 700;
+    border-top: 2px dashed #D97706; background: rgba(255, 251, 235, 0.7);
+  }
+
+  @media print {
+    .di-nav, .mode-bar, .no-print { display: none !important; }
+    body { background: #fff !important; }
+    .card { box-shadow: none !important; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="di-header">
+  <div class="di-head-in">
+    <div class="di-brand">
+      <img src="../assets/frog-chicken-mascot.png" alt="南崁小天使蛙雞主角" id="mascotImg" onerror="this.style.display='none'">
+      <div>
+        <h1>🎨 Extend 升級：Design → Invent 創作簡報產生器</h1>
+        <p>從模仿走向獨立創作・換主題改造單 ＋ 四軸創作 Brief 抽卡機 ＋ 兩分鐘同儕互評 ＋ 1200×840 簡報圖卡</p>
+      </div>
+    </div>
+    <nav class="di-nav" aria-label="快速導覽">
+      <a class="btn" href="./index.html">📚 課程總覽</a>
+      <a class="btn" href="./sb3-clinic.html">🩺 .sb3 健檢</a>
+      <a class="btn" href="./placement-passport.html">🧭 診斷與護照</a>
+      <a class="btn" href="./step-debugger.html">⏯️ 單步執行器</a>
+      <a class="btn gold" href="./block-dictionary.html">📖 積木字典</a>
+      <a class="btn" href="../index.html">🏠 總站</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Zero-PII Author Profile -->
+  <section class="profile-bar">
+    <div class="pf-fields">
+      <label class="pf-lbl">🏫 班級代碼 <input class="inp" id="inClass" value="angel" maxlength="14" style="width:96px;"></label>
+      <label class="pf-lbl">🪑 作者座號 <input class="inp" id="inSeat" placeholder="如 07" maxlength="8" style="width:92px;"></label>
+      <label class="pf-lbl">✨ 我的作品名稱 <input class="inp" id="inTitle" placeholder="例如：石虎守護桃園埤塘大作戰" maxlength="36" style="width:240px;"></label>
+    </div>
+    <span class="zero-pii">🔒 零個資：僅記班級座號・草稿自動存於本機</span>
+  </section>
+
+  <!-- 3 Stage Tabs -->
+  <nav class="mode-bar" aria-label="創作三階段切換">
+    <button type="button" class="mode-tab active" data-mode="design">🎨 階段一：Design（換主題改造單）</button>
+    <button type="button" class="mode-tab" data-mode="invent">🚀 階段二：Invent（四軸 Brief 抽卡 ＋ 設計日誌）</button>
+    <button type="button" class="mode-tab" data-mode="peer">🤝 階段三：2 分鐘同儕回饋 ＋ 下載簡報圖卡</button>
+  </nav>
+
+  <!-- ==================== TAB 1: DESIGN ==================== -->
+  <section class="mode-panel active" id="panel-design">
+    <div class="card">
+      <div class="card-bar">
+        <span>🎨 Stage 1 — Design：保留核心程式骨架，換上你的原創故事！</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn gold" id="btnDiceDesign">🎲 靈感骰子隨機換主題</button>
+          <button type="button" class="btn blue" id="btnToInvent">下一步：進入 Invent 獨立創作 ➡️</button>
+        </div>
+      </div>
+      <div class="card-pad">
+        <div class="field">
+          <label for="selSkeleton">1. 選擇要改造的站內程式骨架（保留核心演算法）</label>
+          <select class="inp" id="selSkeleton"></select>
+        </div>
+        <div class="skel-box" id="skelInfoBox"></div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="inHero">2. 🎭 主角換成什麼原創角色？</label>
+            <input class="inp" id="inHero" placeholder="例如：背著噴射背包的台灣石虎">
+          </div>
+          <div class="field">
+            <label for="inScene">3. 🌍 舞台場景換成哪裡？</label>
+            <input class="inp" id="inScene" placeholder="例如：桃園夕陽下的星空埤塘">
+          </div>
+        </div>
+        <div class="field">
+          <label for="inTwist">4. ✨ 我要加上什麼「專屬創意變化」？（拒絕只換圖！）</label>
+          <textarea class="inp" id="inTwist" placeholder="例如：吃到 5 顆生態星星後開啟加速無敵特效，並用廣播並等待切換到慶祝過關畫面！"></textarea>
+        </div>
+
+        <div style="font-weight:900;font-size:0.88rem;color:#1E3A8A;margin-bottom:6px;">5. ✅ Design 品質保底自檢（勾選確認）</div>
+        <div class="chk-list">
+          <label class="chk-item"><input type="checkbox" id="chkD1"> 我不只是換造型圖片，真的改寫了至少 2 個參數或加上新互動積木</label>
+          <label class="chk-item"><input type="checkbox" id="chkD2"> 按下綠旗時，位置、造型、尺寸與分數都會乾淨歸零初始化</label>
+          <label class="chk-item"><input type="checkbox" id="chkD3"> 所有角色都改成有意義的中文／英文名字（不留 Sprite1 / 角色1）</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: INVENT ==================== -->
+  <section class="mode-panel" id="panel-invent">
+    <div class="card">
+      <div class="card-bar">
+        <span>🎰 Stage 2 — Invent：四軸創作任務 Brief 抽卡機（點 🔒 可保留喜歡的條件）</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn purple" id="btnRollBrief">🎲 抽一份全新 Invent 創作任務 Brief</button>
+          <button type="button" class="btn blue" id="btnToPeer">下一步：2 分鐘同儕互評 ➡️</button>
+        </div>
+      </div>
+      <div class="card-pad">
+        <div class="brief-grid" id="briefGrid"></div>
+
+        <div style="font-weight:900;font-size:0.95rem;color:#1E3A8A;margin:4px 0 10px;">📝 我的 3 步創作企劃 ＋ Creative Computing 除錯設計日誌</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="inPlanInit">① 開場初始化設計（綠旗按下要重置什麼？）</label>
+            <textarea class="inp" id="inPlanInit" placeholder="例如：主角回 (-150, 0)、分數設為 0、背景切到封面並播開場音樂"></textarea>
+          </div>
+          <div class="field">
+            <label for="inPlanCore">② 核心互動玩法（怎麼操控？用了哪個必用積木？）</label>
+            <textarea class="inp" id="inPlanCore" placeholder="例如：方向鍵移動、用私有 _id 管理 6 顆隨機漂浮寶物分身，碰到就加分並刪除此分身"></textarea>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="inPlanWin">③ 過關／結束條件與回饋</label>
+            <textarea class="inp" id="inPlanWin" placeholder="例如：分數 ≥ 100 或 30 秒倒數結束時廣播並等待「結算畫面」顯示星等"></textarea>
+          </div>
+          <div class="field">
+            <label for="inBugLog">🐛 設計日誌：我遇到最難的 1 個 Bug 與修復方法</label>
+            <textarea class="inp" id="inBugLog" placeholder="例如：原本分身只用「隱藏」玩 10 秒就爆 300 停住，我改成「刪除此分身」就徹底修好了！"></textarea>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <a class="btn green" href="./sb3-clinic.html" target="_blank" rel="noopener">🩺 做完作品了！去 .sb3 健檢診所驗收 ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 2-MIN PEER FEEDBACK & POSTER ==================== -->
+  <section class="mode-panel" id="panel-peer">
+    <div class="card">
+      <div class="card-bar">
+        <span>🤝 Stage 3 — 兩分鐘同儕回饋表（Two Stars &amp; a Wish ＋ 三星 Rubric）</span>
+      </div>
+      <div class="card-pad">
+        <div class="timer-bar">
+          <div>
+            <div class="timer-phase" id="timerPhase">⏱️ 課堂兩兩交換試玩計時器（前 60 秒試玩 → 後 60 秒寫回饋）</div>
+            <div style="font-size:0.78rem;color:#475569;font-weight:700;">溫和節奏輔助工具・不評速度排名</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="timer-clock" id="timerClock">02:00</span>
+            <button type="button" class="btn blue" id="btnTimerToggle">▶ 開始 2 分鐘</button>
+            <button type="button" class="btn" id="btnTimerReset">↺ 重置</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="field">
+              <label for="inPeerSeat">🙋 回饋同學座號（僅填座號，不收姓名）</label>
+              <input class="inp" id="inPeerSeat" placeholder="例如：12" maxlength="8">
+            </div>
+            <div class="field">
+              <label>⭐ 給予三星實作量規評估（CodeMonkey Rubric）</label>
+              <div class="chk-list">
+                <label class="chk-item"><input type="checkbox" id="rub1" checked> ★1 完成作品且能正常遊玩互動</label>
+                <label class="chk-item"><input type="checkbox" id="rub2" checked> ★2 用對核心程式概念（無大量複製重複積木）</label>
+                <label class="chk-item"><input type="checkbox" id="rub3"> ★3 有創意原創改造、初始化乾淨無明顯 Bug</label>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="field">
+              <label for="inStarsTxt">🌟 兩顆星（Two Stars — 點擊快選具體優點）</label>
+              <div class="quick-chips" id="starChips"></div>
+              <textarea class="inp" id="inStarsTxt" style="min-height:60px;" placeholder="寫下對方作品最棒的 2 個具體優點！"></textarea>
+            </div>
+            <div class="field">
+              <label for="inWishTxt">🌠 一個願望（One Wish — 友善具體改進建議）</label>
+              <div class="quick-chips" id="wishChips"></div>
+              <textarea class="inp" id="inWishTxt" style="min-height:54px;" placeholder="寫下 1 個能讓作品更棒的具體建議！"></textarea>
+            </div>
+            <button type="button" class="btn green" id="btnAddFeedback">➕ 收錄這則同儕回饋</button>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;font-weight:900;font-size:0.94rem;color:#1E3A8A;" id="fbCountTitle">💬 已收錄同儕回饋（0 則）</div>
+        <div class="fb-list" id="fbList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-bar">
+        <span>🖼️ 我的創作簡報 × 同儕回饋成果圖卡（1200×840 高解析 PNG）</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+          <button type="button" class="btn" id="btnRefreshPoster">🔄 更新預覽</button>
+          <button type="button" class="btn green" id="btnDownloadPoster">🖼️ 下載 PNG 簡報卡</button>
+          <button type="button" class="btn blue" id="btnCopyMd">📋 複製 Markdown 企劃書</button>
+          <button type="button" class="btn" id="btnPrintStudio">🖨️ 列印</button>
+        </div>
+      </div>
+      <div class="card-pad">
+        <div class="poster-wrap">
+          <canvas id="posterCanvas" width="1200" height="840"></canvas>
+        </div>
+        <div class="toast" id="exportToast"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  南崁小天使（nkes_angel）Design → Invent 創作簡報產生器 ＋ 兩分鐘同儕回饋・100% 純前端離線運算・零個資收集
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'nkes_design_invent_v1';
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  // ==================== 1. 骨架與靈感題庫 ====================
+  const SKELETONS = [
+    { id: 'hello_scratch', name: 'hello_scratch（防抖跟隨 ＋ 造型開關 ＋ 廣播點名）', keep: ['停步門檻 ≥ 步長防抖', '如果…否則單一開關', '廣播並等待 ＋ 私有 _id'], href: './hello_scratch/基本移動與觸碰偵測/學生版/基本移動與觸碰偵測.html' },
+    { id: 'sin', name: 'sin 波浪魔法（三角函數擺動 ＋ 相位差波浪）', keep: ['sin(計時器 × 速度 + 相位差)', '分身圖層排列', '自訂積木參數化'], href: './sin/基礎波浪與擺動/學生版/基礎波浪與擺動.html' },
+    { id: 'cover', name: 'cover 物理視差（滑鼠深度視差 ＋ 平滑趨近按鈕）', keep: ['平滑趨近 (目標 - x) ÷ 除數', '多圖層深度視差', '彈簧／阻尼按鈕回饋'], href: './cover/風景視差引擎/學生版/風景視差引擎.html' },
+    { id: 'Nested_loop', name: 'Nested_loop 巢狀陣列（外層排數 × 內層個數）', keep: ['雙層巢狀迴圈乘法', '換排 x 歸位與 y 下移', '控制分身數 < 300'], href: './Nested_loop/分身排隊/學生版/分身排隊.html' },
+    { id: 'confetti', name: '灑花與粒子物理（分身發射節流 ＋ 生命回收）', keep: ['建立分身後等待 0.08s 節流', '重力／速度私有變數', '結尾務必「刪除此分身」'], href: './灑花/灑花.html' }
+  ];
+
+  const DESIGN_DICE = {
+    heroes: [
+      '背著噴射背包的台灣石虎', '熱愛環保的珍珠奶茶精靈', '會發光的深海小水母',
+      '愛吃芒果冰的太空柴犬', '守護校樹的南崁小蛙雞', '會變身的夜市彈珠超人',
+      '喜歡算數學的小黑熊博士', '飛天高鐵小列車長', '尋找隕石的火星機器人', '海邊淨灘小海龜'
+    ],
+    scenes: [
+      '桃園夕陽下的星空埤塘', '熱鬧的台灣夜市彈珠台', '充滿極光的火星溫室基地',
+      '阿里山雲海小火車車站', '神秘的珊瑚礁海底迷宮', '下雨天的校園彩虹操場',
+      '飄滿櫻花的森林樹屋', '未來感太空垃圾清理站', '古色古香的老街燈籠巷', '雪花紛飛的玉山觀星台'
+    ],
+    twists: [
+      '每收集 5 顆能量星就觸發 3 秒彩虹加速並播放歡呼音效',
+      '按空白鍵可瞬間切換「白天／黑夜模式」且敵人速度同步變化',
+      '加入「連續命中倍率（Combo ×2）」與動態跳動的分數顯示',
+      '加上 3 顆愛心血量與受傷無敵閃爍 1 秒保護機制',
+      '設計雙人同機對戰模式（方向鍵 vs WASD）看誰先達標',
+      '加入隨機掉落的「磁鐵道具」，5 秒內自動吸附周圍寶物'
+    ]
+  };
+
+  const BRIEF_AXES = [
+    {
+      key: 'audience', label: '🎯 服務對象（做給誰玩？）',
+      pool: [
+        '剛升上國小一年級的新生', '喜歡海洋生物的弟弟妹妹', '想練習九九乘法的三年級同學',
+        '學校環保減塑宣導志工', '社區愛玩益智遊戲的阿公阿嬤', '正在學英文單字的同班同學',
+        '對地震防災不熟的小朋友', '熱愛太空與行星的小天文迷', '準備參加程式體驗營的學弟妹', '喜歡音樂節奏的同學'
+      ]
+    },
+    {
+      key: 'theme', label: '🌍 創作主題（故事背景）',
+      pool: [
+        '守護桃園埤塘與台灣石虎生態', '30 秒地震防災逃生小達人', '反詐騙小偵探：辨識假訊息',
+        '宇宙太空垃圾清理大作戰', '台灣夜市美食接接樂挑戰', 'AI 智慧垃圾分類工廠',
+        '校園節電關燈巡邏員', '海底珊瑚礁淨灘大冒險', '台灣百岳與天氣變化探索',
+        '認識健康蔬果彩虹餐盤', '古蹟老街尋寶導覽地圖', '未來無人車安全過馬路'
+      ]
+    },
+    {
+      key: 'blocks', label: '🧱 必用程式機制（技術挑戰）',
+      pool: [
+        '至少用 1 次「廣播並等待」＋ 造型狀態開關',
+        '用「私有變數 _id」管理 ≥ 5 個分身並有「刪除此分身」',
+        '用「平滑趨近 (目標-x)÷5」或「sin 波浪」做開始畫面按鈕',
+        '用「雙層巢狀迴圈」自動排出一片關卡方陣或圖案',
+        '用「旗標變數」控制雙軌平行特效（如旋轉＋滑行同時跑）',
+        '用「停步門檻 ≥ 步長」做出滑順不抽搐的跟隨夥伴',
+        '自訂 1 塊帶參數的「函式積木」來發射特效或重置關卡',
+        '用「清單（List）」記錄題目、座標或排行榜前 3 名'
+      ]
+    },
+    {
+      key: 'constraint', label: '⚡ 創意加分限制（競賽張力）',
+      pool: [
+        '全程只能使用「2 個按鍵」或「純滑鼠」就能流暢玩完',
+        '全作品不超過 4 個角色（善用造型與分身省角色！）',
+        '藏進 1 個「秘密彩蛋」（例如點某個角落或連續得分觸發）',
+        '一定要有「開始畫面 → 遊玩中 → 結算再玩一次」完整三幕',
+        '不能只靠長文字說明，必須讓玩家看圖示與音效 5 秒就懂',
+        '加入「動態難度」：分數越高或時間越晚，挑戰越刺激',
+        '加上 1 顆「靜音／開音樂」切換按鈕（用如果…否則實作）',
+        '作品丟進 .sb3 健檢診所目標拿到「0 嚴重地雷＋⭐⭐⭐」'
+      ]
+    }
+  ];
+
+  const STAR_SUGGESTIONS = [
+    '✨ 開始畫面按鈕動畫很流暢',
+    '🎯 玩法清楚 5 秒就能上手',
+    '🎨 角色造型與背景超搭',
+    '🧱 沒有卡牆、狂抖或分身爆量 Bug',
+    '💡 主題跟服務對象結合很有創意',
+    '🔊 音效與得分回饋很有成就感'
+  ];
+  const WISH_SUGGESTIONS = [
+    '🔧 建議補上「按綠旗重置起點與分數」',
+    '🔄 結束畫面可以加一顆「再玩一次」按鈕',
+    '🔊 碰到寶物或障礙物加個音效會更帶感',
+    '📈 後段難度可以稍微加快更有挑戰性',
+    '📖 可以加一行 5 字操作提示（如：方向鍵移動）'
+  ];
+
+  // ==================== 2. 狀態載入與儲存 ====================
+  function defaultState() {
+    return {
+      classCode: 'angel', seatNo: '', projectTitle: '',
+      design: { skelId: 'hello_scratch', hero: '', scene: '', twist: '', chk: [false, false, false] },
+      invent: {
+        brief: { audience: BRIEF_AXES[0].pool[0], theme: BRIEF_AXES[1].pool[0], blocks: BRIEF_AXES[2].pool[0], constraint: BRIEF_AXES[3].pool[0] },
+        locks: { audience: false, theme: false, blocks: false, constraint: false },
+        planInit: '', planCore: '', planWin: '', bugLog: ''
+      },
+      feedbacks: [] // { id, peerSeat, stars, wish, rubricStars, at }
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        const def = defaultState();
+        return {
+          ...def, ...raw,
+          design: { ...def.design, ...(raw.design || {}) },
+          invent: {
+            ...def.invent, ...(raw.invent || {}),
+            brief: { ...def.invent.brief, ...(raw.invent?.brief || {}) },
+            locks: { ...def.invent.locks, ...(raw.invent?.locks || {}) }
+          },
+          feedbacks: Array.isArray(raw.feedbacks) ? raw.feedbacks : []
+        };
+      }
+    } catch (_) {}
+    const st = defaultState();
+    // Pre-fill class/seat from placement-passport if available
+    try {
+      const pp = JSON.parse(localStorage.getItem('nkes_passport_v1') || 'null');
+      if (pp) { st.classCode = pp.classCode || 'angel'; st.seatNo = pp.seatNo || ''; }
+    } catch (_) {}
+    return st;
+  }
+
+  let state = loadState();
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  // ==================== 3. 模式切換與表單雙向綁定 ====================
+  function switchMode(m) {
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    document.querySelectorAll('.mode-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + m));
+    if (m === 'peer') drawPosterCanvas();
+  }
+  document.querySelectorAll('.mode-tab').forEach(b => b.addEventListener('click', () => switchMode(b.dataset.mode)));
+  document.getElementById('btnToInvent').addEventListener('click', () => switchMode('invent'));
+  document.getElementById('btnToPeer').addEventListener('click', () => switchMode('peer'));
+
+  // Profile fields
+  const bindVal = (id, getter, setter) => {
+    const el = document.getElementById(id);
+    el.value = getter() || '';
+    el.addEventListener('input', () => { setter(el.value); saveState(); drawPosterCanvas(); });
+  };
+  bindVal('inClass', () => state.classCode, v => state.classCode = v.trim() || 'angel');
+  bindVal('inSeat', () => state.seatNo, v => state.seatNo = v.trim());
+  bindVal('inTitle', () => state.projectTitle, v => state.projectTitle = v);
+
+  // Tab 1: Design
+  const selSkel = document.getElementById('selSkeleton');
+  selSkel.innerHTML = SKELETONS.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  selSkel.value = state.design.skelId;
+
+  function renderSkeletonInfo() {
+    const sk = SKELETONS.find(x => x.id === state.design.skelId) || SKELETONS[0];
+    document.getElementById('skelInfoBox').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong style="font-size:0.88rem;color:#78350F;">🧱 本骨架必保留的 3 個核心積木觀念：</strong>
+        <a style="font-size:0.8rem;font-weight:900;color:#1D4ED8;text-decoration:none;" href="${sk.href}" target="_blank" rel="noopener">📖 回去複習原範例 ↗</a>
+      </div>
+      <div class="skel-pills">${sk.keep.map(k => `<span class="skel-pill">✅ ${esc(k)}</span>`).join('')}</div>
+    `;
+  }
+  selSkel.addEventListener('change', () => { state.design.skelId = selSkel.value; saveState(); renderSkeletonInfo(); drawPosterCanvas(); });
+  renderSkeletonInfo();
+
+  bindVal('inHero', () => state.design.hero, v => state.design.hero = v);
+  bindVal('inScene', () => state.design.scene, v => state.design.scene = v);
+  bindVal('inTwist', () => state.design.twist, v => state.design.twist = v);
+  [0, 1, 2].forEach(i => {
+    const cb = document.getElementById('chkD' + (i + 1));
+    cb.checked = !!state.design.chk[i];
+    cb.addEventListener('change', () => { state.design.chk[i] = cb.checked; saveState(); drawPosterCanvas(); });
+  });
+
+  const pickRand = (arr, avoid) => {
+    const cands = arr.filter(x => x !== avoid);
+    return cands[Math.floor(Math.random() * cands.length)] || arr[0];
+  };
+  document.getElementById('btnDiceDesign').addEventListener('click', () => {
+    state.design.hero = pickRand(DESIGN_DICE.heroes, state.design.hero);
+    state.design.scene = pickRand(DESIGN_DICE.scenes, state.design.scene);
+    state.design.twist = pickRand(DESIGN_DICE.twists, state.design.twist);
+    document.getElementById('inHero').value = state.design.hero;
+    document.getElementById('inScene').value = state.design.scene;
+    document.getElementById('inTwist').value = state.design.twist;
+    saveState();
+    drawPosterCanvas();
+  });
+
+  // Tab 2: Invent 4-Axis Brief Slot Machine
+  function renderBriefGrid() {
+    const host = document.getElementById('briefGrid');
+    host.innerHTML = BRIEF_AXES.map(ax => {
+      const locked = !!state.invent.locks[ax.key];
+      return `
+        <article class="brief-card ${locked ? 'locked' : ''}" data-axis="${ax.key}">
+          <div class="bc-top">
+            <span class="bc-lbl">${esc(ax.label)}</span>
+            <button type="button" class="lock-btn" data-lock="${ax.key}">${locked ? '🔒 已鎖定' : '🔓 鎖定'}</button>
+          </div>
+          <div class="bc-val" data-bval="${ax.key}">${esc(state.invent.brief[ax.key])}</div>
+        </article>
+      `;
+    }).join('');
+    host.querySelectorAll('[data-lock]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.lock;
+        state.invent.locks[k] = !state.invent.locks[k];
+        saveState();
+        renderBriefGrid();
+      });
+    });
+  }
+  renderBriefGrid();
+
+  document.getElementById('btnRollBrief').addEventListener('click', () => {
+    BRIEF_AXES.forEach(ax => {
+      if (!state.invent.locks[ax.key]) {
+        state.invent.brief[ax.key] = pickRand(ax.pool, state.invent.brief[ax.key]);
+      }
+    });
+    saveState();
+    renderBriefGrid();
+    drawPosterCanvas();
+  });
+
+  bindVal('inPlanInit', () => state.invent.planInit, v => state.invent.planInit = v);
+  bindVal('inPlanCore', () => state.invent.planCore, v => state.invent.planCore = v);
+  bindVal('inPlanWin', () => state.invent.planWin, v => state.invent.planWin = v);
+  bindVal('inBugLog', () => state.invent.bugLog, v => state.invent.bugLog = v);
+
+  // Tab 3: 2-Minute Timer & Peer Feedback
+  let remainSec = 120;
+  let timerIv = null;
+  function paintTimer() {
+    const mm = String(Math.floor(remainSec / 60)).padStart(2, '0');
+    const ss = String(remainSec % 60).padStart(2, '0');
+    document.getElementById('timerClock').textContent = `${mm}:${ss}`;
+    const phase = document.getElementById('timerPhase');
+    if (remainSec === 0) phase.textContent = '🔔 時間到！請把回饋表交還給作者並互相說聲謝謝！';
+    else if (remainSec > 60) phase.textContent = '🎮 第 1 分鐘（試玩時間）：專心體驗同學的作品玩法與特效！';
+    else phase.textContent = '✍️ 第 2 分鐘（回饋時間）：寫下「兩顆星具體優點」與「一個願望」！';
+  }
+  document.getElementById('btnTimerToggle').addEventListener('click', () => {
+    const btn = document.getElementById('btnTimerToggle');
+    if (timerIv) {
+      clearInterval(timerIv); timerIv = null; btn.textContent = '▶ 繼續計時';
+    } else {
+      if (remainSec <= 0) remainSec = 120;
+      btn.textContent = '⏸ 暫停';
+      timerIv = setInterval(() => {
+        if (remainSec > 0) { remainSec--; paintTimer(); }
+        else { clearInterval(timerIv); timerIv = null; btn.textContent = '▶ 重新 2 分鐘'; }
+      }, 1000);
+    }
+  });
+  document.getElementById('btnTimerReset').addEventListener('click', () => {
+    clearInterval(timerIv); timerIv = null; remainSec = 120;
+    document.getElementById('btnTimerToggle').textContent = '▶ 開始 2 分鐘';
+    paintTimer();
+  });
+
+  // Quick chips
+  const appendChip = (inputId, text) => {
+    const el = document.getElementById(inputId);
+    el.value = el.value.trim() ? (el.value.trim() + '；' + text) : text;
+  };
+  document.getElementById('starChips').innerHTML = STAR_SUGGESTIONS.map(t => `<button type="button" class="qchip" data-sc="${esc(t)}">${esc(t)}</button>`).join('');
+  document.getElementById('starChips').querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', () => appendChip('inStarsTxt', b.dataset.sc)));
+  document.getElementById('wishChips').innerHTML = WISH_SUGGESTIONS.map(t => `<button type="button" class="qchip" data-wc="${esc(t)}">${esc(t)}</button>`).join('');
+  document.getElementById('wishChips').querySelectorAll('[data-wc]').forEach(b => b.addEventListener('click', () => appendChip('inWishTxt', b.dataset.wc)));
+
+  function renderFeedbackList() {
+    const list = state.feedbacks;
+    document.getElementById('fbCountTitle').textContent = `💬 已收錄同儕回饋（${list.length} 則）`;
+    const host = document.getElementById('fbList');
+    if (list.length === 0) {
+      host.innerHTML = '<div style="padding:14px;background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:12px;color:#64748B;font-weight:800;font-size:0.84rem;">尚未收錄同學回饋，交換試玩後填寫上方表單即可加入！</div>';
+      return;
+    }
+    host.innerHTML = list.map((fb, idx) => `
+      <div class="fb-item">
+        <div class="fb-head">
+          <span>🙋 同學座號 #${esc(fb.peerSeat)} ｜ 三星評分：${'⭐'.repeat(fb.rubricStars)}</span>
+          <button type="button" class="btn red" style="padding:3px 9px;font-size:0.74rem;" data-del-fb="${idx}">刪除</button>
+        </div>
+        <div style="font-size:0.84rem;color:#14532D;font-weight:700;">🌟 兩顆星：${esc(fb.stars)}</div>
+        <div style="font-size:0.84rem;color:#1E3A8A;font-weight:700;">🌠 一個願望：${esc(fb.wish || '繼續加油！')}</div>
+      </div>
+    `).join('');
+    host.querySelectorAll('[data-del-fb]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.feedbacks.splice(Number(b.dataset.delFb), 1);
+        saveState();
+        renderFeedbackList();
+        drawPosterCanvas();
+      });
+    });
+  }
+  renderFeedbackList();
+
+  document.getElementById('btnAddFeedback').addEventListener('click', () => {
+    const peerSeat = document.getElementById('inPeerSeat').value.trim() || '匿名同學';
+    const stars = document.getElementById('inStarsTxt').value.trim();
+    const wish = document.getElementById('inWishTxt').value.trim();
+    if (!stars) { alert('請至少點選或寫下一項「🌟 兩顆星具體優點」喔！'); return; }
+    const rubricStars = [1, 2, 3].filter(i => document.getElementById('rub' + i).checked).length || 1;
+    state.feedbacks.unshift({ peerSeat, stars, wish, rubricStars, at: new Date().toISOString().slice(0, 10) });
+    document.getElementById('inPeerSeat').value = '';
+    document.getElementById('inStarsTxt').value = '';
+    document.getElementById('inWishTxt').value = '';
+    saveState();
+    renderFeedbackList();
+    drawPosterCanvas();
+  });
+
+  // ==================== 4. 1200x840 CANVAS 創作簡報圖卡 & MARKDOWN ====================
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function wrapText(ctx, text, x, y, maxW, lineH, maxLines = 3) {
+    const chars = Array.from(String(text || '（尚未填寫）'));
+    let line = '', lines = 0;
+    for (let i = 0; i < chars.length; i++) {
+      const test = line + chars[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, y + lines * lineH);
+        line = chars[i]; lines++;
+        if (lines >= maxLines - 1) {
+          let rest = line + chars.slice(i + 1).join('');
+          while (rest.length > 1 && ctx.measureText(rest + '…').width > maxW) rest = rest.slice(0, -1);
+          ctx.fillText(rest + (i + 1 < chars.length ? '…' : ''), x, y + lines * lineH);
+          return;
+        }
+      } else { line = test; }
+    }
+    if (line) ctx.fillText(line, x, y + lines * lineH);
+  }
+
+  function drawPosterCanvas() {
+    const canvas = document.getElementById('posterCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#FDF7E1'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(217, 179, 108, 0.25)'; ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    roundRect(ctx, 24, 24, W - 48, H - 48, 26);
+    ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 4.5; ctx.strokeStyle = '#D97706'; ctx.stroke();
+
+    // Header banner
+    roundRect(ctx, 52, 48, W - 104, 110, 18);
+    const g = ctx.createLinearGradient(52, 48, W - 52, 158);
+    g.addColorStop(0, '#FEF3C7'); g.addColorStop(1, '#E0E7FF');
+    ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#334155'; ctx.stroke();
+
+    const mascot = document.getElementById('mascotImg');
+    ctx.save(); ctx.beginPath(); ctx.arc(116, 103, 38, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#D97706'; ctx.stroke(); ctx.clip();
+    if (mascot && mascot.complete && mascot.naturalWidth > 0) {
+      try { ctx.drawImage(mascot, 78, 65, 76, 76); } catch (_) {}
+    } else {
+      ctx.font = '36px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🐸', 116, 105);
+    }
+    ctx.restore();
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#1E293B'; ctx.font = '900 30px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`🎨 ${state.projectTitle || '我的 Scratch 原創作品企劃簡報'}`, 172, 95);
+    ctx.fillStyle = '#475569'; ctx.font = '700 18px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`南崁小天使 Design → Invent 工作室  ｜  班級：${state.classCode || 'angel'}  座號：${state.seatNo || '未填'}  ｜  日期：${new Date().toISOString().slice(0, 10)}`, 172, 132);
+
+    // Left column: Invent 4-Axis Brief + Design
+    roundRect(ctx, 52, 178, 530, 310, 16);
+    ctx.fillStyle = '#FFFBEB'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#F59E0B'; ctx.stroke();
+    ctx.fillStyle = '#92400E'; ctx.font = '900 20px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText('🚀 Invent 創作任務 Brief（四軸規格）', 74, 212);
+
+    const bRows = [
+      ['🎯 對象', state.invent.brief.audience],
+      ['🌍 主題', state.invent.brief.theme],
+      ['🧱 積木', state.invent.brief.blocks],
+      ['⚡ 限制', state.invent.brief.constraint]
+    ];
+    bRows.forEach(([lbl, val], i) => {
+      const ry = 248 + i * 58;
+      ctx.fillStyle = '#B45309'; ctx.font = '900 16px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText(lbl, 74, ry);
+      ctx.fillStyle = '#1E293B'; ctx.font = '700 16px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      wrapText(ctx, val, 154, ry, 405, 22, 2);
+    });
+
+    // Right column: 3-Step Plan + Bug Journal
+    roundRect(ctx, 602, 178, 546, 310, 16);
+    ctx.fillStyle = '#EFF6FF'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#60A5FA'; ctx.stroke();
+    ctx.fillStyle = '#1E3A8A'; ctx.font = '900 20px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText('📝 設計企劃 ＋ 除錯設計日誌', 624, 212);
+
+    const pRows = [
+      ['🎭 主角場景', `${state.design.hero || '自訂主角'} @ ${state.design.scene || '原創舞台'}`],
+      ['⚙️ 核心玩法', state.invent.planCore || state.design.twist || '（填寫核心互動設計）'],
+      ['🏁 過關條件', state.invent.planWin || '（填寫過關與結算設計）'],
+      ['🐛 除錯日誌', state.invent.bugLog || '（記錄修好的關鍵 Bug）']
+    ];
+    pRows.forEach(([lbl, val], i) => {
+      const ry = 248 + i * 58;
+      ctx.fillStyle = '#1D4ED8'; ctx.font = '900 16px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText(lbl, 624, ry);
+      ctx.fillStyle = '#1E293B'; ctx.font = '700 15.5px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      wrapText(ctx, val, 728, ry, 398, 22, 2);
+    });
+
+    // Bottom full-width: Two Stars & a Wish Peer Feedback
+    roundRect(ctx, 52, 508, W - 104, 254, 16);
+    ctx.fillStyle = '#F0FDF4'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#4ADE80'; ctx.stroke();
+    ctx.fillStyle = '#14532D'; ctx.font = '900 20px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText(`🤝 兩分鐘同儕回饋精華（共收錄 ${state.feedbacks.length} 則）`, 74, 542);
+
+    if (state.feedbacks.length === 0) {
+      ctx.fillStyle = '#64748B'; ctx.font = '700 17px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText('尚未收錄同儕回饋：課堂上啟動 2 分鐘交換試玩計時器，收集同學的兩顆星與一個願望吧！', 74, 600);
+    } else {
+      state.feedbacks.slice(0, 2).forEach((fb, idx) => {
+        const fy = 576 + idx * 86;
+        roundRect(ctx, 74, fy, W - 148, 74, 12);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#86EFAC'; ctx.stroke();
+        ctx.fillStyle = '#15803D'; ctx.font = '900 15.5px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        ctx.fillText(`🙋 座號 #${fb.peerSeat} (${'★'.repeat(fb.rubricStars)})  🌟 兩顆星：`, 92, fy + 27);
+        ctx.fillStyle = '#1E293B'; ctx.font = '700 15.5px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        wrapText(ctx, fb.stars, 320, fy + 27, 760, 20, 1);
+        ctx.fillStyle = '#1D4ED8'; ctx.font = '900 15px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        ctx.fillText('🌠 一個願望：', 92, fy + 56);
+        ctx.fillStyle = '#334155'; ctx.font = '700 15px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        wrapText(ctx, fb.wish || '做得很棒！', 205, fy + 56, 875, 20, 1);
+      });
+    }
+
+    ctx.textAlign = 'center'; ctx.fillStyle = '#64748B'; ctx.font = '700 15px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillText('南崁小天使 Scratch 互動教學網（nkes_angel）・Design → Invent 獨立創作企劃與同儕互評證書', W / 2, 796);
+  }
+
+  function buildMarkdownReport() {
+    const sk = SKELETONS.find(x => x.id === state.design.skelId) || SKELETONS[0];
+    const fbLines = state.feedbacks.length
+      ? state.feedbacks.map(f => `- **座號 #${f.peerSeat}**（${'⭐'.repeat(f.rubricStars)}）\n  - 🌟 兩顆星：${f.stars}\n  - 🌠 一個願望：${f.wish || '繼續保持！'}`).join('\n')
+      : '- （尚未收錄同儕回饋）';
+    return `# 🎨 ${state.projectTitle || '我的 Scratch 原創作品企劃書'}
+
+- **班級代碼**：${state.classCode || 'angel'} ｜ **作者座號**：${state.seatNo || '未填'}
+- **日期**：${new Date().toISOString().slice(0, 10)}
+
+## 1. Design 改造規格
+- **參考核心骨架**：${sk.name}
+- **原創主角**：${state.design.hero || '（未填）'}
+- **原創場景**：${state.design.scene || '（未填）'}
+- **專屬創意變化**：${state.design.twist || '（未填）'}
+
+## 2. Invent 創作任務 Brief
+- 🎯 **服務對象**：${state.invent.brief.audience}
+- 🌍 **創作主題**：${state.invent.brief.theme}
+- 🧱 **必用程式機制**：${state.invent.brief.blocks}
+- ⚡ **創意加分限制**：${state.invent.brief.constraint}
+
+## 3. 程式企劃與除錯設計日誌
+- **① 開場初始化**：${state.invent.planInit || '（未填）'}
+- **② 核心互動玩法**：${state.invent.planCore || '（未填）'}
+- **③ 過關／結束條件**：${state.invent.planWin || '（未填）'}
+- **🐛 遇過的 Bug 與修復方式**：${state.invent.bugLog || '（未填）'}
+
+## 4. 兩分鐘同儕回饋（Two Stars & a Wish）
+${fbLines}
+`;
+  }
+
+  const showToast = msg => {
+    const t = document.getElementById('exportToast');
+    t.textContent = msg; t.className = 'toast ok';
+    setTimeout(() => { t.className = 'toast'; }, 3500);
+  };
+
+  document.getElementById('btnRefreshPoster').addEventListener('click', drawPosterCanvas);
+  document.getElementById('btnPrintStudio').addEventListener('click', () => window.print());
+  document.getElementById('btnDownloadPoster').addEventListener('click', () => {
+    drawPosterCanvas();
+    const a = document.createElement('a');
+    a.href = document.getElementById('posterCanvas').toDataURL('image/png');
+    a.download = `南崁小天使創作簡報_${state.classCode || 'angel'}_${state.seatNo || '00'}.png`;
+    a.click();
+    showToast('✅ 已下載 1200×840 創作簡報 PNG 圖卡！');
+  });
+  document.getElementById('btnCopyMd').addEventListener('click', async () => {
+    const md = buildMarkdownReport();
+    window.__LAST_EXPORTED_MD__ = md;
+    try { if (navigator.clipboard) await navigator.clipboard.writeText(md); } catch (_) {}
+    showToast('✅ 已複製 Markdown 作品企劃書！可直接貼到 Google 文件或競賽說明書。');
+  });
+
+  const mascotEl = document.getElementById('mascotImg');
+  if (mascotEl && !mascotEl.complete) mascotEl.addEventListener('load', drawPosterCanvas);
+  drawPosterCanvas();
+})();
+</script>
+<script src="../assets/block-dict-drawer.js" defer></script>
+</body>
+</html>
